@@ -25,6 +25,10 @@
           "sha256": "abde07fd09835972419b1d488648717abac0fb56c0171376c7bc8c36e23e5575",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
       ]
     },
     "pattern": {
@@ -47,7 +51,8 @@
           "pattern-p1-row3",
           "pattern-p1-row4",
           "pattern-p1-row5"
-        ]
+        ],
+        "rowAlignment": "right"
       },
       "anchor": "optional-board",
       "preservedRelations": [
@@ -69,6 +74,10 @@
           "sha256": "0de5ec7b467b085902d82293b519352c0071b78a23d6739534c2d50edf6a86eb",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "cell"
       ]
     },
     "wall": {
@@ -104,6 +113,10 @@
           "sha256": "0de5ec7b467b085902d82293b519352c0071b78a23d6739534c2d50edf6a86eb",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "cell"
       ]
     },
     "floor": {
@@ -140,6 +153,10 @@
           "sha256": "0de5ec7b467b085902d82293b519352c0071b78a23d6739534c2d50edf6a86eb",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "partial-order"
       ]
     },
     "box-lid": {
@@ -164,5 +181,76 @@
         }
       ]
     }
-  }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "offer",
+      "visibleCues": [
+        "Separate circular factory displays and shared central tiles."
+      ],
+      "distinguishFrom": [
+        "pattern",
+        "wall",
+        "floor"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "pattern",
+      "visibleCues": [
+        "Stair-shaped rows on a visible individual board, distinct from wall and floor."
+      ],
+      "distinguishFrom": [
+        "offer",
+        "wall",
+        "floor"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "wall",
+      "visibleCues": [
+        "Raised tiles on the visible wall grid; printed patterns are not physical tiles."
+      ],
+      "distinguishFrom": [
+        "offer",
+        "pattern",
+        "floor"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "floor",
+      "visibleCues": [
+        "Penalty row along the bottom of a visible board."
+      ],
+      "distinguishFrom": [
+        "offer",
+        "pattern",
+        "wall"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
 }

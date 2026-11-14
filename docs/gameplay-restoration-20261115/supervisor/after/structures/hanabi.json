@@ -1,0 +1,3285 @@
+[
+  {
+    "scopeKey": "public",
+    "projectorVersion": "scene-projector-4",
+    "semanticRevision": "scene:be338ea131645dd775b76eaad5eeeae0080adc9546bef4262b4b360a9ab249bd",
+    "sourceDigest": "be338ea131645dd775b76eaad5eeeae0080adc9546bef4262b4b360a9ab249bd",
+    "profile": {
+      "version": "restoration-profile-v1",
+      "pin": {
+        "profileId": "hanabi:restoration",
+        "profileVersion": "restoration-profile-2",
+        "profileSHA": "dd83540c7d387bad2bc73f5867edccf790f02e679522a8d7e82378289cdccaf1",
+        "packId": "hanabi",
+        "packVersion": "1.0.0-essentials-2.0b8fb054dd44",
+        "sourceSHA": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+        "editionId": "base"
+      },
+      "regions": [
+        {
+          "id": "fireworks",
+          "captureAreaIds": [
+            "fireworks"
+          ],
+          "restoreNeeds": [
+            "role",
+            "partial-order"
+          ],
+          "structure": {
+            "lanePropertyId": "suit"
+          },
+          "label": "공용 불꽃",
+          "family": "stack",
+          "fieldKeys": [
+            "fireworks.scene"
+          ],
+          "allowedComponentIds": [
+            "cards"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "variable-lanes",
+            "unit": "piece",
+            "slotMeaning": "display-only",
+            "assetStructure": {
+              "sourceId": "real-boards/hanabi/board.json",
+              "sourceSHA": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointers": [
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "fireworks:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "cards"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "hanabi",
+                  "sha256": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "hanabi",
+              "sha256": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/hanabi/board.json",
+              "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/hanabi.json",
+              "sha256": "6b9edc66eaddd9a4d7fb4fbc158b17bd74cb7e18bf959f8ec05d2ef6423d49cd",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/hanabi/board.json",
+              "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "captureAreaIds": [
+            "discard"
+          ],
+          "restoreNeeds": [
+            "role",
+            "membership"
+          ],
+          "label": "공개 버림",
+          "family": "stack",
+          "fieldKeys": [
+            "discard.scene"
+          ],
+          "allowedComponentIds": [
+            "cards"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "pile-collection",
+            "unit": "observed-pile",
+            "slotMeaning": "pile",
+            "assetStructure": {
+              "sourceId": "real-boards/hanabi/board.json",
+              "sourceSHA": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointers": [
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "discard:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "cards"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "hanabi",
+                  "sha256": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "hanabi",
+              "sha256": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/hanabi/board.json",
+              "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/hanabi.json",
+              "sha256": "6b9edc66eaddd9a4d7fb4fbc158b17bd74cb7e18bf959f8ec05d2ef6423d49cd",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/hanabi/board.json",
+              "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "tokens",
+          "captureAreaIds": [
+            "tokens"
+          ],
+          "restoreNeeds": [
+            "role"
+          ],
+          "label": "공용 표식",
+          "family": "free-area",
+          "fieldKeys": [
+            "tokens.scene"
+          ],
+          "allowedComponentIds": [
+            "tokens"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "free-area",
+            "unit": "piece",
+            "slotMeaning": "display-only",
+            "assetStructure": {
+              "sourceId": "real-boards/hanabi/board.json",
+              "sourceSHA": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointers": [
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "tokens:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "tokens"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "hanabi",
+                  "sha256": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "hanabi",
+              "sha256": "0b8fb054dd44daac539cadf112fdf9b5157a945a751750a81ca3f0aa88b486eb",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/hanabi/board.json",
+              "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/hanabi.json",
+              "sha256": "6b9edc66eaddd9a4d7fb4fbc158b17bd74cb7e18bf959f8ec05d2ef6423d49cd",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/hanabi/board.json",
+              "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
+              "pointer": "areas"
+            }
+          ]
+        }
+      ],
+      "macro": {
+        "mode": "observed-regions",
+        "preservePhotoAxes": true,
+        "neighborOrderNeedsEvidence": true
+      },
+      "applicability": {
+        "variants": [],
+        "unresolvedEditionPolicy": "common-visual-only"
+      },
+      "readingHints": [
+        {
+          "roleId": "fireworks",
+          "visibleCues": [
+            "Played public color progressions, separate from discarded cards and hands.",
+            "공용 불꽃",
+            "불꽃 카드"
+          ],
+          "distinguishFrom": [
+            "discard"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "discard",
+          "visibleCues": [
+            "Publicly discarded cards; do not infer fireworks from matching color.",
+            "공개 버림",
+            "불꽃 카드"
+          ],
+          "distinguishFrom": [
+            "fireworks"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "tokens",
+          "visibleCues": [
+            "Visible clue/error tokens; hidden token faces stay unknown.",
+            "공용 표식",
+            "단서·실수 표식"
+          ],
+          "distinguishFrom": [],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        }
+      ],
+      "preservationLinks": [
+        {
+          "recipeId": "fireworks",
+          "templateId": "spec.deck.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.deck.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "tokens",
+          "templateId": "spec.deck.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "fireworks",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "tokens",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "fireworks",
+          "templateId": "spec.keep.final-turns",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.keep.final-turns",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "tokens",
+          "templateId": "spec.keep.final-turns",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        }
+      ]
+    },
+    "entities": [
+      {
+        "id": "entity:4d0c5cc44f4bf9f41980668d29f526eb",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-ddc05da8fbacd464581758887012",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-1",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:4d0c5cc44f4bf9f41980668d29f526eb:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.305,
+              "y": 0.111,
+              "width": 0.073,
+              "height": 0.037
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:5447a084fd2e26d8e66a3fc256b01c5d",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-964cace2b790be2852a7e606d922",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-10",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:5447a084fd2e26d8e66a3fc256b01c5d:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.37,
+              "y": 0.349,
+              "width": 0.082,
+              "height": 0.216
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f83735c9dd8cf75a42ac077d4330ff9c",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-1e75752d74407f55497369c8306a",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-11",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:f83735c9dd8cf75a42ac077d4330ff9c:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.464,
+              "y": 0.328,
+              "width": 0.045,
+              "height": 0.013
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:4811d0f4db771d4477bd5496b9db4b80",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-997be5347ac63fb123b82717b930",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-12",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:4811d0f4db771d4477bd5496b9db4b80:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.464,
+              "y": 0.338,
+              "width": 0.064,
+              "height": 0.217
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:11cd389f244fa2025994ca31c4d1cf88",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-80896a19e1641aab73b93044476b",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-13",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:11cd389f244fa2025994ca31c4d1cf88:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.536,
+              "y": 0.321,
+              "width": 0.075,
+              "height": 0.222
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:9174762e09d99488564623b697962c6d",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-c35717efab3baef11f34691e1a83",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-14",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:9174762e09d99488564623b697962c6d:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.633,
+              "y": 0.327,
+              "width": 0.059,
+              "height": 0.228
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b7e07b117299f143f2f3dc95fb278215",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-f1ac12f53121deed95439562d962",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-15",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:b7e07b117299f143f2f3dc95fb278215:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.609,
+              "y": 0.349,
+              "width": 0.074,
+              "height": 0.219
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:9a286815630837b7f14b3ca61e32fbb6",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-8640f1496f11b2ecc12c15e4dda6",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-16",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:9a286815630837b7f14b3ca61e32fbb6:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.797,
+              "y": 0.08,
+              "width": 0.159,
+              "height": 0.134
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:334b80916e6da14127d88b11f30c1d38",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-1d3eefac4ba256c65c87a4d7514d",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-17",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:334b80916e6da14127d88b11f30c1d38:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.754,
+              "y": 0.085,
+              "width": 0.162,
+              "height": 0.135
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:88799937094d9106f4249246895445da",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-004fddb381a8e6c6c9ad1af18426",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-18",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:88799937094d9106f4249246895445da:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.781,
+              "y": 0.095,
+              "width": 0.169,
+              "height": 0.12
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:557f929c0dcaff00a8fac04e6da36289",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-ac6ce1c9af2f95d17d2df772b4cf",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-19",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:557f929c0dcaff00a8fac04e6da36289:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.764,
+              "y": 0.16,
+              "width": 0.168,
+              "height": 0.101
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:d8dbc39a76275e753f04cde43094057b",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-ccdcab29774286855f2945de95a0",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-2",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:d8dbc39a76275e753f04cde43094057b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.368,
+              "y": 0.119,
+              "width": 0.09,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:70ff54dd1498141ac19748fdae736565",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-10b9652f30743fd8bfa372e66da7",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-20",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:70ff54dd1498141ac19748fdae736565:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.813,
+              "y": 0.207,
+              "width": 0.143,
+              "height": 0.209
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f86ed85583eb61e40b1ebf79ebe45c44",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-1714fda797a3b787de06832ee1ba",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-21",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:f86ed85583eb61e40b1ebf79ebe45c44:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.764,
+              "y": 0.248,
+              "width": 0.019,
+              "height": 0.074
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:ecdadce491205d56a2051893fb71231b",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-ee326170a2fb5b726545e10fc8ce",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-22",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:ecdadce491205d56a2051893fb71231b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.771,
+              "y": 0.248,
+              "width": 0.114,
+              "height": 0.11
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:1844e5011774d9a1c9d85d0b535328f0",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-56ae421baa2995bf8156f458b461",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-23",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:1844e5011774d9a1c9d85d0b535328f0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.777,
+              "y": 0.249,
+              "width": 0.168,
+              "height": 0.101
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:ba6ca7e2501d0ba3d0fe9510cfa66b78",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-8e0b58eb650df6b4a4187280ad61",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-24",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:ba6ca7e2501d0ba3d0fe9510cfa66b78:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.75,
+              "y": 0.363,
+              "width": 0.172,
+              "height": 0.128
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b709919516ce13c59380c4a73fa755b6",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-129ad48c91b4f82ce7f65879e9e3",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-25",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:b709919516ce13c59380c4a73fa755b6:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.742,
+              "y": 0.421,
+              "width": 0.173,
+              "height": 0.137
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:9aa70dea3388aa46b9325c4408c006e0",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-8ea2400199b9e2f1505d66b39852",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-26",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:9aa70dea3388aa46b9325c4408c006e0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.778,
+              "y": 0.45,
+              "width": 0.168,
+              "height": 0.114
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:1783627682ed2ff7e8d6ad190f38f416",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-e65025dbbae74dd32e5b79c7a89e",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-27",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:1783627682ed2ff7e8d6ad190f38f416:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.786,
+              "y": 0.627,
+              "width": 0.172,
+              "height": 0.101
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:5ffa3a0f5e80e5d07ceb7c305a9b80e1",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-b7586f393c5853cb125cf89fb39f",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-28",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:5ffa3a0f5e80e5d07ceb7c305a9b80e1:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.747,
+              "y": 0.763,
+              "width": 0.178,
+              "height": 0.141
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:d38dfb0455e829295dfb2b0b7d39fd9f",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-3b57c79355a8afae253bcbfb1e03",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-29",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:d38dfb0455e829295dfb2b0b7d39fd9f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.748,
+              "y": 0.822,
+              "width": 0.19,
+              "height": 0.082
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:93e369d73f3e1eb30b33b0629755050f",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-d05d49a3e96931261dc6b0946eaf",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-3",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:93e369d73f3e1eb30b33b0629755050f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.53,
+              "y": 0.122,
+              "width": 0.072,
+              "height": 0.027
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:94b21c534b4bd3f7c1cec571f75fd1c4",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-79ba8e08b4f4a91e6c6c2db73bc1",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-30",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:94b21c534b4bd3f7c1cec571f75fd1c4:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.769,
+              "y": 0.843,
+              "width": 0.145,
+              "height": 0.087
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:ddf35091a6d5c8bfdb036956d388a1f6",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-c65fc9c81fd202803f58e9d7dc17",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-31",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:ddf35091a6d5c8bfdb036956d388a1f6:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.314,
+              "y": 0.664,
+              "width": 0.096,
+              "height": 0.115
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:6652fabde59befc2795095ff157d81d5",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-99b5278a8db458fdc974048e4498",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-32",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:6652fabde59befc2795095ff157d81d5:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.407,
+              "y": 0.669,
+              "width": 0.081,
+              "height": 0.126
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:90e932f18e935237c349e75574d5f4a3",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-60815b6591140b126636881eb245",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-33",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:90e932f18e935237c349e75574d5f4a3:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.49,
+              "y": 0.676,
+              "width": 0.072,
+              "height": 0.13
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:2c13537a5e3dd2f030b3181e836de2b0",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-78ac6214cc8283d513b6155f59f8",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-34",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:2c13537a5e3dd2f030b3181e836de2b0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.567,
+              "y": 0.681,
+              "width": 0.08,
+              "height": 0.13
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:30cebfc22a07d4c8eb269cf39bd3301a",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-0c25e4dc5384aea5e6f384e45df7",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-35",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:30cebfc22a07d4c8eb269cf39bd3301a:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.628,
+              "y": 0.687,
+              "width": 0.094,
+              "height": 0.125
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b49aa5bd1c5aa5d8aef63db142f52f73",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-3a84d987985a8e1946cf9c32570b",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-4",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:b49aa5bd1c5aa5d8aef63db142f52f73:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.601,
+              "y": 0.112,
+              "width": 0.084,
+              "height": 0.037
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:cdebb26bf68f15c19a62a444dba68986",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-5628b709e3951494b8d9f261f571",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-5",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:cdebb26bf68f15c19a62a444dba68986:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.316,
+              "y": 0.305,
+              "width": 0.058,
+              "height": 0.171
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:489fd0d57cb915c0031501dab62ebf97",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-8bfc9f1737a2daee9e84c83b600d",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-6",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:489fd0d57cb915c0031501dab62ebf97:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.3,
+              "y": 0.324,
+              "width": 0.062,
+              "height": 0.196
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:04597fd53599a2f1374ce689578eda05",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-8ef123bde158956971b30a22deff",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-7",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:04597fd53599a2f1374ce689578eda05:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.289,
+              "y": 0.33,
+              "width": 0.067,
+              "height": 0.224
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:a6a098464d1c34a2b985216f981e6cdb",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-257954e6acca38fd1289c85cde74",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-8",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:a6a098464d1c34a2b985216f981e6cdb:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.4,
+              "y": 0.332,
+              "width": 0.059,
+              "height": 0.212
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:6c26c33f6a10e8743e9c5bbd72455273",
+        "bindings": [
+          {
+            "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+            "pieceId": "scan-5941345d57951e0411ded4050efa",
+            "field": "fireworks.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "26e4a8e6134024455dae35211f0a5ee1bc644a84cef372a77e845c3d2d6ce511-unit-0",
+            "observationRef": "item-9",
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "definitionSHA": "f11a801a6a93af9d8e47e8ee6de2565901ea5a237f5d17167ccdfe831a993e9e",
+            "captureEpoch": "5725c549-ff76-49b5-8dfc-0f8b2e3be50a",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "entity:6c26c33f6a10e8743e9c5bbd72455273:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.35,
+              "y": 0.348,
+              "width": 0.101,
+              "height": 0.197
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      }
+    ],
+    "groups": [
+      {
+        "id": "group:8fbd1b7625f387ad635135d7251977c3",
+        "entityIds": [
+          "entity:4d0c5cc44f4bf9f41980668d29f526eb",
+          "entity:5447a084fd2e26d8e66a3fc256b01c5d",
+          "entity:f83735c9dd8cf75a42ac077d4330ff9c",
+          "entity:4811d0f4db771d4477bd5496b9db4b80",
+          "entity:11cd389f244fa2025994ca31c4d1cf88",
+          "entity:9174762e09d99488564623b697962c6d",
+          "entity:b7e07b117299f143f2f3dc95fb278215",
+          "entity:9a286815630837b7f14b3ca61e32fbb6",
+          "entity:334b80916e6da14127d88b11f30c1d38",
+          "entity:88799937094d9106f4249246895445da",
+          "entity:557f929c0dcaff00a8fac04e6da36289",
+          "entity:d8dbc39a76275e753f04cde43094057b",
+          "entity:70ff54dd1498141ac19748fdae736565",
+          "entity:f86ed85583eb61e40b1ebf79ebe45c44",
+          "entity:ecdadce491205d56a2051893fb71231b",
+          "entity:1844e5011774d9a1c9d85d0b535328f0",
+          "entity:ba6ca7e2501d0ba3d0fe9510cfa66b78",
+          "entity:b709919516ce13c59380c4a73fa755b6",
+          "entity:9aa70dea3388aa46b9325c4408c006e0",
+          "entity:1783627682ed2ff7e8d6ad190f38f416",
+          "entity:5ffa3a0f5e80e5d07ceb7c305a9b80e1",
+          "entity:d38dfb0455e829295dfb2b0b7d39fd9f",
+          "entity:93e369d73f3e1eb30b33b0629755050f",
+          "entity:94b21c534b4bd3f7c1cec571f75fd1c4",
+          "entity:ddf35091a6d5c8bfdb036956d388a1f6",
+          "entity:6652fabde59befc2795095ff157d81d5",
+          "entity:90e932f18e935237c349e75574d5f4a3",
+          "entity:2c13537a5e3dd2f030b3181e836de2b0",
+          "entity:30cebfc22a07d4c8eb269cf39bd3301a",
+          "entity:b49aa5bd1c5aa5d8aef63db142f52f73",
+          "entity:cdebb26bf68f15c19a62a444dba68986",
+          "entity:489fd0d57cb915c0031501dab62ebf97",
+          "entity:04597fd53599a2f1374ce689578eda05",
+          "entity:a6a098464d1c34a2b985216f981e6cdb",
+          "entity:6c26c33f6a10e8743e9c5bbd72455273"
+        ],
+        "family": "stack",
+        "contextRoleIds": [
+          "fireworks"
+        ],
+        "role": {
+          "id": "group:8fbd1b7625f387ad635135d7251977c3:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "boardMembership": {
+          "id": "group:8fbd1b7625f387ad635135d7251977c3:membership",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "board-not-established"
+        },
+        "placement": {
+          "id": "[\"fallback\",\"public\",\"[\\\"public\\\",\\\"396715b6-06e7-4167-afc4-e74fd9a0de8a\\\",\\\"42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7\\\",\\\"5725c549-ff76-49b5-8dfc-0f8b2e3be50a\\\"]\",\"fireworks\",null,null]:placement",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "location-not-established"
+        },
+        "physicalOrder": []
+      }
+    ],
+    "regions": [
+      {
+        "id": "region:76381cb29be291b94ebc52513ebcea85",
+        "kind": "display-region",
+        "boardEntityId": null,
+        "label": "공용 불꽃",
+        "recipeId": "fireworks",
+        "groupIds": [
+          "group:8fbd1b7625f387ad635135d7251977c3"
+        ],
+        "support": [
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.305,
+              "y": 0.111,
+              "width": 0.073,
+              "height": 0.037
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.37,
+              "y": 0.349,
+              "width": 0.082,
+              "height": 0.216
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.464,
+              "y": 0.328,
+              "width": 0.045,
+              "height": 0.013
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.464,
+              "y": 0.338,
+              "width": 0.064,
+              "height": 0.217
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.536,
+              "y": 0.321,
+              "width": 0.075,
+              "height": 0.222
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.633,
+              "y": 0.327,
+              "width": 0.059,
+              "height": 0.228
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.609,
+              "y": 0.349,
+              "width": 0.074,
+              "height": 0.219
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.797,
+              "y": 0.08,
+              "width": 0.159,
+              "height": 0.134
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.754,
+              "y": 0.085,
+              "width": 0.162,
+              "height": 0.135
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.781,
+              "y": 0.095,
+              "width": 0.169,
+              "height": 0.12
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.764,
+              "y": 0.16,
+              "width": 0.168,
+              "height": 0.101
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.368,
+              "y": 0.119,
+              "width": 0.09,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.813,
+              "y": 0.207,
+              "width": 0.143,
+              "height": 0.209
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.764,
+              "y": 0.248,
+              "width": 0.019,
+              "height": 0.074
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.771,
+              "y": 0.248,
+              "width": 0.114,
+              "height": 0.11
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.777,
+              "y": 0.249,
+              "width": 0.168,
+              "height": 0.101
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.75,
+              "y": 0.363,
+              "width": 0.172,
+              "height": 0.128
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.742,
+              "y": 0.421,
+              "width": 0.173,
+              "height": 0.137
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.778,
+              "y": 0.45,
+              "width": 0.168,
+              "height": 0.114
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.786,
+              "y": 0.627,
+              "width": 0.172,
+              "height": 0.101
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.747,
+              "y": 0.763,
+              "width": 0.178,
+              "height": 0.141
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.748,
+              "y": 0.822,
+              "width": 0.19,
+              "height": 0.082
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.53,
+              "y": 0.122,
+              "width": 0.072,
+              "height": 0.027
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.769,
+              "y": 0.843,
+              "width": 0.145,
+              "height": 0.087
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.314,
+              "y": 0.664,
+              "width": 0.096,
+              "height": 0.115
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.407,
+              "y": 0.669,
+              "width": 0.081,
+              "height": 0.126
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.49,
+              "y": 0.676,
+              "width": 0.072,
+              "height": 0.13
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.567,
+              "y": 0.681,
+              "width": 0.08,
+              "height": 0.13
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.628,
+              "y": 0.687,
+              "width": 0.094,
+              "height": 0.125
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.601,
+              "y": 0.112,
+              "width": 0.084,
+              "height": 0.037
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.316,
+              "y": 0.305,
+              "width": 0.058,
+              "height": 0.171
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.3,
+              "y": 0.324,
+              "width": 0.062,
+              "height": 0.196
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.289,
+              "y": 0.33,
+              "width": 0.067,
+              "height": 0.224
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.4,
+              "y": 0.332,
+              "width": 0.059,
+              "height": 0.212
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+            "sourceSHA": "42c88a8f34e9cd3fff9358978f90342ffc122c6ab10047d05cd821a0eff0a1b7",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.35,
+              "y": 0.348,
+              "width": 0.101,
+              "height": 0.197
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "role": {
+          "id": "region:76381cb29be291b94ebc52513ebcea85:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        }
+      }
+    ],
+    "frames": [],
+    "relations": [],
+    "ruleChecks": [],
+    "plan": {
+      "version": "scene-layout-v1",
+      "algorithmVersion": "scene-plan-1",
+      "sourceDigest": "be338ea131645dd775b76eaad5eeeae0080adc9546bef4262b4b360a9ab249bd",
+      "panels": [
+        {
+          "regionId": "region:76381cb29be291b94ebc52513ebcea85",
+          "band": 0,
+          "lane": 0,
+          "renderer": "stack",
+          "upright": true,
+          "displayGroupOrder": [
+            "group:8fbd1b7625f387ad635135d7251977c3"
+          ]
+        }
+      ],
+      "displayEntityOrder": {
+        "group:8fbd1b7625f387ad635135d7251977c3": [
+          "entity:4d0c5cc44f4bf9f41980668d29f526eb",
+          "entity:5447a084fd2e26d8e66a3fc256b01c5d",
+          "entity:f83735c9dd8cf75a42ac077d4330ff9c",
+          "entity:4811d0f4db771d4477bd5496b9db4b80",
+          "entity:11cd389f244fa2025994ca31c4d1cf88",
+          "entity:9174762e09d99488564623b697962c6d",
+          "entity:b7e07b117299f143f2f3dc95fb278215",
+          "entity:9a286815630837b7f14b3ca61e32fbb6",
+          "entity:334b80916e6da14127d88b11f30c1d38",
+          "entity:88799937094d9106f4249246895445da",
+          "entity:557f929c0dcaff00a8fac04e6da36289",
+          "entity:d8dbc39a76275e753f04cde43094057b",
+          "entity:70ff54dd1498141ac19748fdae736565",
+          "entity:f86ed85583eb61e40b1ebf79ebe45c44",
+          "entity:ecdadce491205d56a2051893fb71231b",
+          "entity:1844e5011774d9a1c9d85d0b535328f0",
+          "entity:ba6ca7e2501d0ba3d0fe9510cfa66b78",
+          "entity:b709919516ce13c59380c4a73fa755b6",
+          "entity:9aa70dea3388aa46b9325c4408c006e0",
+          "entity:1783627682ed2ff7e8d6ad190f38f416",
+          "entity:5ffa3a0f5e80e5d07ceb7c305a9b80e1",
+          "entity:d38dfb0455e829295dfb2b0b7d39fd9f",
+          "entity:93e369d73f3e1eb30b33b0629755050f",
+          "entity:94b21c534b4bd3f7c1cec571f75fd1c4",
+          "entity:ddf35091a6d5c8bfdb036956d388a1f6",
+          "entity:6652fabde59befc2795095ff157d81d5",
+          "entity:90e932f18e935237c349e75574d5f4a3",
+          "entity:2c13537a5e3dd2f030b3181e836de2b0",
+          "entity:30cebfc22a07d4c8eb269cf39bd3301a",
+          "entity:b49aa5bd1c5aa5d8aef63db142f52f73",
+          "entity:cdebb26bf68f15c19a62a444dba68986",
+          "entity:489fd0d57cb915c0031501dab62ebf97",
+          "entity:04597fd53599a2f1374ce689578eda05",
+          "entity:a6a098464d1c34a2b985216f981e6cdb",
+          "entity:6c26c33f6a10e8743e9c5bbd72455273"
+        ]
+      },
+      "unsatisfiedRelationIds": []
+    },
+    "questionDecisions": [],
+    "bundleLinks": [],
+    "appliedCommandIds": [],
+    "structureGaps": [
+      {
+        "groupId": "group:8fbd1b7625f387ad635135d7251977c3",
+        "entityIds": [
+          "entity:4d0c5cc44f4bf9f41980668d29f526eb",
+          "entity:5447a084fd2e26d8e66a3fc256b01c5d",
+          "entity:f83735c9dd8cf75a42ac077d4330ff9c",
+          "entity:4811d0f4db771d4477bd5496b9db4b80",
+          "entity:11cd389f244fa2025994ca31c4d1cf88",
+          "entity:9174762e09d99488564623b697962c6d",
+          "entity:b7e07b117299f143f2f3dc95fb278215",
+          "entity:9a286815630837b7f14b3ca61e32fbb6",
+          "entity:334b80916e6da14127d88b11f30c1d38",
+          "entity:88799937094d9106f4249246895445da",
+          "entity:557f929c0dcaff00a8fac04e6da36289",
+          "entity:d8dbc39a76275e753f04cde43094057b",
+          "entity:70ff54dd1498141ac19748fdae736565",
+          "entity:f86ed85583eb61e40b1ebf79ebe45c44",
+          "entity:ecdadce491205d56a2051893fb71231b",
+          "entity:1844e5011774d9a1c9d85d0b535328f0",
+          "entity:ba6ca7e2501d0ba3d0fe9510cfa66b78",
+          "entity:b709919516ce13c59380c4a73fa755b6",
+          "entity:9aa70dea3388aa46b9325c4408c006e0",
+          "entity:1783627682ed2ff7e8d6ad190f38f416",
+          "entity:5ffa3a0f5e80e5d07ceb7c305a9b80e1",
+          "entity:d38dfb0455e829295dfb2b0b7d39fd9f",
+          "entity:93e369d73f3e1eb30b33b0629755050f",
+          "entity:94b21c534b4bd3f7c1cec571f75fd1c4",
+          "entity:ddf35091a6d5c8bfdb036956d388a1f6",
+          "entity:6652fabde59befc2795095ff157d81d5",
+          "entity:90e932f18e935237c349e75574d5f4a3",
+          "entity:2c13537a5e3dd2f030b3181e836de2b0",
+          "entity:30cebfc22a07d4c8eb269cf39bd3301a",
+          "entity:b49aa5bd1c5aa5d8aef63db142f52f73",
+          "entity:cdebb26bf68f15c19a62a444dba68986",
+          "entity:489fd0d57cb915c0031501dab62ebf97",
+          "entity:04597fd53599a2f1374ce689578eda05",
+          "entity:a6a098464d1c34a2b985216f981e6cdb",
+          "entity:6c26c33f6a10e8743e9c5bbd72455273"
+        ],
+        "dimension": "role",
+        "evidenceIds": [
+          "396715b6-06e7-4167-afc4-e74fd9a0de8a"
+        ],
+        "providerRequired": false
+      }
+    ]
+  }
+]

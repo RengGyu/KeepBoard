@@ -1,0 +1,4515 @@
+[
+  {
+    "scopeKey": "public",
+    "projectorVersion": "scene-projector-3",
+    "semanticRevision": "scene:0c6850f2b26fad5482a51418916619451f29d6855fdf5f18d5478679b43b83d3",
+    "sourceDigest": "0c6850f2b26fad5482a51418916619451f29d6855fdf5f18d5478679b43b83d3",
+    "profile": {
+      "version": "restoration-profile-v1",
+      "pin": {
+        "profileId": "dominion:restoration",
+        "profileVersion": "restoration-profile-2",
+        "profileSHA": "d6e355eca7a81e6219aa7f769193478cb5cfbe63ec742651cca7488492b8ebd5",
+        "packId": "dominion",
+        "packVersion": "1.0.0-essentials-2.030db7ee88c7",
+        "sourceSHA": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+        "editionId": "base"
+      },
+      "regions": [
+        {
+          "id": "supply",
+          "label": "공급 왕국",
+          "family": "stack",
+          "fieldKeys": [
+            "supply.scene"
+          ],
+          "allowedComponentIds": [
+            "cards",
+            "zones"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "pile-collection",
+            "unit": "observed-pile",
+            "slotMeaning": "pile",
+            "slotIds": [
+              "dominion-basic-1",
+              "dominion-basic-2",
+              "dominion-basic-3",
+              "dominion-basic-4",
+              "dominion-basic-5",
+              "dominion-basic-6",
+              "dominion-basic-7",
+              "dominion-kingdom-1",
+              "dominion-kingdom-2",
+              "dominion-kingdom-3",
+              "dominion-kingdom-4",
+              "dominion-kingdom-5",
+              "dominion-kingdom-6",
+              "dominion-kingdom-7",
+              "dominion-kingdom-8",
+              "dominion-kingdom-9",
+              "dominion-kingdom-10"
+            ],
+            "assetStructure": {
+              "sourceId": "real-boards/dominion/board.json",
+              "sourceSHA": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointers": [
+                "tableModel",
+                "tableZones",
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "supply:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "cards",
+                  "zones"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "dominion",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "dominion",
+              "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/dominion.json",
+              "sha256": "78a78af02dbc3215bca69fb4c02b0a2fe9173d776689d9aaf5403881f3056104",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "label": "이번 플레이 카드",
+          "family": "lane",
+          "fieldKeys": [
+            "play.scene"
+          ],
+          "allowedComponentIds": [
+            "cards"
+          ],
+          "partition": "player_public",
+          "repeat": "per-observed-board",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "variable-lanes",
+            "unit": "piece",
+            "assetStructure": {
+              "sourceId": "real-boards/dominion/board.json",
+              "sourceSHA": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointers": [
+                "tableModel",
+                "tableZones",
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "play:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "cards"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "dominion",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "dominion",
+              "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/dominion.json",
+              "sha256": "78a78af02dbc3215bca69fb4c02b0a2fe9173d776689d9aaf5403881f3056104",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "label": "손패",
+          "family": "player-area",
+          "fieldKeys": [
+            "hand.scene"
+          ],
+          "allowedComponentIds": [
+            "cards"
+          ],
+          "partition": "owner_private",
+          "repeat": "per-observed-board",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "free-area",
+            "unit": "piece",
+            "assetStructure": {
+              "sourceId": "real-boards/dominion/board.json",
+              "sourceSHA": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointers": [
+                "tableModel",
+                "tableZones",
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "hand:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "cards"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "dominion",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "dominion",
+              "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/dominion.json",
+              "sha256": "78a78af02dbc3215bca69fb4c02b0a2fe9173d776689d9aaf5403881f3056104",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "label": "개인 버림",
+          "family": "stack",
+          "fieldKeys": [
+            "discard.scene"
+          ],
+          "allowedComponentIds": [
+            "cards"
+          ],
+          "partition": "player_public",
+          "repeat": "per-observed-board",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "pile-collection",
+            "unit": "observed-pile",
+            "slotMeaning": "pile",
+            "assetStructure": {
+              "sourceId": "real-boards/dominion/board.json",
+              "sourceSHA": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointers": [
+                "tableModel",
+                "tableZones",
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "discard:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "cards"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "dominion",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "dominion",
+              "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/dominion.json",
+              "sha256": "78a78af02dbc3215bca69fb4c02b0a2fe9173d776689d9aaf5403881f3056104",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/dominion/board.json",
+              "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+              "pointer": "areas"
+            }
+          ]
+        }
+      ],
+      "macro": {
+        "mode": "observed-regions",
+        "preservePhotoAxes": true,
+        "neighborOrderNeedsEvidence": true
+      },
+      "applicability": {
+        "variants": [],
+        "unresolvedEditionPolicy": "common-visual-only"
+      },
+      "readingHints": [
+        {
+          "roleId": "supply",
+          "visibleCues": [
+            "공급 왕국",
+            "왕국·재물·승점·저주",
+            "공급·폐기·개인 구역"
+          ],
+          "distinguishFrom": [
+            "play",
+            "hand",
+            "discard"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "play",
+          "visibleCues": [
+            "이번 플레이 카드",
+            "왕국·재물·승점·저주"
+          ],
+          "distinguishFrom": [
+            "supply",
+            "hand",
+            "discard"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "hand",
+          "visibleCues": [
+            "손패",
+            "왕국·재물·승점·저주"
+          ],
+          "distinguishFrom": [
+            "supply",
+            "play",
+            "discard"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "discard",
+          "visibleCues": [
+            "개인 버림",
+            "왕국·재물·승점·저주"
+          ],
+          "distinguishFrom": [
+            "supply",
+            "play",
+            "hand"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        }
+      ],
+      "preservationLinks": [
+        {
+          "recipeId": "play",
+          "templateId": "spec.hand.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "hand",
+          "templateId": "spec.hand.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.hand.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "play",
+          "templateId": "spec.deck.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "hand",
+          "templateId": "spec.deck.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.deck.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "play",
+          "templateId": "spec.discard.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "hand",
+          "templateId": "spec.discard.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.discard.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "supply",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "play",
+          "templateId": "spec.essentials.public-layout.player",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "hand",
+          "templateId": "spec.essentials.public-layout.player",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.essentials.public-layout.player",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "play",
+          "templateId": "spec.keep.turn-counters",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "hand",
+          "templateId": "spec.keep.turn-counters",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "discard",
+          "templateId": "spec.keep.turn-counters",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "supply",
+          "templateId": "spec.keep.kingdom",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        }
+      ]
+    },
+    "entities": [
+      {
+        "id": "entity:6b2820cb02f8b8f4abf991ddf5fe4bf9",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-1ea9ccd8d5dab0106476d212e12d",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-1",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:6b2820cb02f8b8f4abf991ddf5fe4bf9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.362,
+              "y": 0.336,
+              "width": 0.047,
+              "height": 0.049
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:a119e9b412a54d0f0c20cbf5f7797b7a",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-d542561163fdfc35ec539f05c848",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-10",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:a119e9b412a54d0f0c20cbf5f7797b7a:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.467,
+              "y": 0.454,
+              "width": 0.061,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:0fd660a889ff863cf4b5104ac5e096de",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-83ff996f7728cb5a9fae9be8459d",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-11",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:0fd660a889ff863cf4b5104ac5e096de:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.534,
+              "y": 0.451,
+              "width": 0.057,
+              "height": 0.051
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b101a6a54e57aa827b20a40887d19418",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-de0f1fc43489408195d13cc0042f",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-12",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:b101a6a54e57aa827b20a40887d19418:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.533,
+              "y": 0.476,
+              "width": 0.051,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:7ee616e49f60be0163f5165e73e5f593",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-e30a534428f75cda262ea3aa45a9",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-13",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:7ee616e49f60be0163f5165e73e5f593:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.598,
+              "y": 0.444,
+              "width": 0.055,
+              "height": 0.052
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:e8c1564858580e73d5391b57661d6bab",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-6a805d6054e3ccc007fe16d83d4c",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-14",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:e8c1564858580e73d5391b57661d6bab:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.586,
+              "y": 0.466,
+              "width": 0.048,
+              "height": 0.038
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:62c1b4b1e75b18d94a79371860aa7a68",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-4e3b4e2043fc7b39a7171929d5e7",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-15",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:62c1b4b1e75b18d94a79371860aa7a68:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.648,
+              "y": 0.451,
+              "width": 0.059,
+              "height": 0.055
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:0f9e2f193bf6bc8909b6d757320ff54b",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-f31d46b5011c64ab9363d998bfb9",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-16",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:0f9e2f193bf6bc8909b6d757320ff54b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.637,
+              "y": 0.463,
+              "width": 0.047,
+              "height": 0.047
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:5e0be2d7636e79db3536232a26700d45",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-4b756cc898899571735be68e4617",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-17",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:5e0be2d7636e79db3536232a26700d45:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.431,
+              "y": 0.495,
+              "width": 0.061,
+              "height": 0.063
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:5804905058eb6b5e6a3593481a69ce3f",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-5cb1ec275a57da194e00e116a172",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-18",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:5804905058eb6b5e6a3593481a69ce3f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.424,
+              "y": 0.52,
+              "width": 0.031,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:3db7416f9dd913713603417b51ab724f",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-7c6c913d6fc545d3d9491821d939",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-19",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:3db7416f9dd913713603417b51ab724f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.431,
+              "y": 0.536,
+              "width": 0.063,
+              "height": 0.035
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:6417301152bb221adc5b0f03d94a9988",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-96ae0e6193d56bc3ebeaa2c83927",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-2",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:6417301152bb221adc5b0f03d94a9988:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.559,
+              "y": 0.274,
+              "width": 0.044,
+              "height": 0.033
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:c40790da47e1c716b2ae96ed2d651e85",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-d91b5fb25cc593096d089be44927",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-20",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:c40790da47e1c716b2ae96ed2d651e85:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.491,
+              "y": 0.526,
+              "width": 0.059,
+              "height": 0.057
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:839dbe59f6e96c52b06d194ffa700129",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-ad952008ae479791d45bf8a90cbb",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-21",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:839dbe59f6e96c52b06d194ffa700129:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.554,
+              "y": 0.521,
+              "width": 0.056,
+              "height": 0.064
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:390239ba49d0b1c40bef7c882ecc9582",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-0f7e06e1745223c6fc13eb2acf95",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-22",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:390239ba49d0b1c40bef7c882ecc9582:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.552,
+              "y": 0.548,
+              "width": 0.058,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:c602556c40e3e6aef091d8b6a64c8f09",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-95eef89889ab82d99fe48809c578",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-23",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:c602556c40e3e6aef091d8b6a64c8f09:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.616,
+              "y": 0.532,
+              "width": 0.062,
+              "height": 0.063
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:51269d6f4669d4ef4f19a132d2477f99",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-194c2d9c07c2168cf3741ca53ae2",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-24",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:51269d6f4669d4ef4f19a132d2477f99:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.615,
+              "y": 0.56,
+              "width": 0.064,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:708158684b028094588d38ea0a01568e",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-679bdc4cbcbe348030f633ebb8fc",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-25",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:708158684b028094588d38ea0a01568e:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.39,
+              "y": 0.577,
+              "width": 0.059,
+              "height": 0.066
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:80d4cd7c95e73065fd6394769790ff42",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-9500d8107d3fa4b67f482efe68ce",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-26",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:80d4cd7c95e73065fd6394769790ff42:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.385,
+              "y": 0.605,
+              "width": 0.071,
+              "height": 0.058
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f2f2ba69c58204a55cabc918da2fb66c",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-35b7ea76065c94e0724218424200",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-27",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:f2f2ba69c58204a55cabc918da2fb66c:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.271,
+              "y": 0.607,
+              "width": 0.062,
+              "height": 0.045
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:1b55232f9ae0107f74c0e74de8ff2601",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-94d715b96a493a7cee388bc1f0ce",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-28",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:1b55232f9ae0107f74c0e74de8ff2601:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.443,
+              "y": 0.611,
+              "width": 0.063,
+              "height": 0.074
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f6b93e074f7fa059a4379341bac49dc9",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-4294a125ad378ae5120d8f0897fa",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-29",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:f6b93e074f7fa059a4379341bac49dc9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.44,
+              "y": 0.638,
+              "width": 0.075,
+              "height": 0.051
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:d2313486039c2aa1a2f4e1cb8ef314f9",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-d6f4636e035a1238ece66ac72fe9",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-3",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:d2313486039c2aa1a2f4e1cb8ef314f9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.7,
+              "y": 0.27,
+              "width": 0.038,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:ae918335f44b47b461a5ace2513c08d0",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-76204308a0b140d0a59724abf667",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-30",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:ae918335f44b47b461a5ace2513c08d0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.516,
+              "y": 0.601,
+              "width": 0.053,
+              "height": 0.062
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f3634a1af364f1c102fe73ec2889c7fe",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-9064b3b3a811114edf838f5ae867",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-31",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:f3634a1af364f1c102fe73ec2889c7fe:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.511,
+              "y": 0.631,
+              "width": 0.052,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:83467f0c72be23c955da074538c9c3ec",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-0dd97006a8b941a9f05e9ec48e34",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-32",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:83467f0c72be23c955da074538c9c3ec:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.509,
+              "y": 0.633,
+              "width": 0.066,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:25d9311bd77cc4886be921a46d72a17f",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-5663fb4d5bcd766698bc615af592",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-33",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:25d9311bd77cc4886be921a46d72a17f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.574,
+              "y": 0.606,
+              "width": 0.07,
+              "height": 0.084
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:7b507b8d378cb82987a94d70e30baf61",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-0a0ea9d9c1da9a9e1ab33489fb0d",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-34",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:7b507b8d378cb82987a94d70e30baf61:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.589,
+              "y": 0.625,
+              "width": 0.064,
+              "height": 0.074
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:32ec7eaed6ae18c00017bc8025c31b35",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-a618777b626d4955163e49a86a07",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-35",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:32ec7eaed6ae18c00017bc8025c31b35:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.186,
+              "y": 0.715,
+              "width": 0.067,
+              "height": 0.047
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:84370d2c789d4041f8b96fc3166b5257",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-beb2ddd9d5d7ff4e505d874c0b47",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-36",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:84370d2c789d4041f8b96fc3166b5257:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.184,
+              "y": 0.729,
+              "width": 0.057,
+              "height": 0.038
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:1bc2eb5f85a63d0638e6d18cfde6c3c4",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-55f0c21de8f436e78070e05e0f0d",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-37",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:1bc2eb5f85a63d0638e6d18cfde6c3c4:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.307,
+              "y": 0.705,
+              "width": 0.072,
+              "height": 0.091
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:18fffe264d697508eb07158af82ff539",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-08a1830c51bece14eb966543ed6a",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-38",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:18fffe264d697508eb07158af82ff539:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.313,
+              "y": 0.729,
+              "width": 0.083,
+              "height": 0.082
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:aba2f9e0fefe50a63dde888d941b3f1d",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-7e1efdc46d948b84545461aa292c",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-39",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:aba2f9e0fefe50a63dde888d941b3f1d:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.384,
+              "y": 0.737,
+              "width": 0.06,
+              "height": 0.087
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:bce5864aa73f59b9b97ed0a4cc9cfa8a",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-c932274d349a34bc79e15462ffaf",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-4",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:bce5864aa73f59b9b97ed0a4cc9cfa8a:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.769,
+              "y": 0.285,
+              "width": 0.058,
+              "height": 0.028
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:89590005be3922dba66929d9d4388b3c",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-b680cf93bc17f2820f2969ce93bd",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-40",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:89590005be3922dba66929d9d4388b3c:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.382,
+              "y": 0.758,
+              "width": 0.064,
+              "height": 0.079
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:14ab81b93ea52f2fc0f9b271dea953ba",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-a3d36cbe4847b5bdfb65fe355e58",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-41",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:14ab81b93ea52f2fc0f9b271dea953ba:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.444,
+              "y": 0.73,
+              "width": 0.083,
+              "height": 0.09
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:aa557fcec42e24207c5299b62fe888f5",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-a2a5e301478ed3347c9d9aca6ed3",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-42",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:aa557fcec42e24207c5299b62fe888f5:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.441,
+              "y": 0.753,
+              "width": 0.083,
+              "height": 0.082
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:ab767461a77443bd6b36d97497533302",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-6ede6f2820c3e0f79e130f9317c2",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-43",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:ab767461a77443bd6b36d97497533302:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.537,
+              "y": 0.731,
+              "width": 0.075,
+              "height": 0.097
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:8aead50f12c0b88afb5dbaf7ae15e8c3",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-8249875c889c9baabaf0b0af1c01",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-44",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:8aead50f12c0b88afb5dbaf7ae15e8c3:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.534,
+              "y": 0.754,
+              "width": 0.084,
+              "height": 0.094
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:4f28e738813db978329fc988f9d31fdc",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-5d528efb7f3d76e4e0366b5a505c",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-45",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:4f28e738813db978329fc988f9d31fdc:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.311,
+              "y": 0.831,
+              "width": 0.09,
+              "height": 0.086
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:33760e5552cbb3dff12cb10113bf1fa2",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-6e72e0e380c5841552789ba607a1",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-46",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:33760e5552cbb3dff12cb10113bf1fa2:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.112,
+              "y": 0.822,
+              "width": 0.077,
+              "height": 0.066
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:0a88a4788dfb56f521dffbb452179738",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-f2b38ac0558bbe2945dcdb6c1869",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-47",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:0a88a4788dfb56f521dffbb452179738:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.108,
+              "y": 0.853,
+              "width": 0.056,
+              "height": 0.054
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:d8d1a77cdc074bdad73e90a8ae4e7a7f",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-14f78826a28eb67ae175afbd1a23",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-48",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:d8d1a77cdc074bdad73e90a8ae4e7a7f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.651,
+              "y": 0.887,
+              "width": 0.105,
+              "height": 0.091
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:c3a88c8bdc4f453d1aa73e4526c5c2cf",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-c4e36659a8e1b7b4e513dc44af05",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-49",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:c3a88c8bdc4f453d1aa73e4526c5c2cf:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.642,
+              "y": 0.932,
+              "width": 0.112,
+              "height": 0.055
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:fcf3b5b4782a2cf34391a0c53cacf933",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-e0896c67d5e0bb393a57d0f572f7",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-5",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:fcf3b5b4782a2cf34391a0c53cacf933:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.391,
+              "y": 0.409,
+              "width": 0.051,
+              "height": 0.034
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:726226bea6563299697825859705c637",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-e0a44bd2dbf6ea1c4cf62f8dbf57",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-6",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:726226bea6563299697825859705c637:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.375,
+              "y": 0.436,
+              "width": 0.051,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:8297e2c116d3e450522e885b2094cc44",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-cf2610827b86377d0f53a5744423",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-7",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:8297e2c116d3e450522e885b2094cc44:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.628,
+              "y": 0.386,
+              "width": 0.055,
+              "height": 0.046
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:69c4730d445d108ec46ae9e8d1d2b4ca",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-86e7847712ad9f7cffa488ecd3d3",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-8",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:69c4730d445d108ec46ae9e8d1d2b4ca:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.621,
+              "y": 0.401,
+              "width": 0.05,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:92d024854bd02d651e313a612b3bc891",
+        "bindings": [
+          {
+            "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+            "pieceId": "scan-5095818d7f420a7fda9ca175c1a5",
+            "field": "supply.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "67a69445aaece00d3adae48ece0bc58da9b00246cbe06400d2560d5ad6dad7ac-unit-0",
+            "observationRef": "item-9",
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "definitionSHA": "02f31a0e1fb14eea69b56a77ee323e2c7547cb9e2a979cce1163d99dc197ee50",
+            "captureEpoch": "3b8062c0-f4e9-4188-b173-eacb28192337",
+            "transformId": null
+          }
+        ],
+        "componentId": "cards",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "entity:92d024854bd02d651e313a612b3bc891:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.469,
+              "y": 0.432,
+              "width": 0.059,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      }
+    ],
+    "groups": [
+      {
+        "id": "group:779ae2888f793bfc441fa4d3c0f27d43",
+        "entityIds": [
+          "entity:6b2820cb02f8b8f4abf991ddf5fe4bf9",
+          "entity:a119e9b412a54d0f0c20cbf5f7797b7a",
+          "entity:0fd660a889ff863cf4b5104ac5e096de",
+          "entity:b101a6a54e57aa827b20a40887d19418",
+          "entity:7ee616e49f60be0163f5165e73e5f593",
+          "entity:e8c1564858580e73d5391b57661d6bab",
+          "entity:62c1b4b1e75b18d94a79371860aa7a68",
+          "entity:0f9e2f193bf6bc8909b6d757320ff54b",
+          "entity:5e0be2d7636e79db3536232a26700d45",
+          "entity:5804905058eb6b5e6a3593481a69ce3f",
+          "entity:3db7416f9dd913713603417b51ab724f",
+          "entity:6417301152bb221adc5b0f03d94a9988",
+          "entity:c40790da47e1c716b2ae96ed2d651e85",
+          "entity:839dbe59f6e96c52b06d194ffa700129",
+          "entity:390239ba49d0b1c40bef7c882ecc9582",
+          "entity:c602556c40e3e6aef091d8b6a64c8f09",
+          "entity:51269d6f4669d4ef4f19a132d2477f99",
+          "entity:708158684b028094588d38ea0a01568e",
+          "entity:80d4cd7c95e73065fd6394769790ff42",
+          "entity:f2f2ba69c58204a55cabc918da2fb66c",
+          "entity:1b55232f9ae0107f74c0e74de8ff2601",
+          "entity:f6b93e074f7fa059a4379341bac49dc9",
+          "entity:d2313486039c2aa1a2f4e1cb8ef314f9",
+          "entity:ae918335f44b47b461a5ace2513c08d0",
+          "entity:f3634a1af364f1c102fe73ec2889c7fe",
+          "entity:83467f0c72be23c955da074538c9c3ec",
+          "entity:25d9311bd77cc4886be921a46d72a17f",
+          "entity:7b507b8d378cb82987a94d70e30baf61",
+          "entity:32ec7eaed6ae18c00017bc8025c31b35",
+          "entity:84370d2c789d4041f8b96fc3166b5257",
+          "entity:1bc2eb5f85a63d0638e6d18cfde6c3c4",
+          "entity:18fffe264d697508eb07158af82ff539",
+          "entity:aba2f9e0fefe50a63dde888d941b3f1d",
+          "entity:bce5864aa73f59b9b97ed0a4cc9cfa8a",
+          "entity:89590005be3922dba66929d9d4388b3c",
+          "entity:14ab81b93ea52f2fc0f9b271dea953ba",
+          "entity:aa557fcec42e24207c5299b62fe888f5",
+          "entity:ab767461a77443bd6b36d97497533302",
+          "entity:8aead50f12c0b88afb5dbaf7ae15e8c3",
+          "entity:4f28e738813db978329fc988f9d31fdc",
+          "entity:33760e5552cbb3dff12cb10113bf1fa2",
+          "entity:0a88a4788dfb56f521dffbb452179738",
+          "entity:d8d1a77cdc074bdad73e90a8ae4e7a7f",
+          "entity:c3a88c8bdc4f453d1aa73e4526c5c2cf",
+          "entity:fcf3b5b4782a2cf34391a0c53cacf933",
+          "entity:726226bea6563299697825859705c637",
+          "entity:8297e2c116d3e450522e885b2094cc44",
+          "entity:69c4730d445d108ec46ae9e8d1d2b4ca",
+          "entity:92d024854bd02d651e313a612b3bc891"
+        ],
+        "family": "stack",
+        "contextRoleIds": [
+          "supply"
+        ],
+        "role": {
+          "id": "group:779ae2888f793bfc441fa4d3c0f27d43:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "boardMembership": {
+          "id": "group:779ae2888f793bfc441fa4d3c0f27d43:membership",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "board-not-established"
+        },
+        "placement": {
+          "id": "[\"fallback\",\"public\",\"[\\\"public\\\",\\\"20932bae-85a9-4d95-acbc-abf64c1dd019\\\",\\\"9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1\\\",\\\"3b8062c0-f4e9-4188-b173-eacb28192337\\\"]\",\"supply\",null,null]:placement",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "location-not-established"
+        },
+        "physicalOrder": []
+      }
+    ],
+    "regions": [
+      {
+        "id": "region:eee360077d1426c75f9491ff5bdd728a",
+        "kind": "display-region",
+        "boardEntityId": null,
+        "label": "공급 왕국",
+        "recipeId": "supply",
+        "groupIds": [
+          "group:779ae2888f793bfc441fa4d3c0f27d43"
+        ],
+        "support": [
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.362,
+              "y": 0.336,
+              "width": 0.047,
+              "height": 0.049
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.467,
+              "y": 0.454,
+              "width": 0.061,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.534,
+              "y": 0.451,
+              "width": 0.057,
+              "height": 0.051
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.533,
+              "y": 0.476,
+              "width": 0.051,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.598,
+              "y": 0.444,
+              "width": 0.055,
+              "height": 0.052
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.586,
+              "y": 0.466,
+              "width": 0.048,
+              "height": 0.038
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.648,
+              "y": 0.451,
+              "width": 0.059,
+              "height": 0.055
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.637,
+              "y": 0.463,
+              "width": 0.047,
+              "height": 0.047
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.431,
+              "y": 0.495,
+              "width": 0.061,
+              "height": 0.063
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.424,
+              "y": 0.52,
+              "width": 0.031,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.431,
+              "y": 0.536,
+              "width": 0.063,
+              "height": 0.035
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.559,
+              "y": 0.274,
+              "width": 0.044,
+              "height": 0.033
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.491,
+              "y": 0.526,
+              "width": 0.059,
+              "height": 0.057
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.554,
+              "y": 0.521,
+              "width": 0.056,
+              "height": 0.064
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.552,
+              "y": 0.548,
+              "width": 0.058,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.616,
+              "y": 0.532,
+              "width": 0.062,
+              "height": 0.063
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.615,
+              "y": 0.56,
+              "width": 0.064,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.39,
+              "y": 0.577,
+              "width": 0.059,
+              "height": 0.066
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.385,
+              "y": 0.605,
+              "width": 0.071,
+              "height": 0.058
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.271,
+              "y": 0.607,
+              "width": 0.062,
+              "height": 0.045
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.443,
+              "y": 0.611,
+              "width": 0.063,
+              "height": 0.074
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.44,
+              "y": 0.638,
+              "width": 0.075,
+              "height": 0.051
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.7,
+              "y": 0.27,
+              "width": 0.038,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.516,
+              "y": 0.601,
+              "width": 0.053,
+              "height": 0.062
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.511,
+              "y": 0.631,
+              "width": 0.052,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.509,
+              "y": 0.633,
+              "width": 0.066,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.574,
+              "y": 0.606,
+              "width": 0.07,
+              "height": 0.084
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.589,
+              "y": 0.625,
+              "width": 0.064,
+              "height": 0.074
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.186,
+              "y": 0.715,
+              "width": 0.067,
+              "height": 0.047
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.184,
+              "y": 0.729,
+              "width": 0.057,
+              "height": 0.038
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.307,
+              "y": 0.705,
+              "width": 0.072,
+              "height": 0.091
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.313,
+              "y": 0.729,
+              "width": 0.083,
+              "height": 0.082
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.384,
+              "y": 0.737,
+              "width": 0.06,
+              "height": 0.087
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.769,
+              "y": 0.285,
+              "width": 0.058,
+              "height": 0.028
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.382,
+              "y": 0.758,
+              "width": 0.064,
+              "height": 0.079
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.444,
+              "y": 0.73,
+              "width": 0.083,
+              "height": 0.09
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.441,
+              "y": 0.753,
+              "width": 0.083,
+              "height": 0.082
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.537,
+              "y": 0.731,
+              "width": 0.075,
+              "height": 0.097
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.534,
+              "y": 0.754,
+              "width": 0.084,
+              "height": 0.094
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.311,
+              "y": 0.831,
+              "width": 0.09,
+              "height": 0.086
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.112,
+              "y": 0.822,
+              "width": 0.077,
+              "height": 0.066
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.108,
+              "y": 0.853,
+              "width": 0.056,
+              "height": 0.054
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.651,
+              "y": 0.887,
+              "width": 0.105,
+              "height": 0.091
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.642,
+              "y": 0.932,
+              "width": 0.112,
+              "height": 0.055
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.391,
+              "y": 0.409,
+              "width": 0.051,
+              "height": 0.034
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.375,
+              "y": 0.436,
+              "width": 0.051,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.628,
+              "y": 0.386,
+              "width": 0.055,
+              "height": 0.046
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.621,
+              "y": 0.401,
+              "width": 0.05,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+            "sourceSHA": "9413ecb2d772bc0ee937538cf228ed75e8d403f8303a3356df0a099ede6389b1",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.469,
+              "y": 0.432,
+              "width": 0.059,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "role": {
+          "id": "region:eee360077d1426c75f9491ff5bdd728a:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        }
+      }
+    ],
+    "frames": [],
+    "relations": [],
+    "ruleChecks": [],
+    "plan": {
+      "version": "scene-layout-v1",
+      "algorithmVersion": "scene-plan-1",
+      "sourceDigest": "0c6850f2b26fad5482a51418916619451f29d6855fdf5f18d5478679b43b83d3",
+      "panels": [
+        {
+          "regionId": "region:eee360077d1426c75f9491ff5bdd728a",
+          "band": 0,
+          "lane": 0,
+          "renderer": "stack",
+          "upright": true,
+          "displayGroupOrder": [
+            "group:779ae2888f793bfc441fa4d3c0f27d43"
+          ]
+        }
+      ],
+      "displayEntityOrder": {
+        "group:779ae2888f793bfc441fa4d3c0f27d43": [
+          "entity:6b2820cb02f8b8f4abf991ddf5fe4bf9",
+          "entity:a119e9b412a54d0f0c20cbf5f7797b7a",
+          "entity:0fd660a889ff863cf4b5104ac5e096de",
+          "entity:b101a6a54e57aa827b20a40887d19418",
+          "entity:7ee616e49f60be0163f5165e73e5f593",
+          "entity:e8c1564858580e73d5391b57661d6bab",
+          "entity:62c1b4b1e75b18d94a79371860aa7a68",
+          "entity:0f9e2f193bf6bc8909b6d757320ff54b",
+          "entity:5e0be2d7636e79db3536232a26700d45",
+          "entity:5804905058eb6b5e6a3593481a69ce3f",
+          "entity:3db7416f9dd913713603417b51ab724f",
+          "entity:6417301152bb221adc5b0f03d94a9988",
+          "entity:c40790da47e1c716b2ae96ed2d651e85",
+          "entity:839dbe59f6e96c52b06d194ffa700129",
+          "entity:390239ba49d0b1c40bef7c882ecc9582",
+          "entity:c602556c40e3e6aef091d8b6a64c8f09",
+          "entity:51269d6f4669d4ef4f19a132d2477f99",
+          "entity:708158684b028094588d38ea0a01568e",
+          "entity:80d4cd7c95e73065fd6394769790ff42",
+          "entity:f2f2ba69c58204a55cabc918da2fb66c",
+          "entity:1b55232f9ae0107f74c0e74de8ff2601",
+          "entity:f6b93e074f7fa059a4379341bac49dc9",
+          "entity:d2313486039c2aa1a2f4e1cb8ef314f9",
+          "entity:ae918335f44b47b461a5ace2513c08d0",
+          "entity:f3634a1af364f1c102fe73ec2889c7fe",
+          "entity:83467f0c72be23c955da074538c9c3ec",
+          "entity:25d9311bd77cc4886be921a46d72a17f",
+          "entity:7b507b8d378cb82987a94d70e30baf61",
+          "entity:32ec7eaed6ae18c00017bc8025c31b35",
+          "entity:84370d2c789d4041f8b96fc3166b5257",
+          "entity:1bc2eb5f85a63d0638e6d18cfde6c3c4",
+          "entity:18fffe264d697508eb07158af82ff539",
+          "entity:aba2f9e0fefe50a63dde888d941b3f1d",
+          "entity:bce5864aa73f59b9b97ed0a4cc9cfa8a",
+          "entity:89590005be3922dba66929d9d4388b3c",
+          "entity:14ab81b93ea52f2fc0f9b271dea953ba",
+          "entity:aa557fcec42e24207c5299b62fe888f5",
+          "entity:ab767461a77443bd6b36d97497533302",
+          "entity:8aead50f12c0b88afb5dbaf7ae15e8c3",
+          "entity:4f28e738813db978329fc988f9d31fdc",
+          "entity:33760e5552cbb3dff12cb10113bf1fa2",
+          "entity:0a88a4788dfb56f521dffbb452179738",
+          "entity:d8d1a77cdc074bdad73e90a8ae4e7a7f",
+          "entity:c3a88c8bdc4f453d1aa73e4526c5c2cf",
+          "entity:fcf3b5b4782a2cf34391a0c53cacf933",
+          "entity:726226bea6563299697825859705c637",
+          "entity:8297e2c116d3e450522e885b2094cc44",
+          "entity:69c4730d445d108ec46ae9e8d1d2b4ca",
+          "entity:92d024854bd02d651e313a612b3bc891"
+        ]
+      },
+      "unsatisfiedRelationIds": []
+    },
+    "questionDecisions": [],
+    "bundleLinks": [],
+    "appliedCommandIds": []
+  }
+]

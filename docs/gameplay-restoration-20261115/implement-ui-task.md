@@ -1,0 +1,9 @@
+TASK: 게임 의미 구조가 실제 작업면과 묶음 정정으로 이어지도록 기존 표시기를 연결한다.
+OUTCOME: 역할 확인 전후가 실제 게임상 다른 구조로 보이고, 가시 더미/의미 lane/검증칸/상대 지도와 부족한 정보 보완이 기존 선택·편집·저장 흐름에 동작한다. 기술 보고나 topology 표식으로 끝내지 않는다.
+CAPABILITY / MODEL / EFFORT: C3 / gpt-6.1-sol / high / Normal(default). actual/effective/runtime 재확인 완료.
+AUTHORITY: A1 아래 표시/UI·직접 검사 수정. 다른 작업자가 있다. 타인 변경을 되돌리지 않는다.
+CONTEXT: PROJECT_CONTEXT.md; docs/work-sessions.md; task/implementation-decision.md; expert/game-semantics.md/json; 본인 design/design.md/contract-draft.md; investigation/probe-results.json. shared 실제 export는 Sol2가 contract.md에 먼저 제공한다.
+ALLOWED SCOPE: shared/sceneDisplay.ts/sceneLayout.ts, src/RestorationSceneView.tsx/EstimatedBoardView.tsx/기존 GameBoardRecord/PhotoLayoutBoard/CarcassonneLayoutPreview/SceneGroupControls/scene actions·기존 field editor와 필요한 좁은 src helper/CSS, 해당 직접 UI tests. 기존 렌더 body와 아트를 재사용하고 shared planner 결과만 소비한다. 명시 역할을 선택하면 해당 의미 lane/구조가 실제 바뀌어야 한다. 실제 pile membership과 지도연결 등 꼭 필요한 정정은 원사진/기존 묶음 선택을 통한 간단한 조작으로 연결한다. 판이 필요없는 역할에는 판 연결을 요구하지 않는다. 부족차원별 질문·skip/메모/실물보존은 기존 흐름 재사용. 독립 UI/body부터 진행하고 계약 도착 후 결합. docs는 task/sol1/** 소유.
+FORBIDDEN: backend/shared semantic type/planner/profile 편집, root context·타 taskdocs 편집. 새 renderer/store, gameId/특정사진좌표 조건, raw값/ID/owner/hidden정보 변경, UI에서 geometry/역할을 별도 추론, 빈 template를 실제 관측 완료처럼 표시, 무조건 photo rows로 끝내기, paid/키/.keepboard/전체suite-build/Git/배포/추가 agent. 기존 native/manual/canonical·부분순서·qualified 단일 선택 유지.
+ACCEPTANCE: 실제 컴포넌트 이벤트에서 역할/구조 확인→게임 의미 body 변화와 원ID 선택·dirty answers+scene command한PATCH, 새로운 typed hints의 pile/map/칸 화면, 독립 무리/동일bareID/모름·경쟁·부분순서/관측부족의 정직한 잔여, undo/JSON재열기/기존 pan-jump-focus. 390px/가로에 적용 가능한 실제 DOM·직접 UI 검사와 타입 본인 오류0. 합성 구조와 실사진 관측을 구분해 반환하고 파일 SHA 동결.
+ESCALATE IF: 실제 shared 계약이 빠졌으면 최소 타입/함수와 재현 경계만 Sol2/감독에게 전달하고 독립 작업 계속. 새 public/private 정책이나 제품 범위 변경이 필수이면 감독에게 보고한다.

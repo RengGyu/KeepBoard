@@ -25,6 +25,10 @@
           "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
       ]
     },
     "play": {
@@ -47,6 +51,9 @@
           "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role"
       ]
     },
     "discard": {
@@ -70,6 +77,10 @@
           "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
       ]
     },
     "hand": {
@@ -92,7 +103,81 @@
           "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role"
       ]
     }
-  }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "supply",
+      "visibleCues": [
+        "Separate shared Supply piles with visible card titles; top card does not reveal depth or empty status."
+      ],
+      "distinguishFrom": [
+        "play",
+        "discard",
+        "hand"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "play",
+      "visibleCues": [
+        "Public cards played in front of a participant; layout is not execution history."
+      ],
+      "distinguishFrom": [
+        "supply",
+        "discard",
+        "hand"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "discard",
+      "visibleCues": [
+        "Visible top of a participant discard pile; do not enumerate hidden interiors."
+      ],
+      "distinguishFrom": [
+        "supply",
+        "play",
+        "hand"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "hand",
+      "visibleCues": [
+        "Selected owner hand only; no permission to inspect another hand."
+      ],
+      "distinguishFrom": [
+        "supply",
+        "play",
+        "discard"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
 }

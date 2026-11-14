@@ -210,3 +210,12 @@
 사용자 승인 C1–C6를 기존 구현솔·구현솔2 actual/effective/runtime gpt-6.1-sol/high/Normal로 구현했다. Sol1은 sceneDisplay·기존 UI/body/asset 연결, Sol2는 projection/역할·관계/갱신·snapshot/4종 profile을 소유했다. 기존 연구 Astra gpt-6-astra/max/Normal은 계약과 최종 diff를 읽기전용 검토했다. 작업 카드·계약·동결 근거는 docs/linear-layout-implementation-20261114에 있다. 두 구현자 모두 후속 동결·소유권 반환.
 
 감독은 실제 격리 App의 기존8종408관측·Chrome 가로/세로·완전 작업면 캡처·사진대조 갤러리·원ID 상세선택/저장/reload를 확인했다. 초기 동결본 전체1498/1498 이후 Astra material3건을 해당 소유자에게 반환해 교정했고, 최종25파일 source SHA와 관련50/50·global타입 포함 build·diff검사를 확인했다. 최초 실패 근거를 보존하고 동일 세 경계만 Astra가 독립5묶음·실패0으로 후속 재검토해 수락했다. 감독은23근거 SHA를 재확인했다. 새사진/판독provider/키·운영접근/기본값변경/Sites·운영배포0, 기존 unrelated untracked 자료는 별도 보존한다. 표시 관측 수를 실제 칸/소속 정답률로 보고하지 않는다. root는 기준문서·최종 근거/GitHub 반영을 맡는다.
+
+
+## 2026-11-15 게임 진행을 이해하는 복원
+
+사용자 명시 요청의 역할 분담: 게임 연구자 480dfc48-e734-4a53-9ded-a8dbf597ea44(Sol/high/Normal)는 expert/ 문서·공식규칙/사진 기준만 소유; 기존 구현솔2는 investigation/ 무료문제재현, 기존 구현솔은 design/ 재사용지도/연결계약을 소유한다. actual/effective/runtime gpt-6.1-sol/high 및 Normal 확인 후 runtime 규칙+compact 카드만 전달했다. 세 조사 역할은 제품 읽기 전용이고 source 편집은 감독이 근거를 합쳐 확정한 구현 카드 이후 두 기존 구현 세션에 분담한다. task docs/gameplay-restoration-20261115/{expert-task.md,investigator-task.md,connector-task.md}. 감독은 제품 결정·통합/검수·기준문서·GitHub·기존 모바일 비교 Site 최신 반영 담당. 새 Astra/추가 agent/worker paid호출·키·운영접근·Git/배포 금지. 기존 unrelated untracked 보존.
+
+조사3역할 동결 후 감독이 implementation-decision.md를 확정했다. actual/effective/runtime Sol/high·Normal 재확인 뒤 두 기존 세션에 새 compact 구현 카드를 전달했다. Sol2는 profile/compiler/요청·scene 구조·shared planner/backend/직접·HTTP 검사, Sol1은 sceneDisplay/sceneLayout/기존 src body·정정 UI/직접 UI 검사만 소유한다. 계약은 contract.md에 먼저 기록하며 서로의 파일을 수정하지 않는다. 요청역할 누락·의미 topology 미소비·지도/더미 구조전달·각도 유실을 고치고, 새 구조는 기존 raw/sidecar/PATCH에 연결한다. 옛 응답에 없는 역할을 사실로 채우거나 새 실사진 정확도를 주장하지 않는다.
+
+최종 구현·소유권 반환: Sol1 8개와 Sol2 25개 제품/테스트 소스를 동결했고 감독이 SHA33개를 확인했다. 게임 연구자 최종 제한검토는6 VERIFIED/2 UNCLEAR/0 FAILED·material0이며 원답8/명시 정정4 캡처와 합성 구조 경로를 구분했다. 감독 전체1540/1540·타입 포함 build·diff PASS, 실제 격리App8종408 원 binding·원값/ID/receipt/사진·저장/재개와 Chrome 원 ID 편집·저장 버튼·모바일 크기/집중 이동을 확인했다. 새 provider0, 기본OFF/v1 유지. 아줄 실제 주소·카르카손 실제 이웃·새 v2 실사진 품질/지연·실폰·대형 저장 성능은 미해결/미측정이다. 기존 owner-private 모바일 비교 Site에 원답8종/선택 정정4종을 source74084d08…로 갱신해 succeeded 확인했으며 운영backend 배포는 없다. 정확 근거 docs/gameplay-restoration-20261115/supervisor/verification.json, mobile-publication.json. 세 작업자 모두 소유권 반환, 감독은 최종 근거·기준문서/GitHub 반영을 담당한다.

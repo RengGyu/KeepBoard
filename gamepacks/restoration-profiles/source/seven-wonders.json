@@ -1,1 +1,92 @@
-{"macro":{"mode":"observed-regions","preservePhotoAxes":true,"neighborOrderNeedsEvidence":true},"regionHints":{"city":{"family":"player-area","anchor":"optional-board"},"wonder-area":{"family":"stack","anchor":"optional-board","preservedRelations":["membership","tuck","order","overlap"]}}}
+{
+  "macro": {
+    "mode": "observed-regions",
+    "preservePhotoAxes": true,
+    "neighborOrderNeedsEvidence": true
+  },
+  "regionHints": {
+    "city": {
+      "family": "player-area",
+      "anchor": "optional-board",
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ],
+      "structure": {
+        "lanePropertyId": "cardColor"
+      }
+    },
+    "wonder-area": {
+      "family": "stack",
+      "anchor": "optional-board",
+      "preservedRelations": [
+        "membership",
+        "tuck",
+        "order",
+        "overlap"
+      ]
+    },
+    "structure": {
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ]
+    },
+    "track": {
+      "restoreNeeds": [
+        "role"
+      ]
+    }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "city",
+      "visibleCues": [
+        "Public built cards, actual wonder board and stage-tucked cards, treasury/military pieces; distinguish role and actual board, not nearest center."
+      ],
+      "distinguishFrom": [
+        "structure",
+        "track"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "structure",
+      "visibleCues": [
+        "Visible public card arrangement; hidden hands and turn history remain unknown."
+      ],
+      "distinguishFrom": [
+        "city",
+        "track"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "track",
+      "visibleCues": [
+        "Visible progress markers; do not infer hidden phase or seat cycle."
+      ],
+      "distinguishFrom": [
+        "city",
+        "structure"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
+}

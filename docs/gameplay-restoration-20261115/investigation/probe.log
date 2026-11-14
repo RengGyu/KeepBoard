@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "game": "hanabi",
+      "entities": 35,
+      "adapters": {
+        "photo-rows": 35
+      },
+      "newSceneTopology": false
+    },
+    {
+      "game": "azul",
+      "entities": 22,
+      "adapters": {
+        "photo-rows": 22
+      },
+      "newSceneTopology": false
+    },
+    {
+      "game": "carcassonne",
+      "entities": 43,
+      "adapters": {
+        "photo-rows": 43
+      },
+      "newSceneTopology": false
+    },
+    {
+      "game": "dominion",
+      "entities": 49,
+      "adapters": {
+        "photo-rows": 49
+      },
+      "newSceneTopology": false
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "manual-role-hanabi",
+      "synthetic": true,
+      "description": "two existing cards explicitly grouped/role-selected in memory, not photo truth",
+      "selectedRole": "fireworks",
+      "topologyKind": "display-grid",
+      "parts": [
+        {
+          "kind": "photo-rows",
+          "topologyKind": "display-grid",
+          "members": 2
+        }
+      ],
+      "valueAndReceiptUnchanged": true
+    },
+    {
+      "id": "carcassonne-typed-gate",
+      "synthetic": true,
+      "description": "one existing tile receives user/manual coordinates in memory only; no guessed photo coordinate",
+      "existingTypedAdapterTiles": 1,
+      "typedMapSelected": true,
+      "coordinateFieldsRequestedByReader": false
+    },
+    {
+      "id": "manual-role-dominion",
+      "synthetic": true,
+      "description": "two existing cards explicitly grouped/role-selected in memory, not photo truth",
+      "selectedRole": "supply",
+      "topologyKind": "pile-collection",
+      "parts": [
+        {
+          "kind": "photo-rows",
+          "topologyKind": "pile-collection",
+          "members": 2
+        }
+      ],
+      "valueAndReceiptUnchanged": true
+    },
+    {
+      "id": "rotation-transfer",
+      "synthetic": true,
+      "description": "accepted 60-degree optional claim, not measured photograph angle",
+      "receiptRotation": 60,
+      "projectedRotationPresent": false,
+      "entityGeometryShapes": [
+        "box"
+      ]
+    }
+  ],
+  "networkCalls": 0
+}

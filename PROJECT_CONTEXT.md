@@ -1,6 +1,6 @@
 # KeepBoard 작업 기준
 
-갱신: **2026-11-14**. 목표·현재 구현·남은 차이를 함께 읽는 진입점이다. 새 기능이나 승인 절차를 만드는 문서가 아니다.
+갱신: **2026-11-15**. 목표·현재 구현·남은 차이를 함께 읽는 진입점이다. 새 기능이나 승인 절차를 만드는 문서가 아니다.
 코드 기준: `handoff/claude-gamepacks-ui-20261026`, 제품 진행 스냅샷 `e4f9490`, Pro P0/P1 제품 커밋 `a73acc2`, Astra 자동위치 제품 커밋 `818c7f1` 및 후속 검토 자료 커밋. 11월12일까지의 미커밋·미추적 제품 구현을 스냅샷에 포함했다.
 초기 감사는 소스/데이터 읽기였고 당시 판독·배포는 없었다. 후속 제품 구현·실호출·Chrome 검수·모바일 결과 공유는 아래 날짜별 통합 근거에 구분한다. [상세 근거와 범위](docs/code-context-audit-20261111/evidence.md).
 
@@ -12,6 +12,10 @@
 4. 종료 시 바뀐 상태·결정·근거만 이 파일에 갱신한다. 매번 전체 감사·새 체크리스트·재승인을 반복하지 않는다.
 
 ## 사용자 목표와 바꾸지 않을 방향
+
+2026-11-15 사용자는 현 결과가 게임 진행을 이해한 배치가 아니라 읽힌 목록에 머문다고 지적하고, 감독이 게임 연구자·문제 조사자·기술 연결자·구현자를 나눠 해결·구현·테스트까지 완료하도록 요청했다. [현재 작업](docs/gameplay-restoration-20261115/README.md). 기존 Sol 두 세션을 조사/연결 역할로 재사용하고 별도 게임 연구자 Sol/high/Normal 세션을 만들었으며 actual/effective/runtime을 확인했다. 전문가 공식 자료12개·원사진8장, 기존 응답/무료반례 조사, 기술 연결 설계를 동결한 뒤 [구현 경계](docs/gameplay-restoration-20261115/implementation-decision.md)를 확정했다. 역할 요청 누락·topology 미소비·더미/지도 구조전달·각도 유실을 제품에 연결하며, Sol2는 팩/shared/reader/backend, Sol1은 기존 body/정정 UI를 분담한다. 새 유료 판독·기본값/공개범위 변경은 하지 않는다. 기존8종은 회귀 입력이며 특정 사진 좌표/ID/개수에 맞춘 제품 로직으로 일반화 성공을 주장하지 않는다. 33개 제품/테스트 파일의 구현·통합 검수를 완료했다. 촬영 영역/저장 필드 분리로 공개 개인판 역할을 요청에 포함하고, 선택형 scene-reading-v2의 역할 cue·더미·방향 관계를 strict decoder→공통 planner→기존 표시/정정/PATCH/undo/저장·재개로 연결했다. 전체1,540/1,540(실패·skip0), global 타입 포함 npm run build·diff 검사 통과. 기존8종408 원 binding·원값/ID/receipt/사진·commit/reopen/resume과 실제 Chrome 원 ID 편집/저장·모바일 크기390×844/844×390을 확인했다. 전문가 최종 제한 의미검토는6 VERIFIED/2 UNCLEAR/0 FAILED이며 제품33·원입력39·전문가 pin73 SHA를 감독이 재확인했다. 기존 역할/연결이 없는4종 원답은 여전히 사진 배열이고, 명시 정정4종은 자동 정확도와 분리한다. 아줄 실제 칸 주소·카르카손 실제 지도 이웃은 유보이며 새 v2 실사진/지연·새사진 일반화·실폰 Safari·기존 대형 저장 성능은 미측정/미해결이다. 새 provider0, 기본sceneOFF/v1·공개범위 유지. [최종 근거](docs/gameplay-restoration-20261115/supervisor/verification.json), [전문가 검토](docs/gameplay-restoration-20261115/expert-review/final/final-review.md), [핵심 diff](docs/gameplay-restoration-20261115/REVIEW_GUIDE.md).
+
+2026-11-15 모바일 비교 갱신: 같은 owner-private Site에 원답8종/명시 정정4종의 실제 캡처를 게시했다. [인터넷용 비교](https://keepboard-placement-compare-nov14.wjdrb3434.chatgpt.site/#hanabi), 같은 ChatGPT 계정 로그인. Site source `74084d08b6f7089d8cf0d2ad4ab12cfe9bb6c66e`, 배포 succeeded. ‘원답 그대로’와 ‘일부 정정 예시 · 자동 아님’을 분리하며 후자는 사진/규칙의 역할 후보를 확인했다고 가정한 동작 예시다. 운영 앱 백엔드 배포가 아니며 비교용 캡처만 갱신했다. [게시 근거](docs/gameplay-restoration-20261115/supervisor/mobile-publication.json).
 
 2026-11-14 모바일 공유 후속: 사용자가 컴퓨터·같은 와이파이 없이 결과를 보도록 요청했다. 기존 ea94157의 원사진/실제 작업면 8종 비교 자료만 [휴대폰 인터넷용 Sites](https://keepboard-placement-compare-nov14.wjdrb3434.chatgpt.site/#hanabi)에 게시했고 terminal succeeded를 확인했다. 소유자 전용 접근을 유지했으며 로그인 시 같은 ChatGPT 계정을 사용한다. Sites project_id `appgprj_6af84c2e1ba08191b63f0e2e5d3da264`, source checkout은 `/Users/jeonggyuju/Downloads/KeepBoard-mobile-comparison-20261114`, source commit `eda9b10c1360be357478f9f598f58c0fa17be7ff`. 실제 앱 백엔드/운영 데이터·모델 호출·기본값은 변경하지 않았다. [게시 근거](docs/linear-layout-implementation-20261114/supervisor/mobile-publication.json).
 

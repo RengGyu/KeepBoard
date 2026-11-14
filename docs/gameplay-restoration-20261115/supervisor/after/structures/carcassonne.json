@@ -1,0 +1,3942 @@
+[
+  {
+    "scopeKey": "public",
+    "projectorVersion": "scene-projector-4",
+    "semanticRevision": "scene:19288a42b1c3833f997a1901df65501eb00f3039be6a40850f9af95b314d8d61",
+    "sourceDigest": "19288a42b1c3833f997a1901df65501eb00f3039be6a40850f9af95b314d8d61",
+    "profile": {
+      "version": "restoration-profile-v1",
+      "pin": {
+        "profileId": "carcassonne:restoration",
+        "profileVersion": "restoration-profile-2",
+        "profileSHA": "f66ee18f9de12621bb26db3e9d53f0f6945fc17144642314637a061414e9d988",
+        "packId": "carcassonne",
+        "packVersion": "1.0.0-essentials-2.a2b8788cd3c5",
+        "sourceSHA": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+        "editionId": "base"
+      },
+      "regions": [
+        {
+          "id": "map",
+          "captureAreaIds": [
+            "map"
+          ],
+          "restoreNeeds": [
+            "role",
+            "adjacency"
+          ],
+          "structure": {
+            "networkComponentIds": [
+              "tiles"
+            ]
+          },
+          "label": "성장하는 지도",
+          "family": "network",
+          "fieldKeys": [
+            "map.scene"
+          ],
+          "allowedComponentIds": [
+            "tiles",
+            "followers"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "tile-network",
+            "unit": "piece",
+            "networkRef": "real-boards/carcassonne/board.json#/areas/1",
+            "assetStructure": {
+              "sourceId": "real-boards/carcassonne/board.json",
+              "sourceSHA": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointers": [
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "map:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "tiles",
+                  "followers"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "carcassonne",
+                  "sha256": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "carcassonne",
+              "sha256": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/carcassonne/board.json",
+              "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/carcassonne.json",
+              "sha256": "b00394451a5559c4b097d2778a9b5e8fca010ef8e479d8f82693b59618f0d2ab",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/carcassonne/board.json",
+              "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "track",
+          "captureAreaIds": [
+            "track"
+          ],
+          "restoreNeeds": [
+            "role",
+            "cell"
+          ],
+          "label": "점수판",
+          "family": "track",
+          "fieldKeys": [
+            "track.scene"
+          ],
+          "allowedComponentIds": [
+            "score",
+            "followers"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "ordered-track",
+            "unit": "piece",
+            "slotMeaning": "display-only",
+            "slotIds": [
+              "carcassonne-score-0",
+              "carcassonne-score-1",
+              "carcassonne-score-2",
+              "carcassonne-score-3",
+              "carcassonne-score-4",
+              "carcassonne-score-5",
+              "carcassonne-score-6",
+              "carcassonne-score-7",
+              "carcassonne-score-8",
+              "carcassonne-score-9",
+              "carcassonne-score-10",
+              "carcassonne-score-11",
+              "carcassonne-score-12",
+              "carcassonne-score-13",
+              "carcassonne-score-14",
+              "carcassonne-score-15",
+              "carcassonne-score-16",
+              "carcassonne-score-17",
+              "carcassonne-score-18",
+              "carcassonne-score-19",
+              "carcassonne-score-20",
+              "carcassonne-score-21",
+              "carcassonne-score-22",
+              "carcassonne-score-23",
+              "carcassonne-score-24",
+              "carcassonne-score-25",
+              "carcassonne-score-26",
+              "carcassonne-score-27",
+              "carcassonne-score-28",
+              "carcassonne-score-29",
+              "carcassonne-score-30",
+              "carcassonne-score-31",
+              "carcassonne-score-32",
+              "carcassonne-score-33",
+              "carcassonne-score-34",
+              "carcassonne-score-35",
+              "carcassonne-score-36",
+              "carcassonne-score-37",
+              "carcassonne-score-38",
+              "carcassonne-score-39",
+              "carcassonne-score-40",
+              "carcassonne-score-41",
+              "carcassonne-score-42",
+              "carcassonne-score-43",
+              "carcassonne-score-44",
+              "carcassonne-score-45",
+              "carcassonne-score-46",
+              "carcassonne-score-47",
+              "carcassonne-score-48",
+              "carcassonne-score-49"
+            ],
+            "assetStructure": {
+              "sourceId": "real-boards/carcassonne/board.json",
+              "sourceSHA": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointers": [
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "track:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "score"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "carcassonne",
+                  "sha256": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "carcassonne",
+              "sha256": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/carcassonne/board.json",
+              "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/carcassonne.json",
+              "sha256": "b00394451a5559c4b097d2778a9b5e8fca010ef8e479d8f82693b59618f0d2ab",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/carcassonne/board.json",
+              "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointer": "areas"
+            }
+          ]
+        },
+        {
+          "id": "supply",
+          "captureAreaIds": [
+            "supply"
+          ],
+          "restoreNeeds": [
+            "role",
+            "membership"
+          ],
+          "label": "미플 공급",
+          "family": "free-area",
+          "fieldKeys": [
+            "supply.scene"
+          ],
+          "allowedComponentIds": [
+            "followers"
+          ],
+          "partition": "player_public",
+          "repeat": "per-observed-board",
+          "anchor": "optional-board",
+          "topology": {
+            "kind": "free-area",
+            "unit": "physical-group",
+            "assetStructure": {
+              "sourceId": "real-boards/carcassonne/board.json",
+              "sourceSHA": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointers": [
+                "numericTracks"
+              ]
+            }
+          },
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "supply:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "followers"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "carcassonne",
+                  "sha256": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "carcassonne",
+              "sha256": "a2b8788cd3c51aa938884f119fd98fe00818e72a60f8d093c573b89597de5ffa",
+              "pointer": "runtime.fieldBindings"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/carcassonne/board.json",
+              "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointer": "/areas"
+            },
+            {
+              "kind": "spec",
+              "id": "restoration-profiles/source/carcassonne.json",
+              "sha256": "b00394451a5559c4b097d2778a9b5e8fca010ef8e479d8f82693b59618f0d2ab",
+              "pointer": "regionHints"
+            },
+            {
+              "kind": "art",
+              "id": "real-boards/carcassonne/board.json",
+              "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
+              "pointer": "areas"
+            }
+          ]
+        }
+      ],
+      "macro": {
+        "mode": "observed-regions",
+        "preservePhotoAxes": true,
+        "neighborOrderNeedsEvidence": true
+      },
+      "applicability": {
+        "variants": [],
+        "unresolvedEditionPolicy": "common-visual-only"
+      },
+      "readingHints": [
+        {
+          "roleId": "map",
+          "visibleCues": [
+            "Connected landscape tiles and visible follower attachment; supply followers and scoring markers are distinct.",
+            "성장하는 지도",
+            "지형 타일",
+            "미플"
+          ],
+          "distinguishFrom": [
+            "track",
+            "supply"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "track",
+          "visibleCues": [
+            "Scoring markers on the printed score path; laps and person mapping are not visible facts.",
+            "A physical follower may act as a scoring marker on the track; preserve its literal kind, unknown score and unknown human owner.",
+            "점수판",
+            "점수 말",
+            "미플"
+          ],
+          "distinguishFrom": [
+            "map",
+            "supply"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "supply",
+          "visibleCues": [
+            "Unplaced followers apart from landscape and score track; color is not a person.",
+            "미플 공급",
+            "미플"
+          ],
+          "distinguishFrom": [
+            "map",
+            "track"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        }
+      ],
+      "preservationLinks": [
+        {
+          "recipeId": "map",
+          "templateId": "spec.draw.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "track",
+          "templateId": "spec.draw.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "map",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "track",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "supply",
+          "templateId": "spec.essentials.public-layout.player",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        }
+      ]
+    },
+    "entities": [
+      {
+        "id": "entity:b2681bfe1d1e31e8fe4f821051176b9d",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-4ec08735ae5707cac5dd5439532c",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-1",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:b2681bfe1d1e31e8fe4f821051176b9d:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.286,
+              "y": 0.47,
+              "width": 0.009,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b0c949980581470e812e71ab5815704f",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-4752ee1dd6eb6427edbba6b9d8f7",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-10",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:b0c949980581470e812e71ab5815704f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.484,
+              "y": 0.455,
+              "width": 0.008,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b5ec31d287a84664e1baf61adc92a8a4",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-6c5ea324d29634f91a2f931b368c",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-11",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:b5ec31d287a84664e1baf61adc92a8a4:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.474,
+              "y": 0.47,
+              "width": 0.008,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:bdb11ca3d228c1de203812fe8fa875ce",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-a355487045d546c61336537e7369",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-12",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:bdb11ca3d228c1de203812fe8fa875ce:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.43,
+              "y": 0.48,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:c572a63ac9cb0a7e22b78578f671208c",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-4b1080d4627bf0cf1a31b5451fc4",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-13",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:c572a63ac9cb0a7e22b78578f671208c:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.348,
+              "y": 0.528,
+              "width": 0.008,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:0a07f8f3d6d446f99d9edaec7599b506",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-b1b6e4fb33476a3685101fe39388",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-14",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:0a07f8f3d6d446f99d9edaec7599b506:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.361,
+              "y": 0.515,
+              "width": 0.007,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:97f223f7b92d28d29a7a492cafee71e5",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-6255ed1d2375a2c1aade80b32dbd",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-15",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:97f223f7b92d28d29a7a492cafee71e5:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.392,
+              "y": 0.519,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:deb3723611989e9d982bf002bf8c7248",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-16e74c0b645ca8288fe25f8594c1",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-16",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:deb3723611989e9d982bf002bf8c7248:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.402,
+              "y": 0.531,
+              "width": 0.007,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:acfb9467ce1368ccb6209e1301821326",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-820cf5bb3d07de99f22e82ce8188",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-17",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:acfb9467ce1368ccb6209e1301821326:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.413,
+              "y": 0.541,
+              "width": 0.009,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:93f370f3380c0053bf7ee5ea8239e301",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-ae1cc628ca412c70daf2c09008d3",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-18",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:93f370f3380c0053bf7ee5ea8239e301:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.435,
+              "y": 0.526,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:0e6b9c87991ffb9743b663e681a75bcc",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-33be4b9a6d7b7c25818d013c2c43",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-19",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:0e6b9c87991ffb9743b663e681a75bcc:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.447,
+              "y": 0.513,
+              "width": 0.007,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:dc892558c7d3a2cfba6c6a570edd54a9",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-fb9f9282d96e23d35349337bc576",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-2",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:dc892558c7d3a2cfba6c6a570edd54a9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.294,
+              "y": 0.474,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:3154a472cd057dd707bb10be5e83d57a",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-c678c5712bdbd5b3e5ffae51134e",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-20",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:3154a472cd057dd707bb10be5e83d57a:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.476,
+              "y": 0.511,
+              "width": 0.009,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:09bd1497b8caf41c0eb22667d1cb8e49",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-4accd7617f405957fc76589383d4",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-21",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:09bd1497b8caf41c0eb22667d1cb8e49:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.487,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:73f64866269d5571f8abfcc0d8fc23f8",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-838e273978938feca93fd12fef52",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-22",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:73f64866269d5571f8abfcc0d8fc23f8:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.565,
+              "y": 0.49,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:7659e0778c4eb6388428a0d68955c263",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-ad564e0f2fbd7e072f3091b1bd7b",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-23",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:7659e0778c4eb6388428a0d68955c263:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.495,
+              "y": 0.528,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:a2cb4bc71eba424914987405dbb74fbe",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-4f76ade710d8c75939a7a77f7eea",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-24",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:a2cb4bc71eba424914987405dbb74fbe:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.538,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:2f0d7d58711c04eee9609218e11376a2",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-11dd53d5a8a4f8d2c93d4dd05ef0",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-25",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:2f0d7d58711c04eee9609218e11376a2:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.519,
+              "y": 0.545,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:e05691141f721bb354305c9648c37f12",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-f55aaefdfc4a9c621c17db48d20b",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-26",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:e05691141f721bb354305c9648c37f12:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.528,
+              "y": 0.457,
+              "width": 0.008,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:3fe98fb09db60eb2d5c655a3e9993c59",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-5a7d1a5218543eada74cd4a7b8d4",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-27",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:3fe98fb09db60eb2d5c655a3e9993c59:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.512,
+              "y": 0.504,
+              "width": 0.009,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:9f23ecc842173c2a314b3076854a811f",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-ef0e3ba180264ebbd97401b97c02",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-28",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:9f23ecc842173c2a314b3076854a811f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.581,
+              "y": 0.515,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:e6907610dd8f8fd60dc7d810ee04fae2",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-bd6eec3bb2dad7ffd2dd56cc2e7b",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-29",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:e6907610dd8f8fd60dc7d810ee04fae2:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.555,
+              "y": 0.537,
+              "width": 0.01,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:2cdad454629f4c2dfecb9a6f1993977d",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-0511ef591044a44e21edf46f9f13",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-3",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:2cdad454629f4c2dfecb9a6f1993977d:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.3,
+              "y": 0.477,
+              "width": 0.009,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:1691a35c2432f30eed6aa7e47a3c52b7",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-919167b97eb82b7c76e34621fff9",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-30",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:1691a35c2432f30eed6aa7e47a3c52b7:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.614,
+              "y": 0.425,
+              "width": 0.011,
+              "height": 0.02
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:5a43cf82db4707399545176806baf9f4",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-7dcff7596777da8c4290d9ecf185",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-31",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:5a43cf82db4707399545176806baf9f4:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.667,
+              "y": 0.542,
+              "width": 0.012,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:fa26e674af4239c4de25b7112128eb49",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-8dff26de79a679cf77b488e3f3c9",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-32",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:fa26e674af4239c4de25b7112128eb49:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.433,
+              "y": 0.678,
+              "width": 0.01,
+              "height": 0.018
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:88c72778c1a83f39c96561d08606b697",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-677748761de5343404d9fcbcaccd",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-33",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:88c72778c1a83f39c96561d08606b697:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.441,
+              "y": 0.666,
+              "width": 0.01,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:19ed53a3be6dcfdf09c40947d9283d23",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-67a6480e61438e9eb8b5e2e1f05a",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-34",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:19ed53a3be6dcfdf09c40947d9283d23:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.452,
+              "y": 0.674,
+              "width": 0.01,
+              "height": 0.018
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:51275d2402d952f098a5ee9170a7ad4b",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-2e40ac350aa1b536826049ea609e",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-35",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:51275d2402d952f098a5ee9170a7ad4b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.446,
+              "width": 0.035,
+              "height": 0.021
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:4a84f1780397ca75188bca24592fb461",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-0254d9030cdf68e55ff80b97c688",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-36",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:4a84f1780397ca75188bca24592fb461:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.37,
+              "y": 0.48,
+              "width": 0.035,
+              "height": 0.023
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:df1b2367f016424ad38300faafdd5705",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-9a2d6d63090074eb852a7eb5bc19",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-37",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:df1b2367f016424ad38300faafdd5705:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.323,
+              "y": 0.533,
+              "width": 0.037,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:7d2f2687309de4c79424486d014cad05",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-03c9075108acfe9b5814ce59beeb",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-38",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:7d2f2687309de4c79424486d014cad05:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.391,
+              "y": 0.555,
+              "width": 0.036,
+              "height": 0.024
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:3b83589c34b2db149f893d3d963e2e3b",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-85803ad30f19725269bd1e3ba1ec",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-39",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:3b83589c34b2db149f893d3d963e2e3b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.579,
+              "y": 0.495,
+              "width": 0.033,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:d997f8db6ff0ca48b4a0b53c44bee174",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-0e5ed71bb557d0edc7f7a10b19dc",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-4",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:d997f8db6ff0ca48b4a0b53c44bee174:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.342,
+              "y": 0.421,
+              "width": 0.007,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f0b384938c3ae3d051e019b34d2eda51",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-64a8893340e1fde4bb8eed1d4c18",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-40",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:f0b384938c3ae3d051e019b34d2eda51:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.38,
+              "y": 0.455,
+              "width": 0.22,
+              "height": 0.115
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:74da168b6cf2c5d336a9fa2f9e1258ce",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-a0d77ca2d9f48e979645dbf4edf1",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-41",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:74da168b6cf2c5d336a9fa2f9e1258ce:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.48,
+              "y": 0.604,
+              "width": 0.044,
+              "height": 0.041
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:6780a6ee0ee9450f488690458c4316b7",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-ec9fae2e26dd134bca9562580973",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-42",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:6780a6ee0ee9450f488690458c4316b7:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.595,
+              "y": 0.387,
+              "width": 0.015,
+              "height": 0.034
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:d3ca5707d79f26b3cefa5d22e578d03a",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-dd258c58381a8d7e97f0b328ced8",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-43",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "tiles",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:d3ca5707d79f26b3cefa5d22e578d03a:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.567,
+              "y": 0.401,
+              "width": 0.024,
+              "height": 0.02
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:a4607c265e08de14561c6fa8d53d2f45",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-a7dca016de934fec4faeb8ac29f0",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-5",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "group",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:a4607c265e08de14561c6fa8d53d2f45:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.484,
+              "y": 0.381,
+              "width": 0.014,
+              "height": 0.013
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:3af43a4c0108c8aef8f3495306718655",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-c75e307b2af13293326826c2bba4",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-6",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:3af43a4c0108c8aef8f3495306718655:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.409,
+              "y": 0.456,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:c12a380ab26c70cb4a15c3fcf2480be7",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-2e50bdcac0f3de82bc16bce16878",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-7",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:c12a380ab26c70cb4a15c3fcf2480be7:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.422,
+              "y": 0.459,
+              "width": 0.007,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:b1df264309fbfae0b44faae54a1c5c24",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-bce967b0e648398c47fdec4719ae",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-8",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:b1df264309fbfae0b44faae54a1c5c24:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.461,
+              "y": 0.451,
+              "width": 0.007,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      },
+      {
+        "id": "entity:f8523948f1043ade33e475861b240ba0",
+        "bindings": [
+          {
+            "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+            "pieceId": "scan-b6819f781149862f48ca6f69e3b8",
+            "field": "map.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "ce4ac90c5c2fce8ca08b4669c5845c59a75dc40f373c61aa85806217509ee2c0-unit-0",
+            "observationRef": "item-9",
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "definitionSHA": "7053add6ca65eaa35193c4392345472f09202fc8a02ba4d7d818fc1446da6ae1",
+            "captureEpoch": "9ae66eaf-516f-463f-b099-eb8cc7aa9083",
+            "transformId": null
+          }
+        ],
+        "componentId": "followers",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "map"
+        ],
+        "role": {
+          "id": "entity:f8523948f1043ade33e475861b240ba0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.488,
+              "y": 0.445,
+              "width": 0.007,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "presentation": {
+          "status": "unassigned",
+          "basis": "estimated",
+          "notes": [
+            "unsupported-estimated-game"
+          ]
+        }
+      }
+    ],
+    "groups": [
+      {
+        "id": "group:8fb0c79e64302dd1e925c837a1e94265",
+        "entityIds": [
+          "entity:b2681bfe1d1e31e8fe4f821051176b9d",
+          "entity:b0c949980581470e812e71ab5815704f",
+          "entity:b5ec31d287a84664e1baf61adc92a8a4",
+          "entity:bdb11ca3d228c1de203812fe8fa875ce",
+          "entity:c572a63ac9cb0a7e22b78578f671208c",
+          "entity:0a07f8f3d6d446f99d9edaec7599b506",
+          "entity:97f223f7b92d28d29a7a492cafee71e5",
+          "entity:deb3723611989e9d982bf002bf8c7248",
+          "entity:acfb9467ce1368ccb6209e1301821326",
+          "entity:93f370f3380c0053bf7ee5ea8239e301",
+          "entity:0e6b9c87991ffb9743b663e681a75bcc",
+          "entity:dc892558c7d3a2cfba6c6a570edd54a9",
+          "entity:3154a472cd057dd707bb10be5e83d57a",
+          "entity:09bd1497b8caf41c0eb22667d1cb8e49",
+          "entity:73f64866269d5571f8abfcc0d8fc23f8",
+          "entity:7659e0778c4eb6388428a0d68955c263",
+          "entity:a2cb4bc71eba424914987405dbb74fbe",
+          "entity:2f0d7d58711c04eee9609218e11376a2",
+          "entity:e05691141f721bb354305c9648c37f12",
+          "entity:3fe98fb09db60eb2d5c655a3e9993c59",
+          "entity:9f23ecc842173c2a314b3076854a811f",
+          "entity:e6907610dd8f8fd60dc7d810ee04fae2",
+          "entity:2cdad454629f4c2dfecb9a6f1993977d",
+          "entity:1691a35c2432f30eed6aa7e47a3c52b7",
+          "entity:5a43cf82db4707399545176806baf9f4",
+          "entity:fa26e674af4239c4de25b7112128eb49",
+          "entity:88c72778c1a83f39c96561d08606b697",
+          "entity:19ed53a3be6dcfdf09c40947d9283d23",
+          "entity:51275d2402d952f098a5ee9170a7ad4b",
+          "entity:4a84f1780397ca75188bca24592fb461",
+          "entity:df1b2367f016424ad38300faafdd5705",
+          "entity:7d2f2687309de4c79424486d014cad05",
+          "entity:3b83589c34b2db149f893d3d963e2e3b",
+          "entity:d997f8db6ff0ca48b4a0b53c44bee174",
+          "entity:f0b384938c3ae3d051e019b34d2eda51",
+          "entity:74da168b6cf2c5d336a9fa2f9e1258ce",
+          "entity:6780a6ee0ee9450f488690458c4316b7",
+          "entity:d3ca5707d79f26b3cefa5d22e578d03a",
+          "entity:a4607c265e08de14561c6fa8d53d2f45",
+          "entity:3af43a4c0108c8aef8f3495306718655",
+          "entity:c12a380ab26c70cb4a15c3fcf2480be7",
+          "entity:b1df264309fbfae0b44faae54a1c5c24",
+          "entity:f8523948f1043ade33e475861b240ba0"
+        ],
+        "family": "network",
+        "contextRoleIds": [
+          "map"
+        ],
+        "role": {
+          "id": "group:8fb0c79e64302dd1e925c837a1e94265:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "boardMembership": {
+          "id": "group:8fb0c79e64302dd1e925c837a1e94265:membership",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "board-not-established"
+        },
+        "placement": {
+          "id": "[\"fallback\",\"public\",\"[\\\"public\\\",\\\"b4541cc2-748a-454f-8e91-db8dcd7fd795\\\",\\\"d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024\\\",\\\"9ae66eaf-516f-463f-b099-eb8cc7aa9083\\\"]\",\"map\",null,null]:placement",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "location-not-established"
+        },
+        "physicalOrder": []
+      }
+    ],
+    "regions": [
+      {
+        "id": "region:64d25500c2a7bae6409e95b82f1309a9",
+        "kind": "display-region",
+        "boardEntityId": null,
+        "label": "성장하는 지도",
+        "recipeId": "map",
+        "groupIds": [
+          "group:8fb0c79e64302dd1e925c837a1e94265"
+        ],
+        "support": [
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.286,
+              "y": 0.47,
+              "width": 0.009,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.484,
+              "y": 0.455,
+              "width": 0.008,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.474,
+              "y": 0.47,
+              "width": 0.008,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.43,
+              "y": 0.48,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.348,
+              "y": 0.528,
+              "width": 0.008,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.361,
+              "y": 0.515,
+              "width": 0.007,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.392,
+              "y": 0.519,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.402,
+              "y": 0.531,
+              "width": 0.007,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.413,
+              "y": 0.541,
+              "width": 0.009,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.435,
+              "y": 0.526,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.447,
+              "y": 0.513,
+              "width": 0.007,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.294,
+              "y": 0.474,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.476,
+              "y": 0.511,
+              "width": 0.009,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.487,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.565,
+              "y": 0.49,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.495,
+              "y": 0.528,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.538,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.519,
+              "y": 0.545,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.528,
+              "y": 0.457,
+              "width": 0.008,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.512,
+              "y": 0.504,
+              "width": 0.009,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.581,
+              "y": 0.515,
+              "width": 0.009,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.555,
+              "y": 0.537,
+              "width": 0.01,
+              "height": 0.017
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.3,
+              "y": 0.477,
+              "width": 0.009,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.614,
+              "y": 0.425,
+              "width": 0.011,
+              "height": 0.02
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.667,
+              "y": 0.542,
+              "width": 0.012,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.433,
+              "y": 0.678,
+              "width": 0.01,
+              "height": 0.018
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.441,
+              "y": 0.666,
+              "width": 0.01,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.452,
+              "y": 0.674,
+              "width": 0.01,
+              "height": 0.018
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.446,
+              "width": 0.035,
+              "height": 0.021
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.37,
+              "y": 0.48,
+              "width": 0.035,
+              "height": 0.023
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.323,
+              "y": 0.533,
+              "width": 0.037,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.391,
+              "y": 0.555,
+              "width": 0.036,
+              "height": 0.024
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.579,
+              "y": 0.495,
+              "width": 0.033,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.342,
+              "y": 0.421,
+              "width": 0.007,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.38,
+              "y": 0.455,
+              "width": 0.22,
+              "height": 0.115
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.48,
+              "y": 0.604,
+              "width": 0.044,
+              "height": 0.041
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.595,
+              "y": 0.387,
+              "width": 0.015,
+              "height": 0.034
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.567,
+              "y": 0.401,
+              "width": 0.024,
+              "height": 0.02
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.484,
+              "y": 0.381,
+              "width": 0.014,
+              "height": 0.013
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.409,
+              "y": 0.456,
+              "width": 0.008,
+              "height": 0.015
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.422,
+              "y": 0.459,
+              "width": 0.007,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.461,
+              "y": 0.451,
+              "width": 0.007,
+              "height": 0.016
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+            "sourceSHA": "d9c52223ea0e69300cd309b0bbc985d0c69b5325b8ff877dfed90c8f1b440024",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.488,
+              "y": 0.445,
+              "width": 0.007,
+              "height": 0.014
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "role": {
+          "id": "region:64d25500c2a7bae6409e95b82f1309a9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        }
+      }
+    ],
+    "frames": [],
+    "relations": [],
+    "ruleChecks": [],
+    "plan": {
+      "version": "scene-layout-v1",
+      "algorithmVersion": "scene-plan-1",
+      "sourceDigest": "19288a42b1c3833f997a1901df65501eb00f3039be6a40850f9af95b314d8d61",
+      "panels": [
+        {
+          "regionId": "region:64d25500c2a7bae6409e95b82f1309a9",
+          "band": 0,
+          "lane": 0,
+          "renderer": "network",
+          "upright": true,
+          "displayGroupOrder": [
+            "group:8fb0c79e64302dd1e925c837a1e94265"
+          ]
+        }
+      ],
+      "displayEntityOrder": {
+        "group:8fb0c79e64302dd1e925c837a1e94265": [
+          "entity:b2681bfe1d1e31e8fe4f821051176b9d",
+          "entity:b0c949980581470e812e71ab5815704f",
+          "entity:b5ec31d287a84664e1baf61adc92a8a4",
+          "entity:bdb11ca3d228c1de203812fe8fa875ce",
+          "entity:c572a63ac9cb0a7e22b78578f671208c",
+          "entity:0a07f8f3d6d446f99d9edaec7599b506",
+          "entity:97f223f7b92d28d29a7a492cafee71e5",
+          "entity:deb3723611989e9d982bf002bf8c7248",
+          "entity:acfb9467ce1368ccb6209e1301821326",
+          "entity:93f370f3380c0053bf7ee5ea8239e301",
+          "entity:0e6b9c87991ffb9743b663e681a75bcc",
+          "entity:dc892558c7d3a2cfba6c6a570edd54a9",
+          "entity:3154a472cd057dd707bb10be5e83d57a",
+          "entity:09bd1497b8caf41c0eb22667d1cb8e49",
+          "entity:73f64866269d5571f8abfcc0d8fc23f8",
+          "entity:7659e0778c4eb6388428a0d68955c263",
+          "entity:a2cb4bc71eba424914987405dbb74fbe",
+          "entity:2f0d7d58711c04eee9609218e11376a2",
+          "entity:e05691141f721bb354305c9648c37f12",
+          "entity:3fe98fb09db60eb2d5c655a3e9993c59",
+          "entity:9f23ecc842173c2a314b3076854a811f",
+          "entity:e6907610dd8f8fd60dc7d810ee04fae2",
+          "entity:2cdad454629f4c2dfecb9a6f1993977d",
+          "entity:1691a35c2432f30eed6aa7e47a3c52b7",
+          "entity:5a43cf82db4707399545176806baf9f4",
+          "entity:fa26e674af4239c4de25b7112128eb49",
+          "entity:88c72778c1a83f39c96561d08606b697",
+          "entity:19ed53a3be6dcfdf09c40947d9283d23",
+          "entity:51275d2402d952f098a5ee9170a7ad4b",
+          "entity:4a84f1780397ca75188bca24592fb461",
+          "entity:df1b2367f016424ad38300faafdd5705",
+          "entity:7d2f2687309de4c79424486d014cad05",
+          "entity:3b83589c34b2db149f893d3d963e2e3b",
+          "entity:d997f8db6ff0ca48b4a0b53c44bee174",
+          "entity:f0b384938c3ae3d051e019b34d2eda51",
+          "entity:74da168b6cf2c5d336a9fa2f9e1258ce",
+          "entity:6780a6ee0ee9450f488690458c4316b7",
+          "entity:d3ca5707d79f26b3cefa5d22e578d03a",
+          "entity:a4607c265e08de14561c6fa8d53d2f45",
+          "entity:3af43a4c0108c8aef8f3495306718655",
+          "entity:c12a380ab26c70cb4a15c3fcf2480be7",
+          "entity:b1df264309fbfae0b44faae54a1c5c24",
+          "entity:f8523948f1043ade33e475861b240ba0"
+        ]
+      },
+      "unsatisfiedRelationIds": []
+    },
+    "questionDecisions": [],
+    "bundleLinks": [],
+    "appliedCommandIds": [],
+    "structureGaps": [
+      {
+        "groupId": "group:8fb0c79e64302dd1e925c837a1e94265",
+        "entityIds": [
+          "entity:b2681bfe1d1e31e8fe4f821051176b9d",
+          "entity:b0c949980581470e812e71ab5815704f",
+          "entity:b5ec31d287a84664e1baf61adc92a8a4",
+          "entity:bdb11ca3d228c1de203812fe8fa875ce",
+          "entity:c572a63ac9cb0a7e22b78578f671208c",
+          "entity:0a07f8f3d6d446f99d9edaec7599b506",
+          "entity:97f223f7b92d28d29a7a492cafee71e5",
+          "entity:deb3723611989e9d982bf002bf8c7248",
+          "entity:acfb9467ce1368ccb6209e1301821326",
+          "entity:93f370f3380c0053bf7ee5ea8239e301",
+          "entity:0e6b9c87991ffb9743b663e681a75bcc",
+          "entity:dc892558c7d3a2cfba6c6a570edd54a9",
+          "entity:3154a472cd057dd707bb10be5e83d57a",
+          "entity:09bd1497b8caf41c0eb22667d1cb8e49",
+          "entity:73f64866269d5571f8abfcc0d8fc23f8",
+          "entity:7659e0778c4eb6388428a0d68955c263",
+          "entity:a2cb4bc71eba424914987405dbb74fbe",
+          "entity:2f0d7d58711c04eee9609218e11376a2",
+          "entity:e05691141f721bb354305c9648c37f12",
+          "entity:3fe98fb09db60eb2d5c655a3e9993c59",
+          "entity:9f23ecc842173c2a314b3076854a811f",
+          "entity:e6907610dd8f8fd60dc7d810ee04fae2",
+          "entity:2cdad454629f4c2dfecb9a6f1993977d",
+          "entity:1691a35c2432f30eed6aa7e47a3c52b7",
+          "entity:5a43cf82db4707399545176806baf9f4",
+          "entity:fa26e674af4239c4de25b7112128eb49",
+          "entity:88c72778c1a83f39c96561d08606b697",
+          "entity:19ed53a3be6dcfdf09c40947d9283d23",
+          "entity:51275d2402d952f098a5ee9170a7ad4b",
+          "entity:4a84f1780397ca75188bca24592fb461",
+          "entity:df1b2367f016424ad38300faafdd5705",
+          "entity:7d2f2687309de4c79424486d014cad05",
+          "entity:3b83589c34b2db149f893d3d963e2e3b",
+          "entity:d997f8db6ff0ca48b4a0b53c44bee174",
+          "entity:f0b384938c3ae3d051e019b34d2eda51",
+          "entity:74da168b6cf2c5d336a9fa2f9e1258ce",
+          "entity:6780a6ee0ee9450f488690458c4316b7",
+          "entity:d3ca5707d79f26b3cefa5d22e578d03a",
+          "entity:a4607c265e08de14561c6fa8d53d2f45",
+          "entity:3af43a4c0108c8aef8f3495306718655",
+          "entity:c12a380ab26c70cb4a15c3fcf2480be7",
+          "entity:b1df264309fbfae0b44faae54a1c5c24",
+          "entity:f8523948f1043ade33e475861b240ba0"
+        ],
+        "dimension": "role",
+        "evidenceIds": [
+          "b4541cc2-748a-454f-8e91-db8dcd7fd795"
+        ],
+        "providerRequired": false
+      }
+    ]
+  }
+]

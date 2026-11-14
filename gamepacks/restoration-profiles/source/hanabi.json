@@ -3,14 +3,9 @@
     "fireworks": {
       "family": "stack",
       "topology": {
-        "kind": "display-grid",
+        "kind": "variable-lanes",
         "unit": "piece",
-        "rows": 5,
-        "columns": 5,
-        "slotMeaning": "display-only",
-        "assetAreaIds": [
-          "fireworks"
-        ]
+        "slotMeaning": "display-only"
       },
       "anchor": "optional-board",
       "preservedRelations": [
@@ -26,7 +21,14 @@
           "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
           "pointer": "/areas"
         }
-      ]
+      ],
+      "restoreNeeds": [
+        "role",
+        "partial-order"
+      ],
+      "structure": {
+        "lanePropertyId": "suit"
+      }
     },
     "discard": {
       "family": "stack",
@@ -49,6 +51,10 @@
           "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
       ]
     },
     "tokens": {
@@ -72,7 +78,61 @@
           "sha256": "5aca1e6b56fc6df4bda7f54a028631a58ca802b6524fbe0d8a4c46d84f62b1e4",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role"
       ]
     }
-  }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "fireworks",
+      "visibleCues": [
+        "Played public color progressions, separate from discarded cards and hands."
+      ],
+      "distinguishFrom": [
+        "discard",
+        "tokens"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "discard",
+      "visibleCues": [
+        "Publicly discarded cards; do not infer fireworks from matching color."
+      ],
+      "distinguishFrom": [
+        "fireworks",
+        "tokens"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "tokens",
+      "visibleCues": [
+        "Visible clue/error tokens; hidden token faces stay unknown."
+      ],
+      "distinguishFrom": [
+        "fireworks",
+        "discard"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
 }

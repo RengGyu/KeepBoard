@@ -1,1 +1,71 @@
-{"macro":{"mode":"opposed-sides","preservePhotoAxes":true,"neighborOrderNeedsEvidence":true},"regionHints":{"expeditions":{"family":"lane","anchor":"optional-board","preservedRelations":["membership","order","overlap","side"]},"discard":{"family":"stack","anchor":"optional-board"},"hand":{"family":"player-area","anchor":"none"}}}
+{
+  "macro": {
+    "mode": "opposed-sides",
+    "preservePhotoAxes": true,
+    "neighborOrderNeedsEvidence": true
+  },
+  "regionHints": {
+    "expeditions": {
+      "family": "lane",
+      "anchor": "optional-board",
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "side"
+      ],
+      "restoreNeeds": [
+        "role",
+        "partial-order"
+      ],
+      "structure": {
+        "lanePropertyId": "suit"
+      }
+    },
+    "discard": {
+      "family": "stack",
+      "anchor": "optional-board",
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ]
+    },
+    "hand": {
+      "family": "player-area",
+      "anchor": "none"
+    }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "expeditions",
+      "visibleCues": [
+        "Expeditions outside the two sides of the central color board; overlap order is partial evidence, never screenshot near/far ownership."
+      ],
+      "distinguishFrom": [
+        "discard"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "discard",
+      "visibleCues": [
+        "Shared central discard stacks on color positions, separate from both expedition sides."
+      ],
+      "distinguishFrom": [
+        "expeditions"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
+}

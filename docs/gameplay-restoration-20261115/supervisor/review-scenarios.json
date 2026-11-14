@@ -1,0 +1,158 @@
+{
+  "kind": "supervisor-review-scenarios",
+  "scope": "isolated explicit correction demonstrations; never automatic recognition or human-certified ground truth",
+  "rawInputsRemainPristine": true,
+  "cases": [
+    {
+      "id": "HAN-1",
+      "gameId": "hanabi",
+      "members": [
+        {
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-997be5347ac63fb123b82717b930",
+          "alias": "hanabi-p3"
+        },
+        {
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-80896a19e1641aab73b93044476b",
+          "alias": "hanabi-p4"
+        }
+      ],
+      "roleId": "fireworks",
+      "basis": "hypothetical explicit confirmation of expert role candidate",
+      "expected": "separate color lanes; no propagation to unselected cards"
+    },
+    {
+      "id": "HAN-2",
+      "gameId": "hanabi",
+      "members": [
+        {
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-e65025dbbae74dd32e5b79c7a89e",
+          "alias": "hanabi-p19"
+        }
+      ],
+      "roleId": "discard",
+      "basis": "hypothetical explicit confirmation of expert role candidate",
+      "expected": "separate from central red; remainder unchanged"
+    },
+    {
+      "id": "AZU-1-2",
+      "gameId": "azul",
+      "members": [
+        {
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-32d7a2993716c962666077a39e74",
+          "alias": "azul-p0"
+        },
+        {
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-6dd792e9f7871082019be13bd2ba",
+          "alias": "azul-p16"
+        },
+        {
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-0afaf58472e9819633a5d84f4e36",
+          "alias": "azul-p17"
+        },
+        {
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-ccb131b7b016d10b4a09edeb553c",
+          "alias": "azul-p18"
+        },
+        {
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-e129cedae39f22f25ffad30e5635",
+          "alias": "azul-p21"
+        }
+      ],
+      "roleId": "wall",
+      "basis": "bounded photo review; role alone cannot prove address",
+      "reviewCells": {
+        "azul-p16": [
+          1,
+          1
+        ],
+        "azul-p17": [
+          1,
+          2
+        ],
+        "azul-p18": [
+          1,
+          3
+        ],
+        "azul-p21": [
+          2,
+          2
+        ]
+      },
+      "expected": "only after explicit cell correction; preserve r2c1 gap, no invented tile"
+    },
+    {
+      "id": "CAR-1",
+      "gameId": "carcassonne",
+      "members": [
+        {
+          "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+          "pieceId": "scan-9a2d6d63090074eb852a7eb5bc19",
+          "alias": "carcassonne-p30"
+        }
+      ],
+      "roleId": "map",
+      "basis": "bounded photo role only",
+      "expected": "adjacency unresolved; do not invent map coordinates/feature"
+    },
+    {
+      "id": "CAR-2",
+      "gameId": "carcassonne",
+      "members": [
+        {
+          "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+          "pieceId": "scan-0e5ed71bb557d0edc7f7a10b19dc",
+          "alias": "carcassonne-p33"
+        }
+      ],
+      "roleId": "track",
+      "basis": "bounded photo role only",
+      "expected": "selected marker track context, score and owner unknown"
+    },
+    {
+      "id": "DOM-1",
+      "gameId": "dominion",
+      "members": [
+        {
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-a3d36cbe4847b5bdfb65fe355e58",
+          "alias": "dominion-p35"
+        },
+        {
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-6ede6f2820c3e0f79e130f9317c2",
+          "alias": "dominion-p37"
+        }
+      ],
+      "roleId": "supply",
+      "basis": "hypothetical explicit role confirmation; separate physical piles from photo review",
+      "structure": "separate singleton visible piles, not one shared pile",
+      "expected": "distinct pile anchors, total depth unknown"
+    },
+    {
+      "id": "DOM-2",
+      "gameId": "dominion",
+      "members": [
+        {
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-7e1efdc46d948b84545461aa292c",
+          "alias": "dominion-p32"
+        },
+        {
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-5d528efb7f3d76e4e0366b5a505c",
+          "alias": "dominion-p39"
+        }
+      ],
+      "basis": "negative merge case",
+      "expected": "different physical instances, isolated Estate role unresolved"
+    }
+  ]
+}

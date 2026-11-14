@@ -1,0 +1,9 @@
+TASK: 게임 진행 의미를 reader 요청부터 shared 구조 조합/저장까지 실제 구현한다. 현재 조사 출력은 먼저 동결하고 이어서 제품을 수정한다.
+OUTCOME: 누락 역할 요청 복구, 팩 의미/cue 전달, 역할별 구조 planner와 더미/방향 지도 관측의 실제 end-to-end 계약, 기존 저장/정정 보존. Sol1이 그대로 소비할 typed export와 직접 실행 근거.
+CAPABILITY / MODEL / EFFORT: C3 / gpt-6.1-sol / high / Normal(default). 2026-11-15 actual/effective/runtime 재확인 완료.
+AUTHORITY: A1 제품·직접 검사 수정. 다른 작업자가 있다. 타인 변경을 되돌리지 않는다.
+CONTEXT: PROJECT_CONTEXT.md; docs/work-sessions.md; task/implementation-decision.md; expert/game-semantics.md/json; design/design.md/contract-draft.md; investigation/probe-results.json. 설계의 제안명은 실제 기존 구조에 맞춰 조정 가능하나 관측/추정/수동 분리는 필수다.
+ALLOWED SCOPE: shared/restorationProfile.ts/restorationScene.ts/sceneProjection.ts/scenePresentation.ts/sceneReading.ts/sceneStructure.ts 및 필요한 좁은 helper/planner, gamepacks/restoration-profiles source/generated/기존 생성기, server/hostedObservation 및 양 reader/strict schema/decoder/기존 restoration 명령·보존의 좁은 연결, 해당 tests. exact captureAreaIds+구조 hints, display-only 의미 lane, 명시 pile와 방향 neighbor, orientation 전달을 실제 소비까지 구현한다. 명시 구조 정정이 필요하면 기존 PATCH의 additive command/undo/closure 경계를 재사용한다. 실제 export는 contract.md에 먼저 기록하고 Sol1에게 전달한다. node --import tsx로 focused 및 격리 localhost HTTP 검사를 실행한다. docs는 task/sol2/** 소유.
+FORBIDDEN: src/**, shared/sceneDisplay.ts/sceneLayout.ts, root context/다른 docs 편집. gameId/사진 ID·좌표·현재 개수 하드코딩, raw/값/owner/숨은 수량·정식칸 자동 재작성, 새 renderer/store, 새 120종 수작업 확대, 유료 호출/키/.keepboard/전체suite-build/Git/배포/추가 agent. 기본 강도·scene 선택 기본값은 유지.
+ACCEPTANCE: 누락 역할+private 경계 실제 request, v1/default 불변과 새 strict 구조 decoder→live scene→planner, 역할확정 후 fireworks/별도pile/검증 frame칸/연결 tile network가 photo-rows와 다른 입력을 제공. unknown/독립 동일색·이름/충돌·삭제/회전·부분source/물리순서/수동 우선, 기존8입력 불변. 격리 실제 PATCH→commit→reopen/resume/undo·복합저장/재전달 및 typecheck 본인 오류0. 기능별 직접근거와 미구현/미측정을 분리하고 소스 SHA로 반환.
+ESCALATE IF: 다른 소유 파일이나 관측/권한 변경이 필수일 때 정확한 최소 경계를 보고한다. 일반 구현 선택·테스트 실패는 범위 안에서 해결한다. 새 판독이 없어서 과거 구조를 확정 못 하는 것과 파이프라인 구현 실패를 구분한다.

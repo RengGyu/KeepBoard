@@ -1,0 +1,96 @@
+{
+  "status": "VERIFIED",
+  "frozenAt": "2026-11-14T17:35:48.233295+00:00",
+  "scope": "gameplay semantic display / existing correction UI only; no provider calls",
+  "files": [
+    {
+      "path": "shared/sceneDisplay.ts",
+      "beforeSHA256": "67add5c09902670e9e8c7f28939cac3fe10297fd02f94078c5ff17c24fe02b24",
+      "afterSHA256": "6f2288f54e4d62152d6570095dae57f3b97717f3dbeacb2e095893a38af4e609",
+      "bytes": 15008
+    },
+    {
+      "path": "src/RestorationSceneView.tsx",
+      "beforeSHA256": "53c3c76c7446e84fa023d2ce28a195e90e20a34dc379020bff90b78cc3b47352",
+      "afterSHA256": "b55515df5b258d530aae5662f89007d6870b46f8b6316d77336890df8b841c5d",
+      "bytes": 37593
+    },
+    {
+      "path": "src/EstimatedBoardView.tsx",
+      "beforeSHA256": "3ffe7baab14e52d79fc7bae2a4fb4803b3ba4c07763ac768590665c7583c41d5",
+      "afterSHA256": "f728fd696855aecfb0bca3398cffb754566fd80bd88fde6f48a726e0966a83fd",
+      "bytes": 26727
+    },
+    {
+      "path": "src/readouts/CarcassonneLayoutPreview.tsx",
+      "beforeSHA256": "72630f153a51a29714420d0dca61c6ff0603011b1ab79480a367be4af706bbf1",
+      "afterSHA256": "45c8d1bc13c15a31fc91d529a5aa35e84be0a7040692db0fea1d082b51dc2de6",
+      "bytes": 4051
+    },
+    {
+      "path": "src/restoration-scene.css",
+      "beforeSHA256": "7abe42ea62aacde16f0c556e997292bb6479045d04dd0977ed7b56405eea10d5",
+      "afterSHA256": "8b91d4020b73295cc3159d1d1eb0d6128364635e12d6d9e252f2e5e7545f3e42",
+      "bytes": 8012
+    },
+    {
+      "path": "src/LightweightReaderControls.tsx",
+      "beforeSHA256": "29b1634f73292bc00ad3a193a454db03f183b8d410b8cec80ec11e17292b24ce",
+      "afterSHA256": "b28f7c3f2306f38432037024395a1f5426fa4d54cd9c26dc87a89162db1c343e",
+      "bytes": 7195
+    },
+    {
+      "path": "src/SessionWorkspace.tsx",
+      "beforeSHA256": "527a0f2a40b30b865798327cc67cb6359094c166f32fec0129d731de4363084e",
+      "afterSHA256": "e8afe16dc4d69f9f51ba0ee58a4dbaebd172fd931dd76ef300d19ca3a5d5b6e7",
+      "bytes": 65855
+    },
+    {
+      "path": "tests/gameplay-structure-ui.test.ts",
+      "beforeSHA256": null,
+      "afterSHA256": "a57d381f8937c9ec3ce88cd200117ee05aa1eee0d19af2900a336687b1b84268",
+      "bytes": 29157
+    }
+  ],
+  "deltaSHA256": "916ecff33b028f5f21081de5d784f050e32ca817a2478111a676d39591bc28eb",
+  "checks": [
+    {
+      "command": "node --import tsx --test tests/gameplay-structure-ui.test.ts tests/restoration-scene-ui.test.ts tests/scene-display.test.ts tests/lightweight-reader-ui.test.ts tests/scene-visible-stack.test.ts tests/structure-followup-ui.test.ts tests/estimated-board-ui.test.ts",
+      "exitCode": 0,
+      "tests": 86,
+      "pass": 86,
+      "fail": 0,
+      "skipped": 0,
+      "log": "focused-final.log"
+    },
+    {
+      "command": "./node_modules/.bin/tsc --noEmit -p docs/gameplay-restoration-20261115/sol1/tsconfig.json",
+      "exitCode": 0,
+      "log": "typecheck-final.log"
+    }
+  ],
+  "unmodifiedPreimages": [
+    {
+      "path": "shared/sceneLayout.ts",
+      "sha256": "5461ae9507be0c4bd483269fa9e64658a85f613f4da58dbd5a9af651aa58cb81"
+    },
+    {
+      "path": "src/GameEssentials.tsx",
+      "sha256": "9d91676f992bb22029c35ff6481504f4cc1bf599896239877c74748abb61f6b8"
+    },
+    {
+      "path": "src/GameBoardRecord.tsx",
+      "sha256": "5522ee0b96bf98776d771563b4c6636bbb615d182ecf66399b210333275fae79"
+    },
+    {
+      "path": "src/PhotoLayoutBoard.tsx",
+      "sha256": "e52e0e73f4fc0139bf802e3a84dff145e5d3de86528fa018bdc555ec5eb8342a"
+    }
+  ],
+  "limitations": [
+    "New pile/map scene output and template cells in UI tests are synthetic structure fixtures over saved records, not new measured model predictions.",
+    "No browser, live provider, whole-suite or build run by Sol1.",
+    "No new photograph quality/generalization claim; real photo semantics and mobile acceptance belong to supervisor.",
+    "Relative-map components beyond existing renderer bounds retain photo/list fallback; no new geometry created."
+  ]
+}

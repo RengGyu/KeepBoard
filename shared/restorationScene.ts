@@ -39,6 +39,7 @@ export type SceneEntity = {
   boardSource?: { kind: 'literal' | 'spatial' | 'native-record' | 'manual';
     originalRef: string }; // exact validated existing board/record reference
   geometry?: GeometrySupport[];
+  orientation?:Claim<number>;
   supportingAssertionIds?:string[];
   presentation?:{status:'placed'|'unassigned'|'retained';basis:'estimated'|'manual'|'native';cell?:{row:number;column:number};slot?:number|null;slotBasis?:EstimatedBoardPlacement['slotBasis'];position?:DrawingPosition;notes:string[]};
   physicalUnit: 'single' | 'group' | 'unknown';
@@ -68,12 +69,21 @@ export type Placement =
   | { space: 'region-relative'; regionId: RegionId;
       row: number | null; column: number | null }
   | { space: 'unlocated' };
+export type RoleStructure =
+ | {kind:'semantic-lanes';meaning:'display-only';lanes:{key:string|null;memberIds:string[]}[]}
+ | {kind:'visible-pile';memberIds:string[];topEntityId:string|null}
+ | {kind:'template-positions';rows:number;columns:number;positions:{entityId:string;row:number;column:number;slotId:string}[];rowCapacities?:number[];rowAlignment?:'left'|'right';frameId:string;frameSHA:string;basis:'manual'|'estimated'}
+ | {kind:'tile-network';meaning:'relative-display';components:{id:string;nodes:{entityId:string;x:number;y:number;rotationDegrees:number|null}[]}[];unresolvedEntityIds:string[]};
+export type StructureGap={groupId:string;entityIds:string[];dimension:import('./restorationProfile').StructureDimension;evidenceIds:string[];providerRequired:boolean};
+export type SceneTileNeighbor={fromEntityId:string;toEntityId:string;axisEntityId:string|null;direction:'right'|'left'|'up'|'down'|null;claim:Claim<true>};
+export type ManualStructure={kind:'visible-pile';memberIds:string[];topEntityId:string|null}|{kind:'tile-network';axisEntityId:string|null;links:{fromEntityId:string;toEntityId:string;direction:'right'|'left'|'up'|'down'}[]};
 export type SceneGroup = {
   id: GroupId; entityIds: EntityId[]; contextRoleIds?:string[];
   family: Family; role: Claim<string>;
   boardMembership: Claim<EntityId>; placement: Claim<Placement>;
   membershipEdit?:{commandId:string;kind:'split'|'merge';sourceGroupIds:string[]};
   presentation?:{boardEntityId?:string|null;grid?:EstimatedBoardGrid;slots:number[];slotBasis?:EstimatedBoardPlacement['slotBasis'];label?:string;side?:'near'|'far'|null;boardSide?:'A'|'B';color?:string|null;orderLevels?:string[][];orderUnresolved?:string[]};
+  structure?:Claim<RoleStructure>;structureLinks?:SceneTileNeighbor[];
   physicalOrder: Array<{ before: EntityId; after: EntityId; claimId: string }>;
 };
 export type SceneRegion = {
@@ -89,6 +99,7 @@ export type SceneFrame = {
   id: string; regionId: RegionId; boardEntityId: EntityId | null;
   geometry: Claim<GeometrySupport>;
   localUp: Claim<'top' | 'right' | 'bottom' | 'left'>;
+  roleId?:string;
   templateFrameId: string | null; templateFrameSHA: SHA256 | null;
 };
 export type SceneRelation =
@@ -109,6 +120,7 @@ export type SceneLayoutPlan = {
 export type ScenePartitionState = {
   scopeKey: ScopeKey;
   semanticRevision: string; sourceDigest: SHA256; projectorVersion?:string;
+  tileNeighbors?:SceneTileNeighbor[];structureGaps?:StructureGap[];
   unappliedEdits?:{kind:string;id:string;reason:string;value:unknown}[];
   profile: RestorationProfileV1; // small resolved contract pinned on save
   entities: SceneEntity[]; regions: SceneRegion[]; groups: SceneGroup[];
@@ -148,7 +160,8 @@ export type SceneCommandBase = {
 export type SceneCommand = SceneCommandBase & (
   | { kind: 'assign-board'; groupId: GroupId; boardEntityId: EntityId;
       selectedEntityIds?: EntityId[] }
-  | { kind: 'set-role'; groupId: GroupId; roleId: string }
+  | {kind:'set-structure';groupId:GroupId;structure:ManualStructure}
+  | { kind: 'set-role'; groupId: GroupId; roleId: string;selectedEntityIds?:EntityId[] }
   | { kind: 'split-group'; groupId: GroupId; parts: EntityId[][] }
   | { kind: 'merge-groups'; groupIds: GroupId[] }
   | { kind: 'set-frame'; regionId: RegionId; evidenceId: string;
@@ -177,9 +190,23 @@ export function validateScenePartition(p:ScenePartitionState){
  const unique=(xs:{id:string}[])=>xs.every(x=>x&&typeof x.id==='string'&&x.id.length>0)&&new Set(xs.map(x=>x.id)).size===xs.length;
  if(![p.entities,p.regions,p.groups,p.frames,p.relations].every(unique))return fail();const es=new Set(p.entities.map(e=>e.id)),gs=new Set(p.groups.map(g=>g.id)),rs=new Set(p.regions.map(r=>r.id)),boards=new Set(p.entities.filter(e=>e.boardSource).map(e=>e.id));
  const claim=(c:Claim<unknown>)=>{if(!c||!['selected','unresolved','conflict'].includes(c.status)||c.status==='selected'&&(!c.chosen||!Array.isArray(c.alternatives))||c.status!=='selected'&&!Array.isArray(c.candidates))fail();};
- for(const e of p.entities){if(!Array.isArray(e.bindings)||!Array.isArray(e.observations)||e.bindings.some(b=>(b.ownerId??'public')!==p.scopeKey)||!['single','group','unknown'].includes(e.physicalUnit))fail();claim(e.role);}
- for(const g of p.groups){if(!g.entityIds.every(id=>es.has(id))||new Set(g.entityIds).size!==g.entityIds.length)fail();claim(g.role);claim(g.boardMembership);claim(g.placement);const b=selectedClaim(g.boardMembership);if(b&&!boards.has(b))fail();const q=selectedClaim(g.placement);if(q?.space==='native'&&(!boards.has(q.boardEntityId)||q.addressValidation!=='valid')||q?.space==='board-relative'&&!boards.has(q.boardEntityId)||q?.space==='region-relative'&&!rs.has(q.regionId))fail();for(const e of g.physicalOrder)if(!g.entityIds.includes(e.before)||!g.entityIds.includes(e.after))fail();}
+ for(const e of p.entities){if(!Array.isArray(e.bindings)||!Array.isArray(e.observations)||e.bindings.some(b=>(b.ownerId??'public')!==p.scopeKey)||!['single','group','unknown'].includes(e.physicalUnit))fail();claim(e.role);if(e.orientation){claim(e.orientation);const angle=selectedClaim(e.orientation);if(angle!==undefined&&!Number.isFinite(angle))fail();}}
+ for(const g of p.groups){if(g.structure){claim(g.structure);const v=selectedClaim(g.structure);if(v&&(!validRoleStructure(v)||!roleStructureMembers(v).every(id=>g.entityIds.includes(id))))fail();}for(const n of g.structureLinks??[])if(!validSceneTileNeighbor(n,g.entityIds))fail();if(!g.entityIds.every(id=>es.has(id))||new Set(g.entityIds).size!==g.entityIds.length)fail();claim(g.role);claim(g.boardMembership);claim(g.placement);const b=selectedClaim(g.boardMembership);if(b&&!boards.has(b))fail();const q=selectedClaim(g.placement);if(q?.space==='native'&&(!boards.has(q.boardEntityId)||q.addressValidation!=='valid')||q?.space==='board-relative'&&!boards.has(q.boardEntityId)||q?.space==='region-relative'&&!rs.has(q.regionId))fail();for(const e of g.physicalOrder)if(!g.entityIds.includes(e.before)||!g.entityIds.includes(e.after))fail();}
  for(const r of p.regions){if(!r.groupIds.every(id=>gs.has(id))||r.kind==='observed-board-region'&&(!r.boardEntityId||!boards.has(r.boardEntityId))||r.kind!=='observed-board-region'&&r.boardEntityId!==null)fail();claim(r.role);}
  for(const f of p.frames)if(!rs.has(f.regionId)||f.boardEntityId!==null&&!boards.has(f.boardEntityId))fail();for(const r of p.relations)if(['left-of','above','neighbor-of'].includes(r.kind)?!rs.has(r.from)||!rs.has(r.to):!es.has(r.from)||!es.has(r.to))fail();
+ for(const n of p.tileNeighbors??[])if(!validSceneTileNeighbor(n,[...es]))fail();for(const gap of p.structureGaps??[])if(!gs.has(gap.groupId)||!gap.entityIds.every(id=>es.has(id)))fail();
  if(p.plan?.version!=='scene-layout-v1'||p.plan.panels.some(panel=>!rs.has(panel.regionId)||panel.displayGroupOrder.some(id=>!gs.has(id))))fail();
+}
+
+export function roleStructureMembers(v:RoleStructure):string[]{switch(v.kind){case 'semantic-lanes':return v.lanes.flatMap(l=>l.memberIds);case 'visible-pile':return [...v.memberIds,...(v.topEntityId?[v.topEntityId]:[])];case 'template-positions':return v.positions.map(p=>p.entityId);case 'tile-network':return [...v.components.flatMap(c=>c.nodes.map(n=>n.entityId)),...v.unresolvedEntityIds];}}
+export function validSceneTileNeighbor(n:SceneTileNeighbor,ids:readonly string[]):boolean{return !!n&&ids.includes(n.fromEntityId)&&ids.includes(n.toEntityId)&&n.fromEntityId!==n.toEntityId&&(n.axisEntityId===null||ids.includes(n.axisEntityId))&&['right','left','up','down',null].includes(n.direction)&&n.claim?.status==='selected';}
+
+/** Stored optional structure is a closed finite graph, not a trusted TypeScript cast. */
+export function validRoleStructure(v:RoleStructure):boolean{
+ if(!v||typeof v!=='object')return false;const ids=(xs:any)=>Array.isArray(xs)&&xs.every(x=>typeof x==='string'&&x.length>0)&&new Set(xs).size===xs.length;
+ if(v.kind==='visible-pile')return ids(v.memberIds)&&v.memberIds.length>0&&(v.topEntityId===null||v.memberIds.includes(v.topEntityId));
+ if(v.kind==='semantic-lanes')return v.meaning==='display-only'&&Array.isArray(v.lanes)&&v.lanes.every(l=>(l.key===null||typeof l.key==='string')&&ids(l.memberIds))&&ids(v.lanes.flatMap(l=>l.memberIds));
+ if(v.kind==='template-positions')return Number.isInteger(v.rows)&&v.rows>0&&Number.isInteger(v.columns)&&v.columns>0&&typeof v.frameId==='string'&&/^[a-f0-9]{64}$/.test(v.frameSHA)&&['manual','estimated'].includes(v.basis)&&Array.isArray(v.positions)&&v.positions.every(p=>Number.isInteger(p.row)&&p.row>=1&&p.row<=v.rows&&Number.isInteger(p.column)&&p.column>=1&&p.column<=v.columns&&typeof p.slotId==='string')&&ids(v.positions.map(p=>p.entityId));
+ if(v.kind==='tile-network')return v.meaning==='relative-display'&&Array.isArray(v.components)&&ids(v.unresolvedEntityIds)&&v.components.every(c=>typeof c.id==='string'&&Array.isArray(c.nodes)&&c.nodes.every(n=>Number.isInteger(n.x)&&Number.isInteger(n.y)&&(n.rotationDegrees===null||Number.isFinite(n.rotationDegrees)))&&new Set(c.nodes.map(n=>JSON.stringify([n.x,n.y]))).size===c.nodes.length)&&ids([...v.components.flatMap(c=>c.nodes.map(n=>n.entityId)),...v.unresolvedEntityIds]);
+ return false;
 }

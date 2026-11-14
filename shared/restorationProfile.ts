@@ -14,14 +14,16 @@ export type ProfilePin = {
   sourceSHA: SHA256 | null; // null only for explicitly supported legacy native packs
   editionId: string | null;
 };
+export type StructureDimension='role'|'membership'|'cell'|'partial-order'|'adjacency'|'checkpoint';
 export type RegionRecipe = {
   id: string; label: string; family: Family;
+  captureAreaIds?:string[];restoreNeeds?:StructureDimension[];structure?:{lanePropertyId?:string;networkComponentIds?:string[]};
   fieldKeys: string[]; allowedComponentIds: string[];
   partition: 'common_public' | 'player_public' | 'owner_private';
   repeat: 'single' | 'per-observed-board' | 'per-observed-group';
   anchor: 'observed-board' | 'shared-board' | 'optional-board' | 'none';
   topology?: {
-    kind?:'canonical-grid'|'display-grid'|'ordered-track'|'variable-lanes'|'pile-collection'|'tile-network'|'free-area';unit?:'piece'|'physical-group'|'observed-pile';rowCapacities?:number[];slotMeaning?:'canonical-address'|'display-only'|'pile';
+    kind?:'canonical-grid'|'display-grid'|'ordered-track'|'variable-lanes'|'pile-collection'|'tile-network'|'free-area';unit?:'piece'|'physical-group'|'observed-pile';rowCapacities?:number[];rowAlignment?:'left'|'right';slotMeaning?:'canonical-address'|'display-only'|'pile';
     rows?: number; columns?: number; slotIds?: string[];
     networkRef?: string; assetStructure?:{sourceId:string;sourceSHA:string;pointers:string[]}; spatialDefinitionSHA?: SHA256;
   };
@@ -49,7 +51,7 @@ export type RestorationProfileV1 = {
     relationKinds: RegionRecipe['preservedRelations'] }>;
 };
 
-export interface RestorationProfileInputs {asset?:{id:string;sha256:string;data:{areas?:any[];tableModel?:unknown;tableZones?:unknown;numericTracks?:unknown;network?:unknown}};semantic?:{source?:SourcePointer;macro?:RestorationProfileV1['macro'];regionHints?:Record<string,{label?:string;repeat?:RegionRecipe['repeat'];family?:Family;anchor?:RegionRecipe['anchor'];preservedRelations?:RegionRecipe['preservedRelations'];sources?:SourcePointer[];topology?:NonNullable<RegionRecipe['topology']>&{assetAreaIds?:string[]}}>};}
+export interface RestorationProfileInputs {asset?:{id:string;sha256:string;data:{areas?:any[];tableModel?:unknown;tableZones?:unknown;numericTracks?:unknown;network?:unknown}};semantic?:{captureAreaMapping?:boolean;readingHints?:RestorationProfileV1['readingHints'];source?:SourcePointer;macro?:RestorationProfileV1['macro'];regionHints?:Record<string,{allowedComponentIds?:string[];captureAreaIds?:string[];restoreNeeds?:StructureDimension[];structure?:RegionRecipe['structure'];label?:string;repeat?:RegionRecipe['repeat'];family?:Family;anchor?:RegionRecipe['anchor'];preservedRelations?:RegionRecipe['preservedRelations'];sources?:SourcePointer[];topology?:NonNullable<RegionRecipe['topology']>&{assetAreaIds?:string[]}}>};}
 export const RESTORATION_PROFILE_COMPILER='restoration-profile-1';
 const families:Family[]=['grid','track','lane','stack','market','network','player-area','free-area'];
 const nativeLegacy:Record<string,string[]>={'catan-base':['1.2.0'],'rummikub':['1.0.0','1.1.0']};
@@ -70,11 +72,17 @@ export function compileRestorationProfile(pack:GamePack,inputs:RestorationProfil
    let topology:RegionRecipe['topology']=slots.length?{slotIds:slots.map((s:any)=>s.id),...(family==='grid'?{rows:ys.size,columns:xs.size}:{})}:undefined;
    if(hint?.topology){const {assetAreaIds,...meaning}=hint.topology,selected=assetAreaIds?inputs.asset?.data.areas?.filter(a=>assetAreaIds.includes(a.id)):[];topology={...meaning,...(selected?.length?{slotIds:selected.flatMap(a=>(a.slots??[]).map((s:any)=>s.id))}:{})};}
    const pointers=['tableModel','tableZones','numericTracks','network'].filter(k=>inputs.asset?.data[k as keyof typeof inputs.asset.data]!==undefined);if(inputs.asset&&pointers.length){const target=topology??{};target.assetStructure={sourceId:inputs.asset.id,sourceSHA:inputs.asset.sha256,pointers};if(inputs.asset.data.network)target.networkRef=inputs.asset.id+'#/network';topology=target;}
-   regions.push({id,label:hint?.label??field.label,family,fieldKeys:[b.key],allowedComponentIds:[...b.componentIds],partition,repeat:hint?.repeat??(field.scope==='player'?'per-observed-board':'per-observed-group'),anchor:hint?.anchor??(native?'shared-board':'optional-board'),...(topology?{topology}:{}),preservedRelations:hint?.preservedRelations??['membership','order','overlap','attachment'],constraints:[{id:id+':role',kind:'role-compatible',parameters:{componentIds:[...b.componentIds]},sources:[source]}],sources:[source,...(hint?.sources??[]),...(inputs.semantic?.source?[inputs.semantic.source]:[]),...(inputs.asset?[{kind:'art' as const,id:inputs.asset.id,sha256:inputs.asset.sha256,pointer:'areas'}]:[])]});
+   const roleComponents=hint?.allowedComponentIds?[...new Set([...b.componentIds,...hint.allowedComponentIds.filter(id=>pack.runtime?.components.some(c=>c.id===id))])]:[...b.componentIds];
+   regions.push({id,...(hint?.captureAreaIds||inputs.semantic?.captureAreaMapping?{captureAreaIds:hint?.captureAreaIds??[areaId]}:{}),...(hint?.restoreNeeds?{restoreNeeds:hint.restoreNeeds}:{}),...(hint?.structure?{structure:hint.structure}:{}),label:hint?.label??field.label,family,fieldKeys:[b.key],allowedComponentIds:roleComponents,partition,repeat:hint?.repeat??(field.scope==='player'?'per-observed-board':'per-observed-group'),anchor:hint?.anchor??(native?'shared-board':'optional-board'),...(topology?{topology}:{}),preservedRelations:hint?.preservedRelations??['membership','order','overlap','attachment'],constraints:[{id:id+':role',kind:'role-compatible',parameters:{componentIds:[...b.componentIds]},sources:[source]}],sources:[source,...(hint?.sources??[]),...(inputs.semantic?.source?[inputs.semantic.source]:[]),...(inputs.asset?[{kind:'art' as const,id:inputs.asset.id,sha256:inputs.asset.sha256,pointer:'areas'}]:[])]});
   }
  }
- const profile:RestorationProfileV1={version:'restoration-profile-v1',pin:{profileId:pack.id+':restoration',profileVersion:Object.values(inputs.semantic?.regionHints??{}).some(h=>h.topology)?'restoration-profile-2':RESTORATION_PROFILE_COMPILER,profileSHA:'',packId:pack.id,packVersion:pack.version,sourceSHA,editionId:pack.runtime?.source.editionId??null},regions,macro:inputs.semantic?.macro??{mode:'observed-regions',preservePhotoAxes:true,neighborOrderNeedsEvidence:true},applicability:{variants:[],unresolvedEditionPolicy:'common-visual-only'},readingHints:regions.map(r=>({roleId:r.id,visibleCues:[r.label,...r.allowedComponentIds.map(id=>pack.runtime?.components.find(c=>c.id===id)?.name??id)],distinguishFrom:regions.filter(o=>o.id!==r.id&&o.allowedComponentIds.some(id=>r.allowedComponentIds.includes(id))).map(o=>o.id),preserveWhenUnknown:['physical-object','literal-values','unknown-role','hidden-face']})),preservationLinks:pack.preservationTemplates.flatMap(p=>regions.filter(r=>r.partition==='common_public'?(p.scope==='public'):(p.scope==='player')).map(r=>({recipeId:r.id,templateId:p.id,relationKinds:r.preservedRelations})))};
+ const profile:RestorationProfileV1={version:'restoration-profile-v1',pin:{profileId:pack.id+':restoration',profileVersion:Object.values(inputs.semantic?.regionHints??{}).some(h=>h.topology)?'restoration-profile-2':RESTORATION_PROFILE_COMPILER,profileSHA:'',packId:pack.id,packVersion:pack.version,sourceSHA,editionId:pack.runtime?.source.editionId??null},regions,macro:inputs.semantic?.macro??{mode:'observed-regions',preservePhotoAxes:true,neighborOrderNeedsEvidence:true},applicability:{variants:[],unresolvedEditionPolicy:'common-visual-only'},readingHints:regions.map(r=>({roleId:r.id,visibleCues:[...(inputs.semantic?.readingHints?.find(h=>h.roleId===r.id)?.visibleCues??[]),r.label,...r.allowedComponentIds.map(id=>pack.runtime?.components.find(c=>c.id===id)?.name??id)],distinguishFrom:regions.filter(o=>o.id!==r.id&&o.allowedComponentIds.some(id=>r.allowedComponentIds.includes(id))).map(o=>o.id),preserveWhenUnknown:['physical-object','literal-values','unknown-role','hidden-face']})),preservationLinks:pack.preservationTemplates.flatMap(p=>regions.filter(r=>r.partition==='common_public'?(p.scope==='public'):(p.scope==='player')).map(r=>({recipeId:r.id,templateId:p.id,relationKinds:r.preservedRelations})))};
  // Unknown legacy sources retain visual recipes without gaining canonical topology.
  if(sourceSHA===null&&!native)for(const r of profile.regions){r.anchor='none';delete r.topology;}
  profile.pin.profileSHA=sceneDigest({...profile,pin:{...profile.pin,profileSHA:''}});return profile;
+}
+
+/** Reading areas were already scope-validated. Capture identity is not a write destination. */
+export function selectSceneRecipes(input:{profile:RestorationProfileV1;areas:readonly import('./lightweightRecognition').PhotoDefinition['areas'][number][];allowedComponents:readonly string[]}):RegionRecipe[]{
+ return input.profile.regions.filter(r=>r.allowedComponentIds.some(id=>input.allowedComponents.includes(id))&&input.areas.some(a=>a.partition===r.partition&&(r.captureAreaIds?r.captureAreaIds.includes(a.id):r.fieldKeys.some(f=>a.fields.includes(f)))&&r.allowedComponentIds.some(id=>a.componentIds.includes(id))));
 }

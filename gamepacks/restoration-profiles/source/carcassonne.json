@@ -21,7 +21,16 @@
           "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
           "pointer": "/areas"
         }
-      ]
+      ],
+      "restoreNeeds": [
+        "role",
+        "adjacency"
+      ],
+      "structure": {
+        "networkComponentIds": [
+          "tiles"
+        ]
+      }
     },
     "track": {
       "family": "track",
@@ -47,6 +56,14 @@
           "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "cell"
+      ],
+      "allowedComponentIds": [
+        "score",
+        "followers"
       ]
     },
     "supply": {
@@ -69,7 +86,63 @@
           "sha256": "af41db4253eb09b8c96a5b2cd736018b76f05ad0b272c7fbbdb5ea73e0bc682d",
           "pointer": "/areas"
         }
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
       ]
     }
-  }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "map",
+      "visibleCues": [
+        "Connected landscape tiles and visible follower attachment; supply followers and scoring markers are distinct."
+      ],
+      "distinguishFrom": [
+        "supply",
+        "track"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "supply",
+      "visibleCues": [
+        "Unplaced followers apart from landscape and score track; color is not a person."
+      ],
+      "distinguishFrom": [
+        "map",
+        "track"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "track",
+      "visibleCues": [
+        "Scoring markers on the printed score path; laps and person mapping are not visible facts.",
+        "A physical follower may act as a scoring marker on the track; preserve its literal kind, unknown score and unknown human owner."
+      ],
+      "distinguishFrom": [
+        "map",
+        "supply"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
 }

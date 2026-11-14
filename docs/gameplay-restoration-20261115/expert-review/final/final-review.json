@@ -1,0 +1,798 @@
+{
+  "version": "bounded-semantic-final-review-v1",
+  "createdAt": "2026-11-14T17:52:05.882872+00:00",
+  "scope": "동결 선행 게임 요구와 동일 제한 실사진 8사례의 조건부 의미 표시 검토",
+  "result": "완료: material semantic defect는 검토 범위에서 발견되지 않았다. 6 VERIFIED / 2 UNCLEAR이며 전수 정답·자동복원 품질·독립 인간 인증이 아니다.",
+  "runtime": {
+    "verifiedAt": "2026-11-14T17:49:40.678Z",
+    "agentId": "480dfc48-e734-4a53-9ded-a8dbf597ea44",
+    "actualModel": "gpt-6.1-sol",
+    "configuredEffort": "high",
+    "effectiveEffort": "high",
+    "runtimeModel": "gpt-6.1-sol",
+    "runtimeEffort": "high",
+    "speed": "default",
+    "planMode": false,
+    "evidence": "direct mcp__paseo__get_agent_status response"
+  },
+  "evidencePin": "evidence-pin.json",
+  "requirements": {
+    "rules": "docs/gameplay-restoration-20261115/expert/game-semantics.md",
+    "structuredRules": "docs/gameplay-restoration-20261115/expert/game-semantics.json",
+    "boundedCases": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+    "unchanged": true
+  },
+  "counts": {
+    "boundedCases": 8,
+    "VERIFIED": 6,
+    "FAILED": 0,
+    "UNCLEAR": 2,
+    "NOT_APPLICABLE": 0,
+    "meaning": "검토 상태 분류 수. 판독/자동복원 정확도 분자·분모가 아님"
+  },
+  "evidenceSeparation": {
+    "code": "33/33 supplied source inventory entries match; targeted functions directly read",
+    "boundedReplay": "existing originals + exported explicit-correction scenes → current actual projection/display; in-memory last command undo only",
+    "actualScreens": "12 supplied PNGs directly viewed: pristine8 + correction4; file bytes pinned",
+    "syntheticRegression": "3 selected existing focused decoder/UI tests directly passed; synthetic literals/structure are not actual photo reader results",
+    "supervisorOperations": "REPORTED: original capture provenance, stored raw equality and live commit/reopen/resume; reviewer did not execute those live flows",
+    "providerCalls": 0,
+    "independentHumanRoleCertification": false,
+    "automaticQualityMeasured": false
+  },
+  "implementationChain": [
+    {
+      "stage": "pack cue → request",
+      "status": "VERIFIED-source",
+      "files": [
+        "gamepacks/restoration-profiles/source/{game}.json",
+        "shared/restorationProfile.ts:79",
+        "server/hostedObservation.ts:22",
+        "server/hostedObservation.ts:29"
+      ],
+      "finding": "게임별 visible cue·역할·component 제약이 선택 범위로 들어간다. 공개 촬영 범위에 보이는 player-board의 공개 역할을 허용하되 owner_private와 구분한다. scene/v2는 명시 opt-in이고 요청 area를 관측 role로 사용하지 않는다."
+    },
+    {
+      "stage": "request → strict decoder → projection",
+      "status": "VERIFIED-source-and-synthetic",
+      "files": [
+        "server/ai/sceneWire.ts:4",
+        "server/ai/sceneWire.ts:6",
+        "shared/sceneReading.ts:15",
+        "shared/sceneReading.ts:35",
+        "shared/sceneProjection.ts:53"
+      ],
+      "finding": "v2 capabilities, profile, literal refs, image/panel, source transform 증거를 검증한다. 이웃 축/방향이 부족하면 null로 유보한다. 중복/상충 region membership을 조용히 확정하지 않는다. 신규 모델 응답은 검증하지 않았다."
+    },
+    {
+      "stage": "planner → source-qualified bodies",
+      "status": "VERIFIED-source-and-bounded-replay",
+      "files": [
+        "shared/roleStructure.ts:10",
+        "shared/roleStructure.ts:17",
+        "shared/roleStructure.ts:32",
+        "shared/sceneDisplay.ts:56"
+      ],
+      "finding": "source/epoch/definition 호환 실물만 구조화하며 기존 native/canonical/manual 표시가 우선한다. semantic lane은 display-only, explicit pile은 visible subset, grid는 유효 frame+방향 필요, network는 실물 이웃 증거만 쓴다. 실제 CAR cardinal0은 photo fallback으로 남는다."
+    },
+    {
+      "stage": "explicit correction → existing UI → unknown preservation",
+      "status": "VERIFIED-source-snapshot-supplied-capture",
+      "files": [
+        "server/restorationState.ts:18",
+        "server/restorationState.ts:23",
+        "server/restorationState.ts:25",
+        "server/restorationState.ts:37",
+        "src/RestorationSceneView.tsx:69",
+        "src/RestorationSceneView.tsx:77",
+        "src/RestorationSceneView.tsx:99"
+      ],
+      "finding": "선택 subset 역할/더미와 revision-qualified 명령을 사용한다. 표시용 색 lane·보이는 관측 수·미정 역할을 분리한다. 수용하지 않은 주소/숨은 총수/사진밖 실물/정확 사람을 채우지 않는다. 사진이 보여주는 과거 snapshot의 의미만 판정했다."
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "HAN-1",
+      "gameId": "hanabi",
+      "verdict": "VERIFIED",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/0"
+      },
+      "sourceReferences": [
+        {
+          "alias": "hanabi-p3",
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-997be5347ac63fb123b82717b930",
+          "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+          "rawBBox": {
+            "x": 0.464,
+            "y": 0.338,
+            "width": 0.064,
+            "height": 0.217
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/3"
+        },
+        {
+          "alias": "hanabi-p4",
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-80896a19e1641aab73b93044476b",
+          "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+          "rawBBox": {
+            "x": 0.536,
+            "y": 0.321,
+            "width": 0.075,
+            "height": 0.222
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/4"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "The raw boxes enclose the separated central red 4 and green 2 fronts; both numeral/color and column location agree. No competing same-color same-number object falls in either box.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED",
+        "finding": "선택한 빨강4·초록2만 공용 불꽃 역할에 들어가며 별도 색 lane으로 표시된다. lane meaning은 display-only이고 실제 더미/물리 순서로 표시하지 않는다.",
+        "afterSemanticRevision": "scene:c46b539c-c439-4a10-89bf-3e76f1d32231",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "hanabi-p3",
+            "entityId": "entity:4811d0f4db771d4477bd5496b9db4b80",
+            "pieceId": "scan-997be5347ac63fb123b82717b930",
+            "role": "fireworks",
+            "groupId": "group:8fbd1b7625f387ad635135d7251977c3:01cd29b4f963",
+            "partKind": "semantic-lanes",
+            "owner": null
+          },
+          {
+            "alias": "hanabi-p4",
+            "entityId": "entity:11cd389f244fa2025994ca31c4d1cf88",
+            "pieceId": "scan-80896a19e1641aab73b93044476b",
+            "role": "fireworks",
+            "groupId": "group:8fbd1b7625f387ad635135d7251977c3:01cd29b4f963",
+            "partKind": "semantic-lanes",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "VERIFIED",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/hanabi-review.png",
+        "finding": "공용 불꽃 아래 색별 모아보기 · 실제 순서와는 달라요가 보이고 다른 미정 카드가 분리된다."
+      },
+      "remainingBoundary": "하나비는 색별 불꽃을 구분한다. 아래 가린 카드·완성 진행·점수는 검증하지 않는다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "HAN-2",
+      "gameId": "hanabi",
+      "verdict": "VERIFIED",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/1"
+      },
+      "sourceReferences": [
+        {
+          "alias": "hanabi-p3",
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-997be5347ac63fb123b82717b930",
+          "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+          "rawBBox": {
+            "x": 0.464,
+            "y": 0.338,
+            "width": 0.064,
+            "height": 0.217
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/3"
+        },
+        {
+          "alias": "hanabi-p19",
+          "assertionId": "bbed41f4-0657-4d47-8017-df06ab4caa35",
+          "pieceId": "scan-e65025dbbae74dd32e5b79c7a89e",
+          "evidenceId": "396715b6-06e7-4167-afc4-e74fd9a0de8a",
+          "rawBBox": {
+            "x": 0.786,
+            "y": 0.627,
+            "width": 0.172,
+            "height": 0.101
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/19"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "Central upright red 4 and isolated right-hand horizontal red 1 match their individual boxes; the latter is separated from both central columns and the rail-held hands.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED",
+        "finding": "고립 빨강1만 discard로 분리된다. 같은 빨강인 p3는 fireworks에 남고 나머지 역할을 일괄 변경하지 않는다. 마지막 역할 정정 undo도 메모리에서 확인했다.",
+        "afterSemanticRevision": "scene:c46b539c-c439-4a10-89bf-3e76f1d32231",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "hanabi-p3",
+            "entityId": "entity:4811d0f4db771d4477bd5496b9db4b80",
+            "pieceId": "scan-997be5347ac63fb123b82717b930",
+            "role": "fireworks",
+            "groupId": "group:8fbd1b7625f387ad635135d7251977c3:01cd29b4f963",
+            "partKind": "semantic-lanes",
+            "owner": null
+          },
+          {
+            "alias": "hanabi-p19",
+            "entityId": "entity:1783627682ed2ff7e8d6ad190f38f416",
+            "pieceId": "scan-e65025dbbae74dd32e5b79c7a89e",
+            "role": "discard",
+            "groupId": "group:8fbd1b7625f387ad635135d7251977c3:542a1f56a2e5:458563ff1a61",
+            "partKind": "photo-rows",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "VERIFIED",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/hanabi-review.png",
+        "finding": "공개 버림에 빨강1이 따로 보이며 빨강4와 합쳐지지 않는다."
+      },
+      "remainingBoundary": "버림 후보는 사진+규칙의 추론이다. 이 시연은 그 역할을 확인했다고 가정한 동작이며 버린 이유·차례는 미상이다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "AZU-1",
+      "gameId": "azul",
+      "verdict": "UNCLEAR",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/2"
+      },
+      "sourceReferences": [
+        {
+          "alias": "azul-p0",
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-32d7a2993716c962666077a39e74",
+          "evidenceId": "b934faf6-b849-4cec-b6fc-cef007f5f2ea",
+          "rawBBox": {
+            "x": 0,
+            "y": 0.105,
+            "width": 1,
+            "height": 0.895
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/0"
+        },
+        {
+          "alias": "azul-p16",
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-6dd792e9f7871082019be13bd2ba",
+          "evidenceId": "b934faf6-b849-4cec-b6fc-cef007f5f2ea",
+          "rawBBox": {
+            "x": 0.182,
+            "y": 0.237,
+            "width": 0.098,
+            "height": 0.114
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/16"
+        },
+        {
+          "alias": "azul-p17",
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-0afaf58472e9819633a5d84f4e36",
+          "evidenceId": "b934faf6-b849-4cec-b6fc-cef007f5f2ea",
+          "rawBBox": {
+            "x": 0.282,
+            "y": 0.212,
+            "width": 0.097,
+            "height": 0.103
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/17"
+        },
+        {
+          "alias": "azul-p18",
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-ccb131b7b016d10b4a09edeb553c",
+          "evidenceId": "b934faf6-b849-4cec-b6fc-cef007f5f2ea",
+          "rawBBox": {
+            "x": 0.378,
+            "y": 0.189,
+            "width": 0.099,
+            "height": 0.109
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/18"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "The selected three boxes each enclose one raised tile in the visible top wall row: blue, yellow/red pattern, red. Side walls, score track and left pattern arrow locate the wall orientation.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED-partial",
+        "finding": "네 타일 wall 역할은 반영된다. quad+localUp으로 수용 가능한 frame이나 template-positions가 없고 cell gap이 남는다. r1c1..3의 실제 주소 수용은 실행되지 않았다.",
+        "afterSemanticRevision": "scene:c42e8635-d301-4ff7-bb7f-903326c38166",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "azul-p0",
+            "entityId": "entity:57e6aeb0ee680115a5406efb26cd28b1",
+            "pieceId": "scan-32d7a2993716c962666077a39e74",
+            "role": null,
+            "groupId": "group:55a32151196e9db9aa78dc9b2bc0c531",
+            "partKind": "photo-rows",
+            "owner": null
+          },
+          {
+            "alias": "azul-p16",
+            "entityId": "entity:39e794184fbfcde018d52f0ebf0bd2cd",
+            "pieceId": "scan-6dd792e9f7871082019be13bd2ba",
+            "role": "wall",
+            "groupId": "group:e10cdbea2ab1241c434b9fb33d5fcb2b:5656e88ccd70",
+            "partKind": "photo-rows",
+            "owner": null
+          },
+          {
+            "alias": "azul-p17",
+            "entityId": "entity:5b16431bc8f4c0a1d893eb128ccfe1f8",
+            "pieceId": "scan-0afaf58472e9819633a5d84f4e36",
+            "role": "wall",
+            "groupId": "group:e10cdbea2ab1241c434b9fb33d5fcb2b:5656e88ccd70",
+            "partKind": "photo-rows",
+            "owner": null
+          },
+          {
+            "alias": "azul-p18",
+            "entityId": "entity:0acf0680a1a65e11363f493176a58b83",
+            "pieceId": "scan-ccb131b7b016d10b4a09edeb553c",
+            "role": "wall",
+            "groupId": "group:e10cdbea2ab1241c434b9fb33d5fcb2b:5656e88ccd70",
+            "partKind": "photo-rows",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "UNCLEAR-for-cell-address",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/azul-review.png",
+        "finding": "벽 아래 네 타일이 사진 배열로 보이며 정식 칸 복원을 주장하지 않는다."
+      },
+      "remainingBoundary": "아줄 wall role과 칸 주소는 별개다. 원 board bbox만으로 원근/방향을 확정하지 않는다. 세 타일의 r1c1..3 수용·재개는 유보한다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "AZU-2",
+      "gameId": "azul",
+      "verdict": "UNCLEAR",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/3"
+      },
+      "sourceReferences": [
+        {
+          "alias": "azul-p16",
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-6dd792e9f7871082019be13bd2ba",
+          "evidenceId": "b934faf6-b849-4cec-b6fc-cef007f5f2ea",
+          "rawBBox": {
+            "x": 0.182,
+            "y": 0.237,
+            "width": 0.098,
+            "height": 0.114
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/16"
+        },
+        {
+          "alias": "azul-p21",
+          "assertionId": "1c78a01f-dc0f-45bf-9f92-ce713360caa8",
+          "pieceId": "scan-e129cedae39f22f25ffad30e5635",
+          "evidenceId": "b934faf6-b849-4cec-b6fc-cef007f5f2ea",
+          "rawBBox": {
+            "x": 0.286,
+            "y": 0.296,
+            "width": 0.106,
+            "height": 0.125
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/21"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "The blue at top-left and the next-row blue shifted one column right each occupy a different original box. The second-row leftmost location shows the turquoise/white printed cell through the clear cover without a raised tile.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED-partial",
+        "finding": "p16·p21 두 파랑의 entity ID는 다르며 합쳐지지 않는다. r2c2 주소 및 빈 r2c1 유지의 실제 frame/cell 시연은 없다.",
+        "afterSemanticRevision": "scene:c42e8635-d301-4ff7-bb7f-903326c38166",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "azul-p16",
+            "entityId": "entity:39e794184fbfcde018d52f0ebf0bd2cd",
+            "pieceId": "scan-6dd792e9f7871082019be13bd2ba",
+            "role": "wall",
+            "groupId": "group:e10cdbea2ab1241c434b9fb33d5fcb2b:5656e88ccd70",
+            "partKind": "photo-rows",
+            "owner": null
+          },
+          {
+            "alias": "azul-p21",
+            "entityId": "entity:0ceeb9b8ccf908dc81e0f12a818a02d3",
+            "pieceId": "scan-e129cedae39f22f25ffad30e5635",
+            "role": "wall",
+            "groupId": "group:e10cdbea2ab1241c434b9fb33d5fcb2b:5656e88ccd70",
+            "partKind": "photo-rows",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "UNCLEAR-for-cell-address",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/azul-review.png",
+        "finding": "파랑 두 개가 별개로 보이지만 이 화면을 r2c2/빈칸 검증으로 세지 않는다."
+      },
+      "remainingBoundary": "인쇄 패턴은 실물 타일이 아니다. 이 시연에서는 칸 주소가 없어 앞 빈칸으로 당겨지지 않는다는 조건을 검증할 수 없다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "CAR-1",
+      "gameId": "carcassonne",
+      "verdict": "VERIFIED",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/4"
+      },
+      "sourceReferences": [
+        {
+          "alias": "carcassonne-p4",
+          "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+          "pieceId": "scan-4b1080d4627bf0cf1a31b5451fc4",
+          "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+          "rawBBox": {
+            "x": 0.348,
+            "y": 0.528,
+            "width": 0.008,
+            "height": 0.016
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/4"
+        },
+        {
+          "alias": "carcassonne-p30",
+          "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+          "pieceId": "scan-9a2d6d63090074eb852a7eb5bc19",
+          "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+          "rawBBox": {
+            "x": 0.323,
+            "y": 0.533,
+            "width": 0.037,
+            "height": 0.03
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/30"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "The tile box identifies the unique extreme left/down arm tile with beige city art. The red follower box encloses the red meeple near that tile right end; no second follower occurs inside this small tile box.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED",
+        "finding": "p30 map 역할만 정정되고 p4 follower의 역할·feature 연결은 미상이다. 실제 tileNeighbors=0, network components=0이며 연결 지도를 생성하지 않는다.",
+        "afterSemanticRevision": "scene:53e96709-716a-4604-8920-ac241ff7cf27",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "carcassonne-p4",
+            "entityId": "entity:c572a63ac9cb0a7e22b78578f671208c",
+            "pieceId": "scan-4b1080d4627bf0cf1a31b5451fc4",
+            "role": null,
+            "groupId": "group:8fb0c79e64302dd1e925c837a1e94265:2d7f98ea6046:be995cb94a80",
+            "partKind": "photo-rows",
+            "owner": null
+          },
+          {
+            "alias": "carcassonne-p30",
+            "entityId": "entity:df1b2367f016424ad38300faafdd5705",
+            "pieceId": "scan-9a2d6d63090074eb852a7eb5bc19",
+            "role": "map",
+            "groupId": "group:8fb0c79e64302dd1e925c837a1e94265:15a2863d2b83",
+            "partKind": "photo-rows",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "VERIFIED",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/carcassonne-review.png",
+        "finding": "성장하는 지도는 한 타일의 사진 배열이다. 사진 기준 배열 · 판 위치 확인 필요가 보이며 연결 지도 화면은 아니다."
+      },
+      "remainingBoundary": "사진에 대응할 유일한 별도 이웃 타일 관측이 부족하다. 실제 확정 cardinal edge0을 유지하며 coarse on-tile 사진 대응을 feature 부착으로 승격하지 않는다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "CAR-2",
+      "gameId": "carcassonne",
+      "verdict": "VERIFIED",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/5"
+      },
+      "sourceReferences": [
+        {
+          "alias": "carcassonne-p33",
+          "assertionId": "b0f9a8ad-393b-44ff-921f-fa6a4c4ddd1e",
+          "pieceId": "scan-0e5ed71bb557d0edc7f7a10b19dc",
+          "evidenceId": "b4541cc2-748a-454f-8e91-db8dcd7fd795",
+          "rawBBox": {
+            "x": 0.342,
+            "y": 0.421,
+            "width": 0.007,
+            "height": 0.015
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/33"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "The tiny black meeple box encloses the sole black marker toward the far portion of the separate elongated printed scoreboard at left, not the central landscape.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED",
+        "finding": "p33 한 follower만 track으로 이동한다. 원 literal follower의 색/자세를 사용하고 다른 실물·점수값·사람을 새로 만들지 않는다.",
+        "afterSemanticRevision": "scene:53e96709-716a-4604-8920-ac241ff7cf27",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "carcassonne-p33",
+            "entityId": "entity:d997f8db6ff0ca48b4a0b53c44bee174",
+            "pieceId": "scan-0e5ed71bb557d0edc7f7a10b19dc",
+            "role": "track",
+            "groupId": "group:8fb0c79e64302dd1e925c837a1e94265:2d7f98ea6046:d7aa609047fe",
+            "partKind": "photo-rows",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "VERIFIED",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/carcassonne-review.png",
+        "finding": "점수판 묶음의 검정 서 있는 말이 보이며 정확 점수는 표시하지 않는다."
+      },
+      "remainingBoundary": "점수 트랙 말 역할과 정확 점수·플레이어 식별은 별개다. 정확 점수/사람은 유보다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "DOM-1",
+      "gameId": "dominion",
+      "verdict": "VERIFIED",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/6"
+      },
+      "sourceReferences": [
+        {
+          "alias": "dominion-p35",
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-a3d36cbe4847b5bdfb65fe355e58",
+          "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+          "rawBBox": {
+            "x": 0.444,
+            "y": 0.73,
+            "width": 0.083,
+            "height": 0.09
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/35"
+        },
+        {
+          "alias": "dominion-p37",
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-6ede6f2820c3e0f79e130f9317c2",
+          "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+          "rawBBox": {
+            "x": 0.537,
+            "y": 0.731,
+            "width": 0.075,
+            "height": 0.097
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/37"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "The top DUCATO 3 and PROVINCIA 6 fronts are readable in the crop, occupy their separate source boxes, and sit on visibly separate stacks.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED",
+        "finding": "DUCATO3·PROVINCIA6은 각각 별도 singleton visible-pile이다. 보이는 윗장 하나라는 뜻이며 예상 하부·더미 총수를 생성하지 않는다.",
+        "afterSemanticRevision": "scene:6c28a0b8-1341-47ff-b133-e26da16afcde",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "dominion-p35",
+            "entityId": "entity:14ab81b93ea52f2fc0f9b271dea953ba",
+            "pieceId": "scan-a3d36cbe4847b5bdfb65fe355e58",
+            "role": "supply",
+            "groupId": "group:779ae2888f793bfc441fa4d3c0f27d43:b32d75def1f4",
+            "partKind": "visible-stack",
+            "owner": null
+          },
+          {
+            "alias": "dominion-p37",
+            "entityId": "entity:ab767461a77443bd6b36d97497533302",
+            "pieceId": "scan-6ede6f2820c3e0f79e130f9317c2",
+            "role": "supply",
+            "groupId": "group:779ae2888f793bfc441fa4d3c0f27d43:4681f8e6bbec:5d71f98c7213",
+            "partKind": "visible-stack",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "VERIFIED",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/dominion-review.png",
+        "finding": "각각 같은 더미 · 관측 1개, 확인된 윗장, 보이는 실물만 표시 · 내부 순서·숨은 총수 미확정으로 표시된다."
+      },
+      "remainingBoundary": "Supply 역할은 사진+규칙의 후보를 확인했다고 가정했다. 관측 1개를 남은 카드 총수 1장으로 읽으면 안 된다. 정확 판본/왕국 전체 구성을 확정하지 않는다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    },
+    {
+      "caseId": "DOM-2",
+      "gameId": "dominion",
+      "verdict": "VERIFIED",
+      "frozenCaseReference": {
+        "path": "docs/gameplay-restoration-20261115/expert-review/bounded-cases.json",
+        "pointer": "/cases/7"
+      },
+      "sourceReferences": [
+        {
+          "alias": "dominion-p32",
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-7e1efdc46d948b84545461aa292c",
+          "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+          "rawBBox": {
+            "x": 0.384,
+            "y": 0.737,
+            "width": 0.06,
+            "height": 0.087
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/32"
+        },
+        {
+          "alias": "dominion-p39",
+          "assertionId": "ca824b9c-0336-4c24-946a-3a55628d476b",
+          "pieceId": "scan-5d528efb7f3d76e4e0366b5a505c",
+          "evidenceId": "20932bae-85a9-4d95-acbc-abf64c1dd019",
+          "rawBBox": {
+            "x": 0.311,
+            "y": 0.831,
+            "width": 0.09,
+            "height": 0.086
+          },
+          "sourcePointer": "/session/assertions/0/value/pieces/39"
+        }
+      ],
+      "photoCorrespondence": {
+        "status": "VERIFIED-bounded-existing-photo-match",
+        "basis": "Both TENUTA 1 fronts are independently readable; one is the central stack top, the other is an isolated foreground face-up card below/left. Each has its own nonoverlapping raw box.",
+        "referenceOnly": true
+      },
+      "roleAuthority": "photo+frozen official-rule inference; supervisor demonstration assumes explicit confirmation, no independent human verification",
+      "sourceAndExport": {
+        "status": "VERIFIED",
+        "finding": "중앙 TENUTA1과 전경 TENUTA1의 기존 ID가 분리 유지되고 어느 explicit supply pile에도 자동 편입되지 않는다. 전경 역할·owner는 미상이다.",
+        "afterSemanticRevision": "scene:6c28a0b8-1341-47ff-b133-e26da16afcde",
+        "sourceQualifiedMembers": [
+          {
+            "alias": "dominion-p32",
+            "entityId": "entity:aba2f9e0fefe50a63dde888d941b3f1d",
+            "pieceId": "scan-7e1efdc46d948b84545461aa292c",
+            "role": null,
+            "groupId": "group:779ae2888f793bfc441fa4d3c0f27d43:4681f8e6bbec:4158af7cc16d",
+            "partKind": "photo-rows",
+            "owner": null
+          },
+          {
+            "alias": "dominion-p39",
+            "entityId": "entity:4f28e738813db978329fc988f9d31fdc",
+            "pieceId": "scan-5d528efb7f3d76e4e0366b5a505c",
+            "role": null,
+            "groupId": "group:779ae2888f793bfc441fa4d3c0f27d43:4681f8e6bbec:4158af7cc16d",
+            "partKind": "photo-rows",
+            "owner": null
+          }
+        ]
+      },
+      "actualSuppliedScreen": {
+        "status": "VERIFIED",
+        "path": "docs/gameplay-restoration-20261115/supervisor/captures/dominion-review.png",
+        "finding": "역할 미확정 영역에 동명 카드가 별개로 남으며 명시 공급 더미와 합쳐지지 않는다."
+      },
+      "remainingBoundary": "같은 이름·요청 필드로 같은 물리 더미 또는 사람을 확정하지 않는다. 전경의 hand/discard/play 역할은 유보다.",
+      "saveReopenResume": {
+        "direct": "VERIFIED: exported scene JSON reprojects with original bounded source refs in memory; last-command undo does not change raw assertions",
+        "liveOperation": "REPORTED: supervisor manifest commit/reopen/resume and stored raw equality; reviewer did not operate HTTP/browser"
+      },
+      "materialDefect": null
+    }
+  ],
+  "contextOnlyScreens": [
+    {
+      "gameId": "rummikub",
+      "status": "NOT_APPLICABLE-bounded-case",
+      "finding": "기존 native 사진 줄·배열 추정 표시를 확인했다. 실제 합법 meld 회원/joker 역할 정답은 검증하지 않았다."
+    },
+    {
+      "gameId": "sagrada",
+      "status": "NOT_APPLICABLE-bounded-case",
+      "finding": "기존 canonical 창문 18칸과 기타 묶음 표시를 확인했다. 주사위/라운드 슬롯의 원사진 정확도를 새로 검증하지 않았다."
+    },
+    {
+      "gameId": "lost-cities",
+      "status": "NOT_APPLICABLE-bounded-case",
+      "finding": "기존 양측·중앙 버림·미분류 표시 보존을 확인했다. 인물 매핑/전체 expedition 정확도는 판정하지 않았다."
+    },
+    {
+      "gameId": "seven-wonders",
+      "status": "NOT_APPLICABLE-bounded-case",
+      "finding": "기존 확인/추정 묶음과 미연결 영역을 확인했다. 큰 캡처 축소 상태에서 모든 라벨/회원은 읽지 못했다. GIZAH(A) 사진의 구판·정확 printing 미상 경계는 유지한다."
+    }
+  ],
+  "preservation": {
+    "frozenExpertAndBoundedInputs": "VERIFIED unchanged hashes",
+    "originalAssertionsInReplay": "VERIFIED unchanged digest before/after projection and last-command undo on memory clone",
+    "liveSavedOriginalAssertions": "REPORTED supervisor manifest, not independently operated",
+    "unknowns": "VERIFIED limited captures and structures preserve remaining roles, no Azul cell acceptance, no CAR edge, no pile hidden depth"
+  },
+  "materialDefects": [],
+  "recommendations": [],
+  "remainingUncertainty": [
+    "AZU-1/AZU-2 actual frame/cell acceptance and persistence unexecuted; no condition for complete address demonstration was supplied",
+    "No uniquely corresponding extra CAR neighbor record, so actual cardinal0 remains; precise follower feature unattached",
+    "Photo role hypotheses were assumed confirmed for explicit-correction demonstrations; no independent human confirmation",
+    "Exact printing/edition and private-information reconstruction were not established by these public bounded examples",
+    "Runtime reading quality, mobile interaction speed, whole-board completeness and physical-device performance not measured"
+  ],
+  "validation": {
+    "boundedReplayCommand": "node --import tsx docs/gameplay-restoration-20261115/expert-review/final/review.mts",
+    "boundedReplayResult": "PASS-source-qualified-replay",
+    "focusedSyntheticCommand": "node --import tsx --test --test-name-pattern='new strict v2 schema|crop source maps once|v2 decoded visible piles' tests/gameplay-role-structure.test.ts tests/gameplay-structure-ui.test.ts",
+    "focusedSyntheticResult": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "probeCorrection": "초기 자체 probe의 Azul frames.length===0 가정을 철회했다. legacy bbox frame 3개는 있어도 quad+localUp이 없어 주소 수용 불가가 정확한 기준이다. 제품 결함으로 세지 않았고 수정한 probe가 통과했다."
+  },
+  "writeBoundary": "Only expert-review/final/** artifacts written; product, original answers, frozen expert/bounded cases and PROJECT_CONTEXT not modified under task-specific authority."
+}

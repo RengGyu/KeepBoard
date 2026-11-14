@@ -1,0 +1,49 @@
+{
+  "regionHints": {
+    "table": {
+      "restoreNeeds": [
+        "role",
+        "partial-order"
+      ]
+    },
+    "rack": {
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ]
+    }
+  },
+  "captureAreaMapping": true,
+  "readingHints": [
+    {
+      "roleId": "table",
+      "visibleCues": [
+        "Separate public melds with visible tile membership; do not legalize values or infer joker substitutions."
+      ],
+      "distinguishFrom": [
+        "rack"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    },
+    {
+      "roleId": "rack",
+      "visibleCues": [
+        "Only selected owner rack: the physical rack is separate from each visible tile."
+      ],
+      "distinguishFrom": [
+        "table"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "version": "keepboard-game-semantics-research-v1",
+  "status": "proposal-not-runtime-schema",
+  "date": "2026-11-15",
+  "evidenceFile": "evidence.json",
+  "basis": "publisher-rules-first_then-direct-original-photo-inspection",
+  "photoCountsAreGroundTruth": false,
+  "testsExecuted": false,
+  "common": {
+    "layers": ["source-observation", "semantic-hypothesis", "confirmed-relation", "resume-checkpoint"],
+    "relationKinds": ["memberOf", "occupiesCell", "attachedToFeature", "above", "precedes", "neighborOf", "visibleTo"],
+    "relationRecord": {
+      "subject": "qualified-observation-or-instance-reference",
+      "predicate": "relationKinds member",
+      "object": "qualified-reference-or-role-keyed-instance",
+      "status": "observed|inferred|confirmed|unresolved|conflicting",
+      "basis": "photo|rule|user|preserved-physical",
+      "evidenceRefs": ["source/photo/user-confirmation references"],
+      "coverage": "partial|complete|unknown"
+    },
+    "identityDimensions": ["requested-area", "observed-role", "role-instance", "anonymous-seat-or-board", "person-owner", "canonical-address", "display-group"],
+    "unknownStates": ["not_observed", "occluded", "not_requested", "not_applicable", "conflicting"],
+    "emptyRequires": "positive-empty-observation-or-explicit-confirmation",
+    "confirmationRequires": "role and instance evidence; nearest center, inventory and rule legality alone are insufficient",
+    "primitives": ["unordered-set", "ordered-lane", "partial-order-stack", "oriented-grid", "feature-connected-tile-map", "seat-cycle", "opaque-physical-container"],
+    "invariants": [
+      "Do not generate unobserved pieces, hidden values, people or ownership from legal possibilities.",
+      "A display slot is not a canonical slot; a template seat is not an observed board.",
+      "Rule-only evidence cannot have observed status.",
+      "Preserve source values and identity when display layout changes.",
+      "Use physical sealed storage and orientation when hidden order cannot be recorded.",
+      "Ask only the missing progress or relation needed for this resume checkpoint."
+    ]
+  },
+  "games": [
+    {
+      "gameId": "rummikub",
+      "sources": ["RUM-2600"],
+      "photoEvidence": "PHOTO-rummikub",
+      "flow": ["play-or-manipulate-melds", "otherwise-draw-and-end-turn", "next-seat"],
+      "zones": [
+        {"role":"meld", "scope":"shared", "shape":"run-or-group", "visibility":"public"},
+        {"role":"rack", "scope":"per-player", "shape":"ordered-or-user-arranged", "visibility":"holder-only"},
+        {"role":"pool", "scope":"shared", "shape":"opaque-physical-container", "visibility":"hidden-fronts"}
+      ],
+      "requiredRelations": ["tile.memberOf.meld", "run.precedes", "tile.memberOf.rack", "visibility-by-role"],
+      "orderSemantics": {"run":"consecutive-number relationship", "group":"member set; display order optional", "pool":"preserve chosen physical method; do not invent a draw sequence"},
+      "confirmationGates": ["separation and coherent observed membership support meld candidates", "joker represented value remains separate from printed identity"],
+      "defer": ["ambiguous meld boundaries", "joker missing color not unique", "rack-person link", "unseen pool", "mid-manipulation checkpoint"],
+      "minimumResume": ["current seat if unknown", "initial-meld status per relevant player", "turn completed or manipulation pending"],
+      "preservation": ["separate shared melds from covered racks and pool", "retain previous stable layout if saving an unfinished manipulation"],
+      "acceptance": [
+        {"given":"whole table rotated", "expect":"same meld membership and run relationship"},
+        {"given":"different melds moved close", "expect":"no proximity-only merge"},
+        {"given":"joker has multiple legal colors", "expect":"candidate set retained without false observed color"}
+      ]
+    },
+    {
+      "gameId": "hanabi",
+      "sources": ["HAN-ABACUS"],
+      "photoEvidence": "PHOTO-hanabi",
+      "flow": ["choose-hint-or-discard-or-play", "draw-after-discard-or-play-if-available", "next-seat", "track-final-turns-after-draw-exhaustion"],
+      "zones": [
+        {"role":"firework", "scope":"per-active-color-shared", "shape":"ordered-lane", "visibility":"public"},
+        {"role":"discard", "scope":"shared", "shape":"inspectable-member-set", "visibility":"public"},
+        {"role":"draw", "scope":"shared", "shape":"opaque-physical-container", "visibility":"hidden-fronts"},
+        {"role":"hand", "scope":"per-holder", "shape":"stable-card-identities-with-reorderable-positions", "visibility":"everyone-except-holder"},
+        {"role":"clue-and-error-state", "scope":"shared", "shape":"typed-token-state", "visibility":"public"}
+      ],
+      "requiredRelations": ["card.memberOf.firework-or-discard-or-hand", "firework.precedes", "clueTargets.cardIdentity", "hand.visibleTo.nonHolder"],
+      "orderSemantics": {"hand":"reordering allowed; clue identity references survive", "draw":"physical order preserved", "firework":"color progression; hidden lower cards are not new observations"},
+      "confirmationGates": ["rail placement supports a hand candidate without identifying its person", "fireworks and discard need separate role evidence"],
+      "defer": ["hand-holder mapping", "occluded token faces/counts", "unrecorded clue history", "rainbow variant and zero-match clue permission"],
+      "minimumResume": ["current holder/seat", "known clues tied to actual hand cards if players need them", "remaining final turns when deck exhausted"],
+      "preservation": ["keep hands oriented away from holder", "cover draw fronts and maintain order", "do not reveal photographed hand fronts to their holder"],
+      "acceptance": [
+        {"given":"same-color discard beside fireworks", "expect":"separate role membership"},
+        {"given":"hand reordered", "expect":"same clue targets and no forced original order"},
+        {"given":"holder opens resume", "expect":"own fronts withheld even when photograph showed them"}
+      ]
+    },
+    {
+      "gameId": "azul",
+      "sources": ["AZU-NEXTMOVE"],
+      "photoEvidence": "PHOTO-azul",
+      "flow": ["factory-offer-turns", "wall-tiling-and-score", "floor-penalty", "prepare-next-round-or-end"],
+      "zones": [
+        {"role":"factory", "scope":"per-factory-shared", "shape":"unordered-set", "visibility":"public"},
+        {"role":"center", "scope":"shared", "shape":"unordered-set", "visibility":"public"},
+        {"role":"pattern", "scope":"per-board", "shape":"five-capacity-lanes-1-through-5", "visibility":"public"},
+        {"role":"wall", "scope":"per-board", "shape":"oriented-grid-5x5", "visibility":"public"},
+        {"role":"floor", "scope":"per-board", "shape":"ordered-penalty-track", "visibility":"public"},
+        {"role":"score-and-start-marker", "scope":"per-board-or-shared-center", "shape":"typed-marker-state", "visibility":"public"},
+        {"role":"bag", "scope":"shared", "shape":"opaque-physical-container", "visibility":"hidden-contents"},
+        {"role":"used-lid", "scope":"shared", "shape":"unordered-set", "visibility":"observable-as-present"}
+      ],
+      "requiredRelations": ["tile.memberOf.factory-or-center", "patternRow.memberOf.board", "wallTile.occupiesCell", "floorTile.occupiesPosition"],
+      "orderSemantics": {"factory":"set membership important; printed/display quadrants are not gameplay slots", "wall":"canonical only after orientation and selected side are established", "floor":"left-to-right occupancy", "wallTiling":"top-to-bottom progress matters when interrupted"},
+      "confirmationGates": ["raised tile versus printed wall pattern", "board instance and oriented boundary", "colored or gray wall side"],
+      "defer": ["cropped rows/floor", "unseen factories and bag", "score value not legible", "wall-tiling partially processed"],
+      "minimumResume": ["current player and phase", "starting marker location", "already scored rows if interrupted"],
+      "preservation": ["label factories separately", "keep bag and lid contents separate", "preserve unfinished pattern rows and floor"],
+      "acceptance": [
+        {"given":"same tile totals but factory membership exchanged", "expect":"different state"},
+        {"given":"printed colored wall cell without raised tile", "expect":"not occupied"},
+        {"given":"cropped player board", "expect":"only supported cells assigned; outside remains unobserved"}
+      ]
+    },
+    {
+      "gameId": "carcassonne",
+      "sources": ["CAR-V3", "CAR-SUPPLEMENT"],
+      "photoEvidence": "PHOTO-carcassonne",
+      "flow": ["draw-and-place-tile", "optionally-place-meeple", "score-and-return-eligible-meeples", "next-seat"],
+      "zones": [
+        {"role":"landscape", "scope":"shared", "shape":"feature-connected-tile-map", "visibility":"public"},
+        {"role":"unplaced-tiles", "scope":"shared", "shape":"opaque-physical-container", "visibility":"hidden-fronts"},
+        {"role":"meeple-supply", "scope":"per-color", "shape":"unordered-set", "visibility":"public"},
+        {"role":"score", "scope":"per-color-on-shared-track", "shape":"track-plus-lap-state", "visibility":"public"},
+        {"role":"current-drawn-tile", "scope":"current-action", "shape":"in-flight-object", "visibility":"as-actually-shown"}
+      ],
+      "requiredRelations": ["tile.relativeGridPosition", "tile.rotation", "feature.connectsAcrossEdge", "meeple.attachedToFeature", "scorer.memberOf.color"],
+      "orderSemantics": {"map":"relative adjacency and tile rotations, not scanning order", "feature":"tile-local segments remain distinct until actually connected", "score":"track location alone does not reveal laps"},
+      "confirmationGates": ["visible tile borders and edge connections", "meeple footpoint/pose supports a specific feature", "tile variant and enabled modules known before deriving feature topology"],
+      "defer": ["meeple on ambiguous segment", "unseen tile front", "active River/Abbot/other modules", "person-color mapping", "scoring already processed"],
+      "minimumResume": ["current player and action step", "pending drawn tile if any", "recorded scores including laps when needed"],
+      "preservation": ["preserve map adjacency and tile rotation", "separate supplies/scorers from map meeples", "avoid disturbing hidden tile order"],
+      "acceptance": [
+        {"given":"whole map rotated/translated", "expect":"same feature graph"},
+        {"given":"two disconnected city segments on one tile", "expect":"different feature attachment targets"},
+        {"given":"legal merged feature with different-color meeples", "expect":"no deletion or ownership correction"}
+      ]
+    },
+    {
+      "gameId": "dominion",
+      "sources": ["DOM-2E-2021", "DOM-OLD"],
+      "photoEvidence": "PHOTO-dominion",
+      "flow": ["action", "buy", "cleanup-discard-and-draw", "next-seat"],
+      "zones": [
+        {"role":"supply-pile", "scope":"per-card-name-shared", "shape":"partial-order-stack-or-confirmed-empty-pile", "visibility":"public-card-type"},
+        {"role":"trash", "scope":"shared", "shape":"inspectable-member-set", "visibility":"public"},
+        {"role":"draw", "scope":"per-player", "shape":"opaque-ordered-stack", "visibility":"hidden-fronts"},
+        {"role":"hand", "scope":"per-player", "shape":"unordered-set", "visibility":"holder-only"},
+        {"role":"discard", "scope":"per-player", "shape":"top-plus-hidden-interior", "visibility":"top-public-interior-uninspectable-except-effect"},
+        {"role":"in-play", "scope":"per-player", "shape":"public-card-group", "visibility":"public"},
+        {"role":"set-aside-or-pending", "scope":"per-effect", "shape":"effect-linked-group", "visibility":"effect-dependent"}
+      ],
+      "requiredRelations": ["card.memberOf.role-keyed-pile", "supplyPile.cardIdentity", "draw.precedes", "discard.publicTop", "pendingEffect.targets"],
+      "orderSemantics": {"draw":"preserve physical order", "discard":"interior order immaterial; top is public", "trash":"order immaterial", "inPlay":"display order not automatically execution history"},
+      "confirmationGates": ["card identity plus role evidence identifies a Supply pile", "visible top does not determine depth", "empty Supply requires explicit evidence"],
+      "defer": ["small card names", "pile depth", "draw/discard role ambiguity", "exact edition/expansions", "hidden fronts and unresolved card choices"],
+      "minimumResume": ["current player and phase", "remaining actions/buys/coins when mid-turn", "pending effects/choices only if unresolved"],
+      "preservation": ["keep draw piles ordered and covered", "separate hand/discard/in-play per player", "do not expose discard interiors or synthesize missing counts"],
+      "acceptance": [
+        {"given":"Supply piles rearranged physically", "expect":"same pile identities"},
+        {"given":"only discard top visible", "expect":"interior unknown and not publicly enumerated"},
+        {"given":"same cards moved between deck and discard", "expect":"different resume state"}
+      ]
+    },
+    {
+      "gameId": "sagrada",
+      "sources": ["SAG-SA01"],
+      "photoEvidence": "PHOTO-sagrada",
+      "flow": ["roll-draft-pool", "clockwise-first-turns", "last-player-second-turn-and-reverse-turns", "put-leftovers-on-current-round", "pass-bag-or-score"],
+      "zones": [
+        {"role":"window", "scope":"per-board", "shape":"oriented-grid-4x5", "visibility":"public"},
+        {"role":"window-pattern", "scope":"per-board", "shape":"underlying-color-value-constraints", "visibility":"as-visible"},
+        {"role":"draft", "scope":"shared", "shape":"unordered-set", "visibility":"public"},
+        {"role":"round-track", "scope":"per-round-shared", "shape":"round-keyed-groups-with-multiple-dice", "visibility":"public"},
+        {"role":"tools-and-use-tokens", "scope":"per-tool-shared", "shape":"cards-with-attached-tokens", "visibility":"public"},
+        {"role":"public-objectives", "scope":"shared", "shape":"card-set", "visibility":"public"},
+        {"role":"private-objective", "scope":"per-player", "shape":"card", "visibility":"holder-only"},
+        {"role":"favor", "scope":"per-player", "shape":"unordered-set", "visibility":"public"},
+        {"role":"bag", "scope":"shared", "shape":"opaque-physical-container", "visibility":"hidden-contents"}
+      ],
+      "requiredRelations": ["die.occupiesCell.window", "pattern.memberOf.window", "leftoverDie.memberOf.round", "token.attachedTo.tool-or-playerFavor"],
+      "orderSemantics": {"window":"oriented row/column including empty cells", "die":"top-face value, not side-face value", "roundTrack":"round membership; no one-die-per-round constraint", "draft":"unordered membership"},
+      "confirmationGates": ["window boundaries and orientation", "die top plane visible", "track cell labels or anchored round membership"],
+      "defer": ["occluded pattern identity/constraints", "private objective front", "current draft turn/direction", "tool-adjusted state versus misread value"],
+      "minimumResume": ["round/start player", "current seat and first-or-second-pass progress", "tool already used this turn if interrupted"],
+      "preservation": ["preserve die orientation and window gaps", "keep draft and round leftovers separate", "keep favor on used tools distinct from personal tokens"],
+      "acceptance": [
+        {"given":"oblique window with visible die side", "expect":"top-face value and stable cell gaps"},
+        {"given":"multiple leftover dice in one round", "expect":"one shared round membership"},
+        {"given":"die count suggests a round", "expect":"no count-only round assertion"}
+      ]
+    },
+    {
+      "gameId": "lost-cities",
+      "sources": ["LC-691821", "LC-PRODUCT"],
+      "photoEvidence": "PHOTO-lost-cities",
+      "flow": ["play-to-own-expedition-or-central-discard", "draw-from-deck-or-eligible-discard-top", "next-player-or-end-if-deck-empty"],
+      "zones": [
+        {"role":"expedition", "scope":"per-side-and-active-color", "shape":"ordered-lane", "visibility":"public"},
+        {"role":"discard", "scope":"per-active-color-shared", "shape":"partial-order-stack", "visibility":"top-public"},
+        {"role":"draw", "scope":"shared", "shape":"opaque-ordered-stack", "visibility":"hidden-fronts"},
+        {"role":"hand", "scope":"per-player", "shape":"unordered-set", "visibility":"holder-only"}
+      ],
+      "requiredRelations": ["card.memberOf.side-and-color-expedition", "card.memberOf.central-discard", "expedition.precedes", "discard.above", "draw.precedes"],
+      "orderSemantics": {"expedition":"wagers precede numbered cards; preserve observed order and unknown gaps", "discard":"top and physical layer order affect future draws", "screenAxis":"not a role or side identifier"},
+      "confirmationGates": ["central board versus outer side zones", "overlap direction plus face/color evidence", "five-color base or six-color variant confirmed"],
+      "defer": ["hidden investment count", "discard interior", "deck depth", "person-side mapping", "play versus draw in progress"],
+      "minimumResume": ["whose turn", "play or draw already completed", "previously recorded round scores if continuing a multi-game match"],
+      "preservation": ["keep each side/color lane separate", "retain discard top and layer order", "cover hand/draw without reading hidden fronts"],
+      "acceptance": [
+        {"given":"same color in both sides and center", "expect":"three distinct role-keyed instances"},
+        {"given":"whole table rotated ninety degrees", "expect":"same side and central role"},
+        {"given":"overlap hides a value", "expect":"partial order with unknown value, no rule-filled card"}
+      ]
+    },
+    {
+      "gameId": "seven-wonders",
+      "sources": ["7W-2020", "7W-2010-MIRROR"],
+      "photoEvidence": "PHOTO-seven-wonders",
+      "flow": ["choose-secret-card", "simultaneous-reveal-and-action", "pass-hands-in-age-direction", "resolve-age-military-or-next-turn"],
+      "zones": [
+        {"role":"city", "scope":"per-seat", "shape":"color-grouped-tableau", "visibility":"public"},
+        {"role":"wonder", "scope":"per-seat", "shape":"edition-and-side-specific-stage-sequence", "visibility":"public-board-and-built-stages"},
+        {"role":"treasury-and-military", "scope":"per-seat", "shape":"typed-token-groups", "visibility":"public"},
+        {"role":"draft-hand", "scope":"per-current-holder", "shape":"passing-card-group", "visibility":"holder-only"},
+        {"role":"chosen-card", "scope":"per-seat-until-reveal", "shape":"in-flight-card", "visibility":"holder-only-until-revealed"},
+        {"role":"age-decks-and-discard", "scope":"shared", "shape":"role-keyed-hidden-card-groups", "visibility":"hidden-fronts-unless-authorized-effect"},
+        {"role":"coin-and-military-reserves", "scope":"shared", "shape":"typed-token-supplies", "visibility":"public"}
+      ],
+      "requiredRelations": ["builtCard.memberOf.city", "stageCard.attachedTo.wonderStage", "seat.neighborOf.left-and-right", "hand.currentHolder", "token.memberOf.treasury-or-reserve"],
+      "orderSemantics": {"city":"color grouping and visible effects, not automatic play history", "wonder":"selected edition/side and stage sequence", "seatCycle":"game left/right independent of screenshot left/right", "pass":"Age I/III left, II right for normal base play"},
+      "confirmationGates": ["actual board instance and card attachment evidence", "selected edition and side before canonical stage assignment", "chosen/hand/discard roles independent of proximity"],
+      "defer": ["A/B versus Day/Night edition mismatch", "occluded boards/card ownership", "loose coin personal/reserve membership", "center backs role", "whole seat cycle from partial photograph"],
+      "minimumResume": ["Age and turn checkpoint", "chosen/revealed/resolved/pass state", "seat neighbors if not otherwise preserved", "edition-specific pending Wonder ability if applicable"],
+      "preservation": ["keep hidden draft hands tied to current holder", "keep buried stage cards separate from built buildings", "preserve city/treasury/stage instances without person-name guesses"],
+      "acceptance": [
+        {"given":"same-color cards from different cities near each other", "expect":"separate city membership"},
+        {"given":"face-down card tucked below Wonder", "expect":"stage attachment, no duplicate building registration"},
+        {"given":"unattached central Age back", "expect":"unresolved role and owner rather than nearest-board assignment"},
+        {"given":"A-side photograph with current Day/Night template", "expect":"edition conflict retained, no canonical substitution"}
+      ]
+    }
+  ]
+}

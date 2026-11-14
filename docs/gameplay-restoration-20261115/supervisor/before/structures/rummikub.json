@@ -1,0 +1,4656 @@
+[
+  {
+    "scopeKey": "public",
+    "projectorVersion": "scene-projector-3",
+    "semanticRevision": "scene:fec04fb3fe8f5b6662873f27aadfc7b338463ba33f24570d5e794141ff2f008b",
+    "sourceDigest": "fec04fb3fe8f5b6662873f27aadfc7b338463ba33f24570d5e794141ff2f008b",
+    "profile": {
+      "version": "restoration-profile-v1",
+      "pin": {
+        "profileId": "rummikub:restoration",
+        "profileVersion": "restoration-profile-1",
+        "profileSHA": "ac858e486905be2fb99439fc6899bf0b9ae87a69cdff9b45dcd062a247991938",
+        "packId": "rummikub",
+        "packVersion": "1.1.0-essentials-2.fb4be402632a",
+        "sourceSHA": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+        "editionId": "base"
+      },
+      "regions": [
+        {
+          "id": "table",
+          "label": "공용 묶음",
+          "family": "free-area",
+          "fieldKeys": [
+            "table.scene"
+          ],
+          "allowedComponentIds": [
+            "numbers",
+            "jokers"
+          ],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "table:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "numbers",
+                  "jokers"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "rummikub",
+                  "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "rummikub",
+              "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+              "pointer": "runtime.fieldBindings"
+            }
+          ]
+        },
+        {
+          "id": "rack",
+          "label": "내 받침대",
+          "family": "player-area",
+          "fieldKeys": [
+            "rack.scene"
+          ],
+          "allowedComponentIds": [
+            "numbers",
+            "jokers",
+            "racks"
+          ],
+          "partition": "owner_private",
+          "repeat": "per-observed-board",
+          "anchor": "optional-board",
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "rack:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": [
+                  "numbers",
+                  "jokers",
+                  "racks"
+                ]
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "rummikub",
+                  "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "rummikub",
+              "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+              "pointer": "runtime.fieldBindings"
+            }
+          ]
+        },
+        {
+          "id": "opened",
+          "label": "최초 등록을 했나요?",
+          "family": "player-area",
+          "fieldKeys": [
+            "opened"
+          ],
+          "allowedComponentIds": [],
+          "partition": "player_public",
+          "repeat": "per-observed-board",
+          "anchor": "optional-board",
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "opened:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": []
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "rummikub",
+                  "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "rummikub",
+              "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+              "pointer": "runtime.fieldBindings"
+            }
+          ]
+        },
+        {
+          "id": "currentPlayer",
+          "label": "누구 차례인가요?",
+          "family": "free-area",
+          "fieldKeys": [
+            "currentPlayer"
+          ],
+          "allowedComponentIds": [],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "currentPlayer:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": []
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "rummikub",
+                  "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "rummikub",
+              "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+              "pointer": "runtime.fieldBindings"
+            }
+          ]
+        },
+        {
+          "id": "pending",
+          "label": "재배열 중단 메모",
+          "family": "free-area",
+          "fieldKeys": [
+            "pending"
+          ],
+          "allowedComponentIds": [],
+          "partition": "common_public",
+          "repeat": "per-observed-group",
+          "anchor": "optional-board",
+          "preservedRelations": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ],
+          "constraints": [
+            {
+              "id": "pending:role",
+              "kind": "role-compatible",
+              "parameters": {
+                "componentIds": []
+              },
+              "sources": [
+                {
+                  "kind": "pack",
+                  "id": "rummikub",
+                  "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+                  "pointer": "runtime.fieldBindings"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "kind": "pack",
+              "id": "rummikub",
+              "sha256": "fb4be402632a82c3b96eac327ddca8922f79219b9d5f4a83794c08fa59de64d9",
+              "pointer": "runtime.fieldBindings"
+            }
+          ]
+        }
+      ],
+      "macro": {
+        "mode": "observed-regions",
+        "preservePhotoAxes": true,
+        "neighborOrderNeedsEvidence": true
+      },
+      "applicability": {
+        "variants": [],
+        "unresolvedEditionPolicy": "common-visual-only"
+      },
+      "readingHints": [
+        {
+          "roleId": "table",
+          "visibleCues": [
+            "공용 묶음",
+            "숫자 타일",
+            "조커"
+          ],
+          "distinguishFrom": [
+            "rack"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "rack",
+          "visibleCues": [
+            "내 받침대",
+            "숫자 타일",
+            "조커",
+            "개인 받침대"
+          ],
+          "distinguishFrom": [
+            "table"
+          ],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "opened",
+          "visibleCues": [
+            "최초 등록을 했나요?"
+          ],
+          "distinguishFrom": [],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "currentPlayer",
+          "visibleCues": [
+            "누구 차례인가요?"
+          ],
+          "distinguishFrom": [],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        },
+        {
+          "roleId": "pending",
+          "visibleCues": [
+            "재배열 중단 메모"
+          ],
+          "distinguishFrom": [],
+          "preserveWhenUnknown": [
+            "physical-object",
+            "literal-values",
+            "unknown-role",
+            "hidden-face"
+          ]
+        }
+      ],
+      "preservationLinks": [
+        {
+          "recipeId": "rack",
+          "templateId": "spec.rack.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "opened",
+          "templateId": "spec.rack.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "table",
+          "templateId": "spec.pool.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "currentPlayer",
+          "templateId": "spec.pool.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "pending",
+          "templateId": "spec.pool.preserve",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "table",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "currentPlayer",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "pending",
+          "templateId": "spec.essentials.public-layout.public",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "table",
+          "templateId": "spec.keep.manipulation-baseline",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "currentPlayer",
+          "templateId": "spec.keep.manipulation-baseline",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        },
+        {
+          "recipeId": "pending",
+          "templateId": "spec.keep.manipulation-baseline",
+          "relationKinds": [
+            "membership",
+            "order",
+            "overlap",
+            "attachment"
+          ]
+        }
+      ]
+    },
+    "entities": [
+      {
+        "id": "entity:bc3f26cf654cb2e715ad59ec24e2d691",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-628b1d94598464346f586922f1bb",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-1",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "joker",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:bc3f26cf654cb2e715ad59ec24e2d691:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.173,
+              "y": 0.248,
+              "width": 0.059,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:0dfb94ebaf316ecada32656cfdb2d277",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-ba05a92d1ed82ecaf053dab6f652",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-2",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:0dfb94ebaf316ecada32656cfdb2d277:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.159,
+              "y": 0.27,
+              "width": 0.063,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:e420188afa3052390f73ca588787b3a8",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-185dc8de98e44e106d7ba8655ff0",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-3",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:e420188afa3052390f73ca588787b3a8:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.151,
+              "y": 0.294,
+              "width": 0.063,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:c9d52a9e22934ef7df1583947b614c66",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-3c429791ef4d145f502f42b23703",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-4",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:c9d52a9e22934ef7df1583947b614c66:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.284,
+              "y": 0.246,
+              "width": 0.05,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:4a43b3b9a500a7e71a3f74db3cb7db71",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-fa9621c01e7021df0a8ccb0959b4",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-5",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:4a43b3b9a500a7e71a3f74db3cb7db71:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.276,
+              "y": 0.269,
+              "width": 0.056,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:b6870b1e626461a6123fc2b87466cb46",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-03d2716d051c6ed659e10f1f7d86",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-6",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:b6870b1e626461a6123fc2b87466cb46:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.264,
+              "y": 0.293,
+              "width": 0.062,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:d9ff31baf2ee3be95b3c037ff821249e",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-4ed25aec67cc667742b2c9f59610",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-7",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:d9ff31baf2ee3be95b3c037ff821249e:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.352,
+              "y": 0.251,
+              "width": 0.053,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:515a89d6c620ed29300c62d920af29af",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-fd2a11fca9da68eac7dc5b1bd988",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-8",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:515a89d6c620ed29300c62d920af29af:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.347,
+              "y": 0.274,
+              "width": 0.062,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:f363b70525edef0c261125e3e54506a3",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-af142cc8b66a4356f5723dd1f732",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-9",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:f363b70525edef0c261125e3e54506a3:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.346,
+              "y": 0.298,
+              "width": 0.055,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:ef176f1f98c3633718668c1e91b6a7a7",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-88269012fc7ed43a78006e91ad54",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-10",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:ef176f1f98c3633718668c1e91b6a7a7:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.449,
+              "y": 0.224,
+              "width": 0.051,
+              "height": 0.027
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:312ea3e54c77cdceaa0c77a41d2cfd67",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-8ef9e2d77bc253e6c7cfcf672786",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-11",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:312ea3e54c77cdceaa0c77a41d2cfd67:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.439,
+              "y": 0.245,
+              "width": 0.057,
+              "height": 0.028
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:0a3d7a800d94ba7808e14bbeaa5ee91d",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-a51d8a0e936e805712b8cdf36ef3",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-12",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:0a3d7a800d94ba7808e14bbeaa5ee91d:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.431,
+              "y": 0.267,
+              "width": 0.059,
+              "height": 0.033
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:1622f87fd2b2dbfec67504c0507f56c0",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-364376600732e27bc06408c6ea2f",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-13",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:1622f87fd2b2dbfec67504c0507f56c0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.585,
+              "y": 0.234,
+              "width": 0.049,
+              "height": 0.025
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:cf64d0b780b3283b765be74c407e457e",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-7e1d0840f219e788b03a71b860ae",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-14",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:cf64d0b780b3283b765be74c407e457e:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.586,
+              "y": 0.255,
+              "width": 0.054,
+              "height": 0.026
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:cc901988c0265db6477567ae84a52ca6",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-d148de0674d7243ff668d4735497",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-15",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:cc901988c0265db6477567ae84a52ca6:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.588,
+              "y": 0.277,
+              "width": 0.054,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:d0286c9ec5f59fc6bf070382a6bcf722",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-c5c1235c1a9e2fdea2e383ade764",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-16",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:d0286c9ec5f59fc6bf070382a6bcf722:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.675,
+              "y": 0.182,
+              "width": 0.051,
+              "height": 0.026
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:db8bd1c2459f3b3c1b6e545d68248247",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-11780bbbe366af1ffef06147df49",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-17",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "joker",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:db8bd1c2459f3b3c1b6e545d68248247:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.682,
+              "y": 0.199,
+              "width": 0.051,
+              "height": 0.027
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:0b7390d466068b6d1e3c3303a318c578",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-acf0e6e7994aff222d7d8d0d1b1e",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-18",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:0b7390d466068b6d1e3c3303a318c578:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.686,
+              "y": 0.217,
+              "width": 0.055,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:dd1148c1e4346f6f3f1ea65abba034d1",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-658d28e1652655e6dc436fa98977",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-19",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:dd1148c1e4346f6f3f1ea65abba034d1:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.691,
+              "y": 0.237,
+              "width": 0.062,
+              "height": 0.028
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:8c5b9a6182ac8ad36b350fbb1560ed50",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-41b21493328eb92540152d750eb5",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-20",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:8c5b9a6182ac8ad36b350fbb1560ed50:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.698,
+              "y": 0.258,
+              "width": 0.063,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:631bcae7052fb330ca993deffab752f6",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-158774542b2c174661387aea8089",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-21",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:631bcae7052fb330ca993deffab752f6:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.492,
+              "y": 0.305,
+              "width": 0.057,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:192e94c98a1819db9d5ecadacb4fa2b5",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-ea1952897c6827732b09162d1ead",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-22",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:192e94c98a1819db9d5ecadacb4fa2b5:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.487,
+              "y": 0.329,
+              "width": 0.059,
+              "height": 0.033
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:b6510d5f5f91878c544b7e204dc7eb70",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-a802bf7398ec13de1b78905e0a48",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-23",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:b6510d5f5f91878c544b7e204dc7eb70:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.484,
+              "y": 0.355,
+              "width": 0.061,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:f4d9e49ef529ec603c113fa392b20778",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-dfa070079b3edecba38e66228bd9",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-24",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:f4d9e49ef529ec603c113fa392b20778:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.71,
+              "y": 0.33,
+              "width": 0.057,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:871d6d85af4f7453f708121df6da00a4",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-2abf233ba612e867cc2e71b6c303",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-25",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:871d6d85af4f7453f708121df6da00a4:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.715,
+              "y": 0.355,
+              "width": 0.059,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:d6c37e046e25b7f08ce48b44f1cb2804",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-dae662a40d68323c28fed61565c4",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-26",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:d6c37e046e25b7f08ce48b44f1cb2804:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.72,
+              "y": 0.382,
+              "width": 0.063,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:64b72f54c59798976ed17017d3473c15",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-c4e3d08df0f2b18a0ac08a1fc2f8",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-27",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:64b72f54c59798976ed17017d3473c15:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.726,
+              "y": 0.408,
+              "width": 0.066,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:267ef471f21fbf8347bc13e86f6c3b34",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-b989c6de8c8cae21c3a23468771e",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-28",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:267ef471f21fbf8347bc13e86f6c3b34:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.138,
+              "y": 0.351,
+              "width": 0.067,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:9e50092d3b64634c8078cdce7a3df9e9",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-2f54bfb8fc2760cdc275fa031819",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-29",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:9e50092d3b64634c8078cdce7a3df9e9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.124,
+              "y": 0.378,
+              "width": 0.072,
+              "height": 0.044
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:e51108bc2d4dcf324160ea372145ba9b",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-1385867f7dde92287dffb8197f20",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-30",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:e51108bc2d4dcf324160ea372145ba9b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.105,
+              "y": 0.409,
+              "width": 0.071,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:c5fdf4dfdc758cb5d7c8806287746029",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-e824461fcf47ec2be151739c2a6a",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-31",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:c5fdf4dfdc758cb5d7c8806287746029:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.091,
+              "y": 0.437,
+              "width": 0.073,
+              "height": 0.049
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:ce38a433592a1998ac88099d349c0149",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-9cfc2d75e08b4cb6499273220f30",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-32",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:ce38a433592a1998ac88099d349c0149:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.231,
+              "y": 0.425,
+              "width": 0.074,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:35894ac2bf4bb8a818a8e36d2384c463",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-820d695a46f2a34fdf0160c55a06",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-33",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:35894ac2bf4bb8a818a8e36d2384c463:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.22,
+              "y": 0.458,
+              "width": 0.072,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:05706fdcb756364e05079053eda6c618",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-d771aa5f36ee751e0b6e411c5283",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-34",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:05706fdcb756364e05079053eda6c618:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.207,
+              "y": 0.49,
+              "width": 0.077,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:cf3560d864e062f3468c3d23f191e81e",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-83c1806a2dcf12efaded1f5ab951",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-35",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:cf3560d864e062f3468c3d23f191e81e:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.193,
+              "y": 0.526,
+              "width": 0.078,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:8fe7a664e72d7c6a78354408dc10513f",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-ac2d7db41aff4bc2c710085d5c09",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-36",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:8fe7a664e72d7c6a78354408dc10513f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.181,
+              "y": 0.562,
+              "width": 0.081,
+              "height": 0.064
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:663a371dcc4d8cd9ac246ba1a51297ff",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-8d168143e26efe7790ee54296c20",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-37",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:663a371dcc4d8cd9ac246ba1a51297ff:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.34,
+              "y": 0.441,
+              "width": 0.062,
+              "height": 0.037
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:af4292234db70f528d6de9b08ae24cf8",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-cfa34f0b1866cb4072ee094d11b1",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-38",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:af4292234db70f528d6de9b08ae24cf8:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.34,
+              "y": 0.473,
+              "width": 0.065,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:75764c9fc21bc59026d663bf9929cd85",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-0f1a2b1ee85e26faed98befbe03b",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-39",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:75764c9fc21bc59026d663bf9929cd85:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.34,
+              "y": 0.509,
+              "width": 0.069,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:94198fde80e7d417ad03bd3b448d9830",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-a705e9e9348726bae8e21e82e6e6",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-40",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:94198fde80e7d417ad03bd3b448d9830:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.338,
+              "y": 0.548,
+              "width": 0.07,
+              "height": 0.05
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:0ab6b3b8647e9afb890521e0cae74b5f",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-2aeb367b1e213b11126890305010",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-41",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:0ab6b3b8647e9afb890521e0cae74b5f:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.468,
+              "y": 0.439,
+              "width": 0.062,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:a41986208ad691388b7fe5f311178820",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-08c890cdfc6143202da5da92cc7d",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-42",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:a41986208ad691388b7fe5f311178820:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.469,
+              "y": 0.472,
+              "width": 0.066,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:6d2bda39ba21db2875c0e917f3c7a5c0",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-2cde61bdea701691d11d270199b1",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-43",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:6d2bda39ba21db2875c0e917f3c7a5c0:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.472,
+              "y": 0.508,
+              "width": 0.068,
+              "height": 0.045
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:d6b369fa0e53db94c7d894bbe729184e",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-bc8c2bd1e95d8b4d4b54921c2766",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-44",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:d6b369fa0e53db94c7d894bbe729184e:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.597,
+              "y": 0.388,
+              "width": 0.06,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:e195f775280a4dd1e09d19761ff0ddd1",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-cc8174b025ffe0a3f0a8ec318b1d",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-45",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:e195f775280a4dd1e09d19761ff0ddd1:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.595,
+              "y": 0.413,
+              "width": 0.064,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:d3d08af3bc979b258b1326f4a8de2ae3",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-f67c0e6c980c6a849ae6a3f3210a",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-46",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:d3d08af3bc979b258b1326f4a8de2ae3:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.596,
+              "y": 0.449,
+              "width": 0.066,
+              "height": 0.043
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:869061e1faab838d107ba5f14a21bd55",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-84b944314553372ba0b906816962",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-47",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:869061e1faab838d107ba5f14a21bd55:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.082,
+              "y": 0.531,
+              "width": 0.078,
+              "height": 0.043
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:00c0e11d7a2b71fbd074d94426aa6d83",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-e9b1c286230f96b5fcc1186078c9",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-48",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:00c0e11d7a2b71fbd074d94426aa6d83:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.068,
+              "y": 0.569,
+              "width": 0.084,
+              "height": 0.047
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:0dbb5e3e032bfb4fe896c1a286189e0b",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-f177d8865643375a3f51e5983ef2",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-49",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:0dbb5e3e032bfb4fe896c1a286189e0b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.053,
+              "y": 0.612,
+              "width": 0.087,
+              "height": 0.056
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:34e9f95619ea2f608e3e7f742fc32668",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-3f5365c4f6afeac949eaf5779f8f",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-50",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:34e9f95619ea2f608e3e7f742fc32668:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.639,
+              "y": 0.575,
+              "width": 0.074,
+              "height": 0.057
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:bb4b03154a9aa7394d84a91106c41d85",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-ecbaded232243a8a20998330bc70",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-51",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:bb4b03154a9aa7394d84a91106c41d85:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.635,
+              "y": 0.613,
+              "width": 0.076,
+              "height": 0.066
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:123f9493796d43dc358b91739b262bbd",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-387dc799c2a218a895eab299920c",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-52",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:123f9493796d43dc358b91739b262bbd:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.637,
+              "y": 0.667,
+              "width": 0.079,
+              "height": 0.071
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:7a22be7212510b13b4539d1ce10a88b1",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-02f47b06156458b1f4c8acb80923",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-53",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:7a22be7212510b13b4539d1ce10a88b1:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.487,
+              "y": 0.618,
+              "width": 0.082,
+              "height": 0.062
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:3626c84c8eb57b053ff088d45dad878b",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-eb31b787aaa31c348c04b6f9befc",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-54",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:3626c84c8eb57b053ff088d45dad878b:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.663,
+              "width": 0.085,
+              "height": 0.07
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:4597f4847bc17742f37b35675065a795",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-1cbf2bb047ccc27233931c99a86f",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-55",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:4597f4847bc17742f37b35675065a795:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.47,
+              "y": 0.712,
+              "width": 0.089,
+              "height": 0.083
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:2c1fa3d1a0fd2bcd389366e94a1b80ff",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-f4665ae98acc44c0c39d42372bc8",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-56",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:2c1fa3d1a0fd2bcd389366e94a1b80ff:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.303,
+              "y": 0.692,
+              "width": 0.088,
+              "height": 0.079
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:e44a12d33e6415dd5ece09f229b9d4e9",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-4d95680dbd18cabec0a91f19b58e",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-57",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:e44a12d33e6415dd5ece09f229b9d4e9:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.316,
+              "y": 0.744,
+              "width": 0.093,
+              "height": 0.081
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "id": "entity:9c78e311e4b3a64f3c28d5215142c536",
+        "bindings": [
+          {
+            "assertionId": "b9793e61-5bd5-4ec9-af18-3492cc8363d7",
+            "pieceId": "scan-de7485262b78e0d183fdb7f5c262",
+            "field": "table.scene",
+            "ownerId": null
+          }
+        ],
+        "observations": [
+          {
+            "taskId": "da1918a69bc416a0925e41b485b7e8789744a417e5c34d9b00a3485f46456c9a-unit-0",
+            "observationRef": "item-58",
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "definitionSHA": "4780fe59176b3689a352a60d0944577d17ec2c5af389bf676b96c0480acf47fe",
+            "captureEpoch": "e0d71237-319b-4b65-aaed-9a23e05b2906",
+            "transformId": null
+          }
+        ],
+        "componentId": "number",
+        "physicalUnit": "single",
+        "observedRole": null,
+        "requestAreaIds": [
+          "table"
+        ],
+        "role": {
+          "id": "entity:9c78e311e4b3a64f3c28d5215142c536:role",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "removed": false,
+        "geometry": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.329,
+              "y": 0.796,
+              "width": 0.099,
+              "height": 0.095
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "group:cf22d90ffcaee9f54665c8e88ff6bec8",
+        "entityIds": [
+          "entity:bc3f26cf654cb2e715ad59ec24e2d691",
+          "entity:0dfb94ebaf316ecada32656cfdb2d277",
+          "entity:e420188afa3052390f73ca588787b3a8",
+          "entity:c9d52a9e22934ef7df1583947b614c66",
+          "entity:4a43b3b9a500a7e71a3f74db3cb7db71",
+          "entity:b6870b1e626461a6123fc2b87466cb46",
+          "entity:d9ff31baf2ee3be95b3c037ff821249e",
+          "entity:515a89d6c620ed29300c62d920af29af",
+          "entity:f363b70525edef0c261125e3e54506a3",
+          "entity:ef176f1f98c3633718668c1e91b6a7a7",
+          "entity:312ea3e54c77cdceaa0c77a41d2cfd67",
+          "entity:0a3d7a800d94ba7808e14bbeaa5ee91d",
+          "entity:1622f87fd2b2dbfec67504c0507f56c0",
+          "entity:cf64d0b780b3283b765be74c407e457e",
+          "entity:cc901988c0265db6477567ae84a52ca6",
+          "entity:d0286c9ec5f59fc6bf070382a6bcf722",
+          "entity:db8bd1c2459f3b3c1b6e545d68248247",
+          "entity:0b7390d466068b6d1e3c3303a318c578",
+          "entity:dd1148c1e4346f6f3f1ea65abba034d1",
+          "entity:8c5b9a6182ac8ad36b350fbb1560ed50",
+          "entity:631bcae7052fb330ca993deffab752f6",
+          "entity:192e94c98a1819db9d5ecadacb4fa2b5",
+          "entity:b6510d5f5f91878c544b7e204dc7eb70",
+          "entity:f4d9e49ef529ec603c113fa392b20778",
+          "entity:871d6d85af4f7453f708121df6da00a4",
+          "entity:d6c37e046e25b7f08ce48b44f1cb2804",
+          "entity:64b72f54c59798976ed17017d3473c15",
+          "entity:267ef471f21fbf8347bc13e86f6c3b34",
+          "entity:9e50092d3b64634c8078cdce7a3df9e9",
+          "entity:e51108bc2d4dcf324160ea372145ba9b",
+          "entity:c5fdf4dfdc758cb5d7c8806287746029",
+          "entity:ce38a433592a1998ac88099d349c0149",
+          "entity:35894ac2bf4bb8a818a8e36d2384c463",
+          "entity:05706fdcb756364e05079053eda6c618",
+          "entity:cf3560d864e062f3468c3d23f191e81e",
+          "entity:8fe7a664e72d7c6a78354408dc10513f",
+          "entity:663a371dcc4d8cd9ac246ba1a51297ff",
+          "entity:af4292234db70f528d6de9b08ae24cf8",
+          "entity:75764c9fc21bc59026d663bf9929cd85",
+          "entity:94198fde80e7d417ad03bd3b448d9830",
+          "entity:0ab6b3b8647e9afb890521e0cae74b5f",
+          "entity:a41986208ad691388b7fe5f311178820",
+          "entity:6d2bda39ba21db2875c0e917f3c7a5c0",
+          "entity:d6b369fa0e53db94c7d894bbe729184e",
+          "entity:e195f775280a4dd1e09d19761ff0ddd1",
+          "entity:d3d08af3bc979b258b1326f4a8de2ae3",
+          "entity:869061e1faab838d107ba5f14a21bd55",
+          "entity:00c0e11d7a2b71fbd074d94426aa6d83",
+          "entity:0dbb5e3e032bfb4fe896c1a286189e0b",
+          "entity:34e9f95619ea2f608e3e7f742fc32668",
+          "entity:bb4b03154a9aa7394d84a91106c41d85",
+          "entity:123f9493796d43dc358b91739b262bbd",
+          "entity:7a22be7212510b13b4539d1ce10a88b1",
+          "entity:3626c84c8eb57b053ff088d45dad878b",
+          "entity:4597f4847bc17742f37b35675065a795",
+          "entity:2c1fa3d1a0fd2bcd389366e94a1b80ff",
+          "entity:e44a12d33e6415dd5ece09f229b9d4e9",
+          "entity:9c78e311e4b3a64f3c28d5215142c536"
+        ],
+        "family": "free-area",
+        "contextRoleIds": [],
+        "role": {
+          "id": "group:cf22d90ffcaee9f54665c8e88ff6bec8:role",
+          "status": "selected",
+          "chosen": {
+            "id": "group:cf22d90ffcaee9f54665c8e88ff6bec8:role:choice",
+            "value": "table.scene",
+            "basis": "inference",
+            "supports": [],
+            "constraintIds": []
+          },
+          "alternatives": []
+        },
+        "boardMembership": {
+          "id": "group:cf22d90ffcaee9f54665c8e88ff6bec8:membership",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "board-not-established"
+        },
+        "placement": {
+          "id": "native-group:f951e907f5a06855030bfadff2f34e3e:placement",
+          "status": "unresolved",
+          "candidates": [],
+          "reason": "not-established"
+        },
+        "physicalOrder": []
+      }
+    ],
+    "regions": [
+      {
+        "id": "region:fa9f25a82127f783f790111bc57fb79d",
+        "kind": "display-region",
+        "boardEntityId": null,
+        "label": "관측 table.scene",
+        "recipeId": null,
+        "groupIds": [
+          "group:cf22d90ffcaee9f54665c8e88ff6bec8"
+        ],
+        "support": [
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.173,
+              "y": 0.248,
+              "width": 0.059,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.159,
+              "y": 0.27,
+              "width": 0.063,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.151,
+              "y": 0.294,
+              "width": 0.063,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.284,
+              "y": 0.246,
+              "width": 0.05,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.276,
+              "y": 0.269,
+              "width": 0.056,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.264,
+              "y": 0.293,
+              "width": 0.062,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.352,
+              "y": 0.251,
+              "width": 0.053,
+              "height": 0.029
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.347,
+              "y": 0.274,
+              "width": 0.062,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.346,
+              "y": 0.298,
+              "width": 0.055,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.449,
+              "y": 0.224,
+              "width": 0.051,
+              "height": 0.027
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.439,
+              "y": 0.245,
+              "width": 0.057,
+              "height": 0.028
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.431,
+              "y": 0.267,
+              "width": 0.059,
+              "height": 0.033
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.585,
+              "y": 0.234,
+              "width": 0.049,
+              "height": 0.025
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.586,
+              "y": 0.255,
+              "width": 0.054,
+              "height": 0.026
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.588,
+              "y": 0.277,
+              "width": 0.054,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.675,
+              "y": 0.182,
+              "width": 0.051,
+              "height": 0.026
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.682,
+              "y": 0.199,
+              "width": 0.051,
+              "height": 0.027
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.686,
+              "y": 0.217,
+              "width": 0.055,
+              "height": 0.03
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.691,
+              "y": 0.237,
+              "width": 0.062,
+              "height": 0.028
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.698,
+              "y": 0.258,
+              "width": 0.063,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.492,
+              "y": 0.305,
+              "width": 0.057,
+              "height": 0.031
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.487,
+              "y": 0.329,
+              "width": 0.059,
+              "height": 0.033
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.484,
+              "y": 0.355,
+              "width": 0.061,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.71,
+              "y": 0.33,
+              "width": 0.057,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.715,
+              "y": 0.355,
+              "width": 0.059,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.72,
+              "y": 0.382,
+              "width": 0.063,
+              "height": 0.032
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.726,
+              "y": 0.408,
+              "width": 0.066,
+              "height": 0.048
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.138,
+              "y": 0.351,
+              "width": 0.067,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.124,
+              "y": 0.378,
+              "width": 0.072,
+              "height": 0.044
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.105,
+              "y": 0.409,
+              "width": 0.071,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.091,
+              "y": 0.437,
+              "width": 0.073,
+              "height": 0.049
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.231,
+              "y": 0.425,
+              "width": 0.074,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.22,
+              "y": 0.458,
+              "width": 0.072,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.207,
+              "y": 0.49,
+              "width": 0.077,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.193,
+              "y": 0.526,
+              "width": 0.078,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.181,
+              "y": 0.562,
+              "width": 0.081,
+              "height": 0.064
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.34,
+              "y": 0.441,
+              "width": 0.062,
+              "height": 0.037
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.34,
+              "y": 0.473,
+              "width": 0.065,
+              "height": 0.039
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.34,
+              "y": 0.509,
+              "width": 0.069,
+              "height": 0.042
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.338,
+              "y": 0.548,
+              "width": 0.07,
+              "height": 0.05
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.468,
+              "y": 0.439,
+              "width": 0.062,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.469,
+              "y": 0.472,
+              "width": 0.066,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.472,
+              "y": 0.508,
+              "width": 0.068,
+              "height": 0.045
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.597,
+              "y": 0.388,
+              "width": 0.06,
+              "height": 0.036
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.595,
+              "y": 0.413,
+              "width": 0.064,
+              "height": 0.04
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.596,
+              "y": 0.449,
+              "width": 0.066,
+              "height": 0.043
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.082,
+              "y": 0.531,
+              "width": 0.078,
+              "height": 0.043
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.068,
+              "y": 0.569,
+              "width": 0.084,
+              "height": 0.047
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.053,
+              "y": 0.612,
+              "width": 0.087,
+              "height": 0.056
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.639,
+              "y": 0.575,
+              "width": 0.074,
+              "height": 0.057
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.635,
+              "y": 0.613,
+              "width": 0.076,
+              "height": 0.066
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.637,
+              "y": 0.667,
+              "width": 0.079,
+              "height": 0.071
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.487,
+              "y": 0.618,
+              "width": 0.082,
+              "height": 0.062
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.478,
+              "y": 0.663,
+              "width": 0.085,
+              "height": 0.07
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.47,
+              "y": 0.712,
+              "width": 0.089,
+              "height": 0.083
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.303,
+              "y": 0.692,
+              "width": 0.088,
+              "height": 0.079
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.316,
+              "y": 0.744,
+              "width": 0.093,
+              "height": 0.081
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          },
+          {
+            "evidenceId": "11811c33-a7bb-4969-9df1-b8d3c54b6e0c",
+            "sourceSHA": "e874ac37c98c1b8ab5758fbe2c5f6c3e9d91f3527a1187deb5ff454a19a1f6c9",
+            "coordinateSpace": "normalized-original",
+            "shape": {
+              "kind": "box",
+              "x": 0.329,
+              "y": 0.796,
+              "width": 0.099,
+              "height": 0.095
+            },
+            "extent": "legacy-unspecified",
+            "transformId": null,
+            "quality": "usable",
+            "reasons": []
+          }
+        ],
+        "role": {
+          "id": "region:fa9f25a82127f783f790111bc57fb79d:role",
+          "status": "selected",
+          "chosen": {
+            "id": "region:fa9f25a82127f783f790111bc57fb79d:role:choice",
+            "value": "table.scene",
+            "basis": "inference",
+            "supports": [],
+            "constraintIds": []
+          },
+          "alternatives": []
+        }
+      }
+    ],
+    "frames": [],
+    "relations": [],
+    "ruleChecks": [],
+    "plan": {
+      "version": "scene-layout-v1",
+      "algorithmVersion": "scene-plan-1",
+      "sourceDigest": "fec04fb3fe8f5b6662873f27aadfc7b338463ba33f24570d5e794141ff2f008b",
+      "panels": [
+        {
+          "regionId": "region:fa9f25a82127f783f790111bc57fb79d",
+          "band": 0,
+          "lane": 0,
+          "renderer": "native-rummikub",
+          "upright": true,
+          "displayGroupOrder": [
+            "group:cf22d90ffcaee9f54665c8e88ff6bec8"
+          ]
+        }
+      ],
+      "displayEntityOrder": {
+        "group:cf22d90ffcaee9f54665c8e88ff6bec8": [
+          "entity:bc3f26cf654cb2e715ad59ec24e2d691",
+          "entity:0dfb94ebaf316ecada32656cfdb2d277",
+          "entity:e420188afa3052390f73ca588787b3a8",
+          "entity:c9d52a9e22934ef7df1583947b614c66",
+          "entity:4a43b3b9a500a7e71a3f74db3cb7db71",
+          "entity:b6870b1e626461a6123fc2b87466cb46",
+          "entity:d9ff31baf2ee3be95b3c037ff821249e",
+          "entity:515a89d6c620ed29300c62d920af29af",
+          "entity:f363b70525edef0c261125e3e54506a3",
+          "entity:ef176f1f98c3633718668c1e91b6a7a7",
+          "entity:312ea3e54c77cdceaa0c77a41d2cfd67",
+          "entity:0a3d7a800d94ba7808e14bbeaa5ee91d",
+          "entity:1622f87fd2b2dbfec67504c0507f56c0",
+          "entity:cf64d0b780b3283b765be74c407e457e",
+          "entity:cc901988c0265db6477567ae84a52ca6",
+          "entity:d0286c9ec5f59fc6bf070382a6bcf722",
+          "entity:db8bd1c2459f3b3c1b6e545d68248247",
+          "entity:0b7390d466068b6d1e3c3303a318c578",
+          "entity:dd1148c1e4346f6f3f1ea65abba034d1",
+          "entity:8c5b9a6182ac8ad36b350fbb1560ed50",
+          "entity:631bcae7052fb330ca993deffab752f6",
+          "entity:192e94c98a1819db9d5ecadacb4fa2b5",
+          "entity:b6510d5f5f91878c544b7e204dc7eb70",
+          "entity:f4d9e49ef529ec603c113fa392b20778",
+          "entity:871d6d85af4f7453f708121df6da00a4",
+          "entity:d6c37e046e25b7f08ce48b44f1cb2804",
+          "entity:64b72f54c59798976ed17017d3473c15",
+          "entity:267ef471f21fbf8347bc13e86f6c3b34",
+          "entity:9e50092d3b64634c8078cdce7a3df9e9",
+          "entity:e51108bc2d4dcf324160ea372145ba9b",
+          "entity:c5fdf4dfdc758cb5d7c8806287746029",
+          "entity:ce38a433592a1998ac88099d349c0149",
+          "entity:35894ac2bf4bb8a818a8e36d2384c463",
+          "entity:05706fdcb756364e05079053eda6c618",
+          "entity:cf3560d864e062f3468c3d23f191e81e",
+          "entity:8fe7a664e72d7c6a78354408dc10513f",
+          "entity:663a371dcc4d8cd9ac246ba1a51297ff",
+          "entity:af4292234db70f528d6de9b08ae24cf8",
+          "entity:75764c9fc21bc59026d663bf9929cd85",
+          "entity:94198fde80e7d417ad03bd3b448d9830",
+          "entity:0ab6b3b8647e9afb890521e0cae74b5f",
+          "entity:a41986208ad691388b7fe5f311178820",
+          "entity:6d2bda39ba21db2875c0e917f3c7a5c0",
+          "entity:d6b369fa0e53db94c7d894bbe729184e",
+          "entity:e195f775280a4dd1e09d19761ff0ddd1",
+          "entity:d3d08af3bc979b258b1326f4a8de2ae3",
+          "entity:869061e1faab838d107ba5f14a21bd55",
+          "entity:00c0e11d7a2b71fbd074d94426aa6d83",
+          "entity:0dbb5e3e032bfb4fe896c1a286189e0b",
+          "entity:34e9f95619ea2f608e3e7f742fc32668",
+          "entity:bb4b03154a9aa7394d84a91106c41d85",
+          "entity:123f9493796d43dc358b91739b262bbd",
+          "entity:7a22be7212510b13b4539d1ce10a88b1",
+          "entity:3626c84c8eb57b053ff088d45dad878b",
+          "entity:4597f4847bc17742f37b35675065a795",
+          "entity:2c1fa3d1a0fd2bcd389366e94a1b80ff",
+          "entity:e44a12d33e6415dd5ece09f229b9d4e9",
+          "entity:9c78e311e4b3a64f3c28d5215142c536"
+        ]
+      },
+      "unsatisfiedRelationIds": []
+    },
+    "questionDecisions": [],
+    "bundleLinks": [],
+    "appliedCommandIds": []
+  }
+]
