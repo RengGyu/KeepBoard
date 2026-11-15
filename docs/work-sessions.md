@@ -270,3 +270,14 @@
 감독 Chrome 후속 소유권: Sol1 반환 후 `src/RummikubBoard.tsx`와 `tests/reading-retake-ui.test.ts`에서 확정 파생묶음을 사진 fallback 기준 목록에서도 제외하는 좁은 표시 교정만 root 소유. 기존 photoFallbackReference를 재사용하며 원 좌표·기하 계산·ID·원 scene은 유지한다. 빈 사진 줄22개가 남는 actual 화면 재현에 대한 교정이다.
 
 2026-11-15 범용 의미 작업 종료: 두 Sol 소유권 반환 및 동결 SHA 확인. 감독의 사진fallback 빈줄 교정2파일도 반환한다. 관련82/82·global타입 포함 build·diff PASS, 실제Chrome390×844/844×390의 원ID정정/저장/reload/HTTP재열기와 native58 단일표시 PASS. 기존8 무료재생 Azu25/SG15/Han5 및 원자료 SHA 유지. 새7 paid7/retry0/추가0, full자동8재현0(핵심72/139), native15group52tile/미해결6/action1. 결과와 한계는 docs/outside-eight-semantics-20261115/RESULTS.md. 원38파일 initial commit9fc6506 외 Git commit/push·운영배포0, 현재 구현diff 유지.
+
+## 2026-11-15 관측 가능 주소 규칙·홀드아웃
+시작 전 기존13 tracked+필수신규8파일을931135d에 커밋(기존무관untracked7제외). 감독은0단계선정·원사진메모고정을 소유한다. CSV usable=yes/publicBoard=full 엄밀일치는 기존15종제외 후 카탄1장뿐이어서 표기정규화·중복제외 해석을 사용자에게 확인중이다. holdout선정/열람·제품편집·paid0. 기존Sol1/Sol2 actual gpt-6.1-sol/high/Normal 확인, Sol1은runtime규칙만으로재개·대기한다. 구현카드는6장고정후 전달한다. 근거 docs/observable-address-holdout-20261115/supervisor/eligibility-check.json。
+
+2026-11-15 관측 가능 주소 0단계 완료: 사용자 승인에 따라 공개판 표기를 원사진 전체영역으로 정규화하고 중복이미지를 유형순서·SHA첫미선정으로 제외했다. 고정6장·메모는 Git밖 private 폴더에 봉인, repo에는 SHA만 보관. 감독은 구현중 사진 재열람0/작업자 공유0 및 paid9상한(메커니즘3+최종holdout6)/retry0/최종측정후제품수정0를 소유한다. Sol2는 shared/backend/generator/native 및 해당tests, Sol1은 src 상대지도·기존 정정연결과 UItests를 소유한다. 계약은 docs/observable-address-holdout-20261115/contract.md. 두 작업자는 홀드아웃 자료와 타인 소유파일을 열람/수정하지 않는다. root는 기존회귀·실측·Chrome·build·최종문서 담당. actualSol/high 확인, Sol1은 closed 재개후 Normal까지 재확인하고 카드를 전달한다.
+
+관측 주소 감독 통합 소유권: Sol1 반환 후 tests/state-template-ui.test.ts의 nullable surface 결과를 assert로 좁히는 두 타입 오류만 root가 교정한다. 기존 선택/저장/receipt 단언은 유지하며 제품 변경은 없다.
+
+관측 주소 Chrome 통합 후속: 두 Sol 반환 뒤 src/GameBoardRecord.tsx 및 tests/observable-address-ui.test.ts의 상대좌표 연속 입력 draft 표시만 root 소유. 원 projection/receipt/source/기하/reader는 유지하고, 홀드아웃 최초 호출 전 교정·재검사·재동결한다.
+
+2026-11-15 관측 주소·홀드아웃 종료: 두Sol 및 감독 후속3파일 소유권 반환. 메커니즘3+홀드아웃6 HTTP200 9/retry0, 결과 후 제품수정0·홀드아웃 교체/게시0. 통합102/102+후속UI21/21(중복비합산), 타입포함build/diff PASS; 구p1/합성상대v3 Chrome2크기4/4. 품질은부분달성(젝스5줄→4무리, 킹상대칸0, 홀드아웃18영역3맞음/15모름), native17/58·조커질문1/손72of139유지. 현재미커밋diff를 유지하며 결과근거는 docs/observable-address-holdout-20261115/RESULTS.md.
