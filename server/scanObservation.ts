@@ -20,7 +20,7 @@ export async function prepareScanObservation(input:{session:Session;pack:GamePac
  // A caller may share this cache across preparation and execution.
  const images=new Map<string,ReturnType<typeof input.readImage>>();
  const readImage=(e:Evidence)=>{
-  const key=JSON.stringify([e.id,e.url,e.kind,e.scope,e.ownerId??null,e.captureEpoch,e.sourceEvidenceId??null,e.sourceRegion??null]);
+  const key=JSON.stringify([e.id,e.url,e.kind,e.scope,e.ownerId??null,e.captureEpoch,e.sourceEvidenceId??null,e.sourceRegion??null,e.sourceRotation??0]);
   let pending=images.get(key);
   if(!pending){pending=Promise.resolve().then(()=>input.readImage(e));images.set(key,pending);}
   return pending;
@@ -47,7 +47,7 @@ export async function prepareScanObservation(input:{session:Session;pack:GamePac
   if(e.sourceRegion&&e.sourceEvidenceId){
    if(!isHostedReader(selection))throw new AnalysisJobError('로컬 crop 판독은 지원하지 않습니다. 원본은 유지됩니다.');
    source=input.session.evidence.find(x=>x.id===e.sourceEvidenceId)!;const original=await readImage(source);sourceSHA=sha(original.data);
-   const transform=cropPhotoTransform({transformId:id+'-crop',sourceSHA,inputSHA:sha(bytes.data),sourceDimensions:imageDimensions(original.data),inputDimensions:imageDimensions(bytes.data),region:e.sourceRegion});
+   const transform=cropPhotoTransform({transformId:id+'-crop',sourceSHA,inputSHA:sha(bytes.data),sourceDimensions:imageDimensions(original.data),inputDimensions:imageDimensions(bytes.data),region:e.sourceRegion,rotation:e.sourceRotation});
    pinned.transforms=[transform];(pinned as PinnedHostedObservation).inputSHA=sha(bytes.data);pinned.sourceImageSHA=sourceSHA;pinned.request.images[0]={...pinned.request.images[0],evidenceId:source.id,transformId:transform.transformId};
   }
   const areas=requestAreas(pinned.request,pinned.definition);

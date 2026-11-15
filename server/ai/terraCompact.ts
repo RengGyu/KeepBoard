@@ -25,7 +25,7 @@ export function compactTerraKinds(request:ObservationRequest,definition:PhotoDef
   const component=definition.components.find(c=>c.id===id);if(!component)return invalid();
   const allowed=request.allowedPropertyIds[id]??[];
   if(new Set(allowed).size!==allowed.length||new Set(component.properties.map(p=>p.id)).size!==component.properties.length)return invalid();
-  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index)=>({p:index,id:p.id,label:p.label,type:p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(p.faceOnly?{frontOnly:true}:{})}));
+  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index)=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(p.faceOnly?{frontOnly:true}:{})};});
   return {k,id,...(request.componentLabels?.[id]??{}),properties};
  });
 }

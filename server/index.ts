@@ -439,12 +439,13 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       const source = req.body.sourceEvidenceId ? session.evidence.find(item => item.id === req.body.sourceEvidenceId) : undefined;
       if (req.body.sourceEvidenceId && !source) throw new HttpError('확대할 원본을 찾을 수 없습니다.');
       const sourceRegion=req.body.sourceRegion;
+      const sourceRotation=req.body.sourceRotation;if(sourceRotation!==undefined&&(!sourceRegion||![0,90,180,270].includes(sourceRotation)))throw new HttpError('선택 영역의 명시 회전을 확인하세요.');
       if(sourceRegion!==undefined&&(!source||source.sourceRegion||!sourceRegion||Object.keys(sourceRegion).sort().join(',')!=='height,width,x,y'||!Object.values(sourceRegion).every(v=>typeof v==='number'&&Number.isFinite(v))||sourceRegion.x<0||sourceRegion.y<0||sourceRegion.width<=0||sourceRegion.height<=0||sourceRegion.x+sourceRegion.width>1.00000001||sourceRegion.y+sourceRegion.height>1.00000001))throw new HttpError('확대 원본 좌표를 확인하세요.');
       const captureTarget=source?.captureTarget??validateCaptureTarget(req.body.captureTarget,pack,scope==='player'?req.body.ownerId:undefined);
       const url = uploads&&req.body.uploadTicket?await uploads.evidence(req.body.uploadTicket,session.id,session.captureEpoch,req.body):await store.saveEvidence(req.body.dataUrl);
       const existing=session.evidence.find(e=>e.url===url);if(existing){createdEvidenceId=existing.id;return;}
       createdEvidenceId = randomUUID();
-      session.evidence.push({ id: createdEvidenceId, url, thumbnailUrl:await store.evidenceThumbnail(url), capturedAt: source?.capturedAt ?? new Date().toISOString(), captureEpoch: source?.captureEpoch ?? session.captureEpoch, label: typeof req.body.label === 'string' ? req.body.label : `사진 ${session.evidence.length + 1}`, scope: source?.scope ?? scope, ownerId: source?.ownerId ?? (scope === 'player' ? req.body.ownerId : undefined), sourceEvidenceId: source?.id, ...(sourceRegion?{sourceRegion}:{}), ...(captureTarget?{captureTarget}:{}), kind: source?.kind === 'example' ? 'example' : 'photo', width: req.body.width, height: req.body.height });
+      session.evidence.push({ id: createdEvidenceId, url, thumbnailUrl:await store.evidenceThumbnail(url), capturedAt: source?.capturedAt ?? new Date().toISOString(), captureEpoch: source?.captureEpoch ?? session.captureEpoch, label: typeof req.body.label === 'string' ? req.body.label : `사진 ${session.evidence.length + 1}`, scope: source?.scope ?? scope, ownerId: source?.ownerId ?? (scope === 'player' ? req.body.ownerId : undefined), sourceEvidenceId: source?.id, ...(sourceRegion?{sourceRegion}:{}), ...(sourceRotation!==undefined?{sourceRotation}:{}), ...(captureTarget?{captureTarget}:{}), kind: source?.kind === 'example' ? 'example' : 'photo', width: req.body.width, height: req.body.height });
       activity(session, 'capture', '사진 원본을 비공개 저장소에 보관했습니다.');
     }, timings);
     res.setHeader('Server-Timing', timingHeader(timings));

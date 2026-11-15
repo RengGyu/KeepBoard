@@ -85,3 +85,11 @@
 .restoration-template-board>h4{margin:6px 0}.restoration-template-board .gb-workbench{max-height:65vh}.restoration-template-board .gb-real{max-width:none}.restoration-template-evidence{margin-top:12px}
 
 .gb-template-cell.is-unobserved{background:rgba(244,245,246,.85);border:1px solid #dce1e7}.gb-template-cell.is-unobserved>.gb-template-inspect{color:#7c8794}
+
+/* Display spacing only; membership/order/layout come from the shared rule projection. */
+.gb-template-cell.is-rule-column{display:flex;flex-flow:column nowrap;align-items:center;justify-content:flex-start;gap:0;overflow:auto;isolation:isolate;padding:2px}.gb-template-cell.is-rule-column>.gb-template-piece{position:relative;flex:none;width:96px;min-height:48px;max-width:100%;background:#fff;overflow:visible;padding:0}.gb-template-cell.is-rule-column .piece-face-values{width:100%;height:100%}.gb-template-cell.is-rule-column .piece-face-content{align-content:flex-start;padding-top:6px}.gb-template-cell.is-rule-column>.gb-template-piece:focus-visible{outline-offset:-3px}
+
+.gb-template-columns{display:flex;align-items:flex-start;gap:6px;min-width:100%}.gb-template-column{display:flex;flex-flow:column nowrap;align-items:center;flex:0 0 96px}.gb-template-column>.gb-template-piece{position:relative;flex:none;width:96px;min-height:48px;max-width:100%;background:#fff;padding:0;overflow:visible}.gb-template-residual{display:flex;flex-wrap:wrap;gap:4px;align-self:flex-start}
+
+/* The hitbox is only the exposed card strip; the original 96px face overlaps visually. */
+.gb-template-column-art{position:absolute;top:0;left:0;display:flex;width:100%;height:96px;pointer-events:none}.gb-template-column-art *{pointer-events:none}

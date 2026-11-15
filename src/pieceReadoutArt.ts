@@ -1,4 +1,5 @@
 import type {GamePack} from '../shared/types';
+import type {DetailValue} from '../shared/readouts/types';
 import type {GenericPiece} from '../shared/genericRecord';
 import {componentDefinition,gameReadoutView} from '../shared/readouts/registry';
 
@@ -23,13 +24,13 @@ export function readoutColor(value:unknown,optionLabel?:string){
  return row?{name:row[0],color:row[1],label:row[2].find(name=>/[가-힣]/.test(name))!}:undefined;
 }
 /** Symbol grammar and the pinned readout contract, never game IDs or illustrative labels. */
-export function readoutDieArt(pack:GamePack,piece:GenericPiece,symbols:readonly string[]){
+export function readoutDieArt(pack:GamePack,piece:GenericPiece,symbols:readonly string[],displayValues?:Readonly<Record<string,DetailValue>>){
  if(piece.variant||!piece.componentId)return;
  const component=pack.runtime?.components.find(c=>c.id===piece.componentId),definition=componentDefinition(pack,piece.componentId);
  const valueField=definition?.fields.find(f=>f.id==='dieValue'&&f.type==='integer');
  const prefix=`piece-${piece.componentId}-die-`,variants=symbols.filter(s=>s.startsWith(prefix)&&/^(?:[a-z]+-)?[0-9]+$/.test(s.slice(prefix.length)));
  if(!component||!valueField||!variants.length)return;
- const view=gameReadoutView(pack,piece),values=view.readout?.values;
+ const view=gameReadoutView(pack,piece),values=displayValues??view.readout?.values;
  // A mixed component (e.g. playing tokens and dice) needs its explicit visible subtype.
  if(!['die','dice'].includes(component.kind)&&!['die','dice','주사위'].includes(String(values?.tokenType??'').trim().toLowerCase()))return;
  const colorField=definition!.fields.find(f=>f.id==='dieColor')??definition!.fields.find(f=>f.id==='observedColor');

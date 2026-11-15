@@ -1,3 +1,4 @@
+import type {EffectiveRuleValue} from '../shared/ruleValues';
 import type {Assertion,GamePack} from '../shared/types';
 import type {GenericPiece} from '../shared/genericRecord';
 import {componentDefinition,gameReadoutView} from '../shared/readouts/registry';
@@ -11,10 +12,10 @@ export function requestedFaceProperties(assertion:Assertion|undefined,pieceId:st
 }
 
 /** Face content, not position/ownership or raw extraction metadata. All original values stay in the readout. */
-export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:readonly string[]){
+export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:readonly string[],effectiveValues?:Record<string,EffectiveRuleValue>){
  const definition=componentDefinition(pack,piece.componentId),view=gameReadoutView(pack,piece);
- if(!definition||!view.readout)return [];
- const values=view.readout.values;
+ if(!definition||!view.readout&&!effectiveValues)return [];
+ const values=effectiveValues?Object.fromEntries(Object.entries(effectiveValues).map(([id,v])=>[id,v.status==='known'?v.value:null])):view.readout!.values;
  const specificColor=definition.fields.find(f=>['dieColor','cardColor','suit'].includes(f.id)&&values[f.id]!==null&&values[f.id]!==undefined);
  const fields=definition.fields.filter(f=>f.acquisition==='visible'&&!['face','quantity','selectedSide','cell','row','column','orientation','rotationDegrees'].includes(f.id)&&!/(?:Area|Zone)$/.test(f.id)&&!['features','reference','player'].includes(f.type)&&!(specificColor&&f.id==='observedColor'));
  return fields.filter(f=>values[f.id]!==null&&values[f.id]!==undefined||requested?.includes(f.id)).map(f=>{

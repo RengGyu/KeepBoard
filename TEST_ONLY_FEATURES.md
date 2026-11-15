@@ -6,6 +6,7 @@
 
 - 2026-11-13 가독성/기존 5종 확인용 CLI: `docs/restoration-readability-generalization-20261113/sol2/{fixtures.mts,serve-five.mts}` 및 `supervisor/serve-three.mts`.
 - 2026-11-15 보이는 판 주소 검수용 CLI: `docs/state-template-instances-20261115/supervisor/serve-eight.mts`. 지정 신규 3결과와 기존 SG/Han 응답만 격리 Store에서 재생하며 실제 Chrome 정정 복사본은 채점에서 제외한다. 제품 route·새 provider 연결은 없다. 검수 종료 후 해당 서버를 종료한다.
+- 2026-11-15 규칙값 검수용 CLI: `docs/rule-values-20261115/supervisor/serve-review.mts`. 기존 응답과 승인된 1회 ROI 결과를 격리 Store에서 실제 UI로 열며 외부 provider를 차단한다. 수동 정정 복사본은 채점에서 제외하고 검수 후 서버를 종료한다.
 - 제품 runtime·운영 route에 연결하지 않는다. 새 임시 Store에서 기존 답만 재생하며 provider/외부 fetch를 차단한다. 실행 중 URL은 해당 task manifest에 기록한다.
 - 테스트 모드 전체 제거/실제 출시 전에는 수동 검수용 CLI와 실행 중 검수 서버를 제거·종료한다. 원래 제품 renderer·값 편집기·일반 회귀 검사는 유지한다. 캡처/완료 보고서는 과거 검증 자료로 보관할 수 있다.
 

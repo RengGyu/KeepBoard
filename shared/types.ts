@@ -37,7 +37,7 @@ export interface Evidence {
   id: string; url: string; capturedAt: string; captureEpoch: string;
   label: string; scope: Scope; ownerId?: string;
   kind: 'photo' | 'note' | 'example'; width?: number; height?: number;
-  sourceEvidenceId?: string; sourceRegion?: {x:number;y:number;width:number;height:number}; captureTarget?: CaptureTarget;
+  sourceEvidenceId?: string; sourceRegion?: {x:number;y:number;width:number;height:number}; sourceRotation?:0|90|180|270; captureTarget?: CaptureTarget;
 }
 export interface Assertion {
   id: string; field: string; value: Value; ownerId?: string;

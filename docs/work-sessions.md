@@ -244,3 +244,17 @@
 
 
 2026-11-15 판 인스턴스 감독 통합 종료: Sol1/Sol2의 소유권 반환·최종 SHA를 확인했고 root UI 통합 두 경계의 소유권도 반환한다. Sol2 최종12파일/유료 의존155pin은 그대로이며 root의 반환 후 GameBoardRecord span 교정은 final-source-inventory.json에 구분했다. 최종 feature33파일, 관련53/53·UI18/18·global 타입/build/diff PASS, Chrome390×844/844×390의 새instance/구p1 정정→저장→재열기4/4와 원값/ID/receipt·다른실물 보존 PASS. 원결과5개는 변경0, 채점은 정정 복사본 제외. 지정3호출 HTTP200/retry0, SG/Han 재호출0. 품질은 Azu17/25,LC2/5(기존3/5미만),SG15/Han5재생 유지이며 자동품질 부분 달성으로 보고한다. 감독은 RESULTS.md/PROJECT_CONTEXT와 근거만 갱신했고 commit/push·운영 배포0. 개인 키는 산출물에 없으며 private credential pointer를 제거한다.
+
+
+## 2026-11-15 규칙을 값에 적용
+
+사용자 승인대로 새 구현 전 상태 틀/보이는 판 구현36파일을 bf5fb9d9792fb15ee9698d95375f5e1a38c562d1에 커밋했다. unrelated untracked7개와 ignored 실측 자료는 보존했다. 기존 Sol2는 shared/profile/compiler/Terra enum/파생값·순서/기존 질문/네이티브 rummikub·backend tests, Sol1은 src 기존 SVG·effective art·세로 열/기존 편집·UI tests를 소유한다. 두 실제 런타임 Sol/high 확인 후 카드 전달, 닫힌 Sol1은 규칙만으로 재개 후 재확인한다. 카드 docs/rule-values-20261115/{sol1-task.md,sol2-task.md}, 계약 contract.md. 감독은 baseline·원응답 무료재생/고정대조·LC 먼 편 회전 ROI 유료최대1/retry0·키사전인증·Chrome390×844/844×390·최종 관련테스트/build/보고를 소유한다. raw/수동 덮기·기하·새gameId(native제외)·Astra·기본값·배포 금지. 기존 공유계약 외 파일은 서로 변경하지 않는다.
+
+감독 ROI 소유권: 승인된 먼 편 회전 crop에 필요한 명시 sourceRotation(0/90/180/270)만 shared/types.ts Evidence, shared/photoGeometry.ts crop 정/역행렬, server/scanObservation.ts crop 인자, server/index.ts 기존 /evidence 메타 검증/저장과 tests/photo-crop-rotation.test.ts에서 변경한다. 자동 방향 추정·estimated 기하 변경0, 기존 비회전 행렬 byte shape 유지. Sol2에게 좁은 줄 소유를 통지했다.
+
+- 2026-11-15 규칙값 최종 검수 후속: 구현솔 gpt-6.1-sol/high/Normal 실제 설정 재확인. `src/stateTemplateView.ts` 및 `tests/rule-values-ui.test.ts`의 legacy/new receipt 혼합 표시만 소유. 원 판 종류 pin 검증·기존 실물 보존, crop unlinked 강제 합침 금지. root는 실측1회 완료/provider 추가0 및 Chrome/최종 통합 소유.
+- 같은 후속 카드의 qualified 선택 경계: 겹침 카드96px/48px에서 button 중심이 다음 실물에 가려짐을 실제 Chrome으로 확인. 구현솔 소유권에 `src/GameBoardRecord.tsx`, `src/game-board-record.css`의 노출된 카드 영역과 hitbox 일치 교정만 추가. 최소44px 터치, 원 ID/값/순서 보존.
+
+- 감독 최종 ROI 보존 교정: `shared/stateTemplateProjection.ts`에서 동일 source SHA·evidence ID·capture scope의 유효 crop이 unknown/unlinked인 경우, 이미 확인된 공용 칸을 지우지 않는 경계만 root 소유. `tests/state-template-roi-preservation.test.ts`로 원 응답+실제1회 응답 및 다른 source/full-input 반례 검사. raw/new response 보존, 원 판 강제 합침0.
+
+2026-11-15 규칙값 종료: Sol1/Sol2 및 후속 UI4파일의 소유권 반환을 확인. 감독의 명시 ROI 회전5파일·동일원사진 crop 보존 한 경계도 반환한다. 통합44/44·UI후속17/17·ROI후속28/28(중복 합산0), 전체 타입 포함 최종 build 및 Chrome390×844/844×390 정정→저장→재열기/중심탭 원ID/기존41회원 보존 PASS. Azu25/25·깨진 색 문장0,SG15/Han5유지; LC 먼 편0→0,58loose 질문 유지. 유료1/retry0/추가0. paid 원소스156pin 중 상태 projection의 보존 교정만 후속 delta로 명시하고 raw는 그대로 재생. 원사진/원값/고정기준/기하 불변, 기본값·Astra·배포·push0. 최종 수치와 남은 실패는 RESULTS.md. 검수 서버·private credential pointer 종료/제거.

@@ -108,3 +108,34 @@ export function validateRummikubColorEdits(next:RummikubScene,previous:readonly 
 export interface RummikubHistory {past:RummikubScene[];present:RummikubScene}
 export function recordRummikub(history:RummikubHistory,command:RummikubCommand):RummikubHistory{const present=applyRummikubCommand(history.present,command);return present===history.present?history:{past:[...history.past.slice(-39),history.present],present};}
 export function undoRummikub(history:RummikubHistory):RummikubHistory{const previous=history.past.at(-1);return previous?{past:history.past.slice(0,-1),present:previous}:history;}
+
+export interface RummikubRuleGroup {id:string;sourceGroupId:string;kind:'run'|'group'|'unresolved';tiles:RummikubTile[];basis:'rule'|'manual'|'observation';split:boolean;representation?:Record<string,{color:RummikubClassicColor;number:number;basis:'rule'}>}
+export interface RummikubRuleGap {groupId:string|null;tileIds:string[];reason:string}
+/** Display-only inference is bounded to one explicitly observed group. Joker assignments are derived, never ink values. */
+export function projectRummikubRules(scene:RummikubScene,options:{manual?:boolean}={}):{groups:RummikubRuleGroup[];loose:RummikubTile[];gaps:RummikubRuleGap[]}{
+ const groups:RummikubRuleGroup[]=[],gaps:RummikubRuleGap[]=[];
+ type Meld={kind:'run'|'group';representation:NonNullable<RummikubRuleGroup['representation']>};
+ const facts=(t:RummikubTile)=>t.face!=='front'?null:t.kind==='number'&&t.color&&RUMMIKUB_COLORS.includes(t.color as RummikubClassicColor)&&number(t.number)!==null?{color:t.color as RummikubClassicColor,number:t.number!}:t.kind==='joker'?{color:t.representedColor,number:t.representedNumber}:null;
+ const melds=(tiles:RummikubTile[]):Meld[]=>{if(tiles.length<3||tiles.length>13||tiles.some(t=>!facts(t)))return [];const out:Meld[]=[];
+  const match=(kind:Meld['kind'],positions:{color:RummikubClassicColor;number:number}[])=>{const visit=(i:number,left:typeof positions,rep:Meld['representation'])=>{if(out.length>1)return;if(i===tiles.length){out.push({kind,representation:rep});return;}const t=tiles[i],f=facts(t)!;for(let j=0;j<left.length;j++){const p=left[j];if((f.color!==null&&p.color!==f.color)||(f.number!==null&&p.number!==f.number))continue;visit(i+1,left.filter((_,k)=>k!==j),t.kind==='joker'?{...rep,[t.id]:{...p,basis:'rule'}}:rep);}};visit(0,positions,{});};
+  for(const color of RUMMIKUB_COLORS)for(let start=1;start<=14-tiles.length;start++){match('run',Array.from({length:tiles.length},(_,i)=>({color,number:start+i})));if(out.length>1)return out;}
+  if(tiles.length<=4)for(let n=1;n<=13;n++)for(let mask=1;mask<16;mask++){const colors=RUMMIKUB_COLORS.filter((_,i)=>mask&(1<<i));if(colors.length===tiles.length)match('group',colors.map(color=>({color,number:n})));if(out.length>1)return out;}
+  return out;
+ };
+ const ordered=(tiles:RummikubTile[],meld:Meld)=>meld.kind==='run'&&!options.manual?[...tiles].sort((a,b)=>(meld.representation[a.id]?.number??a.number!)-(meld.representation[b.id]?.number??b.number!)):[...tiles];
+ for(const g of scene.groups){const keep=(reason:string)=>{groups.push({id:g.id,sourceGroupId:g.id,kind:'unresolved',tiles:[...g.tiles],basis:options.manual?'manual':'observation',split:false});gaps.push({groupId:g.id,tileIds:g.tiles.map(t=>t.id),reason});};
+  if(new Set(g.tiles.map(t=>t.id)).size!==g.tiles.length){keep('duplicate-physical-id');continue;}const whole=melds(g.tiles);
+  if(whole.length===1){const m=whole[0];groups.push({id:g.id,sourceGroupId:g.id,kind:m.kind,tiles:ordered(g.tiles,m),basis:options.manual?'manual':'rule',split:false,...(!options.manual?{representation:m.representation}:{})});continue;}
+  if(whole.length>1){keep('multiple-valid-representations');continue;}if(options.manual){keep('manual-group-not-valid');continue;}if(g.tiles.some(t=>!facts(t))){keep('joker-or-value-unconfirmed');continue;}if(g.tiles.length>16){keep('group-decomposition-unresolved');continue;}
+  const full=(1<<g.tiles.length)-1,candidates:{mask:number;meld:Meld}[]=[];
+  for(let mask=1;mask<=full;mask++)for(const meld of melds(g.tiles.filter((_,i)=>mask&(1<<i))))candidates.push({mask,meld});
+  const solutions:typeof candidates[]=[],visit=(left:number,path:typeof candidates)=>{if(solutions.length>1)return;if(!left){solutions.push(path);return;}const first=left&-left;for(const c of candidates)if(c.mask&first&&(c.mask&left)===c.mask)visit(left^c.mask,[...path,c]);};visit(full,[]);
+  if(solutions.length!==1){keep(solutions.length?'multiple-valid-decompositions':'no-valid-decomposition');continue;}
+  for(const [index,c]of solutions[0].entries())groups.push({id:g.id+':rule-'+index,sourceGroupId:g.id,kind:c.meld.kind,tiles:ordered(g.tiles.filter((_,i)=>c.mask&(1<<i)),c.meld),basis:'rule',split:true,representation:c.meld.representation});
+ }
+ if(scene.loose.length&&!scene.ownerId)gaps.push({groupId:null,tileIds:scene.loose.map(t=>t.id),reason:'no-observed-group'});
+ return {groups,loose:[...scene.loose],gaps};
+}
+export function rummikubRuleActions(session:import('./types').Session):import('./types').PlannedAction[]{
+ const latest=session.assertions.filter(a=>a.status==='accepted'&&a.field==='table.scene'&&!a.ownerId).at(-1);if(!latest||(latest.value as any)?.version!==RUMMIKUB_VERSION)return [];const scene=latest.value as unknown as RummikubScene,view=projectRummikubRules(scene,{manual:latest.basis==='user'});if(!view.gaps.length)return [];return [{id:'rummikub-rule-groups',kind:'inspectEvidence',label:'타일 묶음 확인',description:'관측한 한 묶음 안의 유일한 분해만 표시합니다. 조커·값·여러 가능성은 직접 확인해 주세요.',fields:[latest.field],evidenceIds:[...latest.evidenceIds],priority:0}];
+}

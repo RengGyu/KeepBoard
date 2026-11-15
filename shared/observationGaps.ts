@@ -1,3 +1,4 @@
+import {fixedTemplateProperties} from './ruleValues';
 import type {Assertion} from './types.ts';
 import type {ObservationUnknownReason,ObservationRequest,LiteralObservation,PhotoDefinition} from './lightweightRecognition.ts';
 
@@ -27,7 +28,8 @@ export function observationGaps(assertion:Pick<Assertion,'observationReceipts'>,
  const gaps=new Map<string,ObservationGap[]>();
  for(const receipt of assertion.observationReceipts??[])for(const o of receipt?.result?.observations??[]){
   const id=receipt.componentRefs?.[o.ref];if(!id)continue;
-  const list:ObservationGap[]=Object.entries(o.properties??{}).filter(([property,value])=>!!value&&observationPropertyApplicable(receipt.request,o,property,definition)).flatMap(([property,value])=>value.state==='unknown'?[{property,reason:value.reason}]:[]);
+  const fixed=fixedTemplateProperties(receipt.request,receipt.result,o.ref);
+  const list:ObservationGap[]=Object.entries(o.properties??{}).filter(([property,value])=>!Object.hasOwn(fixed,property)&&!!value&&observationPropertyApplicable(receipt.request,o,property,definition)).flatMap(([property,value])=>value.state==='unknown'?[{property,reason:value.reason}]:[]);
   if(o.quantity===null)list.push({property:null,reason:'quantity'});
   if(list.length)gaps.set(id,list);
  }
