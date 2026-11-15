@@ -1,7 +1,7 @@
 import './rummikub-workspace.css';
 import type {CSSProperties,ReactNode} from 'react';
 import type {Assertion,Evidence} from '../shared/types';
-import {PhotoLayoutBoard,visiblePhotoItems,type PhotoLayoutItem} from './PhotoLayoutBoard';
+import {PhotoLayoutBoard,visiblePhotoItems,photoFallbackReference,type PhotoLayoutItem} from './PhotoLayoutBoard';
 import {PhotoReference} from './PhotoReference';
 import {RUMMIKUB_COLORS,visibleRummikubFace,projectRummikubRules,type RummikubColor,type RummikubGroup,type RummikubScene,type RummikubTile,type RummikubRuleGroup} from '../shared/rummikub';
 
@@ -53,19 +53,20 @@ function Meld({tiles,label,onOpen,onTile,disabled,dashed=false,renderTile,inferr
 export function RummikubBoardView({scene,rack,manual=false,disabled=false,onOpenGroup,onOpenTile,onAddGroup,compact=false,tileSize=56,drawingItems=[],referenceItems=[],evidence=[],onEvidence}:{scene:RummikubScene;rack:boolean;manual?:boolean;disabled?:boolean;onOpenGroup?:(id:string|'loose')=>void;onOpenTile?:(id:string)=>void;onAddGroup?:()=>void;compact?:boolean;tileSize?:number;drawingItems?:readonly PhotoLayoutItem[];referenceItems?:readonly PhotoLayoutItem[];evidence?:readonly Evidence[];onEvidence?:(photo:Evidence)=>void}){
  const rules=projectRummikubRules(scene,{manual});
  const ruleNotices=rules.gaps.length>0&&<details className="rt-rule-gaps"><summary>타일 묶음 확인 {rules.gaps.length}개</summary><p>값이나 묶음이 미확정인 실물은 원래대로 남겨 뒀어요.</p>{onOpenGroup&&rules.gaps.map((gap,i)=><button type="button" className="button text small-button" key={i} disabled={disabled} onClick={()=>onOpenGroup(gap.groupId??'loose')}>원래 묶음 고치기</button>)}</details>;
+ const ruleLabel=(group:RummikubRuleGroup,index:number)=>group.membershipBasis==='photo-chain'?`사진 이웃 묶음 ${index+1}`:groupName(scene.groups.find(g=>g.id===group.sourceGroupId),index,rack);
  const open=(id:string|'loose')=>onOpenGroup?()=>onOpenGroup(id):undefined;
- const photoItems=visiblePhotoItems(drawingItems.filter(i=>scene.loose.some(t=>t.id===i.pieceId)&&!scene.groups.some(g=>g.tiles.some(t=>t.id===i.pieceId))),evidence),pictured=new Set(photoItems.map(i=>i.pieceId)),loose=scene.loose.filter(t=>!pictured.has(t.id));
- const renderPhotoTile=(id:string)=>{const tile=scene.loose.find(t=>t.id===id)!,face=visibleRummikubFace(tile),position=photoItems.find(i=>i.pieceId===id)!.position;return face.kind==='unknown'||face.kind==='number'&&(face.number===null||face.color===null)?<PhotoReference photo={evidence.find(e=>e.id===position.evidenceId)} region={position.box}/>:<TileFace tile={tile}/>;};
- const arrangement=<PhotoLayoutBoard tileSize={{width:tileSize,height:tileSize*76/56}} items={photoItems} referenceItems={referenceItems} evidence={evidence} disabled={disabled} onSelect={onOpenTile} onEvidence={onEvidence} labelFor={id=>tileName(scene.loose.find(t=>t.id===id)!)} renderItem={renderPhotoTile} renderGroup={(ids,select)=><Meld tiles={ids.map(id=>scene.loose.find(t=>t.id===id)!)} label="사진 이웃 배열 · 추정" onTile={select} disabled={disabled} renderTile={renderPhotoTile} inferred/>}/>;
+ const photoItems=visiblePhotoItems(drawingItems.filter(i=>rules.loose.some(t=>t.id===i.pieceId)&&!scene.groups.some(g=>g.tiles.some(t=>t.id===i.pieceId))),evidence),pictured=new Set(photoItems.map(i=>i.pieceId)),loose=rules.loose.filter(t=>!pictured.has(t.id));
+ const renderPhotoTile=(id:string)=>{const tile=rules.loose.find(t=>t.id===id)!,face=visibleRummikubFace(tile),position=photoItems.find(i=>i.pieceId===id)!.position;return face.kind==='unknown'||face.kind==='number'&&(face.number===null||face.color===null)?<PhotoReference photo={evidence.find(e=>e.id===position.evidenceId)} region={position.box}/>:<TileFace tile={tile}/>;};
+ const arrangement=<PhotoLayoutBoard tileSize={{width:tileSize,height:tileSize*76/56}} items={photoItems} referenceItems={photoFallbackReference(referenceItems,photoItems,new Set(rules.groups.flatMap(g=>g.tiles.map(t=>t.id))))} evidence={evidence} disabled={disabled} onSelect={onOpenTile} onEvidence={onEvidence} labelFor={id=>tileName(rules.loose.find(t=>t.id===id)!)} renderItem={renderPhotoTile} renderGroup={(ids,select)=><Meld tiles={ids.map(id=>rules.loose.find(t=>t.id===id)!)} label="사진 이웃 배열 · 추정" onTile={select} disabled={disabled} renderTile={renderPhotoTile} inferred/>}/>;
  if(rack)return <div className="rt-rack">
   {arrangement}{ruleNotices}
-  {rules.groups.map((group,i)=><div data-rule-kind={group.kind} data-rule-basis={group.basis} className="rt-rack-row" key={group.id}><svg className="rt-ledge" viewBox="8 34 102 78" preserveAspectRatio="none" aria-hidden="true"><use href={RACK}/></svg><Meld representation={group.representation} tiles={group.tiles} label={groupName(scene.groups.find(g=>g.id===group.sourceGroupId),i,true)} onOpen={open(group.sourceGroupId)} onTile={onOpenTile} disabled={disabled}/></div>)}
+  {rules.groups.map((group,i)=><div data-rule-kind={group.kind} data-rule-basis={group.basis} className="rt-rack-row" key={group.id}><svg className="rt-ledge" viewBox="8 34 102 78" preserveAspectRatio="none" aria-hidden="true"><use href={RACK}/></svg><Meld representation={group.representation} tiles={group.tiles} label={ruleLabel(group,i)} onOpen={open(group.sourceGroupId??'loose')} onTile={onOpenTile} disabled={disabled}/></div>)}
   {(loose.length>0)&&<div className="rt-aside"><Meld tiles={loose} label="따로 둔 타일" onOpen={open('loose')} onTile={onOpenTile} disabled={disabled} dashed/><span>따로 둔 타일</span></div>}
   {onAddGroup&&<button type="button" className="rt-add-group" disabled={disabled} onClick={onAddGroup}>+ 새 줄</button>}
  </div>;
  return <div className={`rt-table${compact?' is-compact':''}`}>
   {arrangement}{ruleNotices}
-  {rules.groups.map((group,i)=><Meld key={group.id} representation={group.representation} tiles={group.tiles} label={groupName(scene.groups.find(g=>g.id===group.sourceGroupId),i,false)} onOpen={open(group.sourceGroupId)} onTile={onOpenTile} disabled={disabled}/>)}
+  {rules.groups.map((group,i)=><Meld key={group.id} representation={group.representation} tiles={group.tiles} label={ruleLabel(group,i)} onOpen={open(group.sourceGroupId??'loose')} onTile={onOpenTile} disabled={disabled}/>)}
   {(loose.length>0||!compact&&!!onOpenGroup)&&<Meld tiles={loose} label="따로 둔 타일" onOpen={open('loose')} onTile={onOpenTile} disabled={disabled} dashed/>}
   {onAddGroup&&<button type="button" className="rt-add-group" disabled={disabled} onClick={onAddGroup}>+ 묶음</button>}
  </div>;

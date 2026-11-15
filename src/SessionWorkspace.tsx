@@ -22,8 +22,8 @@ import type { AIStatus, Assertion, Evidence, SessionView, Value } from '../share
 import { confirmed } from '../shared/catanSummary';
 import { api, readPhoto,type ScanUploadTicket,type ScanUploadReady } from './api';
 import {GameEssentials} from './GameEssentials';
-import {BulkBar} from './BulkBar';
-import {readingGaps} from './readingGaps';
+import {ReadingRetakeGuide} from './ReadingRetakeGuide';
+import {areaReadingGaps,type ReadingCorrectionTarget} from './areaReadingGaps';
 import { PlayersDialog } from './Dialogs';
 import { OwnerColors } from './OwnerColors';
 import { CameraDialog, PhotoDialog, type PhotoInput } from './Capture';
@@ -83,7 +83,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const [readerMode,setReaderMode]=useState<ReaderMode>('terra');
   const [stateTemplateReading,setStateTemplateReading]=useState(false);
   const [sceneReading,setSceneReading]=useState(false),[sceneProtocol,setSceneProtocol]=useState<SceneReadingProtocol>('scene-reading-v1');
-  const [gapsDismissedAt,setGapsDismissedAt]=useState('');
+  const [gapCorrection,setGapCorrection]=useState<ReadingCorrectionTarget>();
   const luna=readers?.readers.find(r=>r.kind==='luna-game-observation-v1'),lunaAvailable=!!luna?.available,terra=readers?.readers.find(r=>r.kind==='terra-high-game-observation-v1'),terraAvailable=!!terra?.available;
   const hostedMode=drawing&&isHostedMode(readerMode),hostedAvailable=readerMode==='terra'?terraAvailable:readerMode==='luna'?lunaAvailable:geminiAvailable;
   // A scoped scan keeps every selected current-epoch photo as a separate reading unit.
@@ -102,7 +102,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   useEffect(()=>{if(!drawing)return;let active=true;api.recognitionReaders().then(r=>{if(active){setReaders(r);}},()=>{if(active){setReaders(null);}});return()=>{active=false;};},[session.id,drawing]);
   const [pendingRead,setPendingRead]=useState<Pick<BatchReadout,'context'|'evidenceIds'|'captureTarget'|'reader'|'readingMode'>|null>(null);
   const scopedPending=pendingRead?.context.sessionId===session.id&&pendingRead.context.ownerId===ownerId?pendingRead:null;
-  useEffect(()=>{setPhotoToolsOpen(null);setCaptureAreaId('');setLocalCaptureAreaId('');setLocalTask(undefined);setLocalInputMode('original');setPendingRead(null);setFrame(null);setFramePhoto(null);},[session.id,ownerId]);
+  useEffect(()=>{setPhotoToolsOpen(null);setCaptureAreaId('');setLocalCaptureAreaId('');setLocalTask(undefined);setLocalInputMode('original');setPendingRead(null);setFrame(null);setFramePhoto(null);setGapCorrection(undefined);},[session.id,ownerId]);
   const [lastScan, setLastScan] = useState<BatchReadout | null>(null);
   const analysisInFlight = useRef(new Set<string>());
   const saveReadClaims=useRef(new Set<string>()),saveInFlight=useRef(false);
@@ -399,7 +399,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const owner = ownerId ? session.players.find(player => player.id === ownerId) : undefined;
   const editable = !privateLocked && !readonlyPublic;
   const capture = () => fire(flush(PHOTO_INPUT_SAVE_OPTIONS).then(() => openCamera()));
-  const gaps=readingGaps(session.assertions,ownerId,definition),gapKey=`${ownerId??'public'}:${gaps?.unread}/${gaps?.total}`,gapsDismissed=gapsDismissedAt===gapKey;
+  const gaps=areaReadingGaps({pack:view.pack,assertions:session.assertions,evidence:session.evidence,ownerId,definition});
   // Phone dock: the panels under the board open from one row of chips, one at a time, instead of
   // stacking full-width disclosure rows. It drives the existing <details> elements, so their state stays theirs.
   const dockItems = [
@@ -420,9 +420,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     if (opened) requestAnimationFrame(() => opened?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   // Photo tools and their status lines travel together: above the board on phones, at the top of the side column on wide screens.
-  const nativeBoard=<>{view.pack.id === 'rummikub' ? <RummikubWorkspace key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })} hasPhotos={hasPhotos} captureLabel={captureLabel} onCapture={gallery || cameraRun ? undefined : () => fire(flush(PHOTO_INPUT_SAVE_OPTIONS).then(() => openCamera()))} onOpenPublic={() => fire(changeOwner(undefined))} onReread={drawing&&(scoped?localEnabled:status?.configured) && currentPhotos.length > 0 && !(visibleJob&&activeAnalysisJob(visibleJob)) ? () => fire(readStoredPhotos()) : undefined}/>
-          : !generic && <SceneWorkspace key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>}</>;
-  const genericBoard=<>{view.pack.id !== 'rummikub' && <GameEssentials onContext={()=>{setContextOpen(true);requestAnimationFrame(()=>ownerTabs.current?.closest('.correction-workspace')?.querySelector('.cw-context')?.scrollIntoView({block:'nearest',behavior:'smooth'}));}} key={`essentials:${ownerId??'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save=>{essentialsSave.current=save;}} onEvidence={(evidence,region)=>setPhoto({evidence,region})} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined}/>}</>;
+  const nativeBoard=<>{view.pack.id === 'rummikub' ? <RummikubWorkspace correctionTarget={gapCorrection} key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })} hasPhotos={hasPhotos} captureLabel={captureLabel} onCapture={gallery || cameraRun ? undefined : () => fire(flush(PHOTO_INPUT_SAVE_OPTIONS).then(() => openCamera()))} onOpenPublic={() => fire(changeOwner(undefined))} onReread={drawing&&(scoped?localEnabled:status?.configured) && currentPhotos.length > 0 && !(visibleJob&&activeAnalysisJob(visibleJob)) ? () => fire(readStoredPhotos()) : undefined}/>
+          : !generic && <SceneWorkspace correctionTarget={gapCorrection} key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>}</>;
+  const genericBoard=<>{view.pack.id !== 'rummikub' && <GameEssentials correctionTarget={gapCorrection} onContext={()=>{setContextOpen(true);requestAnimationFrame(()=>ownerTabs.current?.closest('.correction-workspace')?.querySelector('.cw-context')?.scrollIntoView({block:'nearest',behavior:'smooth'}));}} key={`essentials:${ownerId??'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save=>{essentialsSave.current=save;}} onEvidence={(evidence,region)=>setPhoto({evidence,region})} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined}/>}</>;
   const hasExistingRecord=session.assertions.some(a=>a.ownerId===ownerId);
   const photoTools = editable ? <>
         <div className="cw-photo-bar" role="group" aria-label="사진 찍기와 읽기"><div className="cw-photo-actions"><button className="button secondary small-button" aria-label={captureLabel} disabled={locked} onClick={capture}><Camera size={18}/><span>{view.pack.id === 'rummikub' ? personalRummikub ? '받침대' : '판 찍기' : captureLabel}</span></button><button className="button secondary small-button" aria-label={uploadLabel} disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/><span>{view.pack.id === 'rummikub' ? '사진' : uploadLabel}</span></button></div>
@@ -452,7 +452,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&view.pack.id !== 'rummikub' && !generic && !hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label="첫 사진 찍기"><Camera className="capture-start-mark" size={22} aria-hidden="true"/><div><h2>{personalRummikub ? '내 받침대를 한 장 찍어 두세요' : personalCatan ? '내 카드를 한 장 찍어 두세요' : '판을 위에서 한 장 찍어 주세요'}</h2><p>{personalRummikub ? '숫자와 색이 보이게 찍어 주세요.' : personalCatan ? '손패와 개인 카드가 보이게 찍어 주세요.' : generic?'사진을 남기고 상태는 직접 기록해요.':'판 전체가 들어오게 찍으면 그림으로 바꿔 고칠 수 있어요.'}</p></div></section>}
         {drawing&&personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
         {scanProgress&&visibleJob&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
-        {drawing&&gaps&&!gapsDismissed&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<BulkBar disabled={locked} message={`사진을 참고할 부분 ${gaps.unread}곳 · 필요한 부분만 고쳐도 돼요.`} actions={[{label:'추가로 찍기',onClick:capture},{label:'괜찮아요',onClick:()=>setGapsDismissedAt(gapKey)}]} tapping={false} tapHint="" onDone={()=>{}}/>}
+        {drawing&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<ReadingRetakeGuide key={`${session.id}:${ownerId??'public'}`} gaps={gaps} disabled={locked} onPhoto={gap=>{const area=localAreas.find(a=>a.id===gap.areaId);setLocalCaptureAreaId(area?.id??'');setCaptureAreaId(area?.id??'');detailTarget.current=null;upload.current?.click();}} onCorrect={gap=>setGapCorrection({...gap.target,request:crypto.randomUUID()})}/>}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
         {drawing?genericBoard:hasExistingRecord&&<details className="photo-legacy-records"><summary>기존 상세 기록</summary>{genericBoard}</details>}
         {!wide && <div className="board-dock" ref={dockRoot} role="toolbar" aria-label="보드 아래 메뉴">{dockItems.filter(item => dockKeys.split(',').includes(item.key)).map(({ key, label, Icon }) => <button type="button" key={key} className="dock-chip" aria-expanded={dockOpen === key} onClick={() => toggleDock(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}</div>}

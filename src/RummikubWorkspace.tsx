@@ -15,10 +15,10 @@ import './rummikub-workspace.css';
 
 const keyOf=(scene:RummikubScene)=>JSON.stringify(scene);
 const ZOOMS=[1,1.5,2,3] as const;
-export interface RummikubWorkspaceProps {view:SessionView;ownerId?:string;busy:boolean;mutate:Mutate;onEvidence:(evidence:Evidence,region?:Assertion['region'])=>void;onReadyToSave?:(save:((options?:RummikubSaveOptions)=>Promise<void>)|null)=>void;onCapture?:()=>void;captureLabel?:string;hasPhotos?:boolean;onOpenPublic?:()=>void;onReread?:()=>void}
+export interface RummikubWorkspaceProps {correctionTarget?:import('./areaReadingGaps').ReadingCorrectionTarget;view:SessionView;ownerId?:string;busy:boolean;mutate:Mutate;onEvidence:(evidence:Evidence,region?:Assertion['region'])=>void;onReadyToSave?:(save:((options?:RummikubSaveOptions)=>Promise<void>)|null)=>void;onCapture?:()=>void;captureLabel?:string;hasPhotos?:boolean;onOpenPublic?:()=>void;onReread?:()=>void}
 
 /** Dedicated ordered tile editor: does not normalize through ComponentScene/Catan geometry. */
-export function RummikubWorkspace({view,ownerId,busy,mutate,onEvidence,onReadyToSave,onCapture,captureLabel,hasPhotos=false,onOpenPublic,onReread}:RummikubWorkspaceProps){
+export function RummikubWorkspace({view,ownerId,busy,mutate,onEvidence,onReadyToSave,onCapture,captureLabel,hasPhotos=false,onOpenPublic,onReread,correctionTarget}:RummikubWorkspaceProps){
  const context=`${view.session.id}:${ownerId??'public'}`,field=rummikubField(ownerId);
  const evidence=photoLayoutEvidence(view.session.assertions,rummikubSourceEvidence(view.session.evidence,ownerId));
  const evidenceKey=evidence.map(e=>e.id).join('|');
@@ -83,6 +83,7 @@ export function RummikubWorkspace({view,ownerId,busy,mutate,onEvidence,onReadyTo
   inFlight.current=task;return task;
  }
  useEffect(()=>{onReadyToSave?.(!privacyLocked&&(dirty||forceSave||contextDirty)?flush:null);return()=>onReadyToSave?.(null);});
+ useEffect(()=>{if(!correctionTarget||privacyLocked||busy||accepted?.id!==correctionTarget.assertionId||!acceptedScene?.scene||!allRummikubTiles(acceptedScene.scene).some(t=>t.id===correctionTarget.pieceId))return;if(dirty&&source?.id!==correctionTarget.assertionId){setError('고친 타일을 먼저 기록한 뒤 정정해 주세요.');return;}setShowAccepted(true);openQuick(correctionTarget.pieceId);},[correctionTarget?.request]);
  if(privacyLocked)return <section className="rt-workspace"><p>PIN을 입력하면 내 받침대를 볼 수 있어요.</p></section>;
  if(state.context!==context)return null;
  if(!incoming.recognized)return <section className="rt-workspace"><p role="alert">기존 타일 기록 형식을 읽지 못했어요. 원본은 그대로 남아 있어요.</p></section>;

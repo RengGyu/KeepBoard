@@ -3,7 +3,7 @@ import {numericReceiptSummary} from './numericReaderStatus';
 import {LocalCatanReview} from './LocalCatanReview';
 import {localCatanCandidates} from './catanObservationReviewModel';
 import type {RummikubSaveOptions} from './rummikubSavePolicy';
-import { useRef, useState } from 'react';
+import { useEffect,useRef, useState } from 'react';
 import type { Assertion, Evidence, SessionView } from '../shared/types';
 import { sceneAnswers } from '../shared/sceneFields';
 import { recordedScene } from '../shared/boardRecording';
@@ -17,7 +17,7 @@ import { SCENE_KIND_LABELS, normalizeScene, type SceneKind } from '../shared/sce
 import { isBoardSlotType } from '../shared/scene';
 import type { NativeObservationReview } from '../shared/observationReview';
 
-export function SceneWorkspace({ view, ownerId, busy, mutate, onEvidence, onReadyToSave, onReadDetail }: { view: SessionView; ownerId?: string; busy: boolean; mutate: Mutate; onEvidence: (evidence: Evidence, region?: Assertion['region']) => void; onReadDetail?:(target:import('../shared/scanObservation').ScanTarget)=>void; onReadyToSave?: (save: ((options?:RummikubSaveOptions) => Promise<void>) | null) => void }) {
+export function SceneWorkspace({ view, ownerId, busy, mutate, onEvidence, onReadyToSave, onReadDetail,correctionTarget }: {correctionTarget?:import('./areaReadingGaps').ReadingCorrectionTarget; view: SessionView; ownerId?: string; busy: boolean; mutate: Mutate; onEvidence: (evidence: Evidence, region?: Assertion['region']) => void; onReadDetail?:(target:import('../shared/scanObservation').ScanTarget)=>void; onReadyToSave?: (save: ((options?:RummikubSaveOptions) => Promise<void>) | null) => void }) {
   const { fields, assertions: sceneAssertions, evidence, catalogOnly, visible } = sceneWorkspaceData(view, ownerId);
   const [reviewSource,setReviewSource]=useState<Assertion|null>(null);
   const {definition:resultDefinition}=usePhotoDefinition(view.pack,!ownerId&&view.pack.id==='catan-base');
@@ -33,6 +33,7 @@ export function SceneWorkspace({ view, ownerId, busy, mutate, onEvidence, onRead
   const newer = (a: Assertion, b?: Assertion) => !b || a.updatedAt > b.updatedAt || a.updatedAt === b.updatedAt && sceneAssertions.indexOf(a) > sceneAssertions.indexOf(b);
   const newestCandidate = ordinaryAssertions.filter(a => a.status !== 'accepted' && newer(a, newestAccepted)).sort((a,b) => a.updatedAt.localeCompare(b.updatedAt)).at(-1);
   const field = fields.find(item => item.key === (dirty ? visibleField.current : fieldKey)) || fields.find(item => item.key === newestCandidate?.field) || fields.find(item => item.key === newestAccepted?.field) || fields.find(item => item.key === 'board.layout' && sceneAssertions.some(a => a.field === item.key)) || fields.find(item => sceneAssertions.some(a => a.field === item.key)) || fields[0];
+  useEffect(()=>{const target=correctionTarget,a=target&&ordinaryAssertions.find(a=>a.id===target.assertionId&&a.status==='accepted'&&(a.ownerId??null)===(ownerId??null));if(a)fire((async()=>{if(dirty)await saveEditor.current?.();setFieldKey(a.field);setShowSaved(true);})());},[correctionTarget?.request]);
   if (!field || !visible) return null;
   visibleField.current = field.key;
   const assertions = view.session.assertions.filter(item => item.field === field.key && item.ownerId === ownerId);
@@ -54,7 +55,7 @@ export function SceneWorkspace({ view, ownerId, busy, mutate, onEvidence, onRead
   return <section className="scene-workspace" aria-label={catalogOnly ? '개인 사진과 카드' : '그림 고치기'}><div className="section-heading"><h3>{catalogOnly ? '개인 사진과 카드' : ownerId ? '내 부품' : '공용 보드'}</h3>{otherFields.length > 1 && <select aria-label="다른 부품 보기" value={field.key} disabled={busy} onChange={event => { const key = event.target.value; fire((async () => { if (dirty) await saveEditor.current?.(); setFieldKey(key); setShowSaved(false); })()); }}>{otherFields.map(item => <option key={item.key} value={item.key}>{item.key === 'board.layout' ? '전체 판' : item.key === 'components.observed' ? '사진 속 부품' : item.key === 'player.components.observed' ? '내 부품' : item.label}</option>)}</select>}</div>
     {receipt&&!receipt.scanBundle&&readCount>0&&!catalogOnly&&<p role="status" className="scene-read-summary"><b>사진에서 읽은 결과 {readCount}개</b> {kinds}{unplaced>0?` · 위치 미정 ${unplaced}개`:''}</p>}
     {accepted && candidate && <div className="scene-result-choice"><span>{showSaved ? catalogOnly ? '저장한 카드 목록' : '저장한 그림' : catalogOnly ? '새 사진에서 읽은 부품' : '새 사진에서 읽은 그림'}</span><button className="button text small-button" disabled={busy || dirty} onClick={() => { setShowSaved(!showSaved); }}>{showSaved ? '새 사진 결과 보기' : catalogOnly ? '이전 목록 보기' : '이전 그림 보기'}</button></div>}
-    <div className="scene-manual-body scene-primary-board"><SceneEditor key={`${view.session.id}:${ownerId || 'public'}:${field.key}:${showSaved ? 'saved' : 'latest'}`} onReadDetail={accepted&&onReadDetail?pieceId=>{if(normalizeScene(accepted.value).components.some(c=>c.id===pieceId))onReadDetail({assertionId:accepted.id,pieceId});}:undefined} game={view.pack.id} value={recording.scene} ownerId={ownerId} catalogOnly={catalogOnly} players={view.session.players} evidence={evidence} busy={busy} onDirtyChange={setDirty} forceSave={recording.forceSave} onReadyToSave={save => { saveEditor.current = save; onReadyToSave?.(save?async options=>{if(options?.acceptCandidate===false&&!dirty)return;await save();}:null); }} onEvidence={(id, region) => { const source = evidence.find(item => item.id === id); if (source) onEvidence(source, region); }} onSave={scene => {
+    <div className="scene-manual-body scene-primary-board"><SceneEditor selectionRequest={assertion?.id===correctionTarget?.assertionId?correctionTarget:undefined} key={`${view.session.id}:${ownerId || 'public'}:${field.key}:${showSaved ? 'saved' : 'latest'}`} onReadDetail={accepted&&onReadDetail?pieceId=>{if(normalizeScene(accepted.value).components.some(c=>c.id===pieceId))onReadDetail({assertionId:accepted.id,pieceId});}:undefined} game={view.pack.id} value={recording.scene} ownerId={ownerId} catalogOnly={catalogOnly} players={view.session.players} evidence={evidence} busy={busy} onDirtyChange={setDirty} forceSave={recording.forceSave} onReadyToSave={save => { saveEditor.current = save; onReadyToSave?.(save?async options=>{if(options?.acceptCandidate===false&&!dirty)return;await save();}:null); }} onEvidence={(id, region) => { const source = evidence.find(item => item.id === id); if (source) onEvidence(source, region); }} onSave={scene => {
       if (localSource) {
         const pinned = reviewBaseline.current;
         if (!pinned || pinned.sourceId !== localSource.id || !view.session.assertions.some(item => item.id === localSource.id) || (boardBaseline?.id ?? null) !== pinned.baselineId) throw Error('사진 후보나 보드 기록이 바뀌었어요. 현재 정정 초안은 유지됩니다.');

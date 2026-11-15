@@ -37,11 +37,12 @@ import {RestorationSceneView} from './RestorationSceneView';
 import {restorationScenesForView} from '../shared/sceneProjection';
 import type {LivePieceRef,SceneCommand} from '../shared/restorationScene';
 import type {ObservationReviewAnswer} from '../shared/observationReview';
+import type {ReadingCorrectionTarget} from './areaReadingGaps';
 type TemplateEditTarget={slotId:string;field:string;request:string;add:boolean;evidenceId?:string};
 type SceneDraft={answer:ObservationReviewAnswer;onSaved:()=>void};
 
-interface Props {view:SessionView;ownerId?:string;busy:boolean;mutate:Mutate;onEvidence:(e:Evidence,region?:Assertion['region'])=>void;onReadyToSave?:(save:(()=>Promise<void>)|null)=>void;onContext?:()=>void;onReadDetail?:(target:import('../shared/scanObservation').ScanTarget)=>void}
-export function GameEssentials({view,ownerId,busy,mutate,onEvidence,onReadyToSave,onReadDetail,onContext}:Props){
+interface Props {correctionTarget?:ReadingCorrectionTarget;view:SessionView;ownerId?:string;busy:boolean;mutate:Mutate;onEvidence:(e:Evidence,region?:Assertion['region'])=>void;onReadyToSave?:(save:(()=>Promise<void>)|null)=>void;onContext?:()=>void;onReadDetail?:(target:import('../shared/scanObservation').ScanTarget)=>void}
+export function GameEssentials({view,ownerId,busy,mutate,onEvidence,onReadyToSave,onReadDetail,onContext,correctionTarget}:Props){
  const {definition}=usePhotoDefinition(view.pack,view.session.assertions.some(a=>!!a.observationReceipts?.length));
  const {pack,session}=view,runtime=pack.runtime,saves=useRef(new Map<string,()=>Promise<void>>());
  const realBoardAssets=useRealAssets(runtime?.source.gameId);
@@ -62,6 +63,7 @@ export function GameEssentials({view,ownerId,busy,mutate,onEvidence,onReadyToSav
  async function selectScenePiece(ref:LivePieceRef){if(ref.ownerId!==(ownerId??null))return;try{for(const save of [...saves.current.values()])await save();setBoardKey(ref.field);setSceneSelection({...ref,request:crypto.randomUUID()});setDetailOpen(true);setBoardError('');}catch(e){setBoardError(e instanceof Error?e.message:'수정 중인 값을 저장하지 못했어요.');}}
  async function openSceneQuestion(field:string){try{for(const save of [...saves.current.values()])await save();if(runtimeBinding(pack,field)?.editor==='component-catalog'){setBoardKey(field);setDetailOpen(true);if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(()=>recordRoot.current?.querySelector('.restoration-field-details')?.scrollIntoView({block:'start',behavior:'smooth'}));}else{const target=typeof document==='undefined'?null:document.getElementById(`field-essential-${ownerId??'public'}-${field}`);if(target){for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true;target.scrollIntoView({block:'center',behavior:'smooth'});target.focus();}else onContext?.();}setBoardError('');}catch(error){setBoardError(error instanceof Error?error.message:'수정 중인 기록을 저장하지 못했어요.');}}
  async function dispatchScene(command:SceneCommand){const pending=[...sceneDrafts.current.values()];await mutate(()=>api.update(session.id,{sceneCommands:[command],...(pending.length?{answers:pending.map(d=>d.answer)}:{})}),undefined,{localError:true});pending.forEach(d=>d.onSaved());}
+ useEffect(()=>{const target=correctionTarget,a=target&&session.assertions.find(a=>a.id===target.assertionId&&a.status==='accepted'&&(a.ownerId??null)===(ownerId??null));if(a&&componentRecord(a)?.pieces.some(p=>p.id===target!.pieceId))void selectScenePiece({assertionId:a.id,pieceId:target!.pieceId,field:a.field,ownerId:a.ownerId??null});},[correctionTarget?.request]);
  const locked=ownerId&&view.privacy?.protectedOwnerIds.includes(ownerId)&&!view.privacy?.unlockedOwnerIds.includes(ownerId);if(locked)return null;
  const fields=pack.fields.filter(f=>f.scope===(ownerId?'player':'public')&&runtimeBinding(pack,f.key)&&!['native','opaque-preserve','physical-only'].includes(runtimeBinding(pack,f.key)!.editor));
  const boardFields=fields.filter(f=>runtimeBinding(pack,f.key)?.editor==='component-catalog'&&!observationTray(f.key));

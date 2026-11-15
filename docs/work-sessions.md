@@ -258,3 +258,15 @@
 - 감독 최종 ROI 보존 교정: `shared/stateTemplateProjection.ts`에서 동일 source SHA·evidence ID·capture scope의 유효 crop이 unknown/unlinked인 경우, 이미 확인된 공용 칸을 지우지 않는 경계만 root 소유. `tests/state-template-roi-preservation.test.ts`로 원 응답+실제1회 응답 및 다른 source/full-input 반례 검사. raw/new response 보존, 원 판 강제 합침0.
 
 2026-11-15 규칙값 종료: Sol1/Sol2 및 후속 UI4파일의 소유권 반환을 확인. 감독의 명시 ROI 회전5파일·동일원사진 crop 보존 한 경계도 반환한다. 통합44/44·UI후속17/17·ROI후속28/28(중복 합산0), 전체 타입 포함 최종 build 및 Chrome390×844/844×390 정정→저장→재열기/중심탭 원ID/기존41회원 보존 PASS. Azu25/25·깨진 색 문장0,SG15/Han5유지; LC 먼 편0→0,58loose 질문 유지. 유료1/retry0/추가0. paid 원소스156pin 중 상태 projection의 보존 교정만 후속 delta로 명시하고 raw는 그대로 재생. 원사진/원값/고정기준/기하 불변, 기본값·Astra·배포·push0. 최종 수치와 남은 실패는 RESULTS.md. 검수 서버·private credential pointer 종료/제거.
+
+
+## 2026-11-15 8장 밖 측정 → 120종 의미 생성
+규칙값 기존38파일을 9fc6506에 커밋했다. 1단계는 감독만 소유하며 제품 코드 변경0, 원사진7장 제한메모 선고정·현재 Terra 기본 identity/stateTemplate(틀 있음)·각1회/retry0·키 사전인증·실제 결과캡처/실패표를 수행한다. 산출 경로 docs/outside-eight-semantics-20261115. 두 구현자는 1단계 결과 보고 후 actual Sol/high 재확인 및 compact 카드로 분담한다. 2단계 제품 편집 아직 시작하지 않음. 원8장 회귀전용/새 paid0, 선택 iPhone 미도착.
+
+2026-11-15 1단계 완료 후 2단계 소유권: 원7장 각각1회 HTTP200·retry0, 제품변경0/기존규칙값9fc6506 기준. PHASE1.md를 사용자에게 먼저 보고한 뒤 의미유형→후보묶음→재촬영 우선순위를 정했다. 구현솔·구현솔2 actual gpt-6.1-sol/high/Normal 재확인 완료(솔1 재개 후 확인). Sol2는 기존 generator/shared 타입·의미/rules/native rummikub·generated 및 해당 tests, Sol1은 src 기존 재촬영/빠른정정 흐름·순수view helper와 UItests를 소유한다. 작업카드 docs/outside-eight-semantics-20261115/{sol1,sol2}-task.md. 감독은1단계 동결원본/근거, 기존8 무료재생, 타입·build·실제Chrome2크기·최종 보고를 소유한다. 서로 소유 파일을 수정/되돌리지 않으며, 키/추가 paid/LC숫자/Astra/새gameId/기하변경/배포0.
+
+2단계 계약 추가: Sol2의 photo-chain 파생묶음은 원 sourceGroupId:null(원 loose)을 가질 수 있다. Sol1 소유권에 src/RummikubBoard.tsx 및 해당 UI tests의 원loose 선택·tile.id 편집을 유지하는 좁은 소비 경계를 추가한다. 파생group을 저장group으로 쓰지 않으며 새 규칙/기하0. shared/native 생성은 Sol2 소유 유지.
+
+감독 Chrome 후속 소유권: Sol1 반환 후 `src/RummikubBoard.tsx`와 `tests/reading-retake-ui.test.ts`에서 확정 파생묶음을 사진 fallback 기준 목록에서도 제외하는 좁은 표시 교정만 root 소유. 기존 photoFallbackReference를 재사용하며 원 좌표·기하 계산·ID·원 scene은 유지한다. 빈 사진 줄22개가 남는 actual 화면 재현에 대한 교정이다.
+
+2026-11-15 범용 의미 작업 종료: 두 Sol 소유권 반환 및 동결 SHA 확인. 감독의 사진fallback 빈줄 교정2파일도 반환한다. 관련82/82·global타입 포함 build·diff PASS, 실제Chrome390×844/844×390의 원ID정정/저장/reload/HTTP재열기와 native58 단일표시 PASS. 기존8 무료재생 Azu25/SG15/Han5 및 원자료 SHA 유지. 새7 paid7/retry0/추가0, full자동8재현0(핵심72/139), native15group52tile/미해결6/action1. 결과와 한계는 docs/outside-eight-semantics-20261115/RESULTS.md. 원38파일 initial commit9fc6506 외 Git commit/push·운영배포0, 현재 구현diff 유지.

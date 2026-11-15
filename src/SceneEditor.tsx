@@ -19,6 +19,7 @@ import {suggestSlots} from '../shared/catanSlotSuggestion';
 import {ChipPick} from './QuickPick';
 
 export interface SceneEditorProps {
+  selectionRequest?:{pieceId:string;request:string};
   value: unknown;
   onSave: (scene: ComponentScene) => Promise<void>;
   players: Player[];
@@ -75,7 +76,7 @@ function artProps(c: Pick<SceneComponent, 'kind' | 'variant' | 'ownerId' | 'numb
 
 interface DragState { id: string; pointerId: number; startX: number; startY: number; active: boolean; point: Point | null; snap: SceneLocation | null; offBoard: boolean }
 interface History { stack: ComponentScene[]; key: string | null; at: number }
-export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvidence, onReadyToSave, forceSave = false, ownerId, catalogOnly = false, onDirtyChange, game, onReadDetail }: SceneEditorProps) {
+export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvidence, onReadyToSave, forceSave = false, ownerId, catalogOnly = false, onDirtyChange, game, onReadDetail,selectionRequest }: SceneEditorProps) {
   const incoming = useMemo(() => normalizeSceneDetailed(value), [value]);
   const incomingKey = serialize(incoming.scene);
   const [base, setBase] = useState(incoming);
@@ -108,6 +109,7 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => { if (window.innerWidth <= 900 && !multiple && (adding || selectedId)) panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [adding, selectedId, multiple]);
   const catalog = catalogOnly || !!ownerId && !scene.components.some(c => slotPoint(c.location));
+  useEffect(()=>{if(!busy&&selectionRequest&&scene.components.some(c=>c.id===selectionRequest.pieceId)){setSelectedId(selectionRequest.pieceId);setAdding(false);setMultiple(false);setTapping(false);setMoveMode(false);setActiveGroupKey(null);}},[selectionRequest?.request]);
   const selected = scene.components.find(c => c.id === selectedId) ?? null;
   const picked = scene.components.filter(c => selectedIds.includes(c.id));
   const unknownPieces = scene.components.filter(c => c.kind === 'unknown' && c.quantity !== 0);
