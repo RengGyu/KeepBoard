@@ -1,0 +1,1014 @@
+{
+  "macro": {
+    "mode": "observed-regions",
+    "preservePhotoAxes": true,
+    "neighborOrderNeedsEvidence": true
+  },
+  "captureAreaMapping": true,
+  "regionHints": {
+    "city": {
+      "label": "개인 도시",
+      "family": "player-area",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "city"
+      ],
+      "allowedComponentIds": [
+        "cards"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/machi-koro.json",
+          "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+          "pointer": "/layout/areas/0"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/machi-koro/board.json",
+          "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+          "pointer": "/areas/0"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/machi-koro/board.json",
+          "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+          "pointer": "/areas/1"
+        }
+      ]
+    },
+    "market": {
+      "label": "시설 공급",
+      "family": "stack",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "market"
+      ],
+      "allowedComponentIds": [
+        "cards"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/machi-koro.json",
+          "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+          "pointer": "/layout/areas/1"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/machi-koro/board.json",
+          "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+          "pointer": "/areas/2"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/machi-koro/board.json",
+          "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+          "pointer": "/areas/5"
+        }
+      ],
+      "topology": {
+        "kind": "pile-collection",
+        "unit": "observed-pile",
+        "slotMeaning": "pile"
+      }
+    },
+    "bank": {
+      "label": "개인 돈·공용 은행",
+      "family": "free-area",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "bank"
+      ],
+      "allowedComponentIds": [
+        "coins"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/machi-koro.json",
+          "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+          "pointer": "/layout/areas/2"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/machi-koro/board.json",
+          "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+          "pointer": "/areas/3"
+        }
+      ]
+    },
+    "roll": {
+      "label": "현재 주사위",
+      "family": "free-area",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "roll"
+      ],
+      "allowedComponentIds": [
+        "dice"
+      ],
+      "restoreNeeds": [
+        "role"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/machi-koro.json",
+          "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+          "pointer": "/layout/areas/3"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/machi-koro/board.json",
+          "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+          "pointer": "/areas/4"
+        }
+      ]
+    }
+  },
+  "readingHints": [
+    {
+      "roleId": "city",
+      "visibleCues": [
+        "시설별 인스턴스/수량·종류와 랜드마크 완공 면."
+      ],
+      "distinguishFrom": [
+        "market",
+        "bank",
+        "roll"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "market",
+      "visibleCues": [
+        "기본 시설 종류별 공급 더미와 남은 수."
+      ],
+      "distinguishFrom": [
+        "city",
+        "bank",
+        "roll"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "bank",
+      "visibleCues": [
+        "플레이어별 보유와 지급 중 금액을 분리."
+      ],
+      "distinguishFrom": [
+        "city",
+        "market",
+        "roll"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "roll",
+      "visibleCues": [
+        "현재 굴린 개별 눈·합과 재굴림 결정 대기."
+      ],
+      "distinguishFrom": [
+        "city",
+        "market",
+        "bank"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    }
+  ],
+  "stateTemplate": {
+    "rules": [],
+    "valueDomains": {},
+    "fixedArrangements": [],
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "city",
+          "label": "개인 도시",
+          "areaIds": [
+            "city"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName",
+              "cardType",
+              "activationNumber",
+              "cardColor"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.face",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.printedName",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.activationNumber",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardColor",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "market",
+          "label": "시설 공급",
+          "areaIds": [
+            "market"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName",
+              "cardType",
+              "activationNumber",
+              "cardColor"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.face",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.printedName",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.activationNumber",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardColor",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "bank",
+          "label": "개인 돈·공용 은행",
+          "areaIds": [
+            "bank"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "coins": [
+              "nominalValue"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.coins.nominalValue",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "roll",
+          "label": "현재 주사위",
+          "areaIds": [
+            "roll"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "dice": [
+              "dieValue"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/machi-koro/board.json",
+                  "sha256": "b2cc92f021e0754d80dfab80a086fb38e85196e4d4afef718bef7a5e982dea3d",
+                  "pointer": "/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.dice.dieValue",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/machi-koro.json",
+                  "sha256": "260a6b3f5a1f47528505872be32707a8bf39e373c68c1e65cf699e7ae1aa272e",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        }
+      ]
+    }
+  }
+}

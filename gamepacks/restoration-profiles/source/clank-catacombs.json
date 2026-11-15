@@ -1,0 +1,552 @@
+{
+  "stateTemplate": {
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "dungeon",
+          "label": "성장 던전",
+          "areaIds": [
+            "dungeon"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "tiles": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "타일 좌표·회전, 타일 내 방 노드와 통로 방향/잠금, 포털 연결은 별도 관계.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/tiles",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: tileLabel,rooms. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/pawns",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,pieceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            },
+            {
+              "path": "map-links",
+              "reason": "Visible cluster is retained; exact adjacency/attachment/direction needs observed relationships or explicit correction, not proximity or source diagram coordinates."
+            }
+          ]
+        },
+        {
+          "id": "market",
+          "label": "카드·상점 진열",
+          "areaIds": [
+            "market"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "구매 카드와 아이템 공급, 유물 스택의 순서.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/pawns",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,pieceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "clank",
+          "label": "소음·피해판",
+          "areaIds": [
+            "clank"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {},
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "아직 주머니에 안 들어간 소음과 피해 트랙을 구별.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cubes",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            },
+            {
+              "path": "restorePropertyIds",
+              "reason": "No exact source concept to current visible property ID correspondence; no fields invented."
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "label": "개인 손패",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "이번 손패와 선택/사용 카드를 분리.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+                  "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "path": "/layout/areas/4",
+          "reason": "No current photographable component-catalog binding. Hidden/opaque physical-preservation field is not promoted to public reading.",
+          "sources": [
+            {
+              "kind": "spec",
+              "id": "docs/research/game-specs-120/games/clank-catacombs.json",
+              "sha256": "ee7bf4f8c755c7b9b50eed66763c9158a36a277d3a467d0aa4acaa6d3bdb9d81",
+              "pointer": "/layout/areas/4"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

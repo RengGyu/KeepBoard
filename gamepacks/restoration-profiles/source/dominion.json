@@ -179,5 +179,556 @@
         "hidden-face"
       ]
     }
-  ]
+  ],
+  "stateTemplate": {
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "supply",
+          "label": "공급 왕국",
+          "areaIds": [
+            "supply"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "structure-count",
+              "max": 18,
+              "effect": "question-only"
+            }
+          ],
+          "fixedValues": null,
+          "visibleCues": [
+            "이번 게임 왕국 카드 ID별 더미·남은 수·빈 더미와 폐기 구역.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "art",
+                  "id": "real-boards/dominion/board.json",
+                  "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+                  "pointer": "/tableModel/supply"
+                },
+                {
+                  "kind": "art",
+                  "id": "real-boards/dominion/board.json",
+                  "sha256": "e93b830423749ae0940c763d11a41473d42cde0f2abc70efdf331f288eafedc4",
+                  "pointer": "/tableModel/trash"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/zones",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor. They remain reader literals, not silently removed."
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "label": "이번 플레이 카드",
+          "areaIds": [
+            "play"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "내려놓은 행동/재물·임시 공개·처리 중 카드 묶음.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "label": "손패",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "손패와 공개한 지불 카드를 구분.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "label": "개인 버림",
+          "areaIds": [
+            "discard"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "pile"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "버림 더미의 보이는 위 카드와 알려진 내용만 보관.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/dominion.json",
+                  "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "path": "/layout/areas/3",
+          "reason": "No current photographable component-catalog binding. Hidden/opaque physical-preservation field is not promoted to public reading.",
+          "sources": [
+            {
+              "kind": "spec",
+              "id": "docs/research/game-specs-120/games/dominion.json",
+              "sha256": "030db7ee88c766c30402ddb66764ef40565805623f70d6ae8d0bfa89b81ee422",
+              "pointer": "/layout/areas/3"
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

@@ -1,0 +1,1830 @@
+{
+  "macro": {
+    "mode": "observed-regions",
+    "preservePhotoAxes": true,
+    "neighborOrderNeedsEvidence": true
+  },
+  "captureAreaMapping": true,
+  "regionHints": {
+    "map": {
+      "label": "시나리오 전장",
+      "family": "network",
+      "anchor": "optional-board",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "map"
+      ],
+      "allowedComponentIds": [
+        "map",
+        "figures"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership",
+        "adjacency"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/gloomhaven.json",
+          "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+          "pointer": "/layout/areas/0"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/0"
+        }
+      ],
+      "structure": {
+        "networkComponentIds": [
+          "map"
+        ]
+      }
+    },
+    "player": {
+      "label": "인물·장비·활성 카드",
+      "family": "player-area",
+      "anchor": "optional-board",
+      "repeat": "per-observed-board",
+      "captureAreaIds": [
+        "player"
+      ],
+      "allowedComponentIds": [
+        "cards",
+        "markers"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/gloomhaven.json",
+          "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+          "pointer": "/layout/areas/1"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/10"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/11"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/12"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/13"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/14"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/15"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/16"
+        }
+      ]
+    },
+    "hand": {
+      "label": "능력·개인 목표",
+      "family": "player-area",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "hand"
+      ],
+      "allowedComponentIds": [
+        "cards"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/gloomhaven.json",
+          "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+          "pointer": "/layout/areas/2"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/17"
+        }
+      ]
+    },
+    "monster": {
+      "label": "몬스터·라운드",
+      "family": "free-area",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "monster"
+      ],
+      "allowedComponentIds": [
+        "figures",
+        "cards",
+        "markers"
+      ],
+      "restoreNeeds": [
+        "role",
+        "membership",
+        "partial-order"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/gloomhaven.json",
+          "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+          "pointer": "/layout/areas/3"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/1"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/2"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/3"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/4"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/5"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/6"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/7"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/8"
+        }
+      ]
+    },
+    "campaign": {
+      "label": "공개 성장 기록",
+      "family": "free-area",
+      "anchor": "none",
+      "repeat": "per-observed-group",
+      "captureAreaIds": [
+        "campaign"
+      ],
+      "allowedComponentIds": [
+        "campaign"
+      ],
+      "restoreNeeds": [
+        "role"
+      ],
+      "preservedRelations": [
+        "membership",
+        "order",
+        "overlap",
+        "attachment"
+      ],
+      "sources": [
+        {
+          "kind": "spec",
+          "id": "docs/research/game-specs-120/games/gloomhaven.json",
+          "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+          "pointer": "/layout/areas/5"
+        },
+        {
+          "kind": "art",
+          "id": "public/game-art/real-boards/gloomhaven/board.json",
+          "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+          "pointer": "/areas/9"
+        }
+      ]
+    }
+  },
+  "readingHints": [
+    {
+      "roleId": "map",
+      "visibleCues": [
+        "타일 local축/회전과 육각셀·문·지형·실물번호별 대상, 미공개 방 제외."
+      ],
+      "distinguishFrom": [
+        "player",
+        "hand",
+        "monster",
+        "campaign"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "player",
+      "visibleCues": [
+        "장비 회전·사용 토큰·활성 지속 카드·공개 체력/경험."
+      ],
+      "distinguishFrom": [
+        "map",
+        "hand",
+        "monster",
+        "campaign"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "hand",
+      "visibleCues": [
+        "아직 공개하지 않은 선택2장·개인 목표·손패와 공개된 버림/소실은 분리."
+      ],
+      "distinguishFrom": [
+        "map",
+        "player",
+        "monster",
+        "campaign"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "monster",
+      "visibleCues": [
+        "타입별 능력카드와 번호별 체력·상태·실행 여부·원소 단계."
+      ],
+      "distinguishFrom": [
+        "map",
+        "player",
+        "hand",
+        "campaign"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    },
+    {
+      "roleId": "campaign",
+      "visibleCues": [
+        "2판 진영 평판·이미 해금한 내용·캠페인 시트와 파티 구성."
+      ],
+      "distinguishFrom": [
+        "map",
+        "player",
+        "hand",
+        "monster"
+      ],
+      "preserveWhenUnknown": [
+        "physical-object",
+        "literal-values",
+        "unknown-role",
+        "hidden-face",
+        "observed-membership-and-order-not-template-count",
+        "never-autofill-owner-or-hidden-card"
+      ]
+    }
+  ],
+  "stateTemplate": {
+    "rules": [],
+    "valueDomains": {},
+    "fixedArrangements": [],
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "map",
+          "label": "시나리오 전장",
+          "areaIds": [
+            "map"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "map": [
+              "face",
+              "tileLabel",
+              "sideLabel",
+              "featureType"
+            ],
+            "figures": [
+              "figureType",
+              "instanceLabel",
+              "rank"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/0"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.map.face",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.map.tileLabel",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.map.sideLabel",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.map.featureType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/0/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.figures.figureType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.figures.instanceLabel",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.figures.rank",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "grid",
+              "reason": "Map adjacency/shape needs actual observed links or exact selected board; an arbitrary rectangular map grid is not declared."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "player",
+          "label": "인물·장비·활성 카드",
+          "areaIds": [
+            "player"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName",
+              "cardType"
+            ],
+            "markers": [
+              "markerType",
+              "displayValue"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/10"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/11"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/12"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/13"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/14"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/15"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/16"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/10"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/11"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/12"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/13"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/14"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/15"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/16"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/10"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/11"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/12"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/13"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/14"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/15"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/16"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/10"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/11"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/12"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/13"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/14"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/15"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/16"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/10"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/11"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/12"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/13"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/14"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/15"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/16"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/10"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/11"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/12"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/13"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/14"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/15"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/16"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.face",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.printedName",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.markers.markerType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/3/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.markers.displayValue",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/3/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "hand",
+          "label": "능력·개인 목표",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName",
+              "cardType"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/17"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/17"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/17"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/17"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/17"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/17"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.face",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.printedName",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "monster",
+          "label": "몬스터·라운드",
+          "areaIds": [
+            "monster"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "figures": [
+              "figureType",
+              "instanceLabel",
+              "rank"
+            ],
+            "cards": [
+              "face",
+              "printedName",
+              "cardType"
+            ],
+            "markers": [
+              "markerType",
+              "displayValue"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/4"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/6"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/7"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/8"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/4"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/6"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/7"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/8"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/4"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/6"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/7"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/8"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/4"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/6"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/7"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/8"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/4"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/6"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/7"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/8"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/1"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/2"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/3"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/4"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/6"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/7"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/8"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.figures.figureType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.figures.instanceLabel",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.figures.rank",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/1/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.face",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.printedName",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.cards.cardType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/2/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.markers.markerType",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/3/description"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.markers.displayValue",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/3/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        },
+        {
+          "id": "campaign",
+          "label": "공개 성장 기록",
+          "areaIds": [
+            "campaign"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "pile",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "campaign": [
+              "recordLabel"
+            ]
+          },
+          "checks": [],
+          "evidence": [
+            {
+              "path": "id",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/9"
+                }
+              ]
+            },
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/9"
+                }
+              ]
+            },
+            {
+              "path": "areaIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/9"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/9"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/9"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/layout/areas/5"
+                },
+                {
+                  "kind": "art",
+                  "id": "public/game-art/real-boards/gloomhaven/board.json",
+                  "sha256": "9e766a56d5eb3c796c756500d2d6d1bf6f9654016eb7e39b364fb11aacfdc5ae",
+                  "pointer": "/areas/9"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds.campaign.recordLabel",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/gloomhaven.json",
+                  "sha256": "9292588d881b5be9282565c7a02d6d7344ec6abac71ffbb54b450120570744ec",
+                  "pointer": "/components/4/description"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "checks",
+              "reason": "No unconditional numeric order/count bound for this whole region is explicitly established by the allowed source. Observed members/order remain unchanged; any omitted rule is unsupported, not assumed legal."
+            },
+            {
+              "path": "fixedValues",
+              "reason": "No new unconditional per-object value is established for this observed region; existing sibling fixed-arrangement/slot-meaning contracts remain separate."
+            }
+          ],
+          "fixedValues": null
+        }
+      ]
+    }
+  }
+}

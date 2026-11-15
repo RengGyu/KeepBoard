@@ -1,0 +1,684 @@
+{
+  "stateTemplate": {
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "mages",
+          "label": "마법사·균열",
+          "areaIds": [
+            "mages"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "mages": [
+              "printedName"
+            ],
+            "player-cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "인물·균열ID와 현재 회전/개방·준비 주문의 부모 균열·능력 충전.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/mages",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: sideLabel,mageName,breachNumber,breachState,charges. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/counters",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,counterType,displayValue. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "label": "개인 손패",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "player-cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "현재 손패와 선택 중 카드. 협력 공개 정책은 선택 판본/그룹 합의로 조정 가능.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "label": "개인 버림·사용 영역",
+          "areaIds": [
+            "discard"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "pile"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "player-cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "버림 순서·현재 플레이한 보석/유물·아직 버리지 않은 카드를 분리. 뒤집어 덱이 될 때 순서를 새로 섞지 않는 기록 제안.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "market",
+          "label": "공용 시장",
+          "areaIds": [
+            "market"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "player-cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "structure-count",
+              "max": 9,
+              "effect": "question-only"
+            }
+          ],
+          "fixedValues": null,
+          "visibleCues": [
+            "종류별 공급 카드ID·남은 장수·획득/소멸 대기.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "art",
+                  "id": "real-boards/aeons-end/board.json",
+                  "sha256": "77017a9208b6f03bdc6d777623fe671b374c83c98a90d90bf7ed8a40b46b7af1",
+                  "pointer": "/tableModel/supply/pilesByKind"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            }
+          ]
+        },
+        {
+          "id": "enemy",
+          "label": "네메시스·도시",
+          "areaIds": [
+            "enemy"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "nemesis": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "네메시스/Gravehold 체력·미니언별 체력·파워 카드 남은 카운트·고유 표식.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/5"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/aeons-end.json",
+                  "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+                  "pointer": "/layout/areas/5"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/nemesis",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: nemesisName,power,health. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/counters",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,counterType,displayValue. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "path": "/layout/areas/2",
+          "reason": "No current photographable component-catalog binding. Hidden/opaque physical-preservation field is not promoted to public reading.",
+          "sources": [
+            {
+              "kind": "spec",
+              "id": "docs/research/game-specs-120/games/aeons-end.json",
+              "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+              "pointer": "/layout/areas/2"
+            }
+          ]
+        },
+        {
+          "path": "/layout/areas/6",
+          "reason": "No current photographable component-catalog binding. Hidden/opaque physical-preservation field is not promoted to public reading.",
+          "sources": [
+            {
+              "kind": "spec",
+              "id": "docs/research/game-specs-120/games/aeons-end.json",
+              "sha256": "1e9a628d7e1bc0eebbe2511fb7d20be7ddd59b46a3e515ccb281f2cf24c079f2",
+              "pointer": "/layout/areas/6"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

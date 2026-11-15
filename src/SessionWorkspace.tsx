@@ -7,7 +7,7 @@ import {ScanObservationResults,ScanProgressPreview} from './ScanObservationResul
 import {rereadPhotoRegion} from './photoRegionReread';
 import type {LocalReaderSelection,LocalReaderCapabilities,PhotoReaderSelection} from '../shared/lightweightRecognition';
 import {validatePhotoFrame,type ConfirmedPhotoFrame} from '../shared/photoGeometry';
-import {LightweightReaderControls,sceneReadingSelection,stateTemplateReadingSelection,type SceneReadingProtocol} from './LightweightReaderControls';
+import {LightweightReaderControls,sceneReadingSelection,stateTemplateReadingSelection,type SceneReadingProtocol,type StateTemplateReadingMode} from './LightweightReaderControls';
 import {CatanPhotoFrame,CatanOverview,SceneWorkspace,RummikubWorkspace} from './nativeScreens';
 import {usePhotoDefinition,observablePhotoArea,loadPhotoDefinitions,photoDefinitionFor} from './photoDefinitions';
 import {PhotoCaptureGuide,captureGuideText} from './PhotoCaptureGuide';
@@ -81,7 +81,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const gemini=readers?.readers.find(r=>r.kind==='gemini-game-observation-v1'),geminiAvailable=!!gemini?.available;
   // Keep the production reader fixed unless the user explicitly changes the optional settings.
   const [readerMode,setReaderMode]=useState<ReaderMode>('terra');
-  const [stateTemplateReading,setStateTemplateReading]=useState(false);
+  const [stateTemplateReading,setStateTemplateReading]=useState<StateTemplateReadingMode>(false);
   const [sceneReading,setSceneReading]=useState(false),[sceneProtocol,setSceneProtocol]=useState<SceneReadingProtocol>('scene-reading-v1');
   const [gapCorrection,setGapCorrection]=useState<ReadingCorrectionTarget>();
   const luna=readers?.readers.find(r=>r.kind==='luna-game-observation-v1'),lunaAvailable=!!luna?.available,terra=readers?.readers.find(r=>r.kind==='terra-high-game-observation-v1'),terraAvailable=!!terra?.available;

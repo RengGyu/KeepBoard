@@ -1,0 +1,557 @@
+{
+  "stateTemplate": {
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "map",
+          "label": "장소 연결",
+          "areaIds": [
+            "map"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "locations": [
+              "face",
+              "printedName"
+            ],
+            "investigators": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "장소 ID와 연결 아이콘, 조사자/적의 장소 및 교전 대상. 거리만으로 연결 추정 금지.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/locations",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: revealedFace,locationName. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/investigators",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: investigator,healthMarks,horrorMarks,cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/tokens",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,tokenType,nominalValue. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            },
+            {
+              "path": "map-links",
+              "reason": "Visible cluster is retained; exact adjacency/attachment/direction needs observed relationships or explicit correction, not proximity or source diagram coordinates."
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "label": "조사자 플레이 영역",
+          "areaIds": [
+            "play"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "investigators": [
+              "face",
+              "printedName"
+            ],
+            "decks": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "자산 카드, 부착 카드, 소진 방향, 피해/공포/사용량을 인스턴스에 연결.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/investigators",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: investigator,healthMarks,horrorMarks,cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/tokens",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,tokenType,nominalValue. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "label": "개인 손패",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "decks": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "미공개 카드와 선택 중 카드를 분리.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "label": "각 조사자의 공개 버림더미",
+          "areaIds": [
+            "discard"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "decks": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "각 조사자의 공개 버림더미를 개인별로, 위아래 순서와 카드 앞면을 보존한다. 비공개 뽑기덱과 혼합하지 않는다.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+                  "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+                  "pointer": "/layout/areas/4"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "path": "/layout/areas/3",
+          "reason": "No current photographable component-catalog binding. Hidden/opaque physical-preservation field is not promoted to public reading.",
+          "sources": [
+            {
+              "kind": "spec",
+              "id": "docs/research/game-specs-120/games/arkham-lcg.json",
+              "sha256": "742919169974b82d6da6d941e48c555c8229608b69b87e17a754e93b05b8bda2",
+              "pointer": "/layout/areas/3"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

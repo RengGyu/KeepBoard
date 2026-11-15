@@ -1,0 +1,546 @@
+{
+  "stateTemplate": {
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "hand",
+          "label": "순서 있는 손패",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "pile"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "맨앞→맨뒤 카드 순서를 그대로 보존. 자동 종류 정렬 금지.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: beanType,goldBack. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "fields",
+          "label": "개인 콩밭",
+          "areaIds": [
+            "fields"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ],
+            "fields": [
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "밭 ID별 콩 종류·수와 수확 중 카드 묶음.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: beanType,goldBack. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/fields",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: sideLabel,beanType,overlapCount. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "trade",
+          "label": "공개·거래 대기",
+          "areaIds": [
+            "trade"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "공개 두 장·합의된 수령자·아직 심지 않은 거래콩.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: beanType,goldBack. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "coins",
+          "label": "수확 금화",
+          "areaIds": [
+            "coins"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "pile"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "뒷면으로 둔 금화 묶음. 원래 콩 정체를 새 보유콩으로 세지 않는다.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/bohnanza.json",
+                  "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: beanType,goldBack. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "path": "/layout/areas/4",
+          "reason": "No current photographable component-catalog binding. Hidden/opaque physical-preservation field is not promoted to public reading.",
+          "sources": [
+            {
+              "kind": "spec",
+              "id": "docs/research/game-specs-120/games/bohnanza.json",
+              "sha256": "c0ec9975cc58e86205cf4d5adee47ebcd0e512efca5e73594feae2a0bdd48abd",
+              "pointer": "/layout/areas/4"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "stateTemplate": {
+    "observation": {
+      "version": "observation-first-semantics-v1",
+      "regions": [
+        {
+          "id": "farm-area",
+          "label": "개인 농장",
+          "areaIds": [
+            "farm-area"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "grid",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "farm": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "방/밭/목장 셀, 울타리 변, 외양간·동물·작물의 부착 셀. 주택 재질은 별도 속성.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/0"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/farm",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: spaceType,houseMaterial. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/people",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,pieceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/goods",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,resourceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "label": "공용 행동 공간",
+          "areaIds": [
+            "actions"
+          ],
+          "partition": "common_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "group",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "라운드 행동 카드와 누적 자원, 배치된 가족을 각 공간에 연결.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/1"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/people",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,pieceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/goods",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,resourceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "stock",
+          "label": "개인 보유·설비",
+          "areaIds": [
+            "stock"
+          ],
+          "partition": "player_public",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "미사용 자원/음식과 사용 설비를 구별.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/2"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/goods",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: observedColor,resourceType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "label": "직업·보조설비 손패",
+          "areaIds": [
+            "hand"
+          ],
+          "partition": "owner_private",
+          "structureKinds": [
+            "row",
+            "column",
+            "cluster"
+          ],
+          "anonymousUnit": "board",
+          "restorePropertyIds": {
+            "cards": [
+              "face",
+              "printedName"
+            ]
+          },
+          "checks": [],
+          "fixedValues": null,
+          "visibleCues": [
+            "설비와 직업을 분리하고 미공개 정체 유지.",
+            "These are role/preservation cues, not proof of hidden contents, a person owner, a legal position or an expected observed count. Source layout may be an app recording recommendation."
+          ],
+          "evidence": [
+            {
+              "path": "label",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "partition",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "structureKinds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "anonymousUnit",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "visibleCues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            },
+            {
+              "path": "restorePropertyIds",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/components"
+                }
+              ]
+            },
+            {
+              "path": "checks",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/rules"
+                }
+              ]
+            },
+            {
+              "path": "fixedValues",
+              "sources": [
+                {
+                  "kind": "spec",
+                  "id": "docs/research/game-specs-120/games/agricola.json",
+                  "sha256": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
+                  "pointer": "/layout/areas/3"
+                }
+              ]
+            }
+          ],
+          "missing": [
+            {
+              "path": "fixedValues",
+              "reason": "No independent property-value matrix for this role is declared by the cited source; existing fixed arrangements, if any, remain separate."
+            },
+            {
+              "path": "restorePropertyIds/cards",
+              "reason": "Source contract names identity/face/position but lacks an exact typed mapping for remaining visible IDs: cardType. They remain reader literals, not silently removed."
+            },
+            {
+              "path": "checks",
+              "reason": "No unconditional typed numeric ordering/member-count declaration for this whole role; ordered:true or preserve-order prose does not specify a numeric sort or a global row count. Scenario/player-count/phase dependent rules are not guessed."
+            }
+          ]
+        }
+      ],
+      "missing": []
+    }
+  }
+}

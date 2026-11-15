@@ -281,3 +281,11 @@
 관측 주소 Chrome 통합 후속: 두 Sol 반환 뒤 src/GameBoardRecord.tsx 및 tests/observable-address-ui.test.ts의 상대좌표 연속 입력 draft 표시만 root 소유. 원 projection/receipt/source/기하/reader는 유지하고, 홀드아웃 최초 호출 전 교정·재검사·재동결한다.
 
 2026-11-15 관측 주소·홀드아웃 종료: 두Sol 및 감독 후속3파일 소유권 반환. 메커니즘3+홀드아웃6 HTTP200 9/retry0, 결과 후 제품수정0·홀드아웃 교체/게시0. 통합102/102+후속UI21/21(중복비합산), 타입포함build/diff PASS; 구p1/합성상대v3 Chrome2크기4/4. 품질은부분달성(젝스5줄→4무리, 킹상대칸0, 홀드아웃18영역3맞음/15모름), native17/58·조커질문1/손72of139유지. 현재미커밋diff를 유지하며 결과근거는 docs/observable-address-holdout-20261115/RESULTS.md.
+
+
+## 2026-11-15 관측 우선·정렬 카드 줄 의미 시범
+시작 전 기존 tracked17+필수신규4파일을 ee18eeb에 커밋했다. 새 홀드아웃6/원사진18제한영역은 Git밖 private 봉인 후 구현을 시작한다(supervisor/holdout-freeze.json). 사진은 구현자 비공개·구현중 재열람0. baseline 생성유형 ordered-card-lane24종을 고정했다. 기존 구현솔 actual/effective/runtime Sol/high·Normal 재개후 확인, 구현솔2도 동일 확인. Sol1 소유는 src 기존 renderer/원ID편집 최소 소비+관련UItests와 pilot뒤12source JSON(galaxy-trucker부터 seven-wonders), Sol2는 shared/backend/reader/compiler/generated+관련tests와 앞12source JSON(aeons-end부터 forest-shuffle). 정확 목록·경계는 docs/observation-first-card-lanes-20261115/{sol1,sol2}-task.md. LostCities는 Sol1 source-only candidate SHA 동결 후 감독이 기존 hand와 비교하며 비교 전 원hand열람/덮기 금지. 감독은 새홀드아웃/최대7paid(기존Six≤1+holdout6)/retry0·인증·기존 무료회귀·Chrome2크기·build/최종보고를 소유한다. 기하/새gameId/원값수동덮기/기본값/Astra/배포 금지. 서로 타소유를 되돌리지 않는다.
+
+- 관측 우선 라운드 감독 통합 후속: Sol1 동결 후 LC source는 기존 semantic을 보존하고 새 observation 메타만 합쳤다. source-only 후보·비교 SHA는 불변이다. 새 선택은 coverage:none에서도 관측 구조를 받을 수 있게 기존 빈 StateTemplate 경로를 재사용하도록 Sol2에 전달했다. 기존 true/OFF 경로·기하·기본값은 유지하며 유료 전 최종 통합 확인 중이다.
+
+- 관측 우선 라운드 마감(2026-11-16 KST): 기존 Sol1/Sol2 소유권 반환·제품45파일 동결. 감독 LC 병합 후속만 명시 기록했고 최종 SHA fa1eba113e1773fbb37c264a668aff81c95ba39814c47e9b45946a85421db12e. 유료7회/retry0·홀드아웃후제품변경0·실제Chrome두크기/보존검수 완료. 18영역3/0/15/0으로 품질 부분달성; 상위실패와 근거는 observation-first-card-lanes-20261115/RESULTS.md. 추가 제품 작업 없음.
