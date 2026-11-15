@@ -9,7 +9,8 @@ import {EarlyScanValues} from './EarlyScanValues';
 import {spatialDiagnostics} from '../shared/spatialDiagnostics';
 export function SpatialLocationSummary({receipts}:{receipts:readonly import('../shared/lightweightRecognition').ObservationReceipt[]}){
  const d=spatialDiagnostics(receipts);if(!d.total)return null;
- return <p className="small" aria-label="읽은 칸 위치 요약">칸 위치 연결 {d.placed}개 · 칸 위치 미확정 {d.unplaced}개{d.rejected?` (유효하지 않은 위치 포함 ${d.rejected}개)`:''}{d.normalized?` · 같은 칸 표기 연결 ${d.normalized}개`:''}</p>;
+ const summary=<p className="small" aria-label="읽은 칸 위치 요약">칸 위치 연결 {d.placed}개 · 칸 위치 미확정 {d.unplaced}개{d.rejected?` (유효하지 않은 위치 포함 ${d.rejected}개)`:''}{d.normalized?` · 같은 칸 표기 연결 ${d.normalized}개`:''}</p>;
+ return receipts.some(r=>r.result.stateTemplate)?<details className="lightweight-reader is-result"><summary>사진 위치 참고</summary>{summary}</details>:summary;
 }
 /** Source observations stay separate from the linked physical inventory; nothing here requires confirmation. */
 export function ScanObservationResults({view,ownerId,onEvidence}:{view:SessionView;ownerId?:string;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void}){

@@ -1,3 +1,4 @@
+import {compileStateTemplate,type StateTemplateInputs,type StateTemplate} from './stateTemplate';
 import type {GamePack} from './types';
 import {sceneDigest} from './restorationIdentity';
 export type SHA256 = string;
@@ -37,7 +38,7 @@ export type RegionRecipe = {
   sources: SourcePointer[];
 };
 export type RestorationProfileV1 = {
-  version: 'restoration-profile-v1'; pin: ProfilePin;
+  version: 'restoration-profile-v1'; stateTemplate?:StateTemplate; pin: ProfilePin;
   regions: RegionRecipe[];
   macro: { mode: 'shared-center' | 'opposed-sides' | 'observed-regions';
     preservePhotoAxes: boolean; neighborOrderNeedsEvidence: boolean };
@@ -51,7 +52,7 @@ export type RestorationProfileV1 = {
     relationKinds: RegionRecipe['preservedRelations'] }>;
 };
 
-export interface RestorationProfileInputs {asset?:{id:string;sha256:string;data:{areas?:any[];tableModel?:unknown;tableZones?:unknown;numericTracks?:unknown;network?:unknown}};semantic?:{captureAreaMapping?:boolean;readingHints?:RestorationProfileV1['readingHints'];source?:SourcePointer;macro?:RestorationProfileV1['macro'];regionHints?:Record<string,{allowedComponentIds?:string[];captureAreaIds?:string[];restoreNeeds?:StructureDimension[];structure?:RegionRecipe['structure'];label?:string;repeat?:RegionRecipe['repeat'];family?:Family;anchor?:RegionRecipe['anchor'];preservedRelations?:RegionRecipe['preservedRelations'];sources?:SourcePointer[];topology?:NonNullable<RegionRecipe['topology']>&{assetAreaIds?:string[]}}>};}
+export interface RestorationProfileInputs {asset?:{id:string;sha256:string;data:{areas?:any[];tableModel?:unknown;tableZones?:unknown;numericTracks?:unknown;network?:unknown;[key:string]:any}};definition?:import('./lightweightRecognition').PhotoDefinition;semantic?:{stateTemplate?:StateTemplateInputs;captureAreaMapping?:boolean;readingHints?:RestorationProfileV1['readingHints'];source?:SourcePointer;macro?:RestorationProfileV1['macro'];regionHints?:Record<string,{allowedComponentIds?:string[];captureAreaIds?:string[];restoreNeeds?:StructureDimension[];structure?:RegionRecipe['structure'];label?:string;repeat?:RegionRecipe['repeat'];family?:Family;anchor?:RegionRecipe['anchor'];preservedRelations?:RegionRecipe['preservedRelations'];sources?:SourcePointer[];topology?:NonNullable<RegionRecipe['topology']>&{assetAreaIds?:string[]}}>};}
 export const RESTORATION_PROFILE_COMPILER='restoration-profile-1';
 const families:Family[]=['grid','track','lane','stack','market','network','player-area','free-area'];
 const nativeLegacy:Record<string,string[]>={'catan-base':['1.2.0'],'rummikub':['1.0.0','1.1.0']};
@@ -79,6 +80,7 @@ export function compileRestorationProfile(pack:GamePack,inputs:RestorationProfil
  const profile:RestorationProfileV1={version:'restoration-profile-v1',pin:{profileId:pack.id+':restoration',profileVersion:Object.values(inputs.semantic?.regionHints??{}).some(h=>h.topology)?'restoration-profile-2':RESTORATION_PROFILE_COMPILER,profileSHA:'',packId:pack.id,packVersion:pack.version,sourceSHA,editionId:pack.runtime?.source.editionId??null},regions,macro:inputs.semantic?.macro??{mode:'observed-regions',preservePhotoAxes:true,neighborOrderNeedsEvidence:true},applicability:{variants:[],unresolvedEditionPolicy:'common-visual-only'},readingHints:regions.map(r=>({roleId:r.id,visibleCues:[...(inputs.semantic?.readingHints?.find(h=>h.roleId===r.id)?.visibleCues??[]),r.label,...r.allowedComponentIds.map(id=>pack.runtime?.components.find(c=>c.id===id)?.name??id)],distinguishFrom:regions.filter(o=>o.id!==r.id&&o.allowedComponentIds.some(id=>r.allowedComponentIds.includes(id))).map(o=>o.id),preserveWhenUnknown:['physical-object','literal-values','unknown-role','hidden-face']})),preservationLinks:pack.preservationTemplates.flatMap(p=>regions.filter(r=>r.partition==='common_public'?(p.scope==='public'):(p.scope==='player')).map(r=>({recipeId:r.id,templateId:p.id,relationKinds:r.preservedRelations})))};
  // Unknown legacy sources retain visual recipes without gaining canonical topology.
  if(sourceSHA===null&&!native)for(const r of profile.regions){r.anchor='none';delete r.topology;}
+ profile.stateTemplate=compileStateTemplate(pack,inputs.asset,inputs.semantic?.stateTemplate,inputs.definition);
  profile.pin.profileSHA=sceneDigest({...profile,pin:{...profile.pin,profileSHA:''}});return profile;
 }
 

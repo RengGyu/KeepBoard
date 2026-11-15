@@ -59,6 +59,8 @@ export function assembleObservations(input:AssemblyInput):AnalysisResult {
   }
  }
  const receipt:ObservationReceipt={version:OBSERVATION_VERSION,request:structuredClone(request),result,reader:structuredClone(input.reader),frame:input.frame??null,transforms:structuredClone(transforms),geometryCandidates:input.frame?geometryCandidates(request,result,input.frame,transforms):[],componentRefs:refs,...(input.taskProfile?{taskProfile:structuredClone(input.taskProfile)}:{}),...(input.sourceImageSHA?{sourceImageSHA:input.sourceImageSHA}:{}),...(input.nativeWire?{nativeWire:structuredClone(input.nativeWire)}:{}),...(input.hostedWire?{hostedWire:structuredClone(input.hostedWire)}:{})};
+ // An explicit all-empty/unknown template still has a saved reading receipt, without inventing a physical piece.
+ if(!groups.size&&request.stateTemplate&&result.stateTemplate){const tray=ownerId?PHOTO_OWNER:PHOTO_PUBLIC,field=runtimeBinding(pack,tray)?tray:(pack.runtime?.fieldBindings??[]).find(b=>b.editor==='component-catalog'&&(ownerId?b.scope==='player'&&b.visibility==='owner':b.scope==='public'&&b.visibility==='public'))?.key;if(field)groups.set(field,[]);}
  const assertions:Assertion[]=[];
  for(const [field,items]of groups){
   let value:unknown;
@@ -67,7 +69,7 @@ export function assembleObservations(input:AssemblyInput):AnalysisResult {
    const raw:RummikubScene={version:'rummikub-classic-v1',ownerId:ownerId??null,coverage:'partial',groups:[],loose:items},n=normalizeRummikubDetailed(raw,{ownerId,evidenceIds:request.images.map(i=>i.evidenceId),colorPolicy:'classic'});
    if(!n.recognized)throw new Error('타일 관측 형식을 확인하세요.');value=n.scene;
   }else value=validateGenericRecord({version:'game-component-record-v1',pieces:items}as unknown as Value,pack,field,request.images.map(i=>i.evidenceId),{mode:'ai',spatialOwnerId:ownerId});
-  assertions.push({id:randomUUID(),field,value:value as Value,ownerId,basis:'observation',status:'candidate',evidenceIds:[...new Set(items.flatMap((v:any)=>v.evidenceId?[v.evidenceId]:v.evidenceIds??[]))],updatedAt:new Date().toISOString(),turnInstanceId:input.turnInstanceId,observationReceipts:[receipt]});
+  assertions.push({id:randomUUID(),field,value:value as Value,ownerId,basis:'observation',status:'candidate',evidenceIds:[...new Set(items.length?items.flatMap((v:any)=>v.evidenceId?[v.evidenceId]:v.evidenceIds??[]):request.stateTemplate?request.images.map(i=>i.evidenceId):[])],updatedAt:new Date().toISOString(),turnInstanceId:input.turnInstanceId,observationReceipts:[receipt]});
  }
  if(!result.observations.length)warnings.push('확정할 관측값이 없습니다. 원본과 기존 기록은 유지됩니다.');
  const dropped=input.hostedWire?.deferred.filter(d=>d.property==='row').length??0;if(dropped)warnings.push('형식이 맞지 않는 실물 '+dropped+'개는 제외했습니다. 원응답은 보존됩니다.');

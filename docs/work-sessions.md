@@ -219,3 +219,28 @@
 조사3역할 동결 후 감독이 implementation-decision.md를 확정했다. actual/effective/runtime Sol/high·Normal 재확인 뒤 두 기존 세션에 새 compact 구현 카드를 전달했다. Sol2는 profile/compiler/요청·scene 구조·shared planner/backend/직접·HTTP 검사, Sol1은 sceneDisplay/sceneLayout/기존 src body·정정 UI/직접 UI 검사만 소유한다. 계약은 contract.md에 먼저 기록하며 서로의 파일을 수정하지 않는다. 요청역할 누락·의미 topology 미소비·지도/더미 구조전달·각도 유실을 고치고, 새 구조는 기존 raw/sidecar/PATCH에 연결한다. 옛 응답에 없는 역할을 사실로 채우거나 새 실사진 정확도를 주장하지 않는다.
 
 최종 구현·소유권 반환: Sol1 8개와 Sol2 25개 제품/테스트 소스를 동결했고 감독이 SHA33개를 확인했다. 게임 연구자 최종 제한검토는6 VERIFIED/2 UNCLEAR/0 FAILED·material0이며 원답8/명시 정정4 캡처와 합성 구조 경로를 구분했다. 감독 전체1540/1540·타입 포함 build·diff PASS, 실제 격리App8종408 원 binding·원값/ID/receipt/사진·저장/재개와 Chrome 원 ID 편집·저장 버튼·모바일 크기/집중 이동을 확인했다. 새 provider0, 기본OFF/v1 유지. 아줄 실제 주소·카르카손 실제 이웃·새 v2 실사진 품질/지연·실폰·대형 저장 성능은 미해결/미측정이다. 기존 owner-private 모바일 비교 Site에 원답8종/선택 정정4종을 source74084d08…로 갱신해 succeeded 확인했으며 운영backend 배포는 없다. 정확 근거 docs/gameplay-restoration-20261115/supervisor/verification.json, mobile-publication.json. 세 작업자 모두 소유권 반환, 감독은 최종 근거·기준문서/GitHub 반영을 담당한다.
+
+
+## 2026-11-15 상태 틀 채우기 전환
+
+사용자 명시 승인: 기존 restoration-profile 생성기에서 팩+board.json 상태 틀을 만들고, Terra 선택 모드로 칸을 직접 채워 규칙 검사·실물 보드 UI에 연결한다. 기존 Sol2 actual/effective/runtime gpt-6.1-sol/high·Normal을 확인해 shared/profile/compiler/Terra/wire/검사·질문/저장·직접 tests를 맡겼다. Sol1은 닫힌 런타임을 규칙만으로 재개한 뒤 actual/effective/runtime Sol/high·Normal을 재확인하고 src 보드 칸·기존 편집/저장 UI·tests 카드를 전달했다. UI전용 src/stateTemplateView.ts도 Sol1 소유다. 카드는 docs/state-template-filling-20261115/{sol1-task.md,sol2-task.md}. 감독은 baseline/최대8회 Terra·retry0·8장 칸 대조/Chrome 두 크기/최종 검사·빌드/맥락을 소유한다. 새 gameId/estimatedBoardStructure 기하 변경·원관측/값/수동 덮기·Astra·기본값 변경·운영 배포·worker 유료/키 접근 금지. 타소유 파일/기존7 unrelated untracked 보존.
+
+상태 틀 통합 후속: actual/effective/runtime Sol/high/Normal 재확인 뒤 Sol1에 새 UI 테스트의 비동기 자산 준비 경계 교정만 재위임했다. 소유 범위 tests/state-template-ui.test.ts + sol1/test-followup/**, 제품 소스 동결 유지. 감독의 related-tests.log 18/19 실패를 직접 근거로 사용한다.
+
+2026-11-15 감독 통합 후속: Sol1 반환 뒤 `src/game-board-record.css`의 `.gb-template-surface` crop overflow 한 선언만 감독 소유. 실제 Chrome에서 전체 SVG가 crop 바깥 스크롤 크기를 2464×2409로 늘리는 것을 재현했으며, 선언형 crop 1145×632 안에서 clip해 값을/칸/편집 ID는 보존한다. reader/server source pin 밖 UI 변경이며 유료 요청 본문은 불변이다. 통합 검수 후 반환.
+2026-11-15 감독 통합 UI 후속: 반환된 `src/GameEssentials.tsx`의 상태 틀 기존 실물 선택 option 문구만 감독 소유. ID suffix 대신 기존 pieceFaceValues/receipt helper의 색·숫자와 표시 순번을 사용한다. option의 qualified value/명령·저장 대상은 그대로다.
+2026-11-15 감독 통합 규칙 후속: 모든 유료 시도 종료 후 반환된 `shared/stateTemplate.ts` 및 `tests/state-template.test.ts`의 경고 분류 경계만 감독 소유. optional bbox/transport deferred가 게임 값 규칙 질문으로 잘못 올라오던 RED를 재현했고, 팩 valueDomains에 선언된 실제 속성만 game-value 경고로 연결한다. 원 경고/receipt/값은 보존한다. reader 요청·schema·기본값은 바꾸지 않는다.
+
+2026-11-15 상태 틀 감독 통합 종료: Sol1/Sol2 소유권 반환 및 테스트 후속 SHA를 확인했다. root의 crop CSS·선택값 문구·게임 값 경고 필터/직접회귀 소유권도 반환한다. 최종29파일 SHA는 supervisor/final-source-inventory.json, 관련20/20·global types/build·diff 통과, 실제 새 결과 Chrome390×844/844×390 정정/저장/재열기·unknown 명시선택 보존 PASS. 실측8attempt/7success/원래401 1/retry0. 품질은 Azu/LC주소모호로 완료 기준미달, 기본값 유지. 운영 배포·Astra0. RESULTS.md에 수치와 미채점 범위를 분리했다.
+
+
+## 2026-11-15 보이는 판 인스턴스 주소
+
+사용자 승인 범위를 기존 미커밋 상태 틀 위에 이어간다. 기존 Sol1/Sol2 actual/effective/runtime gpt-6.1-sol/high 및 Normal/default를 전달 전 확인했다(runtime-verification.json). Sol2는 shared/compiler/profile/generated/Terra wire/assembly/저장 최소 연결·backend/tests와 contract.md, Sol1은 src 기존 보드 SVG/인스턴스 표시/owner 선택 경계·직접 UI tests를 소유한다. 카드 docs/state-template-instances-20261115/{sol1-task.md,sol2-task.md}. 감독은 최대3회/retry0 재판독·키 유효성 확인·기존 동결 대조 기준 유지·요청 bytes/Chrome 두 크기·최종 관련검사/build/RESULTS·PROJECT_CONTEXT를 소유한다. 기존 성공 SG/Han 재호출0, 게임별 분기/추정기하/Astra/기본값/운영/Git 변경0. 타소유 dirty 변경을 되돌리지 않는다.
+
+2026-11-15 판 인스턴스 감독 UI 통합: 반환된 src/ScanObservationResults.tsx의 SpatialLocationSummary 표시 경계만 감독 소유. 실제 Chrome에서 새 판 칸이 채워졌는데 기존 raw spatial 진단이 열린 본문에서 연결0/미확정19로 보여 서로 다른 근거를 혼동시키는 경계를 확인했다. 상태 틀 결과가 있을 때 기존 진단을 사진 위치 참고로 접고 원 데이터/기존 모드 출력은 유지한다. reader/server/유료 body 변경0.
+
+2026-11-15 판 인스턴스 감독 실제 화면 교정: 반환된 src/GameBoardRecord.tsx::GameBoardTemplateSurface의 비표시 상태 텍스트 한 경계만 감독 소유. 실제 Chrome CSS에서 sr-only 정의가 없어 빈칸/미관측 텍스트가 크게 노출되는 것을 확인했다. 버튼의 기존 aria-label은 유지하고 화면에 불필요한 중복 span만 제거해 요청한 흐린 빈칸을 표시한다. 값/칸 좌표/선택/receipt는 변경0.
+
+
+2026-11-15 판 인스턴스 감독 통합 종료: Sol1/Sol2의 소유권 반환·최종 SHA를 확인했고 root UI 통합 두 경계의 소유권도 반환한다. Sol2 최종12파일/유료 의존155pin은 그대로이며 root의 반환 후 GameBoardRecord span 교정은 final-source-inventory.json에 구분했다. 최종 feature33파일, 관련53/53·UI18/18·global 타입/build/diff PASS, Chrome390×844/844×390의 새instance/구p1 정정→저장→재열기4/4와 원값/ID/receipt·다른실물 보존 PASS. 원결과5개는 변경0, 채점은 정정 복사본 제외. 지정3호출 HTTP200/retry0, SG/Han 재호출0. 품질은 Azu17/25,LC2/5(기존3/5미만),SG15/Han5재생 유지이며 자동품질 부분 달성으로 보고한다. 감독은 RESULTS.md/PROJECT_CONTEXT와 근거만 갱신했고 commit/push·운영 배포0. 개인 키는 산출물에 없으며 private credential pointer를 제거한다.

@@ -1,3 +1,4 @@
+import {validateStateTemplateFilling} from '../../shared/stateTemplate';
 import {createHash} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import {setTimeout as wait} from 'node:timers/promises';
@@ -38,7 +39,7 @@ export function strictTerraSchema(raw:any):any{
 }
 function body(identity:OpenAIReaderIdentity,prompt:string,schema:unknown,image:Buffer,mimeType:string){return {model:identity.model,store:false,service_tier:'default',max_output_tokens:identity.maxOutputTokens,reasoning:{effort:identity.reasoningEffort},input:[{role:'user',content:[{type:'input_text',text:prompt},{type:'input_image',image_url:`data:${mimeType};base64,${image.toString('base64')}`,detail:identity.imageDetail}]}],text:{format:{type:'json_schema',name:'game_observation',strict:true,schema}}};}
 export function buildTerraGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,profile:TerraReaderIdentity['adapterVersion']=LUNA_IDENTITY.adapterVersion,options:VisibleUnitOptions={},identity:OpenAIReaderIdentity=LUNA_IDENTITY){
- validateProfile(profile);
+ validateProfile(profile);if(request.stateTemplate&&profile!==LEAN_TERRA_PROFILE)throw Error('상태 틀은 Terra v7 compact에서만 사용할 수 있습니다.');
  const unitContract=visibleUnitContract(options);
  if(options.unitContract!==undefined&&(profile==='literal-named-fill-original-v1'||profile===COMPACT_TERRA_PROFILE))throw Error('이 관측 단위 계약은 named physicalUnit profile에서만 사용할 수 있습니다.');
  const original=buildGeminiGameBody(request,definition,image,mimeType);
@@ -124,6 +125,7 @@ function decodeTerraPayload(payload:unknown,request:ObservationRequest,definitio
  });
  const trace:HostedObservationWire={id:'terra-game-wire-v1',items:[],deferred:[],...(native!==undefined?{providerResponse:structuredClone(native)}:{})};
  const raw=decodeLiteralObservationPayload({items,...(request.spatial?{spatial:(payload as any)?.spatial}: {}),...(request.scene?{scene:(payload as any)?.scene}:{})},request,definition,trace,transforms);
+ if(request.stateTemplate){raw.stateTemplate=validateStateTemplateFilling((payload as any)?.stateTemplate,request,raw,transforms);trace.stateTemplate=structuredClone((payload as any)?.stateTemplate??null);trace.deferred.push(...raw.stateTemplate.deferred.map(d=>({ref:d.slotId??'stateTemplate',property:'stateTemplate',reason:d.reason})));}
  const kept=new Set(raw.observations.map(o=>o.ref));
  if(request.scene)trace.id='terra-game-scene-wire-v1';trace.items=structuredClone(sourceItems);if(version2||compact){trace.id=request.scene?'terra-game-scene-wire-v1':compact?'terra-game-wire-v3':'terra-game-wire-v2';trace.physicalUnits=Object.fromEntries(Object.entries(physicalUnits).filter(([ref])=>kept.has(ref)));trace.deferred.push(...unitDeferred);}
  if(truncated)trace.deferred.push({ref:'response',property:'items',reason:'provider-output-truncated'});
@@ -160,7 +162,7 @@ export class LunaGameReader{
   const read=await this.invoke(request,image,mimeType,buildTerraGameBody(request,definition,image,mimeType,this.identity.adapterVersion,{},this.identity),onRows,(payload,count)=>{
    if(!onRows||full||!Array.isArray(payload?.items))return;
    try{
-    const previewRequest={...request};delete previewRequest.spatial;delete previewRequest.scene;
+    const previewRequest={...request};delete previewRequest.spatial;delete previewRequest.scene;delete previewRequest.stateTemplate;
     const result=decodeTerraPayload({...(payload.v!==undefined?{v:payload.v}:{}),items:payload.items},previewRequest,definition,transforms,this.identity.adapterVersion);
     const preview=[];let size=0;
     for(const o of result.raw.observations){if(!Object.values(o.properties).some(p=>p.state==='observed'))continue;const bytes=Buffer.byteLength(JSON.stringify(o));if(bytes>16384)continue;if(preview.length>=64||size+bytes>65536){full=true;break;}preview.push(o);size+=bytes;}
