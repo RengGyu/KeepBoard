@@ -1,0 +1,101 @@
+.gb-record{min-width:0}.gb-toolbar,.gb-actions,.gb-zoom{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0}.gb-toolbar .button-row{gap:4px}.gb-record button,.gb-record select,.gb-editor button{min-height:44px}.gb-area-label{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);min-width:0}.gb-area-label select{max-width:180px}.gb-surface{position:relative;width:100%;aspect-ratio:3/2;background-size:100% 100%;border-radius:var(--r-md);min-width:0;overflow:hidden;isolation:isolate}.gb-piece{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;max-width:86px;padding:4px;border:1px solid transparent;background:transparent;border-radius:var(--r-sm);font:inherit;color:inherit;cursor:pointer;touch-action:none}.gb-piece.placed{position:absolute;width:64px;height:76px;padding:2px;z-index:1}.gb-piece.selected{outline:2px solid var(--accent);outline-offset:-1px;background:#fff9;z-index:2}.gb-piece>span{font-size:var(--text-2xs);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gb-piece>b{position:absolute;right:0;top:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 4px;font-size:var(--text-xs);min-width:18px;text-align:center}.gb-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--text-xs);pointer-events:none}.gb-tray{margin:8px 0}.gb-tray>div{display:flex;gap:4px;overflow-x:auto;padding:3px}.gb-actions{justify-content:flex-start}.gb-editor .generic-piece-edit{display:grid;gap:10px;grid-template-columns:1fr!important}.gb-reference{font-size:var(--text-xs);margin-top:8px}.gb-reference summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.gb-reference>svg{display:block}.gb-pan{max-height:65dvh;overflow:auto;overscroll-behavior:contain}.gb-pan .gb-surface{min-width:100%}.gb-zoom{justify-content:center}.gb-field-picker{display:flex;align-items:center;gap:8px;font-size:var(--text-sm)}.gb-field-picker select{min-width:0;max-width:100%;min-height:44px}.generic-components>h4{margin-bottom:8px}.gb-public-overview{margin:6px 0 12px}.gb-public-overview>summary{min-height:44px;cursor:pointer;display:flex;align-items:center}.gb-editor label{font-size:var(--text-sm)}@media(max-width:380px){.gb-toolbar .button{font-size:var(--text-xs);padding:5px 7px}.gb-piece.placed{width:58px}.gb-area-label select{max-width:140px}}@media(prefers-reduced-motion:reduce){.gb-record *{scroll-behavior:auto}}
+
+/* Existing generic records lead with the surface; keep controls available without a second hero. */
+.board-record-session .game-essentials{margin-top:0;border-top:0;padding-top:0}
+.board-record-session .generic-components{margin:8px 0;padding:0;border-top:0}
+.board-record-session .game-essentials>header{margin-bottom:6px}
+@media(max-width:600px){
+ .board-record-session{padding-top:8px}
+ .board-record-session .private-pin.is-quiet{padding:0;margin-bottom:6px;border:0}
+ .board-record-session .private-pin.is-quiet form{flex-wrap:nowrap;gap:6px;min-height:44px}
+ .board-record-session .private-pin.is-quiet .button{flex-shrink:0;min-height:44px;padding:4px 6px;font-size:var(--text-xs)}
+ .board-record-session .private-pin.is-quiet .small{font-size:var(--text-xs);line-height:1.35}
+}
+
+/* Splendor: placed items stay mini on the board; every piece is readable as a card below it. */
+.gb-piece:has(.splendor-readout){padding:1px}
+.gb-piece.placed:has(.splendor-readout){width:auto;height:auto}
+.gb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
+.gb-cards>button{display:flex;justify-content:center;padding:0;border:0;background:transparent;border-radius:var(--r-md);min-height:0!important}
+.gb-cards>button .splendor-readout{max-width:none}
+.gb-cards>button.selected .splendor-readout{border-color:var(--accent);box-shadow:inset 0 46px 0 var(--sr-tint),0 0 0 2px var(--accent)}
+.gb-cards>button:focus-visible{outline-offset:2px}
+
+/* Empty placement board collapses to one line; it opens as soon as a piece is placed or selected. */
+.gb-surface-empty{margin:4px 0;padding:10px 12px;border:1.5px dashed var(--line-2);border-radius:var(--r-sm);font-size:var(--text-xs);color:var(--muted);text-align:center}
+.gb-cards-more{grid-column:1/-1;justify-self:start}
+
+/* Network boards use the real saved location field: paths are selectable, labels are read-only map annotations. */
+.gb-network-map .gb-network-layer{position:absolute;z-index:3}
+.gb-network-map .gb-network-cities{position:absolute;inset:0;z-index:2;pointer-events:none}
+.gb-network-map .gb-city-label{position:absolute;transform:translate(-50%,-50%);padding:1px 3px;border:1px solid #16305c55;border-radius:4px;background:#ffffffed;color:#16305c;font-size:clamp(6px,1.35vw,10px);font-weight:750;line-height:1.1;white-space:nowrap;text-shadow:0 1px #fff;}
+.gb-network-map .gb-network-hit-layer{position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible;touch-action:manipulation}
+.gb-network-map .gb-route-hit{fill:none;stroke:transparent;stroke-width:12;stroke-linecap:round;cursor:pointer}
+.gb-network-map .gb-route-hit:focus-visible{stroke:#16305c66;stroke-width:18}
+.gb-location-map .gb-location-target{position:absolute;z-index:5;min-width:0!important;min-height:0!important;margin:0;padding:0 2px;border:1px solid #16305c66;border-radius:50%;background:#ffffffc9;color:#16305c;font-size:clamp(6px,1.2vw,10px);font-weight:800;line-height:1;white-space:nowrap;touch-action:manipulation;overflow:hidden}
+.gb-location-map .gb-location-target:disabled{opacity:.62}
+.gb-location-map .gb-location-target:not(:disabled){cursor:pointer}
+.gb-location-map .gb-location-target:not(:disabled):hover,.gb-location-map .gb-location-target:not(:disabled):focus-visible{z-index:7;background:#ffc935e8;border-color:#16305c;outline:2px solid #16305c;outline-offset:1px}
+.gb-network-map .gb-slot{z-index:4}
+.gb-network-map .gb-piece.placed{z-index:4;width:36px;height:42px;padding:1px;border:1px solid #16305c99;border-radius:7px;background:#ffffffef;}
+.gb-network-map .gb-piece.placed>span{max-width:34px;font-size:6px;}
+.gb-network-map .gb-piece.placed>b{right:-2px;top:-4px;font-size:9px;}
+@media(max-width:480px){.gb-network-map .gb-city-label{font-size:6px;padding:1px 2px}.gb-network-map .gb-piece.placed{width:32px;height:36px}}
+
+/* Source-defined free collections coexist with fixed positions on a full board. */
+.gb-free-area{position:absolute;z-index:0;min-width:0!important;min-height:0!important;padding:0;border:0;border-radius:8px;background:transparent}
+.gb-free-area.ready:not(:disabled){outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft);cursor:pointer}
+.gb-free-area:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.gb-real[data-coordinates="board"]>.gb-piece.placed{z-index:4}
+
+/* Canonical boards stay canonical, with readable cells and a bounded finger-pan viewport. */
+.gb-workbench-wrap{min-width:0;max-width:100%;margin:8px 0}
+.gb-workbench-tools{display:flex;align-items:center;gap:10px;margin-bottom:5px;flex-wrap:wrap}
+.gb-workbench-tools select{max-width:100%;min-height:44px}
+.gb-workbench{width:100%;max-height:min(58dvh,520px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.gb-working-surface{min-width:100%;max-width:none}
+.gb-workbench .photo-layout-canvas{border:0;border-radius:0}
+.gb-workbench .gb-network-map .gb-city-label,.gb-pan .gb-network-map .gb-city-label{font-size:12px;padding:2px 3px}
+.gb-workbench .gb-location-map .gb-location-target{font-size:12px}
+.gb-workbench .gb-network-map .gb-piece.placed{width:44px;height:50px}
+.gb-workbench .gb-network-map .gb-piece.placed>span{font-size:10px;max-width:42px}
+.gb-workbench .gb-piece{touch-action:pan-x pan-y}
+
+/* Keep the existing generic board dialog usable on short landscape screens. */
+.modal-backdrop:has(.gb-pan){padding:8px;align-items:center}
+.modal:has(.gb-pan){display:flex;flex-direction:column;width:min(1100px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);overflow:hidden;padding-bottom:0}
+.modal:has(.gb-pan)>.sheet-handle{display:none}
+.modal:has(.gb-pan)>.modal-header{flex:none;min-height:44px;padding:4px 10px;gap:8px}
+.modal:has(.gb-pan)>.modal-header h2{font-size:16px;line-height:1.2;margin:0}
+.modal-body:has(>.gb-pan){display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 8px 8px;gap:4px;overflow:hidden}
+.modal-body:has(>.gb-pan)>.gb-zoom{flex:none;margin:0}
+.modal-body:has(>.gb-pan)>.gb-pan{flex:1;min-height:0;max-height:none}
+/* Coverage can be known while its anchor stays unknown. The box is display-only. */
+.gb-covered-piece{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;min-width:0!important;min-height:0!important;padding:0;border:2px dashed var(--accent);border-radius:5px;background:#ffffff88;touch-action:pan-x pan-y}
+.gb-covered-piece>svg,.gb-covered-piece>.photo-reference{width:100%;height:100%;max-width:100%;max-height:100%}
+.gb-covered-piece:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.gb-covered-piece{pointer-events:none}
+.gb-covered-art{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.gb-covered-art>svg,.gb-covered-art>.photo-reference{width:100%;height:100%;max-width:100%;max-height:100%}
+.gb-covered-hit{min-width:0!important;min-height:0!important;padding:0;border-radius:0;touch-action:pan-x pan-y}
+
+.gb-template-cell{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:auto}.gb-template-cell.is-empty{background:rgba(255,255,255,.7);border:1px solid #c4cbd2}.gb-template-cell.is-unknown{background:#f4f5f6;border:1px dashed #718096}.gb-template-unknown{font-size:clamp(20px,3vw,38px);font-weight:750;color:#45566b}.gb-template-piece{min-width:44px;min-height:44px;max-width:100%;height:100%;border:1px solid #aebbc9;border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;padding:2px;cursor:pointer}.gb-template-piece.selected{outline:3px solid #16305c;outline-offset:-3px}.gb-template-cell.is-collection{align-items:flex-start;justify-content:flex-start;flex-wrap:wrap;align-content:flex-start;overflow:auto}.gb-template-cell.is-collection>.gb-template-piece{height:auto;min-height:96px;max-width:96px}.gb-template-surface{overflow:hidden}.gb-template-surface img{pointer-events:none}.gb-template-piece:focus-visible{outline:3px solid #16305c}
+.gb-template-inspect{width:100%;height:100%;min-width:44px;min-height:44px;border:0;background:transparent;color:#45566b;font-size:clamp(20px,3vw,38px);font-weight:750;cursor:pointer}.gb-template-position{display:grid;gap:6px}.gb-template-position select{max-width:100%;min-height:44px}.restoration-template-inspect{padding:8px;border:1px solid #b8c5d2;border-radius:6px}.restoration-template-inspect>strong{display:block}.restoration-template-inspect select{max-width:100%;min-height:44px}
+.restoration-template-board>h4{margin:6px 0}.restoration-template-board .gb-workbench{max-height:65vh}.restoration-template-board .gb-real{max-width:none}.restoration-template-evidence{margin-top:12px}
+
+.gb-template-cell.is-unobserved{background:rgba(244,245,246,.85);border:1px solid #dce1e7}.gb-template-cell.is-unobserved>.gb-template-inspect{color:#7c8794}
+
+/* Display spacing only; membership/order/layout come from the shared rule projection. */
+.gb-template-cell.is-rule-column{display:flex;flex-flow:column nowrap;align-items:center;justify-content:flex-start;gap:0;overflow:auto;isolation:isolate;padding:2px}.gb-template-cell.is-rule-column>.gb-template-piece{position:relative;flex:none;width:96px;min-height:48px;max-width:100%;background:#fff;overflow:visible;padding:0}.gb-template-cell.is-rule-column .piece-face-values{width:100%;height:100%}.gb-template-cell.is-rule-column .piece-face-content{align-content:flex-start;padding-top:6px}.gb-template-cell.is-rule-column>.gb-template-piece:focus-visible{outline-offset:-3px}
+
+.gb-template-columns{display:flex;align-items:flex-start;gap:6px;min-width:100%}.gb-template-column{display:flex;flex-flow:column nowrap;align-items:center;flex:0 0 96px}.gb-template-column>.gb-template-piece{position:relative;flex:none;width:96px;min-height:48px;max-width:100%;background:#fff;padding:0;overflow:visible}.gb-template-residual{display:flex;flex-wrap:wrap;gap:4px;align-self:flex-start}
+
+/* The hitbox is only the exposed card strip; the original 96px face overlaps visually. */
+.gb-template-column-art{position:absolute;top:0;left:0;display:flex;width:100%;height:96px;pointer-events:none}.gb-template-column-art *{pointer-events:none}
+
+/* Relative addresses are shared projection coordinates, not inferred board slots. */
+.gb-template-surface[data-relative-address]{background:#f4f8fc}.gb-template-footprint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.gb-template-footprint rect,.gb-template-footprint polygon{fill:#8fd3ff33;stroke:#16305c;stroke-width:1.5;vector-effect:non-scaling-stroke}.gb-template-surface[data-relative-address] .gb-template-piece{position:relative;height:96px;width:96px;flex:none}.gb-template-surface[data-relative-address] .gb-template-cell{overflow:visible}
+
+/* Observed row/grid sizes are display units; only supplied members are painted. */
+.gb-template-surface[data-observed-structure]{background:#f4f8fc;max-width:none}.gb-template-surface[data-observed-structure] .gb-template-piece{flex:none}.gb-template-surface[data-observed-structure] .gb-template-cell:not(.is-rule-column):not(.is-collection)>.gb-template-piece{width:96px;height:96px}

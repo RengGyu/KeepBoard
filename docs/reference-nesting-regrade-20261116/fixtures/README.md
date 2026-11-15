@@ -1,0 +1,1 @@
+実 saved response text and original request/definition/transforms only. No photographs, image bytes, sealed notes, answer keys or grading. Native reasoning blocks omitted. Test the wire/contract, do not infer game rules from captured output.

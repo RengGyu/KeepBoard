@@ -1,0 +1,29 @@
+{
+  "evidence": "VERIFIED",
+  "focused": {
+    "command": "node --import tsx --test tests/observed-nesting-ui.test.ts tests/observation-first-ui.test.ts tests/state-template-ui.test.ts tests/observable-address-ui.test.ts tests/rule-values-ui.test.ts",
+    "log": "ui-tests.log",
+    "total": 30,
+    "pass": 30,
+    "fail": 0,
+    "skip": 0,
+    "newTests": 4
+  },
+  "scopeTypecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit -p docs/reference-nesting-regrade-20261116/sol1/tsconfig.json",
+    "log": "typecheck.log",
+    "exitCode": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check -- src/stateTemplateView.ts src/GameBoardRecord.tsx",
+    "exitCode": 0
+  },
+  "providerCalls": 0,
+  "fullSuiteRuns": 0,
+  "buildRuns": 0,
+  "limits": [
+    "synthetic typed contract tests, not photo accuracy measurement",
+    "Chrome 390x844 / 844x390 and final build delegated to supervisor",
+    "shared runtime remains Sol2 owned; dependency hashes record this verification point"
+  ]
+}

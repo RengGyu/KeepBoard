@@ -289,3 +289,10 @@
 - 관측 우선 라운드 감독 통합 후속: Sol1 동결 후 LC source는 기존 semantic을 보존하고 새 observation 메타만 합쳤다. source-only 후보·비교 SHA는 불변이다. 새 선택은 coverage:none에서도 관측 구조를 받을 수 있게 기존 빈 StateTemplate 경로를 재사용하도록 Sol2에 전달했다. 기존 true/OFF 경로·기하·기본값은 유지하며 유료 전 최종 통합 확인 중이다.
 
 - 관측 우선 라운드 마감(2026-11-16 KST): 기존 Sol1/Sol2 소유권 반환·제품45파일 동결. 감독 LC 병합 후속만 명시 기록했고 최종 SHA fa1eba113e1773fbb37c264a668aff81c95ba39814c47e9b45946a85421db12e. 유료7회/retry0·홀드아웃후제품변경0·실제Chrome두크기/보존검수 완료. 18영역3/0/15/0으로 품질 부분달성; 상위실패와 근거는 observation-first-card-lanes-20261115/RESULTS.md. 추가 제품 작업 없음.
+
+
+## 2026-11-16 — 참조 버그·중첩 묶음·무료 재채점
+
+시작 전 이전 라운드 47파일을 `4c57519`로 커밋했다. 기존 구현솔/구현솔2의 actual/effective/runtime `gpt-6.1-sol/high`, Normal/default, plan false를 재확인했다. Sol2는 decoder/공유 nested·방향 계약과 실제 저장 wire 직접검사, Sol1은 src 중첩 표시·원 ID 편집과 직접 UI 검사, 감독은 기준 입력 pin·봉인 메모 불변/별도 젝스님트 판정·무료7 재생/재채점·Chrome 두 크기·빌드/최종 통합을 소유한다. [작업 폴더](reference-nesting-regrade-20261116/), [설정 근거](reference-nesting-regrade-20261116/supervisor/worker-settings.json). 프로필/사진/추정기하/원값/수동값은 편집하지 않으며 유료 호출·키·배포0. 홀드아웃 사진·봉인 메모는 구현자에게 전달하지 않고 실제 저장 응답의 형식 fixture만 허용한다. 공유 워크스페이스에서 타인 소유 변경을 되돌리지 않는다.
+
+최종 소유권 반환: Sol1 제품2+테스트1파일 동결/UI30·범위tsc 통과. Sol2 공유/reader7+실제형식fixture7+테스트2=16파일 재동결(요청ref패턴 누락을 후속 보완), 직접14·관련53·HTTP1·기존113body golden1·tsc 통과. 감독은 합계19파일 SHA와 입력/봉인39·보호36핀 불변, 관련68/schema후속14·최종build·Chrome 두크기 실제정정/저장/reload·같은18영역3/0/15→11/0/7을 확인했다. [최종 결과](reference-nesting-regrade-20261116/RESULTS.md). 워커 인계 수치를 사진 정확도로 합산하지 않는다. 추가 제품 변경·유료·키·배포0, 새 라운드 시작 권한 없이 후속 확장은 하지 않는다.

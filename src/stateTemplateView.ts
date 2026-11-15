@@ -31,7 +31,54 @@ export function stateTemplateDisplay(projection:ReturnType<typeof projectStateTe
 
 /** Display only the explicit physical structures. No template count, groupBy or inventory supplies members. */
 function observedTemplateDisplay(views:readonly ObservedStateStructureView[],assertions:readonly Assertion[],scopeKey:string):BoardTemplateDisplay[]{
- const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};
+ const byRef=new Map(views.map(view=>[sceneCanonical(view.structure.ref),view]));
+ const build=(view:ObservedStateStructureView,ancestors:ReadonlySet<string>,nested=false):BoardTemplateDisplay|undefined=>{
+  const id=sceneCanonical(view.structure.ref);if(ancestors.has(id))return;
+  const path=new Set([...ancestors,id]),parts=view.parts;
+  // Old saves have no nesting fields. Leaf nodes still use the exact existing surface adapter.
+  if(!parts?.some(part=>part.kind==='structure')){const display=flatObservedTemplateDisplay([view],assertions,scopeKey,nested)[0];return display&&{...display,label:observedTemplateLabel(view,views.indexOf(view))};}
+  const blocks=parts.flatMap<Pick<BoardTemplateDisplay,'bounds'|'cells'|'note'>>(part=>{
+   if(part.kind==='member'){
+    const pieces=liveTemplateMembers([part.member],assertions,scopeKey);if(!pieces.length)return [];
+    return [{bounds:[0,0,1,1] as [number,number,number,number],cells:[{id:id+':'+sceneCanonical(pieces[0].ref),areaId:id,slotId:null,bounds:[0,0,1,1] as [number,number,number,number],label:'관측 실물',state:'occupied' as const,pieces}]}];
+   }
+   // The shared relation supplies the child ID; follow it only within this pinned source.
+   const child=byRef.get(sceneCanonical({...view.structure.ref,structureId:part.structureId}));
+   const display=child&&build(child,path,true);return display?[display]:[];
+  });
+  if(!blocks.length)return;
+  const cells:BoardTemplateDisplay['cells'][number][]=[],g=view.structure;
+  let width=0,height=0;
+  const put=(block:Pick<BoardTemplateDisplay,'cells'|'bounds'>,x:number,y:number)=>{
+   for(const cell of block.cells){const b=cell.bounds!;cells.push({...cell,bounds:[b[0]+x,b[1]+y,b[2],b[3]]});}
+   width=Math.max(width,x+block.bounds![2]);height=Math.max(height,y+block.bounds![3]);
+  };
+  if(g.kind==='grid'){
+   // Retain declared direct cells; a nested group's grid anchor is not inferred from its members.
+   const direct=flatObservedTemplateDisplay([view],assertions,scopeKey)[0];if(direct)put(direct,0,0);
+   let x=0;const y=height;
+   for(const part of parts)if(part.kind==='structure'){
+    const child=byRef.get(sceneCanonical({...g.ref,structureId:part.structureId})),block=child&&build(child,path,true);
+    if(block){put(block,x,y);x+=block.bounds![2];}
+   }
+  }else{
+   const vertical=g.kind==='column'||g.kind==='pile';let offset=0;
+   for(const block of blocks){put(block,vertical?0:offset,vertical?offset:0);offset+=block.bounds![vertical?3:2];}
+  }
+  const notes=[observedTemplateNote(view,assertions,scopeKey),...blocks.map(b=>b.note),g.kind==='grid'?'하위 무리의 격자 위치 확인 필요':null].filter((s):s is string=>!!s);
+  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction},bounds:[0,0,width,height],areaIds:[],cells};
+ };
+ return views.filter(view=>!view.parentStructureId).flatMap(view=>{const display=build(view,new Set());return display?[display]:[];});
+}
+
+function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};return `${view.name?view.name+' · ':''}${names[view.structure.kind]} ${index+1}`;}
+function observedTemplateNote(view:ObservedStateStructureView,assertions:readonly Assertion[],scopeKey:string){
+ const g=view.structure;
+ return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,g.order==='unknown'?'순서 확인 필요':null,view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
+}
+
+/** Nesting is already validated by the shared projection. This helper only sizes the existing flat body. */
+function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[],assertions:readonly Assertion[],scopeKey:string,nested=false):BoardTemplateDisplay[]{
  return views.flatMap((view,index)=>{
   const g=view.structure,pieces=liveTemplateMembers([...view.displayMembers,...view.members],assertions,scopeKey);if(!pieces.length)return [];
   const id=sceneCanonical(g.ref),cells:BoardTemplateDisplay['cells'][number][]=[],cell=(key:string,bounds:[number,number,number,number],members:typeof pieces,label:string,layout?:'overlapping-column')=>cells.push({id:id+':'+key,areaId:id,slotId:key,bounds,label,state:'occupied',pieces:members,...(layout?{layout}:{})});
@@ -39,17 +86,17 @@ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],ass
   if(g.kind==='grid'&&g.grid){
    width=g.grid.columns;height=g.grid.rows;
    const located=new Set<string>();
-   for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`관측 격자 ${at.row}행 ${at.column}열`);}
+   for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));const direction=view.direction,line=direction?.status==='resolved'?direction.lines.findIndex(refs=>refs.includes(ref??'')):-1;cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`관측 격자 ${at.row}행 ${at.column}열`+(line>=0?` · 규칙으로 확인한 ${direction!.axis==='rows'?'행':'열'} ${line+1}`:''));}
    const unlocated=pieces.filter(m=>!located.has(sceneCanonical(m.ref)));if(unlocated.length){cell('unlocated',[0,height,Math.max(width,1),Math.ceil(unlocated.length/Math.max(width,1))],unlocated,'격자 안 위치 확인 필요');cells[cells.length-1].slotId=null;height+=Math.ceil(unlocated.length/Math.max(width,1));}
   }else if(g.kind==='row'){
    width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`관측 줄 · ${i+1}번째 표시`));
-  }else if(g.kind==='column'||g.kind==='pile'&&g.order==='observed'){
+  }else if(g.kind==='column'||g.kind==='pile'&&(g.order==='observed'||nested)){
    height=(pieces.length+1)/2;cell('column',[0,0,1,height],pieces,g.kind==='pile'?'관측 더미':'관측 열','overlapping-column');
   }else{
    width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'관측 회원 · 게임상 순서 미확정',state:'occupied',pieces});
   }
-  const note=[g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,g.order==='unknown'?'순서 확인 필요':null,pieces.length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
-  return [{id,label:`${view.name?view.name+' · ':''}${names[g.kind]} ${index+1}`,note,board:null,observed:{kind:g.kind,order:g.order},bounds:[0,0,width,height],areaIds:[],cells}];
+  const note=observedTemplateNote(view,assertions,scopeKey);
+  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction},bounds:[0,0,width,height],areaIds:[],cells}];
  });
 }
 

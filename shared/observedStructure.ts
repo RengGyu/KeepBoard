@@ -14,7 +14,10 @@ export interface ObservationSemanticRegion {visibleCues?:string[];fixedValues?:n
 export interface ObservationSemantics {missing?:{path:string;reason:string;sources:SourcePointer[]}[];version:'observation-first-semantics-v1';regions:ObservationSemanticRegion[]}
 export type StateTemplateStructureRef=Omit<StateTemplateInstanceRef,'instanceId'|'typeId'>&{structureId:string};
 export interface ObservedStateStructure {id:string;kind:ObservedStructureKind;imageIndex:number;inputRegion:ObservationBox|null;sourceRegion:ObservationBox|null;memberRefs:string[];order:'observed'|'unknown';grid:{rows:number;columns:number;cells:{observationRef:string;row:number;column:number}[]}|null;instanceId:string|null;labelSlotId:string|null;ref:StateTemplateStructureRef}
-export interface ObservedStateStructureView {semanticRegionId?:string|null;name?:string|null;structure:ObservedStateStructure;members:StateTemplateMember[];displayMembers:StateTemplateMember[];ruleGroups:RuleDisplayGroup<StateTemplateMember>[];issues:StateTemplateViolation[]}
+export type ObservedStructurePart={kind:'member';member:StateTemplateMember}|{kind:'structure';structureId:string};
+export interface ObservedGridDirection {status:'resolved'|'both'|'neither'|'unknown'|'no-rule'|'no-grid';axis:'rows'|'columns'|null;basis:'rule-direction'|null;lines:string[][];candidates:{axis:'rows'|'columns';lines:string[][];satisfies:boolean|null}[]}
+export {resolveObservedGridDirection} from './observedStructureRelations';
+export interface ObservedStateStructureView {parentStructureId?:string|null;childStructureIds?:string[];allMembers?:StateTemplateMember[];parts?:ObservedStructurePart[];direction?:ObservedGridDirection;semanticRegionId?:string|null;name?:string|null;structure:ObservedStateStructure;members:StateTemplateMember[];displayMembers:StateTemplateMember[];ruleGroups:RuleDisplayGroup<StateTemplateMember>[];issues:StateTemplateViolation[]}
 const kinds:ObservedStructureKind[]=['row','column','grid','cluster','pile'];
 const object=(v:any)=>v&&typeof v==='object'&&!Array.isArray(v),exact=(v:any,keys:string[])=>object(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 export function validateObservationSemantics(value:ObservationSemantics,pack:GamePack,definition?:PhotoDefinition):ObservationSemantics{

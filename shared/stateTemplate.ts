@@ -50,7 +50,7 @@ const obj=(v:any)=>v&&typeof v==='object'&&!Array.isArray(v),exact=(v:any,keys:s
 /** A bad optional slot loses only its placement claim; all literal items remain. */
 export function validateStateTemplateFilling(wire:any,request:ObservationRequest,result:ObservationResult,transforms:PhotoTransform[]=[]):StateTemplateFilling{
  const t=request.stateTemplate?.template;if(!t)throw Error('요청하지 않은 상태 틀입니다.');const out:StateTemplateFilling={version:'state-template-filling-v1',templateSHA:t.templateSHA,slots:[],deferred:[]},defer=(id:any,reason:string)=>out.deferred.push({slotId:typeof id==='string'?id:null,reason});
- if(wire?.version==='state-template-filling-v3'&&request.stateTemplate?.observationFirst&&t.packId===request.packId&&t.sourceSHA===request.sourceSHA&&t.editionId===request.editionId&&t.templateSHA===stateTemplateSHA(t)){
+ if(wire?.version==='state-template-filling-v3'&&wire.templateSHA===t.templateSHA&&request.stateTemplate?.observationFirst&&t.packId===request.packId&&t.sourceSHA===request.sourceSHA&&t.editionId===request.editionId&&t.templateSHA===stateTemplateSHA(t)){
   if(!exact(wire,['version','templateSHA','instances','slots','relativePlacements','structures'])){defer(null,'observed-structure-shape-mismatch');return out;}
   const checked=validateInstanceFilling({version:'state-template-filling-v2',templateSHA:wire.templateSHA,instances:wire.instances,slots:wire.slots,...(t.addressingVersion?{relativePlacements:wire.relativePlacements}:{})},request,result,transforms);checked.version='state-template-filling-v3';checked.structures=validateObservedStructures(wire.structures,request,result,checked,transforms);return checked;
  }

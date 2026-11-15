@@ -1,0 +1,161 @@
+--- a/src/stateTemplateView.ts
++++ b/src/stateTemplateView.ts
+@@ -31,7 +31,54 @@
+ 
+ /** Display only the explicit physical structures. No template count, groupBy or inventory supplies members. */
+ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],assertions:readonly Assertion[],scopeKey:string):BoardTemplateDisplay[]{
+- const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};
++ const byRef=new Map(views.map(view=>[sceneCanonical(view.structure.ref),view]));
++ const build=(view:ObservedStateStructureView,ancestors:ReadonlySet<string>,nested=false):BoardTemplateDisplay|undefined=>{
++  const id=sceneCanonical(view.structure.ref);if(ancestors.has(id))return;
++  const path=new Set([...ancestors,id]),parts=view.parts;
++  // Old saves have no nesting fields. Leaf nodes still use the exact existing surface adapter.
++  if(!parts?.some(part=>part.kind==='structure')){const display=flatObservedTemplateDisplay([view],assertions,scopeKey,nested)[0];return display&&{...display,label:observedTemplateLabel(view,views.indexOf(view))};}
++  const blocks=parts.flatMap<Pick<BoardTemplateDisplay,'bounds'|'cells'|'note'>>(part=>{
++   if(part.kind==='member'){
++    const pieces=liveTemplateMembers([part.member],assertions,scopeKey);if(!pieces.length)return [];
++    return [{bounds:[0,0,1,1] as [number,number,number,number],cells:[{id:id+':'+sceneCanonical(pieces[0].ref),areaId:id,slotId:null,bounds:[0,0,1,1] as [number,number,number,number],label:'관측 실물',state:'occupied' as const,pieces}]}];
++   }
++   // The shared relation supplies the child ID; follow it only within this pinned source.
++   const child=byRef.get(sceneCanonical({...view.structure.ref,structureId:part.structureId}));
++   const display=child&&build(child,path,true);return display?[display]:[];
++  });
++  if(!blocks.length)return;
++  const cells:BoardTemplateDisplay['cells'][number][]=[],g=view.structure;
++  let width=0,height=0;
++  const put=(block:Pick<BoardTemplateDisplay,'cells'|'bounds'>,x:number,y:number)=>{
++   for(const cell of block.cells){const b=cell.bounds!;cells.push({...cell,bounds:[b[0]+x,b[1]+y,b[2],b[3]]});}
++   width=Math.max(width,x+block.bounds![2]);height=Math.max(height,y+block.bounds![3]);
++  };
++  if(g.kind==='grid'){
++   // Retain declared direct cells; a nested group's grid anchor is not inferred from its members.
++   const direct=flatObservedTemplateDisplay([view],assertions,scopeKey)[0];if(direct)put(direct,0,0);
++   let x=0;const y=height;
++   for(const part of parts)if(part.kind==='structure'){
++    const child=byRef.get(sceneCanonical({...g.ref,structureId:part.structureId})),block=child&&build(child,path,true);
++    if(block){put(block,x,y);x+=block.bounds![2];}
++   }
++  }else{
++   const vertical=g.kind==='column'||g.kind==='pile';let offset=0;
++   for(const block of blocks){put(block,vertical?0:offset,vertical?offset:0);offset+=block.bounds![vertical?3:2];}
++  }
++  const notes=[observedTemplateNote(view,assertions,scopeKey),...blocks.map(b=>b.note),g.kind==='grid'?'하위 무리의 격자 위치 확인 필요':null].filter((s):s is string=>!!s);
++  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction},bounds:[0,0,width,height],areaIds:[],cells};
++ };
++ return views.filter(view=>!view.parentStructureId).flatMap(view=>{const display=build(view,new Set());return display?[display]:[];});
++}
++
++function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};return `${view.name?view.name+' · ':''}${names[view.structure.kind]} ${index+1}`;}
++function observedTemplateNote(view:ObservedStateStructureView,assertions:readonly Assertion[],scopeKey:string){
++ const g=view.structure;
++ return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,g.order==='unknown'?'순서 확인 필요':null,view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
++}
++
++/** Nesting is already validated by the shared projection. This helper only sizes the existing flat body. */
++function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[],assertions:readonly Assertion[],scopeKey:string,nested=false):BoardTemplateDisplay[]{
+  return views.flatMap((view,index)=>{
+   const g=view.structure,pieces=liveTemplateMembers([...view.displayMembers,...view.members],assertions,scopeKey);if(!pieces.length)return [];
+   const id=sceneCanonical(g.ref),cells:BoardTemplateDisplay['cells'][number][]=[],cell=(key:string,bounds:[number,number,number,number],members:typeof pieces,label:string,layout?:'overlapping-column')=>cells.push({id:id+':'+key,areaId:id,slotId:key,bounds,label,state:'occupied',pieces:members,...(layout?{layout}:{})});
+@@ -39,17 +86,17 @@
+   if(g.kind==='grid'&&g.grid){
+    width=g.grid.columns;height=g.grid.rows;
+    const located=new Set<string>();
+-   for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`관측 격자 ${at.row}행 ${at.column}열`);}
++   for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));const direction=view.direction,line=direction?.status==='resolved'?direction.lines.findIndex(refs=>refs.includes(ref??'')):-1;cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`관측 격자 ${at.row}행 ${at.column}열`+(line>=0?` · 규칙으로 확인한 ${direction!.axis==='rows'?'행':'열'} ${line+1}`:''));}
+    const unlocated=pieces.filter(m=>!located.has(sceneCanonical(m.ref)));if(unlocated.length){cell('unlocated',[0,height,Math.max(width,1),Math.ceil(unlocated.length/Math.max(width,1))],unlocated,'격자 안 위치 확인 필요');cells[cells.length-1].slotId=null;height+=Math.ceil(unlocated.length/Math.max(width,1));}
+   }else if(g.kind==='row'){
+    width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`관측 줄 · ${i+1}번째 표시`));
+-  }else if(g.kind==='column'||g.kind==='pile'&&g.order==='observed'){
++  }else if(g.kind==='column'||g.kind==='pile'&&(g.order==='observed'||nested)){
+    height=(pieces.length+1)/2;cell('column',[0,0,1,height],pieces,g.kind==='pile'?'관측 더미':'관측 열','overlapping-column');
+   }else{
+    width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'관측 회원 · 게임상 순서 미확정',state:'occupied',pieces});
+   }
+-  const note=[g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,g.order==='unknown'?'순서 확인 필요':null,pieces.length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
+-  return [{id,label:`${view.name?view.name+' · ':''}${names[g.kind]} ${index+1}`,note,board:null,observed:{kind:g.kind,order:g.order},bounds:[0,0,width,height],areaIds:[],cells}];
++  const note=observedTemplateNote(view,assertions,scopeKey);
++  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction},bounds:[0,0,width,height],areaIds:[],cells}];
+  });
+ }
+ 
+--- a/src/GameBoardRecord.tsx
++++ b/src/GameBoardRecord.tsx
+@@ -37,7 +37,7 @@
+ const CARD_PREVIEW=6;
+ function currentRecordPieces(value:unknown):GenericPiece[]{const r=value as Partial<GenericRecord>|null;return r?.version==='game-component-record-v1'&&Array.isArray(r.pieces)?r.pieces:[];}
+ export interface BoardTemplateCellDisplay {id:string;areaId:string;slotId:string|null;bounds?:[number,number,number,number];label?:string;rotationDegrees?:number|null;footprint?:readonly [number,number,number,number][];polygons?:readonly (readonly [number,number][])[];state:'empty'|'unknown'|'occupied'|'unanswered';requested?:boolean;reason?:string|null;layout?:'overlapping-column';columns?:readonly {id:string;refs:readonly {assertionId:string;pieceId:string}[]}[];pieces:readonly {ref:import('../shared/restorationScene').LivePieceRef;piece:GenericPiece;requestedPropertyIds?:readonly string[];effectiveValues?:Record<string,EffectiveRuleValue>}[]}
+-export interface BoardTemplateDisplay {id?:string;label?:string;note?:string;bounds?:[number,number,number,number];board:RealBoard|null;relative?:boolean;observed?:{kind:import('../shared/observedStructure').ObservedStructureKind;order:'observed'|'unknown'};areaIds:readonly string[];cells:readonly BoardTemplateCellDisplay[]}
++export interface BoardTemplateDisplay {id?:string;label?:string;note?:string;bounds?:[number,number,number,number];board:RealBoard|null;relative?:boolean;observed?:{kind:import('../shared/observedStructure').ObservedStructureKind;order:'observed'|'unknown';direction?:import('../shared/observedStructure').ObservedGridDirection};areaIds:readonly string[];cells:readonly BoardTemplateCellDisplay[]}
+ interface Props {templateEditing?:{template:StateTemplate|null;slots:readonly StateTemplateSlotView[];relativePlacements?:readonly StateTemplateRelativeView[]};requestedTemplateSlot?:string;templateDisplay?:BoardTemplateDisplay;onTemplateInspect?:(cellId:string)=>void;onTemplateSelect?:(ref:import('../shared/restorationScene').LivePieceRef)=>void;selectedTemplateRef?:import('../shared/restorationScene').LivePieceRef;bodyOnly?:boolean;displayItems?:readonly DrawingItem[];editRequest?:string;assertion?:Assertion;allAssertions?:readonly Assertion[];onLinkItems?:(ids:string[])=>void;evidence?:readonly Evidence[];gaps?:Map<string,ObservationGap[]>;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void;players?:number;playerDetails?:readonly Player[];pack:GamePack;fieldKey:string;record:GenericRecord;mapping?:ArtMapping;ownerColor?:string;selected?:string;onSelect?:(id:string)=>void;onChange?:(r:GenericRecord)=>void;onAdd?:()=>void;busy:boolean;editor?:ReactNode;readonly?:boolean;startEditing?:boolean;layoutVariant?:string;onLayoutVariantChange?:(variant:string)=>void;layoutVariantBusy?:boolean}
+ const pct=(value:number,total:number)=>`${value/total*100}%`;
+ 
+@@ -315,7 +315,7 @@
+ export function GameBoardTemplateSurface({display,pack,selected,symbols,busy,onSelect,onInspect}:{display:BoardTemplateDisplay;pack:GamePack;selected?:import('../shared/restorationScene').LivePieceRef;symbols?:string[];busy:boolean;onSelect:(ref:import('../shared/restorationScene').LivePieceRef)=>void;onInspect?:(cellId:string)=>void}){
+  const {board}=display,areas=board?.areas.filter(a=>display.areaIds.includes(a.id))??[],bounds=display.bounds??(board?publicBoardCrop(board,display.areaIds):undefined);if(!bounds)return null;const [vx,vy,vw,vh]=bounds;
+  const same=(a:import('../shared/restorationScene').LivePieceRef,b:import('../shared/restorationScene').LivePieceRef|undefined)=>!!b&&a.assertionId===b.assertionId&&a.pieceId===b.pieceId;
+- return <BoardWorkbench width={display.observed?vw*100:board?readableBoardWidth({...board,viewBox:bounds},areas):Math.max(520,vw*96)} areas={areas}><div className="gb-real gb-template-surface" style={{aspectRatio:`${vw} / ${vh}`,...(display.observed?{width:vw*100}: {})}} data-observed-structure={display.observed?.kind} data-observed-order={display.observed?.order} aria-label={display.observed?'사진에서 관측한 무리에서 보기':display.relative?'읽은 상대 위치에서 보기':'읽은 상태를 보드 칸에서 보기'} data-relative-address={display.relative||undefined}>{board&&<img src={realBoardSvg(board)} alt="" width={board.viewBox[2]} height={board.viewBox[3]} style={{position:'absolute',maxWidth:'none',width:pct(board.viewBox[2],vw),height:pct(board.viewBox[3],vh),left:pct(board.viewBox[0]-vx,vw),top:pct(board.viewBox[1]-vy,vh)}}/>}{display.cells.map(cell=>{
++ return <BoardWorkbench width={display.observed?vw*100:board?readableBoardWidth({...board,viewBox:bounds},areas):Math.max(520,vw*96)} areas={areas}><div className="gb-real gb-template-surface" style={{aspectRatio:`${vw} / ${vh}`,...(display.observed?{width:vw*100}: {})}} data-observed-structure={display.observed?.kind} data-observed-order={display.observed?.order} data-observed-direction={display.observed?.direction?.axis??undefined} data-observed-direction-status={display.observed?.direction?.status} aria-label={display.observed?'사진에서 관측한 무리에서 보기':display.relative?'읽은 상대 위치에서 보기':'읽은 상태를 보드 칸에서 보기'} data-relative-address={display.relative||undefined}>{board&&<img src={realBoardSvg(board)} alt="" width={board.viewBox[2]} height={board.viewBox[3]} style={{position:'absolute',maxWidth:'none',width:pct(board.viewBox[2],vw),height:pct(board.viewBox[3],vh),left:pct(board.viewBox[0]-vx,vw),top:pct(board.viewBox[1]-vy,vh)}}/>}{display.cells.map(cell=>{
+   const area=areas.find(a=>a.id===cell.areaId),slot=cell.slotId===null?null:area?.slots.find(s=>s.id===cell.slotId),rect=display.relative||display.observed?cell.bounds:slot?[slot.x,slot.y,slot.w,slot.h]:cell.slotId===null&&area?.slots.length===0?area.bounds:null;if(!rect||!display.relative&&!display.observed&&!area)return null;
+   const [x,y,w,h]=rect,unobserved=!cell.pieces.length&&(cell.state==='unanswered'||cell.requested===false||cell.reason==='out-of-frame'),unknown=!unobserved&&cell.state==='unknown'&&(cell.reason==null||cell.reason==='unreadable'),status=unobserved?'미관측':cell.state==='empty'?'빈칸':unknown?'확인 필요':cell.state==='unknown'||!cell.pieces.length?'사진 참고':'읽은 값',label=(cell.label??area?.label??'상대 위치')+(slot?.label?' · '+slot.label:'')+' · '+status;
+ 
+--- /dev/null
++++ b/tests/observed-nesting-ui.test.ts
+@@ -0,0 +1,58 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {createHash} from 'node:crypto';
++import {register} from 'node:module';
++import {fixture,item} from './fixtures/spatial/builders';
++import {compileStateTemplate,selectStateTemplate,stateTemplateSHA,validateStateTemplateFilling} from '../shared/stateTemplate';
++import {projectStateTemplate} from '../shared/stateTemplateProjection';
++import {decodeLiteralObservationPayload} from '../server/ai/geminiGameReader';
++import {assembleObservations} from '../server/ai/observationAssembly';
++import {TERRA_HIGH_IDENTITY} from '../server/ai/terraGameReader';
++import {stateTemplateDisplay} from '../src/stateTemplateView';
++register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
++(globalThis as any).window={addEventListener(){},removeEventListener(){}};
++const {GameBoardTemplateSurface,GameBoardRecord}=await import('../src/GameBoardRecord');
++const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray(v)?v.flatMap(nodes):[v,...nodes(v.props?.children)];
++const structure=(id:string,kind:string,refs:string[],extra:Record<string,unknown>={})=>({id,kind,imageIndex:0,box_1000:null,memberRefs:refs,order:'observed',grid:null,instanceId:null,labelSlotId:null,...extra});
++
++// Domain/asset bindings only. No photographic fixture or saved model response is read.
++function nestedFixture(source='A',values:(number|null)[]=[1,2,3,4,5,6],grid=false){
++ const f=fixture('sagrada','window');f.request.taskId='synthetic-'+source;f.request.images=f.request.images.map(i=>({...i,evidenceId:'photo-'+source,inputId:'input-'+source}));
++ const bytes=readFileSync('public/game-art/real-boards/sagrada/board.json'),board={...JSON.parse(bytes.toString()),assetSHA:createHash('sha256').update(bytes).digest('hex'),variant:'base'},template=compileStateTemplate(f.pack,{id:'sagrada/board.json',sha256:board.assetSHA,data:board},{},f.definition);
++ delete template.boardTypes;template.slots=template.slots.filter(s=>s.allowedComponentIds.includes('dice')&&!s.container).slice(0,4);template.rules=[{kind:'capacity'},{kind:'allowed'},...(grid?[{kind:'order' as const,propertyId:'dieValue',areaIds:[template.slots[0].areaId],direction:'ascending' as const}]:[])];template.templateSHA=stateTemplateSHA(template);f.pack.restorationProfile!.stateTemplate=template;f.request.stateTemplate={...selectStateTemplate(f.pack,f.request)!,observationFirst:true};
++ const raw=decodeLiteralObservationPayload({items:values.map(value=>item('dice',[{id:'dieColor',valueJson:'"blue"',unknownReason:null},{id:'dieValue',valueJson:value===null?null:String(value),unknownReason:value===null?'unreadable':null}]))},f.request,f.definition),refs=values.map((_,i)=>'item-'+(i+1)),label=f.request.stateTemplate.template.slots[0];
++ const structures=grid?[structure('grid','grid',refs,{labelSlotId:label.id,grid:{rows:2,columns:2,cells:refs.map((observationRef,i)=>({observationRef,row:Math.floor(i/2)+1,column:i%2+1}))}})]:[structure('row','row',refs),structure('pile-A','pile',refs.slice(0,3)),structure('pile-B','pile',refs.slice(3,5),{order:'unknown'}),structure('deep','pile',refs.slice(0,2))];
++ raw.stateTemplate=validateStateTemplateFilling({version:'state-template-filling-v3',templateSHA:f.request.stateTemplate.template.templateSHA,instances:[],slots:[],relativePlacements:[],structures},f.request,raw);assert.deepEqual(raw.stateTemplate.deferred,[]);
++ const assembled=assembleObservations({request:f.request,result:raw,definition:f.definition,pack:f.pack,reader:TERRA_HIGH_IDENTITY,turnInstanceId:'turn'}),assertions=assembled.assertions.map(a=>({...a,status:'accepted' as const})),photo:any={id:'photo-'+source,kind:'photo',scope:'public',captureEpoch:f.request.scope.captureEpoch,url:'/synthetic'},session:any={id:'nested-ui',gamePackId:f.pack.id,gamePackVersion:f.pack.version,gamePack:f.pack,stage:'record',captureEpoch:f.request.scope.captureEpoch,turnInstanceId:'turn',players:[],assertions,evidence:[photo],preservations:[],snapshots:[],notes:{},activity:[]};
++ return {...f,template,board,label,session,assets:{board,symbols:[],variants:[],selectedVariant:'base'},view:{session,pack:f.pack,questions:[],missing:[]}};
++}
++const projection=(f:ReturnType<typeof nestedFixture>)=>projectStateTemplate({pack:f.pack,assertions:f.session.assertions,evidence:f.session.evidence});
++const shown=(f:ReturnType<typeof nestedFixture>)=>stateTemplateDisplay(projection(f),f.pack,f.assets,f.session.assertions,'public');
++
++test('actual row/pile/chain projection uses a single root surface with one qualified hitbox per physical member',()=>{
++ const f=nestedFixture(),before=JSON.stringify(f.session),p=projection(f),root=p.observedStructures!.find(v=>v.structure.id==='row')!;assert.equal(root.members.length,1);assert.equal(root.allMembers?.length,6);assert.deepEqual(root.parts!.map(p=>p.kind==='structure'?p.structureId:p.member.observationRef),['pile-A','pile-B','item-6']);
++ const displays=shown(f);assert.equal(displays.length,1);const display=displays[0],selected:any[]=[],body=GameBoardTemplateSurface({display,pack:f.pack,busy:false,onSelect:r=>selected.push(r)}),buttons=nodes(body).filter(n=>n.props?.['data-drawing-piece']);assert.equal(buttons.length,6);assert.equal(new Set(buttons.map(b=>b.props['data-assertion-id']+':'+b.props['data-drawing-piece'])).size,6);buttons.forEach(b=>b.props.onClick());assert.deepEqual(selected.map(r=>r.pieceId),root.allMembers!.map(m=>m.pieceId));
++ const piles=nodes(body).filter(n=>n.props?.['data-template-layout']==='overlapping-column');assert.equal(piles.length,2,'deep pile and unresolved-order sibling both reuse the overlapping body');assert.match(display.note!,/순서 확인 필요/);
++ for(const pile of piles){const targets=nodes(pile).filter(n=>n.props?.['data-drawing-piece']);assert.deepEqual(targets.map(t=>t.props.style.height),[48,96]);assert(targets.every(t=>t.props.style.minHeight>=44));let y=0;const boxes=targets.map(t=>{const b={button:t,top:y,height:t.props.style.height};y+=b.height;return b;});for(const box of boxes){const centre=box.top+box.height/2;assert.equal(boxes.filter(b=>centre>=b.top&&centre<b.top+b.height).length,1);assert(nodes(box.button).some(n=>n.props?.className==='gb-template-column-art'));}}
++ assert.match(readFileSync('src/game-board-record.css','utf8'),/\.gb-template-column-art\{[^}]*pointer-events:none/);assert.equal(JSON.stringify(f.session),before);
++});
++
++test('identical bare structure names in two pinned photographs remain separate roots and legacy flat views still render',()=>{
++ const a=nestedFixture('A'),b=nestedFixture('B'),target=a.session.assertions[0];target.value.pieces.push(...b.session.assertions[0].value.pieces);target.observationReceipts.push(...b.session.assertions[0].observationReceipts);target.evidenceIds.push('photo-B');a.session.evidence.push(...b.session.evidence);const before=JSON.stringify(a.session),displays=shown(a);assert.equal(displays.length,2);assert.notEqual(displays[0].id,displays[1].id);assert(displays[0].cells.flatMap(c=>c.pieces).every(m=>m.piece.evidenceId==='photo-A'));assert(displays[1].cells.flatMap(c=>c.pieces).every(m=>m.piece.evidenceId==='photo-B'));assert.equal(displays.flatMap(d=>d.cells.flatMap(c=>c.pieces)).length,12);assert.equal(JSON.stringify(a.session),before);
++ const p=projection(b),leaf=p.observedStructures!.find(v=>v.structure.id==='deep')!;const legacy={...leaf};delete legacy.parts;delete legacy.parentStructureId;delete legacy.childStructureIds;delete legacy.allMembers;const flat=stateTemplateDisplay({...p,observedStructures:[legacy]},b.pack,null,b.session.assertions,'public');assert.equal(flat.length,1);assert.equal(flat[0].cells.flatMap(c=>c.pieces).length,2);assert.equal(flat[0].cells[0].layout,'overlapping-column');
++});
++
++test('typed direction output supplies grid line labels without moving source cells; unresolved candidates remain questions',()=>{
++ for(const [values,status] of [[[1,2,4,3],'resolved'],[[1,2,3,4],'both'],[[4,3,2,1],'neither'],[[1,null,3,4],'unknown']] as const){const f=nestedFixture('direction',[...values],true),p=projection(f),view=p.observedStructures![0];assert.equal(view.direction?.status,status);const display=shown(f)[0],body=GameBoardTemplateSurface({display,pack:f.pack,busy:false,onSelect(){}}),surface=nodes(body).find(n=>n.props?.['data-observed-structure'])!;assert.equal(surface.props['data-observed-direction-status'],status);for(const cell of display.cells){const member=view.members.find(m=>m.pieceId===cell.pieces[0].ref.pieceId&&m.assertionId===cell.pieces[0].ref.assertionId)!,at=view.structure.grid!.cells.find(c=>c.observationRef===member.observationRef)!;assert.deepEqual(cell.bounds,[at.column-1,at.row-1,1,1],'each original keeps its own declared cell despite display iteration order');}
++  if(status==='resolved'){assert.equal(surface.props['data-observed-direction'],'columns');assert(display.cells.every(c=>c.label?.includes('규칙으로 확인한 열')));assert.match(display.note!,/규칙으로 열 방향 확인/);}else{assert.equal(surface.props['data-observed-direction'],undefined);assert.match(display.note!,/방향 확인 필요/);assert(view.issues.some(i=>i.reason==='observed-direction-'+status));}}
++});
++
++test('a child original opens the existing editor, saves explicit null once, and reopens with legacy receipt and all other pieces intact',async()=>{
++ const f=nestedFixture(),a=f.session.assertions[0],receipt=a.observationReceipts[0],old=structuredClone(receipt);old.request.taskId='legacy';delete old.request.stateTemplate.observationFirst;old.result.stateTemplate=validateStateTemplateFilling({version:'state-template-filling-v1',templateSHA:old.request.stateTemplate.template.templateSHA,slots:[{slotId:f.label.id,state:'occupied',observationRefs:['item-1'],reason:null}]},old.request,old.result);a.observationReceipts.unshift(old);
++ const {mountWithHooks}=await import('./helpers/current-board-record'),{GameEssentials}=await import('../src/GameEssentials'),{api}=await import('../src/api'),oldWindow=globalThis.window,oldFetch=globalThis.fetch,oldUpdate=api.update,children:any[]=[],writes:any[]=[],flush:{current:(()=>Promise<void>)|null}={current:null},raw=JSON.stringify(a.observationReceipts),initial=JSON.stringify(a.value.pieces);
++ globalThis.window={matchMedia:()=>({matches:true,addEventListener(){},removeEventListener(){}}),addEventListener(){},removeEventListener(){}} as any;globalThis.fetch=async()=>new Response('',{status:404});api.update=async(_id,body)=>{writes.push(body);for(const answer of body.answers??[]){a.value=structuredClone(answer.value);a.basis='user';}return f.view as any;};
++ try{const parent=mountWithHooks(GameEssentials,{view:f.view,busy:false,onEvidence(){},mutate:async(task:any)=>{await task();},onReadyToSave:(save:any)=>flush.current=save});children.push(parent);const surface=nodes(parent.render()).find(n=>n.type===GameBoardRecord&&n.props.templateDisplay?.observed)!;assert(surface);const member=surface.props.templateDisplay.cells[0].pieces[0];surface.props.onTemplateSelect(member.ref);await new Promise(r=>setImmediate(r));const generic=nodes(parent.render()).find(n=>n.type?.name==='GenericComponents'&&n.props.externalSelection)!;assert(generic);const editor=mountWithHooks(generic.type,generic.props);children.push(editor);const record=nodes(editor.render()).find(n=>n.type===GameBoardRecord)!;assert.equal(record.props.selected,member.ref.pieceId);const fields=nodes(record.props.editor).find(n=>n.type?.name==='GameDetailFields')!,number=nodes(fields.type(fields.props)).find(n=>n.props?.options?.some((o:any)=>o.value===6)&&n.props.value===1)!;assert(number);number.props.onChange(null);editor.render();await flush.current?.();assert.equal(writes.length,1);
++  const saved=JSON.parse(JSON.stringify(f.session)),piece=saved.assertions[0].value.pieces.find((p:any)=>p.id===member.ref.pieceId);assert.equal(piece.readout.values.dieValue,null);assert.equal(piece.readout.sources.dieValue,null);assert.equal(JSON.stringify(saved.assertions[0].observationReceipts),raw);assert.deepEqual(saved.assertions[0].value.pieces.filter((p:any)=>p.id!==piece.id),JSON.parse(initial).filter((p:any)=>p.id!==piece.id));const reopened=projectStateTemplate({pack:f.pack,assertions:saved.assertions,evidence:saved.evidence}),displays=stateTemplateDisplay(reopened,f.pack,null,saved.assertions,'public');assert.equal(displays.length,1);const members=displays[0].cells.flatMap(c=>c.pieces);assert.equal(members.length,6);assert.equal(members.filter(m=>m.ref.pieceId===piece.id).length,1);const readout=members.find(m=>m.ref.pieceId===piece.id)!.piece.readout;assert(readout&&'values'in readout);assert.equal(readout.values.dieValue,null);assert.equal(reopened.observedStructures!.find(v=>v.structure.id==='deep')!.members[0].effectiveValues?.dieValue.value,null);
++ }finally{children.reverse().forEach(c=>c.dispose());globalThis.window=oldWindow;globalThis.fetch=oldFetch;api.update=oldUpdate;}
++});
