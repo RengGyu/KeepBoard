@@ -78,14 +78,14 @@ export function expandCompactTerraPayload(payload:unknown,request:ObservationReq
   const attributes=raw.a.map((row:unknown)=>{
    if(lean){
     if(!exact(row,['p','v'])||typeof row.p!=='number'||!Number.isSafeInteger(row.p)||!kind.properties[row.p]||seen.has(row.p)||typeof row.v!=='string')return invalid();
-    seen.add(row.p);let literal:unknown;try{literal=JSON.parse(row.v);}catch{return invalid();}if(literal===null)return invalid();
+    seen.add(row.p);let literal:unknown;try{literal=JSON.parse(row.v);}catch{return {id:kind.properties[row.p].id,valueJson:null,unknownReason:'format-invalid' as const};}if(literal===null)return invalid();
     return {id:kind.properties[row.p].id,valueJson:row.v,unknownReason:null};
    }
    if(!exact(row,['p','v','r'])||typeof row.p!=='number'||!Number.isSafeInteger(row.p)||!kind.properties[row.p]||seen.has(row.p))return invalid();
    seen.add(row.p);const id=kind.properties[row.p].id;
    if(row.v===null)return {id,valueJson:null,unknownReason:code(reasons,row.r)};
    if(typeof row.v!=='string'||row.r!==null)return invalid();
-   let literal:unknown;try{literal=JSON.parse(row.v);}catch{return invalid();}if(literal===null)return invalid();
+   let literal:unknown;try{literal=JSON.parse(row.v);}catch{return {id,valueJson:null,unknownReason:'format-invalid' as const};}if(literal===null)return invalid();
    return {id,valueJson:row.v,unknownReason:null};
   });
   // A value row wins over the same code in x; x carries no reason, so it becomes the generic unreadable.

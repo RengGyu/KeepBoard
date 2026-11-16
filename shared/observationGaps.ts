@@ -3,7 +3,7 @@ import type {Assertion} from './types.ts';
 import type {ObservationUnknownReason,ObservationRequest,LiteralObservation,PhotoDefinition} from './lightweightRecognition.ts';
 
 /** Why a reader left a value empty, in the words the correction screen shows. The reason comes from the reader's own receipt, never from a guess. */
-export const GAP_REASON:Record<ObservationUnknownReason|'quantity',string>={unreadable:'읽기 어려움',occluded:'가림','out-of-frame':'사진 밖','not-present-unconfirmed':'유무 미확인','wrong-face':'앞면 아님',ambiguous:'구분 어려움',unsupported:'관측 미지원',quantity:'수량 모름'};
+export const GAP_REASON:Record<ObservationUnknownReason|'quantity',string>={'format-invalid':'응답 형식 오류',unreadable:'읽기 어려움',occluded:'가림','out-of-frame':'사진 밖','not-present-unconfirmed':'유무 미확인','wrong-face':'앞면 아님',ambiguous:'구분 어려움',unsupported:'관측 미지원',quantity:'수량 모름'};
 export interface ObservationGap {property:string|null;reason:ObservationUnknownReason|'quantity'}
 
 /** Whether a requested value is needed for the observed area and face. Unknown area/face never proves inapplicability.

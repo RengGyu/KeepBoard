@@ -13,7 +13,7 @@ export interface ObservationImage {evidenceId:string;sha256:string;width:number;
 export type ObservationReadMode='values'|'cells'|'boxes';
 export const validObservationReadMode=(v:unknown):v is ObservationReadMode=>['values','cells','boxes'].includes(v as string);
 export interface ObservationRequest {stateTemplate?:import('./stateTemplate').StateTemplateRequest;scene?:import('./sceneReading').SceneReadingRequest;readModePolicy?:'visible-values-v1';readMode?:ObservationReadMode;readingTarget?:ReadingTarget;propertyApplicability?:{frontOnlyPropertyIds:Record<string,string[]>;areaPropertyIds?:Record<string,Record<string,string[]>>;policySHA?:string};spatial?:import('./spatialDefinition').SpatialRequest;version:typeof OBSERVATION_VERSION;taskId:string;gameId:string;packId:string;editionId:string;sourceSHA:string;definitionSHA:string;areaId:string;scope:ObservationScope;images:ObservationImage[];allowedComponents:string[];allowedPropertyIds:Record<string,string[]>;componentLabels?:Record<string,{name:string;physicalType:string}>;referenceSetId:string|null;geometryFrameId:string|null}
-export type ObservationUnknownReason='unreadable'|'occluded'|'out-of-frame'|'not-present-unconfirmed'|'wrong-face'|'ambiguous'|'unsupported';
+export type ObservationUnknownReason='format-invalid'|'unreadable'|'occluded'|'out-of-frame'|'not-present-unconfirmed'|'wrong-face'|'ambiguous'|'unsupported';
 export type ObservationProperty={state:'observed';value:string|number|boolean|unknown[]|Record<string,unknown>}|{state:'unknown';value:null;reason:ObservationUnknownReason};
 export interface ObservationBox {x:number;y:number;width:number;height:number}
 export interface LiteralObservation {sourceAreaId?:string|null;ref:string;imageIndex:number;panelRef:string|null;componentId:string|null;bbox:ObservationBox|null;face:'front'|'back'|'unknown';quantity:number|null;rotationDegrees:number|null;properties:Record<string,ObservationProperty>;referenceCandidates:{referenceId:string;assetSHA:string}[]}
@@ -86,7 +86,7 @@ export function validateObservationResult(raw:unknown,request:ObservationRequest
   const c=definition.components.find(c=>c.id===o.componentId);
   for(const [id,rawProperty]of Object.entries(o.properties)){const f=c?.properties.find(f=>f.id===id);if(!f||!request.allowedPropertyIds[c!.id]?.includes(id)||f.acquisition!=='visible'||c!.manualPropertyIds.includes(id))return fail('사진으로 수동 필드 또는 다른 영역을 확정할 수 없습니다.');
    if(!isObject(rawProperty))return fail('관측 속성 형식을 확인하세요.');
-   if(rawProperty.state==='unknown'){const u=exact(rawProperty,['state','value','reason'],'미확인 속성');if(u.value!==null||!['unreadable','occluded','out-of-frame','not-present-unconfirmed','wrong-face','ambiguous','unsupported'].includes(u.reason as string))return fail('미확인 이유를 확인하세요.');}
+   if(rawProperty.state==='unknown'){const u=exact(rawProperty,['state','value','reason'],'미확인 속성');if(u.value!==null||!['unreadable','occluded','out-of-frame','not-present-unconfirmed','wrong-face','ambiguous','unsupported','format-invalid'].includes(u.reason as string))return fail('미확인 이유를 확인하세요.');}
    else{const p=exact(rawProperty,['state','value'],'관측 속성');if(p.state!=='observed'||p.value===null||f.faceOnly&&o.face!=='front')return fail('보이지 않는 앞면/속성은 확정할 수 없습니다.');validateDetailValue(p.value,f);if(f.options&&f.type!=='marks'&&!f.options.some(x=>x.value===p.value))return fail('관측 값 도메인을 확인하세요.');if(id==='face'&&p.value!==o.face||id==='quantity'&&p.value!==o.quantity)return fail('면/수량 중복 값이 일치하지 않습니다.');}
   }
  }

@@ -66,7 +66,7 @@ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],ass
    for(const block of blocks){put(block,vertical?0:offset,vertical?offset:0);offset+=block.bounds![vertical?3:2];}
   }
   const notes=[observedTemplateNote(view,assertions,scopeKey),...blocks.map(b=>b.note),g.kind==='grid'?'하위 무리의 격자 위치 확인 필요':null].filter((s):s is string=>!!s);
-  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction},bounds:[0,0,width,height],areaIds:[],cells};
+  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells};
  };
  return views.filter(view=>!view.parentStructureId).flatMap(view=>{const display=build(view,new Set());return display?[display]:[];});
 }
@@ -74,7 +74,7 @@ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],ass
 function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};return `${view.name?view.name+' · ':''}${names[view.structure.kind]} ${index+1}`;}
 function observedTemplateNote(view:ObservedStateStructureView,assertions:readonly Assertion[],scopeKey:string){
  const g=view.structure;
- return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,g.order==='unknown'?'순서 확인 필요':null,view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
+ return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,view.displayOrder?.basis==='input-geometry'?'입력 위치로 순서 표시':view.displayOrder?.status==='conflict'?'모델 순서와 입력 위치 확인 필요':g.order==='unknown'?'순서 확인 필요':null,view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
 }
 
 /** Nesting is already validated by the shared projection. This helper only sizes the existing flat body. */
@@ -96,7 +96,7 @@ function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[]
    width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'관측 회원 · 게임상 순서 미확정',state:'occupied',pieces});
   }
   const note=observedTemplateNote(view,assertions,scopeKey);
-  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction},bounds:[0,0,width,height],areaIds:[],cells}];
+  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells}];
  });
 }
 

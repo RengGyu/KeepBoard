@@ -62,8 +62,9 @@ test('compact reason codes are unambiguous and invalid visible values keep exist
 test('compact rejects malformed shape, codes, arity and cross-kind fields before literal normalization',()=>{
  const base=item([attr('number',0)]);
  const bad:any[]=[{...base,k:999},{...base,k:'tokens'},{...base,b:[1,2,3]},{...base,b:[300,200,100,400]},{...base,b:[0,0,Infinity,2]},{...base,f:'front'},{...base,u:'single'},{...base,q:-1},{...base,q:false},{...base,extra:1},{...base,a:undefined},
- {...base,a:[{p:999,v:'0',r:null}]},{...base,a:[{p:'number',v:'0',r:null}]},{...base,a:[{p:p('number'),v:null,r:null}]},{...base,a:[{p:p('number'),v:null,r:'unknown'}]},{...base,a:[{p:p('number'),v:'0',r:'o'}]},{...base,a:[{p:p('number'),v:0,r:null}]},{...base,a:[{p:p('number'),v:'null',r:null}]},{...base,a:[{p:p('number'),v:'{',r:null}]},{...base,a:[...base.a,...base.a]}];
+ {...base,a:[{p:999,v:'0',r:null}]},{...base,a:[{p:'number',v:'0',r:null}]},{...base,a:[{p:p('number'),v:null,r:null}]},{...base,a:[{p:p('number'),v:null,r:'unknown'}]},{...base,a:[{p:p('number'),v:'0',r:'o'}]},{...base,a:[{p:p('number'),v:0,r:null}]},{...base,a:[{p:p('number'),v:'null',r:null}]},{...base,a:[...base.a,...base.a]}];
  for(const row of bad)assert.throws(()=>decode([row]),'should reject '+JSON.stringify(row));
+ const malformed=decode([{...base,a:[{p:p('number'),v:'{',r:null}]}]);assert.equal(malformed.raw.observations.length,1);assert.deepEqual(malformed.raw.observations[0].properties.number,{state:'unknown',value:null,reason:'format-invalid'});assert.equal((malformed.hostedWire.providerResponse as any).output[0].content[0].text,envelope({v:3,items:[{...base,a:[{p:p('number'),v:'{',r:null}]}]}).output[0].content[0].text);
  const other=kinds().find(x=>x.id==='other')!;assert.throws(()=>decode([{...base,k:other.k,a:[attr('zText','wrong kind')]}]));
  assert.throws(()=>decodeTerraGameObservation(envelope({v:3,items:[],extra:1}),request,definition,[],COMPACT_TERRA_PROFILE));
  assert.throws(()=>decodeTerraGameObservation(envelope({v:2,items:[]}),request,definition,[],COMPACT_TERRA_PROFILE));

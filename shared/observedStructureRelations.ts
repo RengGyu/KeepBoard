@@ -1,5 +1,6 @@
 import type {ObservedStateStructure,ObservedStateStructureView,ObservedStructurePart,ObservedGridDirection} from './observedStructure';
 import type {StateTemplateMember} from './stateTemplateProjection';
+import type {ObservationBox} from './lightweightRecognition';
 export const observedStructureSourceKey=(s:ObservedStateStructure)=>JSON.stringify([s.ref.templateSHA,s.ref.taskId,s.imageIndex,s.ref.evidenceId,s.ref.inputId,s.ref.inputSHA,s.ref.sourceSHA,s.ref.captureEpoch,s.ref.partition,s.ref.ownerId]);
 /** Strict set inclusion only. Equal/crossing claims never gain a first-writer parent. */
 export function observedNesting(structures:readonly ObservedStateStructure[]){
@@ -15,6 +16,25 @@ export function nestObservedViews(views:ObservedStateStructureView[],structures:
  for(const v of views){v.parentStructureId=parents.get(v.structure.id)??null;v.childStructureIds=views.filter(c=>parents.get(c.structure.id)===v.structure.id).map(c=>c.structure.id);v.allMembers=[...v.members];}
  for(const v of views){const children=v.childStructureIds!.map(id=>byId.get(id)!),childRefs=new Set(children.flatMap(c=>c.structure.memberRefs));v.members=v.members.filter(m=>!childRefs.has(m.observationRef??''));v.displayMembers=v.displayMembers.filter(m=>!childRefs.has(m.observationRef??''));const direct=new Map(v.members.map(m=>[m.observationRef,m])),seen=new Set<string>(),parts:ObservedStructurePart[]=[];
   for(const ref of v.structure.memberRefs){const child=children.find(c=>c.structure.memberRefs.includes(ref));if(child){if(!seen.has(child.structure.id)){parts.push({kind:'structure',structureId:child.structure.id});seen.add(child.structure.id);}}else if(direct.has(ref))parts.push({kind:'member',member:direct.get(ref)!});}v.parts=parts;
+ }
+ return views;
+}
+export type ObservedInputBoxes=ReadonlyMap<string,ReadonlyMap<string,ObservationBox|null>>;
+/** Display-only ordering of immediate parts. Boxes stay in their original input frame. */
+export function applyObservedInputOrder(views:ObservedStateStructureView[],inputBoxes:ObservedInputBoxes){
+ const qualified=(v:ObservedStateStructureView)=>JSON.stringify([observedStructureSourceKey(v.structure),v.structure.id]),byId=new Map(views.map(v=>[qualified(v),v]));
+ const valid=(b:ObservationBox|null|undefined):b is ObservationBox=>!!b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.x>=0&&b.y>=0&&b.width>0&&b.height>0&&b.x+b.width<=1+1e-9&&b.y+b.height<=1+1e-9;
+ for(const v of views){const s=v.structure;if(s.kind!=='row'&&s.kind!=='column'||s.grid)continue;const axis=s.kind==='row'?'x':'y',members=v.allMembers??v.members,boxes=inputBoxes.get(observedStructureSourceKey(s)),parts=v.parts??v.members.map(member=>({kind:'member' as const,member}));
+  const unresolved=(reason:string)=>{v.displayOrder={status:s.order==='observed'?'observed':'unknown',basis:s.order==='observed'?'model-observed':null,axis,reason};};
+  if(s.ref.imageIndex!==s.imageIndex||members.length!==s.memberRefs.length||new Set(members.map(m=>m.assertionId+'\0'+m.pieceId)).size!==members.length||new Set(members.map(m=>m.observationRef)).size!==s.memberRefs.length||members.some(m=>m.taskId!==s.ref.taskId||!s.memberRefs.includes(m.observationRef??''))){unresolved('incomplete-source-members');continue;}
+  if(!boxes||s.memberRefs.some(ref=>!valid(boxes.get(ref)))){unresolved('missing-or-invalid-input-box');continue;}
+  const positioned=parts.map(part=>{const child=part.kind==='structure'?byId.get(JSON.stringify([observedStructureSourceKey(s),part.structureId])):undefined,refs=part.kind==='member'?[part.member.observationRef!]:child?.structure.memberRefs??[];
+   if(!refs.length||refs.some(ref=>!s.memberRefs.includes(ref)))return null;const bs=refs.map(ref=>boxes.get(ref)!),start=Math.min(...bs.map(b=>b![axis])),end=Math.max(...bs.map(b=>b![axis]+b![axis==='x'?'width':'height']));return {part,center:(start+end)/2,refs};});
+  if(positioned.some(p=>p===null)||positioned.flatMap(p=>p?.refs??[]).length!==s.memberRefs.length){unresolved('incomplete-nested-parts');continue;}
+  const points=positioned.filter((p):p is NonNullable<typeof p>=>p!==null),sorted=[...points].sort((a,b)=>a.center-b.center),tied=sorted.some((p,i)=>i>0&&Math.abs(p.center-sorted[i-1].center)<=1e-9);
+  if(s.order==='observed'){const deltas=points.slice(1).map((p,i)=>p.center-points[i].center),monotonic=deltas.every(d=>d>=-1e-9)||deltas.every(d=>d<=1e-9);v.displayOrder={status:monotonic?'observed':'conflict',basis:'model-observed',axis,reason:monotonic?null:'nonmonotonic-observed-order'};if(!monotonic)v.issues.push({kind:'address',slotIds:[],observationRefs:[...s.memberRefs],reason:'observed-order-geometry-conflict',status:'unknown'});continue;}
+  if(tied){unresolved('tied-axis-centers');continue;}
+  v.parts=sorted.map(p=>p.part);v.displayMembers=v.parts.flatMap(p=>p.kind==='member'?[p.member]:[]);v.displayOrder={status:'derived',basis:'input-geometry',axis,reason:null};
  }
  return views;
 }

@@ -14,6 +14,8 @@ import {bareVisibleText} from './bareVisibleText';
 
 const MODEL='gemini-3.8-flash';
 const reasons=['unreadable','occluded','out-of-frame','not-present-unconfirmed','wrong-face','ambiguous','unsupported'] as const;
+// Internal decoder diagnostic only; provider request schema/instructions retain the original reasons.
+const decodingReasons:readonly ObservationUnknownReason[]=[...reasons,'format-invalid'];
 const sha=(data:Buffer)=>createHash('sha256').update(data).digest('hex');
 const invalid=():never=>{throw new Error('Gemini 관측 형식·범위를 확인할 수 없습니다. 원본과 기존 기록은 유지됩니다.');};
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -83,9 +85,10 @@ export function decodeLiteralObservationPayload(wire:unknown,request:Observation
     defer(a.id,'property-belongs-to-another-component');continue;
    }
    const field=component.properties.find(p=>p.id===a.id)!;
+   if(a.valueJson===null&&a.unknownReason==='format-invalid')defer(a.id,'format-invalid');
    if(raw.face==='back'&&field.faceOnly){defer(a.id,'inapplicable-back-face');continue;}
    if(a.valueJson===null){
-    if(reasons.includes(a.unknownReason as ObservationUnknownReason))unknown(a.id,a.unknownReason as ObservationUnknownReason);
+    if(decodingReasons.includes(a.unknownReason as ObservationUnknownReason))unknown(a.id,a.unknownReason as ObservationUnknownReason);
     else {unknown(a.id,'unreadable');defer(a.id,'unknown-value-encoding');}
    }
    else {
@@ -95,7 +98,7 @@ export function decodeLiteralObservationPayload(wire:unknown,request:Observation
      if(text===undefined){unknown(a.id,'unreadable');defer(a.id,'invalid-json-literal');continue;}
      value=text;
     }
-    if(value===null||a.unknownReason!==null){unknown(a.id,reasons.includes(a.unknownReason as ObservationUnknownReason)?a.unknownReason as ObservationUnknownReason:'unreadable');defer(a.id,'unknown-value-encoding');continue;}
+    if(value===null||a.unknownReason!==null){unknown(a.id,decodingReasons.includes(a.unknownReason as ObservationUnknownReason)?a.unknownReason as ObservationUnknownReason:'unreadable');defer(a.id,'unknown-value-encoding');continue;}
     if(field.faceOnly&&raw.face!=='front'){unknown(a.id,'ambiguous');defer(a.id,'front-not-visible');continue;}
     if(field.type==='text'&&field.literalNumberText===true&&typeof value==='number'&&Number.isSafeInteger(value))value=String(value);
     try{validateDetailValue(value,field);if(field.options&&field.type!=='marks'&&!field.options.some(o=>o.value===value))throw Error();
