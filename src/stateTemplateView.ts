@@ -62,19 +62,25 @@ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],ass
     if(block){put(block,x,y);x+=block.bounds![2];}
    }
   }else{
-   const vertical=g.kind==='column'||g.kind==='pile';let offset=0;
+   const vertical=view.displayOrder?.axis?view.displayOrder.axis==='y':g.kind==='column'||g.kind==='pile';let offset=0;
    for(const block of blocks){put(block,vertical?0:offset,vertical?offset:0);offset+=block.bounds![vertical?3:2];}
   }
   const notes=[observedTemplateNote(view,assertions,scopeKey),...blocks.map(b=>b.note),g.kind==='grid'?'하위 무리의 격자 위치 확인 필요':null].filter((s):s is string=>!!s);
-  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells};
+  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,lineDirection:view.lineDirection,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells};
  };
  return views.filter(view=>!view.parentStructureId).flatMap(view=>{const display=build(view,new Set());return display?[display]:[];});
 }
 
 function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};return `${view.name?view.name+' · ':''}${names[view.structure.kind]} ${index+1}`;}
 function observedTemplateNote(view:ObservedStateStructureView,assertions:readonly Assertion[],scopeKey:string){
- const g=view.structure;
- return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,view.displayOrder?.basis==='input-geometry'?'입력 위치로 순서 표시':view.displayOrder?.status==='conflict'?'모델 순서와 입력 위치 확인 필요':g.order==='unknown'?'순서 확인 필요':null,view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
+ const g=view.structure,order=view.displayOrder;
+ return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,
+  order?.axisEvidence?.status==='ambiguous'?'위치 축 확인 필요':view.issues.some(i=>i.reason==='observed-kind-axis-mismatch')||order?.reason==='kind-axis-mismatch'?'줄·열 이름표와 위치 축 확인 필요':null,
+  order?.basis==='rule-direction'?'규칙으로 읽기 방향 확인':order?.basis==='input-geometry'?'입력 위치로 순서 표시':order?.status==='conflict'&&order.reason!=='kind-axis-mismatch'?'모델 순서와 입력 위치 확인 필요':g.order==='unknown'?'순서 확인 필요':null,
+  view.lineDirection&&['both','neither','unknown'].includes(view.lineDirection.status)?'읽기 방향 확인 필요':null,
+  view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,
+  liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,
+  view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
 }
 
 /** Nesting is already validated by the shared projection. This helper only sizes the existing flat body. */
@@ -88,7 +94,9 @@ function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[]
    const located=new Set<string>();
    for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));const direction=view.direction,line=direction?.status==='resolved'?direction.lines.findIndex(refs=>refs.includes(ref??'')):-1;cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`관측 격자 ${at.row}행 ${at.column}열`+(line>=0?` · 규칙으로 확인한 ${direction!.axis==='rows'?'행':'열'} ${line+1}`:''));}
    const unlocated=pieces.filter(m=>!located.has(sceneCanonical(m.ref)));if(unlocated.length){cell('unlocated',[0,height,Math.max(width,1),Math.ceil(unlocated.length/Math.max(width,1))],unlocated,'격자 안 위치 확인 필요');cells[cells.length-1].slotId=null;height+=Math.ceil(unlocated.length/Math.max(width,1));}
-  }else if(g.kind==='row'){
+  }else if((g.kind==='row'||g.kind==='column')&&view.displayOrder?.axis==='y'){
+   height=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[0,i,1,1],[p],`관측 세로 줄 · ${i+1}번째 표시`));
+  }else if((g.kind==='row'||g.kind==='column')&&view.displayOrder?.axis==='x'||g.kind==='row'){
    width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`관측 줄 · ${i+1}번째 표시`));
   }else if(g.kind==='column'||g.kind==='pile'&&(g.order==='observed'||nested)){
    height=(pieces.length+1)/2;cell('column',[0,0,1,height],pieces,g.kind==='pile'?'관측 더미':'관측 열','overlapping-column');
@@ -96,7 +104,7 @@ function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[]
    width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'관측 회원 · 게임상 순서 미확정',state:'occupied',pieces});
   }
   const note=observedTemplateNote(view,assertions,scopeKey);
-  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells}];
+  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,lineDirection:view.lineDirection,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells}];
  });
 }
 

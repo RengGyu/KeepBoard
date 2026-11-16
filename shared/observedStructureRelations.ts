@@ -1,4 +1,4 @@
-import type {ObservedStateStructure,ObservedStateStructureView,ObservedStructurePart,ObservedGridDirection} from './observedStructure';
+import type {ObservedStateStructure,ObservedStateStructureView,ObservedStructurePart,ObservedGridDirection,ObservedLineAxis,ObservedLineDirection} from './observedStructure';
 import type {StateTemplateMember} from './stateTemplateProjection';
 import type {ObservationBox} from './lightweightRecognition';
 export const observedStructureSourceKey=(s:ObservedStateStructure)=>JSON.stringify([s.ref.templateSHA,s.ref.taskId,s.imageIndex,s.ref.evidenceId,s.ref.inputId,s.ref.inputSHA,s.ref.sourceSHA,s.ref.captureEpoch,s.ref.partition,s.ref.ownerId]);
@@ -20,21 +20,51 @@ export function nestObservedViews(views:ObservedStateStructureView[],structures:
  return views;
 }
 export type ObservedInputBoxes=ReadonlyMap<string,ReadonlyMap<string,ObservationBox|null>>;
+export const OBSERVED_AXIS_RANGE_RATIO=2;
+const AXIS_EPSILON=1e-9;
+/** Uses centers only, with an explicit dominance threshold independent of structure labels. */
+export function resolveObservedLineAxis(centers:readonly {x:number;y:number}[]):ObservedLineAxis {
+ const valid=centers.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),range=(axis:'x'|'y')=>valid&&centers.length?Math.max(...centers.map(p=>p[axis]))-Math.min(...centers.map(p=>p[axis])):0,xRange=range('x'),yRange=range('y');
+ const axis=centers.length<2?null:xRange>AXIS_EPSILON&&xRange>=OBSERVED_AXIS_RANGE_RATIO*yRange?'x':yRange>AXIS_EPSILON&&yRange>=OBSERVED_AXIS_RANGE_RATIO*xRange?'y':null;
+ return {status:axis?'resolved':'ambiguous',axis,xRange,yRange,rangeRatioThreshold:OBSERVED_AXIS_RANGE_RATIO};
+}
+/** The two candidates preserve membership; values are checked, never sorted. */
+export function resolveObservedLineDirection(members:readonly StateTemplateMember[],rule:{propertyId:string;direction:'ascending'|'descending'}|undefined):ObservedLineDirection {
+ if(!rule)return {status:'no-rule',orientation:null,basis:null,candidates:[]};
+ const candidates=(['forward','reverse']as const).map(orientation=>{const sequence=orientation==='forward'?[...members]:[...members].reverse(),values=sequence.map(m=>m.effectiveValues?.[rule.propertyId]),known=values.length>0&&values.every(v=>v?.status==='known'&&typeof v.value==='number'&&Number.isFinite(v.value)),satisfies=known?!values.some((v,i)=>i>0&&((v!.value as number)-(values[i-1]!.value as number))*(rule.direction==='ascending'?1:-1)<0):null;return {orientation,satisfies};}),yes=candidates.filter(c=>c.satisfies===true);
+ if(candidates.some(c=>c.satisfies===null))return {status:'unknown',orientation:null,basis:null,candidates};
+ return yes.length===1?{status:'resolved',orientation:yes[0].orientation,basis:'rule-direction',candidates}:{status:yes.length===2?'both':'neither',orientation:null,basis:null,candidates};
+}
 /** Display-only ordering of immediate parts. Boxes stay in their original input frame. */
 export function applyObservedInputOrder(views:ObservedStateStructureView[],inputBoxes:ObservedInputBoxes){
  const qualified=(v:ObservedStateStructureView)=>JSON.stringify([observedStructureSourceKey(v.structure),v.structure.id]),byId=new Map(views.map(v=>[qualified(v),v]));
- const valid=(b:ObservationBox|null|undefined):b is ObservationBox=>!!b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.x>=0&&b.y>=0&&b.width>0&&b.height>0&&b.x+b.width<=1+1e-9&&b.y+b.height<=1+1e-9;
- for(const v of views){const s=v.structure;if(s.kind!=='row'&&s.kind!=='column'||s.grid)continue;const axis=s.kind==='row'?'x':'y',members=v.allMembers??v.members,boxes=inputBoxes.get(observedStructureSourceKey(s)),parts=v.parts??v.members.map(member=>({kind:'member' as const,member}));
-  const unresolved=(reason:string)=>{v.displayOrder={status:s.order==='observed'?'observed':'unknown',basis:s.order==='observed'?'model-observed':null,axis,reason};};
-  if(s.ref.imageIndex!==s.imageIndex||members.length!==s.memberRefs.length||new Set(members.map(m=>m.assertionId+'\0'+m.pieceId)).size!==members.length||new Set(members.map(m=>m.observationRef)).size!==s.memberRefs.length||members.some(m=>m.taskId!==s.ref.taskId||!s.memberRefs.includes(m.observationRef??''))){unresolved('incomplete-source-members');continue;}
+ const valid=(b:ObservationBox|null|undefined):b is ObservationBox=>!!b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.x>=0&&b.y>=0&&b.width>0&&b.height>0&&b.x+b.width<=1+AXIS_EPSILON&&b.y+b.height<=1+AXIS_EPSILON;
+ for(const v of views){
+  const s=v.structure;if(s.kind!=='row'&&s.kind!=='column'||s.grid)continue;
+  const members=v.allMembers??v.members,boxes=inputBoxes.get(observedStructureSourceKey(s)),parts=v.parts??v.members.map(member=>({kind:'member' as const,member}));
+  const unresolved=(reason:string)=>{v.displayOrder={status:s.order==='observed'?'observed':'unknown',basis:s.order==='observed'?'model-observed':null,axis:null,reason};};
+  const issue=(reason:string)=>v.issues.push({kind:'address',slotIds:[],observationRefs:[...s.memberRefs],reason,status:'unknown'});
+  if(s.ref.imageIndex!==s.imageIndex||members.length!==s.memberRefs.length||new Set(members.map(m=>JSON.stringify([m.assertionId,m.pieceId]))).size!==members.length||new Set(members.map(m=>m.observationRef)).size!==s.memberRefs.length||members.some(m=>m.taskId!==s.ref.taskId||!s.memberRefs.includes(m.observationRef??''))){unresolved('incomplete-source-members');continue;}
   if(!boxes||s.memberRefs.some(ref=>!valid(boxes.get(ref)))){unresolved('missing-or-invalid-input-box');continue;}
-  const positioned=parts.map(part=>{const child=part.kind==='structure'?byId.get(JSON.stringify([observedStructureSourceKey(s),part.structureId])):undefined,refs=part.kind==='member'?[part.member.observationRef!]:child?.structure.memberRefs??[];
-   if(!refs.length||refs.some(ref=>!s.memberRefs.includes(ref)))return null;const bs=refs.map(ref=>boxes.get(ref)!),start=Math.min(...bs.map(b=>b![axis])),end=Math.max(...bs.map(b=>b![axis]+b![axis==='x'?'width':'height']));return {part,center:(start+end)/2,refs};});
+  const positioned=parts.map(part=>{
+   const child=part.kind==='structure'?byId.get(JSON.stringify([observedStructureSourceKey(s),part.structureId])):undefined,refs=part.kind==='member'?[part.member.observationRef!]:child?.structure.memberRefs??[];
+   if(!refs.length||refs.some(ref=>!s.memberRefs.includes(ref)))return null;
+   const bs=refs.map(ref=>boxes.get(ref)!),center=(axis:'x'|'y')=>(Math.min(...bs.map(b=>b![axis]))+Math.max(...bs.map(b=>b![axis]+b![axis==='x'?'width':'height'])))/2;
+   return {part,center:{x:center('x'),y:center('y')},refs};
+  });
   if(positioned.some(p=>p===null)||positioned.flatMap(p=>p?.refs??[]).length!==s.memberRefs.length){unresolved('incomplete-nested-parts');continue;}
-  const points=positioned.filter((p):p is NonNullable<typeof p>=>p!==null),sorted=[...points].sort((a,b)=>a.center-b.center),tied=sorted.some((p,i)=>i>0&&Math.abs(p.center-sorted[i-1].center)<=1e-9);
-  if(s.order==='observed'){const deltas=points.slice(1).map((p,i)=>p.center-points[i].center),monotonic=deltas.every(d=>d>=-1e-9)||deltas.every(d=>d<=1e-9);v.displayOrder={status:monotonic?'observed':'conflict',basis:'model-observed',axis,reason:monotonic?null:'nonmonotonic-observed-order'};if(!monotonic)v.issues.push({kind:'address',slotIds:[],observationRefs:[...s.memberRefs],reason:'observed-order-geometry-conflict',status:'unknown'});continue;}
-  if(tied){unresolved('tied-axis-centers');continue;}
-  v.parts=sorted.map(p=>p.part);v.displayMembers=v.parts.flatMap(p=>p.kind==='member'?[p.member]:[]);v.displayOrder={status:'derived',basis:'input-geometry',axis,reason:null};
+  const points=positioned.filter((p):p is NonNullable<typeof p>=>p!==null),axisEvidence=resolveObservedLineAxis(points.map(p=>p.center)),axis=axisEvidence.axis;
+  if(!axis){v.displayOrder={status:'unknown',basis:null,axis:null,axisEvidence,reason:'ambiguous-input-axis'};issue('observed-axis-unconfirmed');continue;}
+  const mismatch=(s.kind==='row'?'x':'y')!==axis,deltas=points.slice(1).map((p,i)=>p.center[axis]-points[i].center[axis]),monotonic=deltas.every(d=>d>=-AXIS_EPSILON)||deltas.every(d=>d<=AXIS_EPSILON);
+  if(mismatch)issue('observed-kind-axis-mismatch');
+  if(s.order==='observed'){
+   if(!monotonic)issue('observed-order-geometry-conflict');
+   v.displayOrder={status:mismatch||!monotonic?'conflict':'observed',basis:'model-observed',axis,axisEvidence,reason:!monotonic?'nonmonotonic-observed-order':mismatch?'kind-axis-mismatch':null};continue;
+  }
+  if(mismatch){v.displayOrder={status:'conflict',basis:null,axis,axisEvidence,reason:'kind-axis-mismatch'};continue;}
+  const sorted=[...points].sort((a,b)=>a.center[axis]-b.center[axis]),tied=sorted.some((p,i)=>i>0&&Math.abs(p.center[axis]-sorted[i-1].center[axis])<=AXIS_EPSILON);
+  if(tied){v.displayOrder={status:'unknown',basis:null,axis,axisEvidence,reason:'tied-axis-centers'};continue;}
+  v.parts=sorted.map(p=>p.part);v.displayMembers=v.parts.flatMap(p=>p.kind==='member'?[p.member]:[]);v.displayOrder={status:'derived',basis:'input-geometry',axis,axisEvidence,reason:null};
  }
  return views;
 }
