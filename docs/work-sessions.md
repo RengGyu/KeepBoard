@@ -348,3 +348,9 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 2026-11-17 첫 완료 전수 1763개 중12실패를 상단 보고하고 기존 Sol1 actual/effective/runtime Sol/high·Normal을 재확인했다. 후속 권한은 release-photo-ui/restoration-save-resave-ui/test-photo-reading-flow 세 테스트의 hook/control 경로 보수뿐이다. root는 state-template-ui/structure-followup-ui 표시 단언과 전수 재실행을 소유한다. 제품 변경·느린 API검사 축소·기존 검수 재작성은 금지한다.
 
 2026-11-17 최종 마감: worker 후속3테스트14/14와 root 표시2파일15/15 보수 뒤 전체 npm test를 처음부터 다시 실행해1763/1763·실패/취소/skip0, build exit0을 확인했다. 첫 완료전수1751/1763·12FAIL과 미완료진단11실패는 별도 로그로 보존했다. 실제22조건/22저장흐름/1684전행동일/보호334+허용CSS1·원11보존, 판정·유료·배포0. 최종근거는 scene-path-unification-20261116/RESULTS.md와 EVIDENCE.md에 있고 private verification.json의 source19핀은 전수 전후 동일하다. 두 격리 검수 서버와 이번 Chrome tab은 종료했다. 모든 worker 소유권을 반환받았다.
+
+
+## 2026-11-17 회귀 수정·측정 보강 마감
+기준61a3411. 기존 두Sol actual/configured/effective/runtime gpt-6.1-sol/high·Normal, 사용자 명시 의뢰 Astra gpt-6-astra/high·Normal을 전달 전 확인했다. WORKER_RUNTIME_RULES+범위 카드만 전달, 기준22측정 전에는 제품 읽기/계획과 측정 도구만 허용했다. BASELINE COMPLETE 뒤 Sol1 compact selector/원문칩/일반면·더미 연결, Sol2 scene/GameEssentials 제어·진단·기존pilechip, Astra 새 CompactName3파일·측정tool/tests 소유. root는 generator/audit·기준/최종22Chrome·22저장reload·보호334/원11SHA·고정무료재생·전체게이트/문서/commit을 맡았다.
+
+중간 전수 중 Chrome에서 Cock 기본 templateDisplays 누락을 발견하여 종료130/중간자료 보존 후 Sol2 지정3파일만 재개했다. 기본8더미도 기존칩 가로행으로 고치고 direct12/12 뒤 재동결·소유권 반환했다. 첫 완료 전수1771 PASS·4FAIL·1skip 뒤 root는 scene-visible-stack 테스트 helper만 실제 칩 펼침으로 고치고26/26을 확인한 후 최종 전체를 재실행했다. 최종소스29핀 동일 상태로 전체 npm test 1775/1776 PASS·fail/cancel0·skip1, 타입포함build0. Node browser skip은 감독 실제Chrome18/18·이름12/12로 별도 확인했다. 실제22조건 신규3지표/이름·값넘침0·예외사진3/6 유지,22정정1개변경/타실물·원ID·receipt 유지, 합성1684 caseSHA동일(이름미확인만7→9의정책분류변화 명시),고정회귀 유지다. 보호334/원11/shared/server/profile/판정 불변·유료/재채점/키/배포0·기존미추적7 보존. 새로그/캡처/큰JSON/소스사본은private, 짧은결과/계약/인계만Git에 둔다. 모든worker추가쓰기0이며 새로운확장은시작하지않는다.

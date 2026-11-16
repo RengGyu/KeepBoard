@@ -13,6 +13,8 @@ import type {ScenePartitionState} from '../shared/restorationScene';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
 const {RestorationSceneView}=await import('../src/RestorationSceneView');
 const {PhotoLayoutBoard}=await import('../src/PhotoLayoutBoard');
+const {TemplatePileChip}=await import('../src/GameBoardRecord');
+const {mountWithHooks}=await import('./helpers/current-board-record');
 
 // Saved literals supply normal source pins only. The supported relations/role below are synthetic, not photo truth.
 function fixture(count:number,edges:[number,number][]){
@@ -39,15 +41,20 @@ function render(component:any,props:any){const internal=(React as any).__CLIENT_
 function actualView(f:ReturnType<typeof fixture>,scene=f.scene){
  const selected:any[]=[],tree=render(RestorationSceneView,{scene,pack:f.pack,assertions:f.session.assertions,evidence:f.session.evidence,busy:false,onSelect:(ref:any)=>selected.push(ref),onCommand:async()=>{throw Error('display must not write');}});
  const panels=nodes(tree).filter(n=>n.props?.['data-scene-content']),photos=panels.flatMap(p=>nodes(p).filter(n=>n.type===PhotoLayoutBoard));
- const buttons=[...panels.flatMap(p=>nodes(p).filter(n=>n.props?.['data-drawing-piece'])),...photos.flatMap(p=>nodes(render(PhotoLayoutBoard,p.props)).filter(n=>n.props?.['data-drawing-piece']))];
- return {tree,selected,buttons,stacks:panels.flatMap(p=>nodes(p).filter(n=>n.props?.['data-visible-stack'])),photos};
+ const chips=panels.flatMap(p=>nodes(p).filter(n=>n.type===TemplatePileChip)),pileButtons=chips.flatMap(chip=>{
+  const ui=mountWithHooks(TemplatePileChip,chip.props);
+  try{const closed=nodes(ui.render()),button=closed.find(n=>n.props?.className==='gb-pile-chip')!;assert.equal(button.props['aria-expanded'],false);assert.equal(closed.filter(n=>n.props?.['data-drawing-piece']).length,1);button.props.onClick();const opened=nodes(ui.render()).filter(n=>n.props?.['data-drawing-piece']);assert.deepEqual(opened.map(n=>sceneDisplayKey({assertionId:n.props['data-assertion-id'],pieceId:n.props['data-drawing-piece']})),chip.props.cell.pieces.map((m:any)=>sceneDisplayKey(m.ref)));return opened;}finally{ui.dispose();}
+ });
+ const buttons=[...panels.flatMap(p=>nodes(p).filter(n=>n.props?.['data-drawing-piece'])),...photos.flatMap(p=>nodes(render(PhotoLayoutBoard,p.props)).filter(n=>n.props?.['data-drawing-piece'])),...pileButtons];
+ const adapters=panels.flatMap(p=>nodes(p).filter(n=>n.props?.['data-scene-adapter']));
+ return {tree,selected,buttons,chips,stacks:adapters.filter(n=>n.props['data-scene-adapter']==='visible-stack'),photoParts:adapters.filter(n=>n.props['data-scene-adapter']==='photo-rows'),photos};
 }
 function assertOnce(f:ReturnType<typeof fixture>,scene=f.scene){const view=actualView(f,scene),keys=view.buttons.map(n=>sceneDisplayKey({assertionId:n.props['data-assertion-id'],pieceId:n.props['data-drawing-piece']})),expected=resolve(f,scene).parts.flatMap(p=>p.members.map(m=>sceneDisplayKey(m.ref)));assert.equal(keys.length,new Set(keys).size);assert.deepEqual([...keys].sort(),[...expected].sort());return view;}
 
-test('decoded supported pair uses a visible-stack bundle and actual existing body; unrelated singleton remains photo',()=>{
+test('decoded supported pair uses a visible-stack bundle and actual existing chip; unrelated singleton remains a photo fallback part',()=>{
  const f=fixture(3,[[0,1]]),before=JSON.stringify(f),out=resolve(f),stack=out.parts.find(p=>p.kind==='visible-stack')!;
  assert.equal(stack.members.length,2);assert.equal(stack.visibleStack?.relationIds.length,1);assert.equal(out.parts.find(p=>p.kind==='photo-rows')?.members.length,1);
- const view=assertOnce(f);assert.equal(view.stacks.length,1);assert.equal(view.photos.length,1);assert.match(JSON.stringify(view.stacks[0]),/숨은 총수 미확정/);
+ const view=assertOnce(f);assert.equal(view.stacks.length,1);assert.equal(view.photoParts.length,1);assert.equal(view.chips.length,2);assert.deepEqual(view.chips.map(n=>n.props.cell.pieces.length),[2,1]);assert(view.chips.every(n=>n.props.cell.pileOrder==='unknown'),'collapsed presentation does not claim an internal stack order');assert.match(JSON.stringify(view.stacks[0]),/숨은 총수 미확정/);
  for(const button of view.buttons)button.props.onClick();
  assert.deepEqual(view.selected.map(sceneDisplayKey).sort(),out.parts.flatMap(p=>p.members.map(m=>sceneDisplayKey(m.ref))).sort(),'actual selection is assertion+piece qualified');
  const without=structuredClone(f.scene);without.relations=[];assert.notDeepEqual(resolve(f),resolve(f,without));assert.equal(assertOnce(f,without).stacks.length,0);assert.equal(JSON.stringify(f),before);

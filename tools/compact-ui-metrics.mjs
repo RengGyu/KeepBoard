@@ -1,0 +1,283 @@
+/**
+ * Read-only browser measurement. Keep every dependency inside this function:
+ * Chrome runners can evaluate `(${measureCompactUI.toString()})()` unchanged.
+ * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
+ */
+export async function measureCompactUI(options = {}) {
+  const version = 'compact-ui-metrics/1.3';
+  const tolerance = 1;
+  const round = value => Math.round(value * 1000) / 1000;
+  const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
+  const normalized = value => clean(value).toLocaleLowerCase('en-US');
+  const rect = value => ({left: value.left, top: value.top, right: value.right, bottom: value.bottom,
+    width: value.right - value.left, height: value.bottom - value.top});
+  const outputRect = value => Object.fromEntries(Object.entries(value).map(([key, n]) => [key, round(n)]));
+  const nonempty = value => value.width > 0.01 && value.height > 0.01;
+  const intersect = (a, b, x = true, y = true) => rect({
+    left: x ? Math.max(a.left, b.left) : a.left, right: x ? Math.min(a.right, b.right) : a.right,
+    top: y ? Math.max(a.top, b.top) : a.top, bottom: y ? Math.min(a.bottom, b.bottom) : a.bottom,
+  });
+  const query = selector => [...document.querySelectorAll(selector)];
+  const describe = element => ({tag: element.tagName.toLowerCase(),
+    className: typeof element.className === 'string' ? element.className : '',
+    pieceId: element.closest('[data-drawing-piece]')?.getAttribute('data-drawing-piece') ?? null,
+    assertionId: element.closest('[data-assertion-id]')?.getAttribute('data-assertion-id') ?? null});
+  const styleCache = new WeakMap();
+  const style = element => {
+    if (!styleCache.has(element)) styleCache.set(element, getComputedStyle(element));
+    return styleCache.get(element);
+  };
+  // Offscreen scrollable content counts. Closed details, hidden trees and the
+  // unselected options in native selects do not count as displayed content.
+  const displayed = element => {
+    if (!element || !element.isConnected || element.closest('option,template,script,style')) return false;
+    for (let current = element; current; current = current.parentElement) {
+      const css = style(current);
+      if (css.display === 'none' || css.visibility === 'hidden' || css.visibility === 'collapse'
+        || css.contentVisibility === 'hidden' || Number(css.opacity) === 0) return false;
+      if (current.tagName === 'DETAILS' && !current.open) {
+        const summary = [...current.children].find(child => child.tagName === 'SUMMARY');
+        if (!summary?.contains(element)) return false;
+      }
+    }
+    return [...element.getClientRects()].some(r => r.width > 0 && r.height > 0);
+  };
+  const clipRects = (rectangles, element) => {
+    let clipped = rectangles;
+    for (let current = element; current; current = current.parentElement) {
+      const css = style(current);
+      const clipX = /^(hidden|clip|auto|scroll)$/.test(css.overflowX);
+      const clipY = /^(hidden|clip|auto|scroll)$/.test(css.overflowY);
+      if (!clipX && !clipY) continue;
+      const bounds = current.getBoundingClientRect();
+      // client box excludes borders and scrollbars. Axis-aligned scaling is
+      // handled; rotated/skewed clips remain bounding-box approximations.
+      const scaleX = current.offsetWidth ? bounds.width / current.offsetWidth : 1;
+      const scaleY = current.offsetHeight ? bounds.height / current.offsetHeight : 1;
+      const box = rect({left: bounds.left + current.clientLeft * scaleX,
+        top: bounds.top + current.clientTop * scaleY,
+        right: bounds.left + (current.clientLeft + current.clientWidth) * scaleX,
+        bottom: bounds.top + (current.clientTop + current.clientHeight) * scaleY});
+      clipped = clipped.map(r => intersect(r, box, clipX, clipY)).filter(nonempty);
+    }
+    return clipped;
+  };
+  // Bidi and nested inline markup can produce multiple rectangles on one line.
+  // Compare vertical positions, never rect count. Fixed anchor avoids a tall
+  // fragment transitively joining two genuinely different lines.
+  const lines = rectangles => {
+    const groups = [];
+    for (const r of [...rectangles].filter(nonempty).sort((a, b) => a.top - b.top || a.left - b.left)) {
+      const center = (r.top + r.bottom) / 2;
+      const line = groups.find(group => Math.abs(group.anchor - center) <= Math.max(tolerance, Math.min(group.height, r.height) * 0.35));
+      if (line) line.rects.push(r);
+      else groups.push({anchor: center, height: r.height, rects: [r]});
+    }
+    return groups;
+  };
+  const textNodes = element => {
+    const result = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let offset = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const length = node.textContent?.length ?? 0;
+      if (length) { result.push({node, start: offset, end: offset + length}); offset += length; }
+    }
+    return result;
+  };
+  const rangeFor = (nodes, start, end) => {
+    const first = nodes.find(item => item.end > start);
+    const last = [...nodes].reverse().find(item => item.start < end);
+    if (!first || !last) return null;
+    const range = document.createRange();
+    range.setStart(first.node, start - first.start);
+    range.setEnd(last.node, end - last.start);
+    return range;
+  };
+  const visibleText = element => clean(textNodes(element).filter(({node}) => displayed(node.parentElement))
+    .map(({node}) => node.textContent).join(''));
+  const overflow = element => ({horizontal: element.scrollWidth > element.clientWidth + tolerance,
+    vertical: element.scrollHeight > element.clientHeight + tolerance,
+    clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+    clientHeight: element.clientHeight, scrollHeight: element.scrollHeight});
+  const unionArea = rectangles => {
+    const xs = [...new Set(rectangles.flatMap(r => [r.left, r.right]))].sort((a, b) => a - b);
+    let area = 0;
+    for (let index = 1; index < xs.length; index++) {
+      const left = xs[index - 1], right = xs[index];
+      const intervals = rectangles.filter(r => r.left < right && r.right > left)
+        .map(r => [r.top, r.bottom]).sort((a, b) => a[0] - b[0]);
+      let height = 0, bottom = -Infinity;
+      for (const [top, end] of intervals) { height += Math.max(0, end - Math.max(top, bottom)); bottom = Math.max(bottom, end); }
+      area += (right - left) * height;
+    }
+    return area;
+  };
+
+  const settleTimeout = Number.isFinite(options.settleTimeoutMs) ? Math.max(0, options.settleTimeoutMs) : 2500;
+  const bounded = async promise => {
+    let timer;
+    try { return await Promise.race([promise.then(() => 'ready', () => 'error'),
+      new Promise(resolve => { timer = setTimeout(() => resolve('timeout'), settleTimeout); })]); }
+    finally { clearTimeout(timer); }
+  };
+  const fonts = document.fonts ? await bounded(document.fonts.ready) : 'unavailable';
+  const frames = await bounded(new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  let sessionView = options.sessionView ?? null;
+  let sessionSource = sessionView ? 'provided' : 'disabled';
+  if (!sessionView && options.fetchSession !== false) {
+    const sessionId = new URL(location.href).searchParams.get('session');
+    sessionSource = sessionId ? 'unavailable' : 'no-session-in-url';
+    if (sessionId) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const url = new URL(`/api/sessions/${encodeURIComponent(sessionId)}`, location.origin);
+        const response = await fetch(url, {method: 'GET', mode: 'same-origin', credentials: 'same-origin',
+          cache: 'no-store', redirect: 'error', signal: controller.signal});
+        if (response.ok) { sessionView = await response.json(); sessionSource = 'same-origin-session'; }
+        else sessionSource = `http-${response.status}`;
+      } catch (error) { sessionSource = error?.name === 'AbortError' ? 'timeout' : 'fetch-error'; }
+      finally { clearTimeout(timer); }
+    }
+  }
+  const components = new Map((sessionView?.pack?.runtime?.components ?? []).map(component => [component.id, component]));
+  const pieces = new Map();
+  const unqualifiedPieces = new Map();
+  for (const assertion of sessionView?.session?.assertions ?? []) {
+    for (const piece of assertion.value?.pieces ?? []) {
+      pieces.set(JSON.stringify([assertion.id, piece.id]), piece);
+      if (!unqualifiedPieces.has(piece.id)) unqualifiedPieces.set(piece.id, []);
+      unqualifiedPieces.get(piece.id).push(piece);
+    }
+  }
+  const bindingFor = element => {
+    let {assertionId, pieceId} = describe(element);
+    if (!pieceId) {
+      try { [assertionId, pieceId] = JSON.parse(element.closest('[data-pile-members]')?.getAttribute('data-pile-members') ?? '[]')[0] ?? []; }
+      catch { /* Malformed DOM metadata stays unbound. */ }
+    }
+    const candidates = unqualifiedPieces.get(pieceId) ?? [];
+    const piece = pieces.get(JSON.stringify([assertionId, pieceId])) ?? (candidates.length === 1 ? candidates[0] : null);
+    return {piece, component: components.get(piece?.componentId) ?? null};
+  };
+  const kindFieldIds = new Set(['kind', 'type', 'cardtype', 'componenttype', 'category']);
+  const kindValuesFor = piece => Object.entries(piece?.readout?.values ?? {})
+    .filter(([fieldId, value]) => kindFieldIds.has(fieldId.toLowerCase().replace(/[\s_-]+/gu, ''))
+      && typeof value === 'string' && clean(value) !== '')
+    .map(([fieldId, value]) => ({source: 'readout.values', fieldId, value}));
+  const viewport = {width: innerWidth, height: innerHeight, deviceScaleFactor: devicePixelRatio,
+    scrollX, scrollY, visualWidth: visualViewport?.width ?? innerWidth, visualHeight: visualViewport?.height ?? innerHeight};
+  const viewportRect = rect({left: 0, top: 0, right: innerWidth, bottom: innerHeight});
+  const names = query('[data-compact-name], .gb-template-pile-heading > strong').filter(displayed).map((element, index) => {
+    const nodes = textNodes(element);
+    const text = nodes.map(item => item.node.textContent).join('');
+    const words = [...text.matchAll(/\S+/gu)].map(match => {
+      const range = rangeFor(nodes, match.index, match.index + match[0].length);
+      const rectangles = [...(range?.getClientRects() ?? [])].map(rect).filter(nonempty);
+      const candidatePaintRects = clipRects(rectangles, element);
+      const layoutLines = lines(rectangles);
+      const candidatePaintLines = lines(candidatePaintRects);
+      return {text: match[0], start: match.index, end: match.index + match[0].length,
+        lineCount: layoutLines.length, split: layoutLines.length > 1,
+        candidatePaintLineCount: candidatePaintLines.length,
+        candidatePaintSplit: candidatePaintLines.length > 1,
+        clipped: unionArea(candidatePaintRects) + tolerance < unionArea(rectangles),
+        inViewport: candidatePaintRects.some(r => nonempty(intersect(r, viewportRect))),
+        rects: rectangles.map(outputRect), candidatePaintRects: candidatePaintRects.map(outputRect)};
+    });
+    const {piece, component} = bindingFor(element);
+    const isCard = component?.kind === 'card' || !!element.closest('.is-card-face,.is-card');
+    const matches = component ? ['id', 'kind', 'name'].filter(key => clean(component[key]) !== '' && normalized(text) === normalized(component[key])) : [];
+    const kindValueCandidates = kindValuesFor(piece);
+    const kindValueTitleMatches = kindValueCandidates.filter(item => normalized(text) === normalized(item.value));
+    const kindTitleMatches = [
+      ...matches.map(fieldId => ({source: 'component', fieldId, value: component[fieldId]})),
+      ...kindValueTitleMatches,
+    ];
+    const css = style(element);
+    return {index, ...describe(element), text, title: element.getAttribute('title'),
+      ariaLabel: element.getAttribute('aria-label'), fontSize: css.fontSize,
+      wordBreak: css.wordBreak, overflowWrap: css.overflowWrap, whiteSpace: css.whiteSpace,
+      lineClamp: css.getPropertyValue('-webkit-line-clamp') || css.getPropertyValue('line-clamp'),
+      rect: outputRect(rect(element.getBoundingClientRect())), overflow: overflow(element), words,
+      wordSplit: words.filter(word => word.split).length,
+      candidatePaintWordSplit: words.filter(word => word.candidatePaintSplit).length,
+      component: component ? {id: component.id, kind: component.kind, name: component.name} : null,
+      isCard, componentLookup: component ? 'bound' : 'unbound', kindAsCardTitle: isCard && kindTitleMatches.length > 0,
+      declaredTitleMatches: isCard ? matches : [], kindValueCandidates,
+      kindValueTitleMatches: isCard ? kindValueTitleMatches : [], kindTitleMatches: isCard ? kindTitleMatches : []};
+  });
+  const values = query('[data-compact-value]').filter(displayed).map(element => ({...describe(element),
+    text: visibleText(element), kind: element.getAttribute('data-compact-value'), overflow: overflow(element)}));
+  const statusPattern = /확인\s*필요|미확정|근거/u;
+  const statusCandidates = query('p,small,span,strong,label,summary,h1,h2,h3,h4,h5,h6,[role="status"]')
+    .filter(element => displayed(element) && statusPattern.test(visibleText(element)));
+  const leafStatuses = statusCandidates.filter(element => !statusCandidates.some(other => other !== element && element.contains(other)));
+  const statuses = leafStatuses.map(element => ({...describe(element), text: visibleText(element),
+    closedDisclosureLabel: !!element.closest('details:not([open]) > summary'),
+    isControl: !!element.closest('button,[role="button"],summary')}));
+  const controls = query('button,[role="button"],input[type="button"],input[type="submit"]')
+    .filter(element => displayed(element) && !element.matches(':disabled,[aria-disabled="true"]'));
+  const actions = controls.map(element => ({...describe(element),
+    label: clean(element.getAttribute('aria-label') || visibleText(element) || element.getAttribute('value')),
+    exception: !!element.closest('[data-photo-reading-notice]')}))
+    .filter(item => !item.exception && /수정|고치기|연결|확인/u.test(item.label)
+      && !/미확인|확인됨|확인된|미확정/u.test(item.label)
+      && !/보기|펼치기|접기|이동|저장|사진|구역/u.test(item.label));
+  const exceptionNotices = query('[data-photo-reading-notice]').filter(displayed).map(element => ({
+    text: visibleText(element), buttons: [...element.querySelectorAll('button')].filter(displayed)
+      .map(button => ({text: visibleText(button), disabled: button.disabled}))}));
+  const faces = query('.piece-face-values.is-compact-face').filter(displayed).map(element => {
+    const text = visibleText(element);
+    const name = element.querySelector('[data-compact-name]');
+    const knownName = name && !/^(?:이름\s*)?미확인(?:\s*\d+)?$|^\?$/u.test(clean(name.textContent)) && !!clean(name.textContent);
+    const knownValue = [...element.querySelectorAll('[data-compact-value]')].some(value => /\d/u.test(value.textContent ?? ''));
+    const color = element.style.getPropertyValue('--piece-color').trim();
+    const knownColor = !!color && !['#eef1f4', 'transparent'].includes(color.toLowerCase());
+    const identityChips = [...element.querySelectorAll('[data-compact-identity]')].filter(displayed)
+      .map(chip => ({fieldId: chip.getAttribute('data-compact-identity'), text: visibleText(chip)})).filter(chip => chip.text !== '');
+    return {...describe(element), text, identityChips,
+      empty: !element.classList.contains('is-back-face') && !knownName && !knownValue && !knownColor && !identityChips.length};
+  });
+  const boardSelector = '.restoration-scene-pan,.gb-workbench,.photo-layout-row-pan,.rt-table,.rt-rack,.restoration-template-piles';
+  const boards = query(boardSelector).filter(displayed).map(element => ({...describe(element),
+    rects: clipRects([rect(element.getBoundingClientRect())], element.parentElement)
+      .map(r => intersect(r, viewportRect)).filter(nonempty)}));
+  const boardArea = unionArea(boards.flatMap(board => board.rects));
+  const documentHeight = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
+  return {version, policy: {
+    words: 'Non-whitespace spans across descendant text nodes; UTF-16 offsets.',
+    wordSplit: 'All displayed names, including offscreen content. A word occupies more than one geometric line before clipping.',
+    sameLine: 'Vertical centers within max(1px, 35% of the smaller fragment height); fixed line anchor.',
+    candidatePaint: 'Range rectangles intersected with ancestor overflow client boxes; viewport reported separately.',
+    statuses: 'questionLikeVisibleTotal includes every visible phrase matching 확인 필요/미확정/근거, including collapsed disclosure labels; questionLikeStatuses excludes that separately reported subset. Neither is userQuestions.',
+    overflow: 'scrollWidth/clientWidth or scrollHeight/clientHeight differs by more than 1 CSS px.',
+    boardArea: 'Union of viewport-clipped board container rectangles; overlapping/nested boards counted once.',
+    kindAsCardTitle: 'Card title equals component id/name/kind or a current bound piece.readout.values string. Field IDs lowercased with whitespace/_/- removed must equal kind/type/cardtype/componenttype/category. Nonempty literal strings only; title equality collapses whitespace and case-folds. No history, labels, translations or game branches.',
+    emptyFaces: 'A displayed nonempty data-compact-identity chip is known information, alongside the existing name/numeric/color/back-face checks.',
+    limits: ['Ranges describe layout, including line-clamped or ellipsized text, not exact painted glyphs.',
+      'Candidate paint cannot prove occlusion, ellipsis masking, clip-path, border-radius or rotated/skewed clipping.',
+      'Empty faces is a DOM content heuristic; native SVG faces are excluded.',
+      'Unbound card titles cannot be checked against component declarations.'],
+  }, settled: {fonts, frames}, sessionSource, viewport,
+  page: {height: documentHeight, width: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0)},
+  counts: {names: names.length, words: names.reduce((sum, name) => sum + name.words.length, 0),
+    wordSplit: names.reduce((sum, name) => sum + name.wordSplit, 0),
+    candidatePaintWordSplit: names.reduce((sum, name) => sum + name.candidatePaintWordSplit, 0),
+    clippedWords: names.flatMap(name => name.words).filter(word => word.clipped).length,
+    nameOverflow: names.filter(name => name.overflow.horizontal || name.overflow.vertical).length,
+    valueOverflow: values.filter(value => value.overflow.horizontal || value.overflow.vertical).length,
+    kindAsCardTitle: names.filter(name => name.kindAsCardTitle).length,
+    unboundCardTitles: names.filter(name => name.isCard && !name.component).length,
+    questionLikeVisibleTotal: statuses.length,
+    questionLikeStatuses: statuses.filter(status => !status.closedDisclosureLabel).length,
+    closedDisclosureLabels: statuses.filter(status => status.closedDisclosureLabel).length,
+    conventionalActions: actions.length, exceptionNotices: exceptionNotices.length,
+    exceptionButtons: exceptionNotices.reduce((sum, notice) => sum + notice.buttons.length, 0),
+    emptyFaces: faces.filter(face => face.empty).length, compactFaces: faces.length},
+  board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
+    areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
+    regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
+  names, values, statuses, actions, exceptionNotices, faces};
+}

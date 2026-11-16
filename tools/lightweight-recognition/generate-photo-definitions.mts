@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
 import type {PhotoDefinition} from '../../shared/lightweightRecognition.ts';
 import type {PropertySpec,GameReadoutDefinition} from '../../shared/readouts/types.ts';
 import {CATAN_NUMBERS,SCENE_VARIANTS,type SceneKind} from '../../shared/scene.ts';
@@ -38,9 +39,18 @@ export const APPROVED_READOUT_LOADER_REVISION={
   {file:'shared/readouts/identity.ts',sha256:'70205db73944b172a14722a64e68b5ec6cd101a2c966b1f631b1c875a9fda033'}
  ]
 };
-// Reviewed native rule/interaction additions preserve the generator's only import: the four literal tile colors.
-export const APPROVED_RUMMIKUB_RULE_REVISION={file:'shared/rummikub.ts',contractSHA:'066993cf575d74a037a29715e3d5615d232266c5121a016af76964413c9f1399',sha256:'4a94876ae613a2cdd95c8dd76abcc5d0602ce43fa8822678a0ee46619847936b'};
-const rummikubRevisionReason='Approved 2026-11-16 native rule and reading-interaction additions; RUMMIKUB_COLORS remains red/blue/black/orange, the only Rummikub input consumed by this generator. Saved definition domains and original contract pin unchanged.';
+// Pin the only consumed Rummikub export independently of native rule implementation.
+export const RUMMIKUB_COLORS_PIN={file:'shared/rummikub.ts',exportName:'RUMMIKUB_COLORS',sha256:'148a65071894c0f255898e575be9ac8288b8285c3255b9f422f7a452d36206e8'};
+export function rummikubColorInput(source:string){
+ const file=ts.createSourceFile(RUMMIKUB_COLORS_PIN.file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
+ const declarations=file.statements.filter(ts.isVariableStatement).filter(statement=>statement.modifiers?.some(modifier=>modifier.kind===ts.SyntaxKind.ExportKeyword)).flatMap(statement=>statement.declarationList.declarations).filter(declaration=>ts.isIdentifier(declaration.name)&&declaration.name.text===RUMMIKUB_COLORS_PIN.exportName);
+ let value=declarations.length===1?declarations[0].initializer:undefined;
+ while(value&&(ts.isAsExpression(value)||ts.isParenthesizedExpression(value)||ts.isSatisfiesExpression(value)))value=value.expression;
+ if(!value||!ts.isArrayLiteralExpression(value)||!value.elements.every(ts.isStringLiteral))throw Error('Pinned export changed: RUMMIKUB_COLORS must be a literal string array.');
+ const values=value.elements.map(element=>(element as ts.StringLiteral).text),valueSHA=sha(canonicalJSON(values));
+ if(valueSHA!==RUMMIKUB_COLORS_PIN.sha256||canonicalJSON(values)!==canonicalJSON(RUMMIKUB_COLORS))throw Error('Pinned export changed: RUMMIKUB_COLORS values.');
+ return {file:RUMMIKUB_COLORS_PIN.file,exportName:RUMMIKUB_COLORS_PIN.exportName,pinKind:'export-value' as const,sha256:valueSHA,values};
+}
 const loaderRevisionReason='Approved 2026-11-12 selected-game loader extraction: exact current/retired source and version lookup retained; generated definition domains unchanged.';
 export function generateDefinitions(root:string){
  const contractFile='game-photo-definitions/contract.json',contractBytes=readFileSync(resolve(root,contractFile));
@@ -94,6 +104,7 @@ export function generateDefinitions(root:string){
   "shared/readouts/types.ts": "f9517cdac064f3369cf2cbb19e8dec59c22bf17f5f930a25745c2445c56076a6"
 };
  const actualInputs=inputs.map((input:any)=>{
+  if(input.file===RUMMIKUB_COLORS_PIN.file)return rummikubColorInput(readFileSync(resolve(root,input.file),'utf8'));
   const actualSHA=sha(readFileSync(resolve(root,input.file))),r3=input.file==='shared/splendor.ts'&&input.sha256===approvedSplendorR3.contractSHA&&actualSHA===approvedSplendorR3.sha256;
   const sceneNull=input.file==='shared/scene.ts'&&input.sha256===approvedSceneNullQuantity.contractSHA&&actualSHA===approvedSceneNullQuantity.sha256;
   const choices=approvedChoices[input.file]===actualSHA;
@@ -102,9 +113,8 @@ export function generateDefinitions(root:string){
   const citationOrder=input.file==='gamepacks/generated/game-essentials.json'&&input.sha256===approvedConditions[input.file].contractSHA&&actualSHA==='1c54d7621b7d3ab9a2e4b6fe3d6c060177d0f8b6cf0ff926ddb2c0bf5584dced';
   const correction=approvedReadingCorrections[input.file],readingCorrection=correction?.contractSHA===input.sha256&&correction.sha256===actualSHA;
   const loader=input.file===APPROVED_READOUT_LOADER_REVISION.registry.file&&input.sha256===APPROVED_READOUT_LOADER_REVISION.registry.contractSHA&&actualSHA===APPROVED_READOUT_LOADER_REVISION.registry.sha256;
-  const rummikub=input.file===APPROVED_RUMMIKUB_RULE_REVISION.file&&input.sha256===APPROVED_RUMMIKUB_RULE_REVISION.contractSHA&&actualSHA===APPROVED_RUMMIKUB_RULE_REVISION.sha256;
-  if(actualSHA!==input.sha256&&!r3&&!sceneNull&&!conditions&&!readingCorrection&&!citationOrder&&!choices&&!loader&&!rummikub)throw Error(`Pinned input changed: ${input.file}`);
-  const reason=rummikub?rummikubRevisionReason:choices?'Approved 2026-11-09 visible-choice ranges from official sources; exact property deltas and previous input SHAs: docs/reading-fixes-20261108/followup-20261109/choice-revision.json.':citationOrder?'Approved 2026-11-09 canonical regeneration: same Catan inventory, values, pack versions and citations; native inventory citation now precedes spec citations as emitted by the generator. Previous exact input 9ea8249443b9129c151de89a4ac67613716db1169b3cde16c795566a8702ffd0 remains recorded in docs/recognition-conditions-20261102/handoff.json.':readingCorrection?'Approved 2026-11-03: opt-in literal numeric text and front-independent visible 3D feature description; two field contracts, no quantity/role inference or source identity change.':conditions?'Approved 2026-11-02: front-independent physical outline/visible side conditions, and source-backed Catan inventory metadata; domains and source identities unchanged.':r3?'Approved R3: retain observed card level with unknown kind; SPLENDOR_GEMS and generated definitions unchanged.':sceneNull?'Approved 2026-10-29 null quantity fix: preserve explicit unknown quantity; CATAN_NUMBERS, SCENE_VARIANTS and generated definitions unchanged.':null;
+  if(actualSHA!==input.sha256&&!r3&&!sceneNull&&!conditions&&!readingCorrection&&!citationOrder&&!choices&&!loader)throw Error(`Pinned input changed: ${input.file}`);
+  const reason=choices?'Approved 2026-11-09 visible-choice ranges from official sources; exact property deltas and previous input SHAs: docs/reading-fixes-20261108/followup-20261109/choice-revision.json.':citationOrder?'Approved 2026-11-09 canonical regeneration: same Catan inventory, values, pack versions and citations; native inventory citation now precedes spec citations as emitted by the generator. Previous exact input 9ea8249443b9129c151de89a4ac67613716db1169b3cde16c795566a8702ffd0 remains recorded in docs/recognition-conditions-20261102/handoff.json.':readingCorrection?'Approved 2026-11-03: opt-in literal numeric text and front-independent visible 3D feature description; two field contracts, no quantity/role inference or source identity change.':conditions?'Approved 2026-11-02: front-independent physical outline/visible side conditions, and source-backed Catan inventory metadata; domains and source identities unchanged.':r3?'Approved R3: retain observed card level with unknown kind; SPLENDOR_GEMS and generated definitions unchanged.':sceneNull?'Approved 2026-10-29 null quantity fix: preserve explicit unknown quantity; CATAN_NUMBERS, SCENE_VARIANTS and generated definitions unchanged.':null;
   return {file:input.file,sha256:actualSHA,...(loader?{approvedContractSHA256:input.sha256,revisionReason:loaderRevisionReason}:reason?{approvedContractSHA256:input.sha256,revisionReason:reason}:{})};
  });
  // New dependencies belong only to the exact approved registry revision. They have no historical per-file pin.

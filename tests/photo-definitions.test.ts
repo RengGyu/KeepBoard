@@ -4,7 +4,7 @@ import {readFileSync,mkdtempSync,mkdirSync,writeFileSync,symlinkSync,rmSync} fro
 import {tmpdir} from 'node:os';
 import {join,dirname,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {generateDefinitions,canonicalJSON,APPROVED_READOUT_LOADER_REVISION,APPROVED_RUMMIKUB_RULE_REVISION} from '../tools/lightweight-recognition/generate-photo-definitions.mts';
+import {generateDefinitions,canonicalJSON,APPROVED_READOUT_LOADER_REVISION,RUMMIKUB_COLORS_PIN,rummikubColorInput} from '../tools/lightweight-recognition/generate-photo-definitions.mts';
 const hash=(v:unknown)=>createHash('sha256').update(canonicalJSON(v)).digest('hex');
 const contract=JSON.parse(readFileSync('game-photo-definitions/contract.json','utf8'));
 test('explicit-null runtime revision records exact scene provenance without rebinding saved definition domains',()=>{
@@ -49,7 +49,7 @@ test('reviewed registry extraction pins original provenance and every new helper
  }
  const files=[...contract.inputs.filter((i:any)=>i.file.startsWith('shared/')||i.file==='gamepacks/generated/game-essentials.json'),...revision.dependencies];
  // A valid isolated input set regenerates exactly; any changed registry/helper is rejected.
- for(const changed of [null,revision.registry.file,...revision.dependencies.map(d=>d.file),APPROVED_RUMMIKUB_RULE_REVISION.file]){
+ for(const changed of [null,revision.registry.file,...revision.dependencies.map(d=>d.file)]){
   const root=mkdtempSync(join(tmpdir(),'kb-definition-loader-'));
   try{
    const copy='game-photo-definitions/contract.json';mkdirSync(dirname(join(root,copy)),{recursive:true});writeFileSync(join(root,copy),readFileSync(copy));
@@ -85,8 +85,24 @@ test('approved R3 uses actual input provenance while keeping exact original pin 
 });
 
 
-test('reviewed native Rummikub additions preserve exact original/current provenance and the four-color definition domain',async()=>{
- const revision=APPROVED_RUMMIKUB_RULE_REVISION,{RUMMIKUB_COLORS}=await import('../shared/rummikub'),generated=generateDefinitions(process.cwd()),input=generated.manifest.inputs.find((i:any)=>i.file===revision.file)!;
- assert.deepEqual([...RUMMIKUB_COLORS],['red','blue','black','orange']);assert.equal(revision.contractSHA,'066993cf575d74a037a29715e3d5615d232266c5121a016af76964413c9f1399');assert.equal(contract.inputs.find((i:any)=>i.file===revision.file).sha256,revision.contractSHA);assert.equal(input.approvedContractSHA256,revision.contractSHA);assert.equal(input.sha256,revision.sha256);assert.equal(input.sha256,createHash('sha256').update(readFileSync(revision.file)).digest('hex'));assert.match(input.revisionReason,/only Rummikub input/);
- const rummikub=generated.definitions.find(d=>d.gameId==='rummikub')!;assert.deepEqual(rummikub.components.find(c=>c.id==='numbers')!.properties.find(p=>p.id==='color')!.options!.map(o=>o.value),['red','blue','black','orange']);assert.equal(JSON.stringify(generated.index,null,2)+'\n',readFileSync('game-photo-definitions/index.json','utf8'));
+test('Rummikub provenance pins only the consumed color values, preserving exact generated domains',async()=>{
+ const {RUMMIKUB_COLORS}=await import('../shared/rummikub'),generated=generateDefinitions(process.cwd()),input=generated.manifest.inputs.find((i:any)=>i.file===RUMMIKUB_COLORS_PIN.file)!;
+ assert.deepEqual([...RUMMIKUB_COLORS],['red','blue','black','orange']);
+ assert.deepEqual(input,{...RUMMIKUB_COLORS_PIN,pinKind:'export-value',values:[...RUMMIKUB_COLORS]});
+ assert.equal('approvedContractSHA256' in input,false);assert.equal('revisionReason' in input,false);
+ const rummikub=generated.definitions.find(d=>d.gameId==='rummikub')!;assert.deepEqual(rummikub.components.find(c=>c.id==='numbers')!.properties.find(p=>p.id==='color')!.options!.map(o=>o.value),[...RUMMIKUB_COLORS]);
+ const files=[...contract.inputs.filter((i:any)=>i.file.startsWith('shared/')||i.file==='gamepacks/generated/game-essentials.json'),...APPROVED_READOUT_LOADER_REVISION.dependencies];
+ const source=readFileSync(RUMMIKUB_COLORS_PIN.file,'utf8');
+ const variants=[{source:source+'\n// unrelated native implementation revision\n',valid:true},{source:source.replace("['red','blue','black','orange']","['red','blue','black','yellow']"),valid:false},{source:source.replace("['red','blue','black','orange']","['blue','red','black','orange']"),valid:false}];
+ for(const variant of variants){
+  assert.notEqual(variant.source,source);const root=mkdtempSync(join(tmpdir(),'kb-color-value-pin-'));
+  try{
+   const copy='game-photo-definitions/contract.json';mkdirSync(dirname(join(root,copy)),{recursive:true});writeFileSync(join(root,copy),readFileSync(copy));
+   for(const item of files){const target=join(root,item.file);mkdirSync(dirname(target),{recursive:true});if(item.file===RUMMIKUB_COLORS_PIN.file)writeFileSync(target,variant.source);else symlinkSync(resolve(item.file),target);}
+   if(variant.valid){const actual=generateDefinitions(root);assert.deepEqual(actual.definitions,generated.definitions);assert.deepEqual(actual.index,generated.index);}
+   else assert.throws(()=>generateDefinitions(root),/Pinned export changed: RUMMIKUB_COLORS/);
+  }finally{rmSync(root,{recursive:true,force:true});}
+ }
+ assert.throws(()=>rummikubColorInput("export const RUMMIKUB_COLORS=makeColors();"),/literal string array/);
+ assert.deepEqual(rummikubColorInput("// export const RUMMIKUB_COLORS=['fake'];\nexport const RUMMIKUB_COLORS=['red','blue','black','orange'] as const;"),input);
 });

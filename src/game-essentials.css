@@ -28,3 +28,26 @@
 .rph-field{margin:6px 0}
 
 .purchased-bonus{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0}.purchased-bonus .rph-bonus{display:flex;gap:12px}.purchased-bonus .rph-bonus>span{display:inline-flex;align-items:center;gap:4px}
+
+/* The parent already names the selected scope. Keep the board before optional record tools. */
+.game-essentials:has(>.restoration-scene),.game-essentials:has(>.restoration-template-board){margin-top:4px;padding-top:4px;border-top:0}
+.game-essentials:has(>.restoration-scene)>header,.game-essentials:has(>.restoration-template-board)>header{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.game-essentials:has(>.restoration-scene)>header>h3,.game-essentials:has(>.restoration-template-board)>header>h3{font-size:13px;margin:0}
+.game-essentials:has(>.restoration-scene)>header>p,.game-essentials:has(>.restoration-template-board)>header>p{margin:0;font-size:11px}
+.game-essentials>.restoration-template-board>h4{font-size:13px;margin:4px 0}
+.game-essentials .restoration-scene details{margin:3px 0}
+.game-essentials .restoration-scene>header .restoration-board-tools{margin:0}
+.game-essentials .restoration-scene .restoration-partial-order>summary,.game-essentials .restoration-scene .restoration-region-diagnostics>summary{min-height:28px;font-size:11px}
+
+/* A whole display made only of declared pile cells needs no independent full-width board per pile. */
+.game-essentials>.restoration-template-piles{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;max-width:100%;padding:4px 0 10px}
+.restoration-template-pile{flex:0 0 auto;min-width:0;max-width:none}
+.restoration-template-pile>h4{font-size:13px;margin:0 0 4px;max-width:148px;line-height:1.35;word-break:keep-all;overflow-wrap:normal}
+.restoration-template-pile-chips{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:8px}
+.restoration-template-pile-chips>.gb-pile-chip-wrap{width:148px;flex:none}
+.game-essentials .restoration-template-pile>details{margin:3px 0;max-width:148px}
+.game-essentials .restoration-template-pile>details>summary{min-height:28px;font-size:11px}
+.game-essentials:has(>.restoration-template-piles){margin-top:4px;padding-top:4px;border-top:0}
+.game-essentials:has(>.restoration-template-piles)>header{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.game-essentials:has(>.restoration-template-piles)>header>h3{font-size:13px;margin:0}
+.game-essentials:has(>.restoration-template-piles)>header>p{margin:0;font-size:11px}
