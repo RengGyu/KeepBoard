@@ -46,11 +46,13 @@ test('a tall photo keeps each inferred source row in its own horizontal pan with
 test('inferred Rummikub rows reuse Meld and TileFace; two-digit tile taps still select the original object',()=>{
  const tiles:RummikubTile[]=Array.from({length:8},(_,i)=>({id:'tile-'+i,kind:'number',color:'orange',number:10+i%4,face:'front',representedColor:null,representedNumber:null,evidenceIds:['photo'],region:item('tile-'+i,i).position.box,note:''}));
  const scene:RummikubScene={version:'rummikub-classic-v1',ownerId:null,coverage:'partial',groups:[],loose:tiles},before=JSON.stringify(scene);let selected='';
- const props={scene,rack:false,evidence:[source],drawingItems:tiles.map((t,i)=>item(t.id,i)),onOpenTile:(id:string)=>{selected=id;}};
+ const props={scene,rack:false,manual:true,evidence:[source],drawingItems:tiles.map((t,i)=>item(t.id,i)),onOpenTile:(id:string)=>{selected=id;}};
  const overview=RummikubBoardView(props),photo=nodes(overview).find(n=>n.type===PhotoLayoutBoard)!;
- assert(photo);const layout=layoutDrawingItems(photo.props.items);const ids=layout.groups[0].members.map(t=>t.pieceId);
+ // Manual-source membership remains photo-only; new automatic photo-chain rules are a separate approved path.
+ assert(photo);assert.equal(photo.props.items.length,tiles.length);const layout=layoutDrawingItems(photo.props.items);assert(layout.groups.length);const ids=layout.groups[0].members.map(t=>t.pieceId);
  const meld=photo.props.renderGroup(ids,photo.props.onSelect),row=meld.type(meld.props),targets=nodes(row).filter(n=>n.type==='button'&&n.props['data-drawing-piece']);assert.deepEqual(targets.map(n=>n.props['data-drawing-piece']),ids);
  targets[0].props.onClick();assert.equal(selected,ids[0]);assert.match(renderToStaticMarkup(createElement(RummikubBoardView,props)),/font-size="46"/);
+ const automatic=RummikubBoardView({...props,manual:false}),autoPhoto=nodes(automatic).find(n=>n.type===PhotoLayoutBoard)!,autoMelds=nodes(automatic).filter(n=>typeof n.type==='function'&&n.type.name==='Meld'&&n.props.tiles.length);const displayed=[...autoPhoto.props.items.map((i:any)=>i.pieceId),...autoMelds.flatMap(n=>n.props.tiles.map((t:RummikubTile)=>t.id))];assert.deepEqual([...displayed].sort(),tiles.map(t=>t.id).sort(),'rule-confirmed originals appear once instead of repeating in the photo fallback');assert.equal(new Set(displayed).size,tiles.length);for(const meld of autoMelds)for(const tile of meld.props.tiles){meld.props.onTile(tile.id);assert.equal(selected,tile.id);}
  assert.equal(scene.groups.length,0,'a display hypothesis is never a saved group');assert.equal(JSON.stringify(scene),before);
 });
 
@@ -73,7 +75,7 @@ test('canonical grids retain their orientation and at least 48px cell geometry i
 test('canonical area navigation pans to that area without changing a placement or selecting another owner',()=>{
  const boxes=[{dataset:{areaId:'store'},getBoundingClientRect:()=>({left:420,right:468,top:180,bottom:228})},{dataset:{areaId:'store'},getBoundingClientRect:()=>({left:484,right:532,top:244,bottom:292})},{dataset:{areaId:'other'},getBoundingClientRect:()=>({left:1200,right:1248,top:0,bottom:48})}];
  let scrolled:any;const viewport={querySelectorAll:()=>boxes,getBoundingClientRect:()=>({left:20,top:30}),clientWidth:390,clientHeight:240,scrollLeft:100,scrollTop:40,scrollTo:(value:any)=>{scrolled=value;}};
- const internals=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,old=internals.H;internals.H={useRef:()=>({current:viewport}),useEffect:()=>{}};let tree:any;
+ const internals=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,old=internals.H;internals.H={useState:(v:any)=>[typeof v==='function'?v():v,()=>{}],useRef:()=>({current:viewport}),useEffect:()=>{}};let tree:any;
  try{tree=BoardWorkbench({width:1200,areas:[{id:'store',label:'보관'},{id:'other',label:'다른 영역'}],children:createElement('div',{'data-original-board':true})});}finally{internals.H=old;}
  const select=nodes(tree).find(n=>n.props?.['aria-label']==='판 안 영역으로 이동')!;select.props.onChange({target:{value:'store'}});
  assert.deepEqual(scrolled,{left:361,top:126,behavior:'smooth'});scrolled=undefined;select.props.onChange({target:{value:'not-present'}});assert.equal(scrolled,undefined);

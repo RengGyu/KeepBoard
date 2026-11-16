@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import React from 'react';import {register} from 'node:module';import packs from '../gamepacks/generated/game-essentials.json';import {effectiveRecognitionPack} from '../shared/recognition';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);globalThis.window={addEventListener(){},removeEventListener(){}} as unknown as Window&typeof globalThis;
-const {default:SessionWorkspace}=await import('../src/SessionWorkspace');const {PhotoCaptureGuide,captureGuideText}=await import('../src/PhotoCaptureGuide');const {CameraDialog}=await import('../src/Capture');const {LightweightReaderControls}=await import('../src/LightweightReaderControls');const {api}=await import('../src/api');
+const {GameEssentials}=await import('../src/GameEssentials');const {default:SessionWorkspace}=await import('../src/SessionWorkspace');const {PhotoCaptureGuide,captureGuideText}=await import('../src/PhotoCaptureGuide');const {CameraDialog}=await import('../src/Capture');const {LightweightReaderControls}=await import('../src/LightweightReaderControls');const {api}=await import('../src/api');
 // Controlled actual component events/effects; not a DOM renderer or a browser-click claim.
 function mount(component:(props:any)=>any,initial:any){
  const internals=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,slots:any[]=[];let props=initial,cursor=0,pending:(()=>void)[]=[],tree:any;
@@ -66,8 +66,10 @@ test('capture stores selected-part photos first and existing Save is the only au
  api.startAnalysisJob=async(_id,body)=>{starts.push(body);return {job:{id:'synthetic-job',sessionId:'synthetic-photo-ui',evidenceIds:body.evidenceIds,captureEpoch:'epoch',state:'queued'}} as any;};
  const ui=mount(SessionWorkspace,{view:current,busy:false,status:{configured:true},mutate:async(task:()=>Promise<any>)=>task(),onBack(){},setOwnerId:async()=>{},onToast(){}});
  try{
-  find(ui.tree,n=>n.type===LightweightReaderControls).props.onMode('existing');ui.render();
-  find(ui.tree,n=>n.type===PhotoCaptureGuide).props.onChange('player');ui.render();find(ui.tree,n=>n.type==='button'&&n.props['aria-label']==='판 찍기').props.onClick();await new Promise(r=>setTimeout(r,0));ui.render();
+  // Approved generic drawing UI moved existing photo controls into the one optional record organization.
+  const photoTools=()=>find(ui.tree,n=>n.type===GameEssentials).props.organization;
+  assert(photoTools());find(photoTools(),n=>n.type===LightweightReaderControls).props.onMode('existing');ui.render();
+  find(photoTools(),n=>n.type===PhotoCaptureGuide).props.onChange('player');ui.render();find(photoTools(),n=>n.type==='button'&&n.props['aria-label']==='판 찍기').props.onClick();await new Promise(r=>setTimeout(r,0));ui.render();
   const camera=find(ui.tree,n=>n.type===CameraDialog);assert.match(camera.props.guidance,/구매 카드/);await camera.props.onCapture({dataUrl:'synthetic',label:'one'});await camera.props.onCapture({dataUrl:'synthetic',label:'two'});await camera.props.onClose();await new Promise(r=>setTimeout(r,0));ui.render();assert.equal(starts.length,0);assert(uploads.every(b=>b.captureTarget.areaId==='player'));await (await import('../src/photoDefinitions')).loadPhotoDefinitions(current.pack);
   assert(!nodes(ui.tree).some(n=>n.type==='button'&&n.props.children==='네, 함께 읽기'));find(ui.tree,n=>n.type==='button'&&n.props.className==='button primary quick-save-button').props.onClick();await new Promise(r=>setTimeout(r,0));ui.render();assert.equal(starts.length,1);assert.equal(starts[0].sameStaticState,true);assert.equal(starts[0].captureTarget.areaId,'player');assert.deepEqual(starts[0].evidenceIds,['synthetic-1','synthetic-2']);
  }finally{ui.dispose();api.analysisJobs=old.jobs;api.evidence=old.evidence;api.startAnalysisJob=old.start;api.commit=old.commit;}

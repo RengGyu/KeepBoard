@@ -340,3 +340,11 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 기준 e914be9. 두 기존 Sol의 actual configured/effective/runtime gpt-6.1-sol/high·Normal/plan false를 카드 전에 확인하고 재사용했다. Sol2는117계약 합성 audit 새 tools/test와 짧은 README만, Sol1은 공통 compact 표시5source와 직접 test만, root는 기존8응답402의 Chrome 전후/보호SHA/build/보고/commit을 소유한다. 합성 before 고정 전 제품 쓰기는 기다린다. 판정 shared/server/profile/원계약은 고정, 유료/외부 호출0. 새 dump/log/source copy/capture는 private, 짧은 문서와 재현 script만 Git에 둔다.
 
 일반화 점검 마감: Sol1 src6+tests2 동결/인계, Sol2 실제 selector/SSR117계약421종류1684독립사례 before/after와 감사tools/test2 동결/인계. root는실제8응답402관측의390×844 DSF2 전후캡처32개와DOM계측, 보호397/원8저장본/합성1684 inputSHA, 고정9재생·저장3화면 signature, 보완npx29/29·감사5/5·최종build/diff를 확인했다. UI57/57, 기존 scene문구3실패는 별도. 빈본문합성195→25/이름만77→7/뒷면169→0, 실제빈면100→62·값overflow34→0·이름3→4·행동30유지. 제약·범위·남은값은 RESULTS/COMPONENTS/EVIDENCE에 기록한다. 유료/배포/재채점0, 원값/ID/receipt/판정 불변, 기존미추적7개보존. 모든이번변경을커밋하고 root소유검수프로세스만종료한다.
+
+
+## 2026-11-16 scene 화면 경로 통일·전체 테스트 게이트
+기준 c56c2ba, 기존 tracked clean/별도미추적7 보호. 기존 Sol1 configured/effective/runtime gpt-6.1-sol/high·Normal/plan false를 확인 후 sol1-task.md만 전달했다. Sol1은 RestorationSceneView/restoration-scene.css/GameEssentials와 새 직접 UI테스트를 소유하고, root는 변경 전22조건 캡처/오래된 문구3건 및 기존 이벤트 locator/공통 CSS 넘침 수정/고정 재생/합성1684 비교/최종 Chrome22조건·정정 저장 reload/전체 npm test/build/보고/commit을 소유한다. 제품 쓰기 전11×2 기준을 고정했다. shared/server/profile/selector 정책·원값/ID/receipt는 변경금지, 사진단위 안내3건 유지, 유료/배포/재채점0. 소스사본·로그·큰JSON·이미지는 지정 private에만 둔다. 전체 테스트 실패는 무관해도 보고서 상단에 적으며 관련만 통과를 완료로 쓰지 않는다.
+
+2026-11-17 첫 완료 전수 1763개 중12실패를 상단 보고하고 기존 Sol1 actual/effective/runtime Sol/high·Normal을 재확인했다. 후속 권한은 release-photo-ui/restoration-save-resave-ui/test-photo-reading-flow 세 테스트의 hook/control 경로 보수뿐이다. root는 state-template-ui/structure-followup-ui 표시 단언과 전수 재실행을 소유한다. 제품 변경·느린 API검사 축소·기존 검수 재작성은 금지한다.
+
+2026-11-17 최종 마감: worker 후속3테스트14/14와 root 표시2파일15/15 보수 뒤 전체 npm test를 처음부터 다시 실행해1763/1763·실패/취소/skip0, build exit0을 확인했다. 첫 완료전수1751/1763·12FAIL과 미완료진단11실패는 별도 로그로 보존했다. 실제22조건/22저장흐름/1684전행동일/보호334+허용CSS1·원11보존, 판정·유료·배포0. 최종근거는 scene-path-unification-20261116/RESULTS.md와 EVIDENCE.md에 있고 private verification.json의 source19핀은 전수 전후 동일하다. 두 격리 검수 서버와 이번 Chrome tab은 종료했다. 모든 worker 소유권을 반환받았다.

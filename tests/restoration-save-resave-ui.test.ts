@@ -7,6 +7,8 @@ function mount(component:any,props:any){const internals=(React as any).__CLIENT_
  const render=(next=props)=>{props=next;cursor=0;pending=[];const old=internals.H;internals.H={useState(v:any){const i=cursor++;if(!(i in slots))slots[i]=typeof v==='function'?v():v;return[slots[i],(v:any)=>slots[i]=typeof v==='function'?v(slots[i]):v];},useRef(v:any){return slots[cursor++]??={current:v};},useEffect(fn:any,deps:any[]){const i=cursor++,old=slots[i];if(!old||!deps||deps.some((d,j)=>!Object.is(d,old.deps?.[j])))pending.push(()=>{old?.cleanup?.();slots[i]={deps,cleanup:fn()};});}};try{tree=component(props);}finally{internals.H=old;}pending.forEach(f=>f());return tree;};render();return{render,get tree(){return tree;},dispose(){slots.forEach(s=>s?.cleanup?.());}};}
 const nodes=(n:any):any[]=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(nodes):[n,...nodes(n.props?.children)];
 const find=(n:any,p:(n:any)=>boolean)=>{const found=nodes(n).find(p);assert(found,'actual UI control missing');return found;};
+// SessionWorkspace passes these real controls into GameEssentials' default-closed record organization.
+const workspaceControls=(tree:any)=>[tree,...nodes(tree).filter(n=>n.type?.name==='GameEssentials').map(n=>n.props.organization)];
 const tick=()=>new Promise(r=>setImmediate(r));
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9H8AAAAASUVORK5CYII=';
 class DelayedReader implements HostedObservationReader{
@@ -33,7 +35,7 @@ test('UI memo resave retains actual running intent, starts no job, and real HTTP
  try{await loadPhotoDefinitions(f.saved.pack);let current:SessionView=await f.call(f.p);
   api.analysisJobs=async()=>f.call(f.p+'/analysis-jobs');api.recognitionReaders=async()=>({readers:[await f.reader.status()]} as any);api.scanProgress=async(_id,job)=>f.call(f.p+'/analysis-jobs/'+job+'/progress');api.session=async()=>f.call(f.p);api.update=async(_id,body)=>f.call(f.p,body,'PATCH');api.commit=async(_id,allowIncomplete,reading,ownerId)=>{commits.push(reading);return f.call(f.p+'/commit',{allowIncomplete,reading,ownerId});};api.startAnalysisJob=async()=>{starts++;throw Error('Resave must not start another job');};
   const props:any={view:current,busy:false,status:{configured:true},mutate:async(task:any)=>{current=await task();props.view=current;ui?.render(props);},onBack(){},setOwnerId:async()=>{},onToast(){}};
-  ui=mount(Workspace,props);for(let i=0;i<4;i++){await tick();ui.render();}const c=find(ui.tree,n=>n.type?.name==='QuickContext');context=mount(c.type,c.props);find(context.tree,n=>n.type==='textarea').props.onChange({target:{value:'판독 중 최신 메모'}});context.render();
+  ui=mount(Workspace,props);for(let i=0;i<4;i++){await tick();ui.render();}const c=find(workspaceControls(ui.tree),n=>n.type?.name==='QuickContext');context=mount(c.type,c.props);find(context.tree,n=>n.type==='textarea').props.onChange({target:{value:'판독 중 최신 메모'}});context.render();
   const button=find(ui.tree,n=>n.type==='button'&&n.props.className==='button primary quick-save-button');button.props.onClick();
   for(let n=0;n<100&&!commits.length;n++)await new Promise(r=>setTimeout(r,5));for(let n=0;n<100&&current.session.notes.public!=='판독 중 최신 메모';n++)await new Promise(r=>setTimeout(r,5));
   assert.equal(commits.length,1);assert.deepEqual(commits[0],f.reading);assert.equal(starts,0);const resaved=await f.call(f.p);assert.equal(resaved.session.snapshots.at(-1).saveIntentId,f.saved.saveIntentId);

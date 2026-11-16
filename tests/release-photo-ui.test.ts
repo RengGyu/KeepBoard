@@ -31,11 +31,13 @@ function mount(component:(props:any)=>any,initial:any){
 }
 const nodes=(t:any):any[]=>!t||typeof t!=='object'?[]:Array.isArray(t)?t.flatMap(nodes):[t,...nodes(t.props?.children)];
 const find=(t:any,p:(n:any)=>boolean)=>{const n=nodes(t).find(p);assert(n,'control missing');return n;};
+// SessionWorkspace passes these real controls into GameEssentials' default-closed record organization.
+const workspaceControls=(tree:any)=>[tree,...nodes(tree).filter(n=>n.type?.name==='GameEssentials').map(n=>n.props.organization)];
 const tick=()=>new Promise(r=>setImmediate(r));
 function workspaceFixture(tier:'photo'|'drawing'='photo'){
  const view:any={pack:{...catalogPacks.find(p=>p.id==='sagrada')!,releaseTier:tier,...(tier==='photo'?{restorationPolicy:undefined}:{})},session:{id:'synthetic-release',name:'paused',gamePackId:'sagrada',gamePackVersion:'current',players:[],evidence:[{id:'source',kind:'photo',scope:'public',url:'/uploads/fake.png',captureEpoch:'epoch',capturedAt:new Date().toISOString(),label:''}],snapshots:[],assertions:[],notes:{public:'saved memo'},preservations:[],activity:[],captureEpoch:'epoch',turnInstanceId:'turn'},questions:[],briefing:[]};
  const originals={jobs:api.analysisJobs,readers:api.recognitionReaders,update:api.update,start:api.startAnalysisJob,evidence:api.evidence};
- const job:any={id:'pending',sessionId:view.session.id,captureEpoch:'epoch',state:'failed',ownerId:undefined};
+ const job:any={id:'pending',sessionId:view.session.id,captureEpoch:'epoch',state:'failed',ownerId:undefined,evidenceIds:['source']};
  api.analysisJobs=async()=>({jobs:[job]});api.recognitionReaders=async()=>({readers:[]} as any);let starts=0,updates:any[]=[];
  api.startAnalysisJob=async()=>{starts++;throw Error('No provider should be requested');};api.update=async(_id,body)=>{updates.push(body);return view;};
  const props={view,busy:false,status:{configured:true},mutate:async(task:()=>Promise<any>)=>task(),onBack(){},setOwnerId:async()=>{},onToast(){}};
@@ -45,7 +47,7 @@ function workspaceFixture(tier:'photo'|'drawing'='photo'){
 test('uploaded photo is visibly saved while analysis failed/pending, and photo-only capture cannot request a reader',async()=>{
  const f=workspaceFixture(),ui=mount(SessionWorkspace,f.props);try{
   await tick();ui.render();assert.match(find(ui.tree,n=>n.props?.className==='cw-saved').props.children,/사진 저장됨/);
-  assert(!nodes(ui.tree).some(n=>n.type===LightweightReaderControls));
+  assert(!nodes(workspaceControls(ui.tree)).some(n=>n.type===LightweightReaderControls));
   find(ui.tree,n=>n.type==='button'&&n.props['aria-label']==='판 찍기').props.onClick();await tick();ui.render();
   const camera=find(ui.tree,n=>n.type===CameraDialog);assert.equal(camera.props.parallelUpload,false);
   api.evidence=async()=>({createdEvidenceId:'new',...f.view,session:{...f.view.session,evidence:[...f.view.session.evidence,{...f.view.session.evidence[0],id:'new'}]}} as any);
@@ -55,7 +57,7 @@ test('uploaded photo is visibly saved while analysis failed/pending, and photo-o
 
 test('active analysis does not disable memo editing and a later result cannot replace a dirty note',async()=>{
  const f=workspaceFixture('drawing');f.job.state='running';const ui=mount(SessionWorkspace,f.props);let context:any;try{
-  await tick();ui.render();const e=find(ui.tree,n=>n.type?.name==='QuickContext');assert.equal(e.props.busy,false);
+  await tick();ui.render();const e=find(workspaceControls(ui.tree),n=>n.type?.name==='QuickContext');assert.equal(e.props.busy,false);
   let save:any;const props={...e.props,onReadyToSave:(fn:any)=>save=fn};context=mount(e.type,props);
   find(context.tree,n=>n.type==='textarea').props.onChange({target:{value:'my in-flight memo'}});context.render();
   context.render({...props,view:{...f.view,session:{...f.view.session,notes:{public:'late response old memo'}}}});
@@ -79,7 +81,7 @@ test('photo-tier legacy values and native drawings stay accessible without enabl
  const before=structuredClone(f.view.session),ui=mount(SessionWorkspace,f.props);
  try{await tick();ui.render();const legacy=find(ui.tree,n=>n.type==='details'&&n.props.className==='photo-legacy-drawing');assert(legacy);
   const native=find(legacy,n=>n.type?.name==='RummikubWorkspace');assert.equal(native.props.onReread,undefined);assert.equal(native.props.view.session.assertions[0].id,'manual');
-  assert(!nodes(ui.tree).some(n=>n.type===LightweightReaderControls));assert.deepEqual(f.view.session,before);assert.equal(f.starts,0);
+  assert(!nodes(workspaceControls(ui.tree)).some(n=>n.type===LightweightReaderControls));assert.deepEqual(f.view.session,before);assert.equal(f.starts,0);
  }finally{ui.dispose();f.restore();}
 });
 
