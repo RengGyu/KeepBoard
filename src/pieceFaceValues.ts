@@ -1,4 +1,4 @@
-import type {EffectiveRuleValue} from '../shared/ruleValues';
+import {effectiveRuleValues,type EffectiveRuleValue} from '../shared/ruleValues';
 import type {Assertion,GamePack} from '../shared/types';
 import type {GenericPiece} from '../shared/genericRecord';
 import {componentDefinition,gameReadoutView} from '../shared/readouts/registry';
@@ -27,16 +27,40 @@ export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:read
  });
 }
 
-/** Compact display roles come only from declared fields and their literal current values. */
-export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:boolean){
- const known=rows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color&&f.id!=='cardType');
+export interface CompactFacePopulationItem {piece:GenericPiece;requestedPropertyIds?:readonly string[];effectiveValues?:Record<string,EffectiveRuleValue>}
+export interface CompactFaceContext {componentId:string|null;componentNames:readonly string[];peers:readonly (readonly ReturnType<typeof pieceFaceValues>[number][])[]}
+const identityKey=(value:string)=>value.trim().toLocaleLowerCase().replace(/[\s_-]+/g,'');
+function declaredFaceContext(pack:GamePack,componentId:string|null,peers:CompactFaceContext['peers']):CompactFaceContext{
+ const component=pack.runtime?.components.find(c=>c.id===componentId),definition=componentDefinition(pack,componentId);
+ return {componentId,componentNames:[componentId,component?.name,component?.kind,definition?.name,definition?.kind].filter((s):s is string=>!!s),peers};
+}
+function currentFaceValues(pack:GamePack,item:CompactFacePopulationItem){return item.effectiveValues??effectiveRuleValues({piece:item.piece,valueDomains:pack.restorationProfile?.stateTemplate?.valueDomains[item.piece.componentId??'']});}
+/** Call once with the complete displayed, qualified-deduplicated population, never one item per render map. */
+export function compactFaceContexts(pack:GamePack,population:readonly CompactFacePopulationItem[]):ReadonlyMap<string,CompactFaceContext>{
+ const peers=new Map<string,ReturnType<typeof pieceFaceValues>[]>();
+ for(const item of population){const id=item.piece.componentId;if(!id)continue;const values=currentFaceValues(pack,item),rows=values.face?.status==='known'&&values.face.value==='back'?[]:pieceFaceValues(pack,item.piece,item.requestedPropertyIds,values);const group=peers.get(id)??[];group.push(rows);peers.set(id,group);}
+ return new Map([...peers].map(([id,rows])=>[id,declaredFaceContext(pack,id,rows)]));
+}
+/** Display-only selection. Two or more identical known peers are uniform; unknown peers do not establish diversity. Real names always win. */
+export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:boolean,context?:CompactFaceContext,face?:unknown){
+ const back=face==='back',known=rows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color);
  const nameField=(f:typeof rows[number])=>/^(printedName|cardName|name|title)$/i.test(f.id)||/이름|명칭|카드명/.test(f.label);
- const title=card?visible.find(nameField):undefined;
+ const identifying=(f:typeof rows[number])=>(f.type==='text'||f.type==='enum')&&!f.literalNumberText&&!f.numeric&&!/(?:colou?r|suit)/i.test(f.id)&&!/색/.test(f.label);
+ const kindEqual=(f:typeof rows[number])=>context?.componentNames.some(name=>[f.text,f.rawText].some(value=>value!==null&&identityKey(value)===identityKey(name)));
+ const uniform=(f:typeof rows[number])=>{const known=context?.peers.flatMap(peer=>peer.filter(p=>p.id===f.id&&!p.unknown&&!p.absent))??[];return known.length>1&&known.every(p=>identityKey(p.text)===identityKey(f.text));};
+ const fallback=visible.filter(f=>!nameField(f)&&identifying(f)&&!kindEqual(f)&&!uniform(f));
+ const priority=(f:typeof rows[number])=>/^(cardType|role|room|side|creature|species|type|kind)$/i.test(f.id)||/종류|역할|방 이름|면 이름/.test(f.label)?0:1;
+ const title=visible.find(nameField)??(context?fallback.sort((a,b)=>priority(a)-priority(b))[0]:undefined);
  const numbers=visible.filter(f=>f!==title&&(f.type==='integer'||f.numeric||f.literalNumberText));
  const primary=numbers.find(f=>/^(number|dieValue|value|printedValue)$/i.test(f.id)||/숫자|눈 값/.test(f.label))??numbers[0];
  const numericTitle=!!title&&primary?.text===title.text,main=numericTitle?undefined:primary;
  const auxiliary=numbers.filter(f=>f!==primary).slice(0,1);
- return {title,numericTitle,main,auxiliary,unknowns:rows.filter(f=>f.unknown)};
+ return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,unknowns:back?[]:rows.filter(f=>f.unknown),back,identityText:back?'뒷면':title?.text??(card?'이름 미확인':undefined)};
+}
+/** One production path for normal faces, pile representatives and the audit. Explicit current back always wins. */
+export function compactFaceForPiece(pack:GamePack,piece:GenericPiece,options:{requestedPropertyIds?:readonly string[];effectiveValues?:Record<string,EffectiveRuleValue>;context?:CompactFaceContext}={}){
+ const values=currentFaceValues(pack,{piece,...options}),rows=pieceFaceValues(pack,piece,options.requestedPropertyIds,values),card=pack.runtime?.components.find(c=>c.id===piece.componentId)?.kind==='card',face=values.face?.status==='known'?values.face.value:null;
+ return {...compactFaceContent(rows,card,options.context??declaredFaceContext(pack,piece.componentId,[]),face),rows};
 }
 /** Short display-only label. The complete pack label remains in aria/title and the editor. */
 export function compactPropertyLabel(label:string){
