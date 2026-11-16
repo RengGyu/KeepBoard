@@ -1,0 +1,9 @@
+TASK: 압축 카드 면·가로 줄·더미 칩·남은 행동 요구 접힘 UI.
+OUTCOME: 사용자는 결과를 보기만 하며 기본 첫2화면의 상태수정/입력 요구는 저장 외0. 카드 핵심 정보만 읽힘.
+CAPABILITY / MODEL / EFFORT: C2 / gpt-6.1-sol / high / Normal. 실제 설정 확인 후 전달.
+AUTHORITY: A1, src 표시/CSS와 해당 UI tests. shared/server/gamepacks 변경 금지. 너만 작업하는 것이 아니며 타인 변경을 되돌리지 않는다.
+CONTEXT: /Users/jeonggyuju/.codex/policies/WORKER_RUNTIME_RULES.md, PROJECT_CONTEXT.md, docs/minimal-interaction-ui-20261116/RESULTS.md, 이번 contract.md. 기존 pieceFaceValues/GenericPieceArt/stateTemplateView/GameBoardRecord/GameEssentials/SessionWorkspace 재사용.
+ALLOWED SCOPE: 위 src/CSS, 필요 최소 새 표시 helper, 관련 UI tests. 이름은 pack PropertySpec id/label/type에서 선언을 읽고 없으면 색enum/정수 타입 fallback. compact는 이름(2줄,min10px), 주 숫자1(라벨없음), 보조최대1(짧은2~3자라벨/아이콘+값; 값 말줄임 금지, 라벨먼저제거), 색띠, 미확인 n만. cardType등 상세전용. 이름 최소6자/전체2줄, 전체aria/editor. row/column/pile 축불명도 공유 parts/displayMembers 순서 가로(unknown은 원관측순서, 작은 근거 표시 없음). pile 한카드칩 이름1회+×n,48px칩탭펼침·원qualified ID수정유지. 기본닫힌칩 회원목록과 펼친40원ID 각각1회 확인. 미배정연결/미연결소유자 일괄연결/빈 차례·중단 메모/사진수정 도구는 한 접힌 '기록 정리(선택)'에 모으고 이미연결 owner선택숨김. ClipboardPhotoPaste DEV전용 유지(TEST_ONLY_FEATURES). Sol2 새 photoReadingNotice helper와 PhotoReadingNotices component는 네가 편집하지 않고 실제 export를 SessionWorkspace에서 소비, retake 기존 촬영callback/명시실패metadata 연결. 자세한 계약은 contract.md.
+FORBIDDEN: 판정/순서/축/질문 정책·원값/ID/receipt/memberRefs·profile·게임별 새분기·유료/네트워크판독/배포/채점/사진기반교정. commit/stage 금지. Sol2의 새3파일 편집금지.
+ACCEPTANCE: 지정 npx tsx 관련 UItests와 범위타입검사. 압축필드상한/숫자비말줄임/색글자0/미확정가로/접힘/owner연결숨김/원ID정정저장·manualnull 테스트. 최종 Chrome2크기와 전체build는 root. 시작 전 baseline 캡처 보호 완료 통지 후에 제품 편집. 지금 전달되더라도 먼저 읽기조사만.
+ESCALATE IF: 현재공유export로 구현 불가능한 경계만 알린다. routine fixture/문구단언은 기존 원값·저장 단언 유지하며 갱신. 로그·소스사본·큰JSON은 KeepBoard-private/compact-cards-quiet-screen-20261116/sol1/에 저장; repo에는 간결README/정확파일SHA·경로만. 완료시 sourcefreeze/소유권반환, 설정변경금지.

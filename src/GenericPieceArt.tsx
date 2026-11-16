@@ -5,7 +5,7 @@ import type {ArtMapping} from './artResolver';
 import {GameComponentArt} from './GameComponentArt';
 import {pieceSymbolFor,pieceSymbolHref} from './realBoards';
 import {readoutColor,readoutDieArt} from './pieceReadoutArt';
-import {compactFaceContent,pieceFaceValues} from './pieceFaceValues';
+import {compactFaceContent,compactPropertyLabel,pieceFaceValues} from './pieceFaceValues';
 import './piece-face-values.css';
 /** A null style is a known category, not a guessed first commercial subtype. Never writes to the record. */
 export function GenericPieceArt({pack,piece,mapping,size=52,symbols,requestedPropertyIds,artPending=false,compact=false,effectiveValues,ruleEffective=false}:{pack:GamePack;piece:GenericPiece;mapping?:ArtMapping;size?:number;symbols?:string[];requestedPropertyIds?:readonly string[];artPending?:boolean;compact?:boolean;effectiveValues?:Record<string,EffectiveRuleValue>;ruleEffective?:boolean}){
@@ -20,14 +20,14 @@ export function GenericPieceArt({pack,piece,mapping,size=52,symbols,requestedPro
  const faceValues=pieceFaceValues(pack,piece,requestedPropertyIds,values),card=component?.kind==='card',content=compactFaceContent(faceValues,card);
  const compactUnknowns=content.unknowns.filter(f=>!(card&&f.id==='printedName'&&!content.title));
  const basisLabel=(id:string)=>values?.[id]?.basis==='rule'?' · 칸 규칙':'';
- const fullLabel=faceValues.map(f=>f.label+' '+(f.unknown?'미확인':f.text)).join(' · ');
+ const fullLabel=faceValues.map(f=>f.label+' '+(f.unknown?'미확인':f.text)+basisLabel(f.id)).join(' · ');
  const face=(art:import('react').ReactNode)=>faceValues.length||compact?<span className={'piece-face-values'+(compact?' is-compact-face':'')+(card?' is-card-face':component?.kind==='tile'?' is-tile-face':' is-token-face')} aria-label={(card?(content.title?.text??'이름 미확인')+' · ':'')+fullLabel} style={{'--piece-size':`${size}px`,'--piece-color':faceValues.find(f=>f.color)?.color??'#eef1f4'} as import('react').CSSProperties}><span className="piece-face-art" aria-hidden="true">{art}</span><span className="piece-face-content">
   {compact?<>
-   {card&&<strong className={'piece-card-title'+(!content.title?' is-unconfirmed':'')+(content.numericTitle?' is-number-title':'')} title={(content.title?.text??'이름 미확인')+(content.title?basisLabel(content.title.id):'')}>{content.title?.text??'이름 미확인'}</strong>}
-   {content.main&&<span className="is-number is-primary" title={content.main.label+basisLabel(content.main.id)}><small>{content.main.label}</small><strong>{content.main.text}</strong></span>}
-   {content.auxiliary.map(f=><span key={f.id} className={(f.color?'is-color ':'')+'is-auxiliary'} title={f.label+' · '+(f.id==='cardType'?f.rawText??f.text:f.text)+basisLabel(f.id)}><small>{f.label}</small><strong>{f.id==='cardType'?f.rawText??f.text:f.text}</strong></span>)}
-   {compactUnknowns.length>0&&<span className="is-unknown compact-unknowns" aria-label={content.unknowns.map(f=>f.label+' 미확인').join(' · ')} title={content.unknowns.map(f=>f.label+' 미확인').join(' · ')}><strong>{compactUnknowns.length===1?compactUnknowns[0].label+' 미확인':'미확인 '+compactUnknowns.length}</strong></span>}
-   {!card&&!content.main&&!content.auxiliary.length&&!content.unknowns.length&&<span className="compact-category"><strong>{component?'속성 미확인':'종류 미확인'}</strong></span>}
+   {card&&<strong data-compact-name className={'piece-card-title'+(!content.title?' is-unconfirmed':'')+(content.numericTitle?' is-number-title':'')} data-compact-value={content.numericTitle?'primary':undefined} title={(content.title?.text??'이름 미확인')+(content.title?basisLabel(content.title.id):'')}>{content.title?.text??'이름 미확인'}</strong>}
+   {content.main&&<span className="is-number is-primary" title={content.main.label+basisLabel(content.main.id)}><small>{content.main.label}</small><strong data-compact-value="primary" style={{fontSize:Math.min(22,Math.max(10,72/content.main.text.length))}}>{content.main.text}</strong></span>}
+   {content.auxiliary.map(f=><span key={f.id} className="is-auxiliary" title={f.label+' · '+(f.id==='cardType'?f.rawText??f.text:f.text)+basisLabel(f.id)}><small>{compactPropertyLabel(f.label)}</small><strong data-compact-value="auxiliary">{f.text}</strong></span>)}
+   {compactUnknowns.length>0&&<span className="is-unknown compact-unknowns" aria-label={content.unknowns.map(f=>f.label+' 미확인').join(' · ')} title={content.unknowns.map(f=>f.label+' 미확인').join(' · ')}><strong>미확인 {compactUnknowns.length}</strong></span>}
+   {!card&&!faceValues.some(f=>!f.unknown&&!f.absent)&&!content.unknowns.length&&<span className="compact-category"><strong>{component?'속성 미확인':'종류 미확인'}</strong></span>}
   </>:faceValues.map(f=><span key={f.id} className={f.unknown?'is-unknown':f.numeric?'is-number':f.color?'is-color':'is-text'} title={f.label+(values?.[f.id]?.basis==='rule'?' · 칸 규칙':'')}><small>{f.label}</small><strong>{f.unknown?'속성 미확인':f.text}</strong></span>)}
  </span></span>:art;
  if(artPending)return face(<GameComponentArt kind="unknown" label={(component?.name??'구성물')+' · 그림 확인 중'} size={size}/>);

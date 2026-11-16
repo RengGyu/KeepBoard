@@ -1,34 +1,20 @@
 .piece-face-values{position:relative;display:inline-flex;align-items:center;justify-content:center;width:var(--piece-size,52px);height:var(--piece-size,52px);min-width:0;min-height:0;border:2px solid #16305c;border-radius:9px;background:linear-gradient(160deg,var(--piece-color,#eef1f4) 0 14px,#fff 14px);overflow:hidden;color:#16305c;box-sizing:border-box;vertical-align:middle}
 .piece-face-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.08;pointer-events:none}.piece-face-art>svg{width:100%;height:100%}.piece-face-content{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 8px;padding:6px 4px;width:100%;height:100%;overflow:auto}.piece-face-content>span{display:flex;flex-direction:column;justify-content:center;max-width:100%;overflow-wrap:anywhere}.piece-face-content small{font-size:10px;line-height:1.1;color:#536278}.piece-face-content strong{font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums}.piece-face-content .is-unknown strong{color:#536278}.photo-layout-piece>.piece-face-values{width:100%;height:100%}.photo-layout-piece .piece-face-content strong{font-size:15px}.gb-piece>.piece-face-values{width:96px;min-height:96px;height:auto}.gb-tray .gb-piece{min-width:110px}
-/* Compact workbench faces put known content first; full fields remain in the existing selected editor. */
-.is-compact-face .piece-face-content{gap:3px 5px;padding:5px 3px}.is-compact-face .piece-face-content strong{font-size:16px;line-height:1.15}.is-compact-face .piece-face-content small{font-size:9px;line-height:1.1}.is-compact-face .compact-unknowns{flex-direction:row;align-items:center;gap:4px}.is-compact-face .compact-unknowns strong{font-size:13px}.is-compact-face .compact-unknowns small{font-size:9px}.estimated-piece.rich-values .piece-face-content strong{font-size:13px}
-
-/* Existing category artwork under literal values: no inferred title, pattern or subtype. */
-.is-compact-face{isolation:isolate;background:linear-gradient(135deg,var(--piece-color,#eef1f4) 0 26%,#fff 26%);box-shadow:inset 0 0 0 3px #ffffff80}
-.is-compact-face.is-token-face{border-radius:24%;background:var(--piece-color,#eef1f4)}
-.is-compact-face .piece-face-art{opacity:.18}
-.is-compact-face .piece-face-content{align-content:center;gap:4px;padding:5px;overflow:hidden}
-.is-compact-face .piece-face-content>span{background:#ffffffed;border-radius:4px;padding:1px 3px}
-.is-compact-face .piece-face-content small{display:none}
-.is-compact-face .piece-face-content .is-number strong{font-size:24px;line-height:1.1}
-.is-compact-face .piece-face-content .is-color strong{font-size:12px}
-.is-compact-face .piece-face-content .is-text strong{font-size:13px}
-
-/* Literal titles stay words; compact support values are labelled badges, never substitute names. */
-.is-compact-face .piece-face-content{gap:3px;align-content:flex-start;padding:5px 3px;overflow:hidden}
-.is-compact-face .piece-card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;max-width:100%;width:100%;font-size:13px;line-height:1.18;min-height:15px;word-break:keep-all;overflow-wrap:normal;hyphens:none;text-overflow:ellipsis;text-align:center}
-.is-compact-face .piece-card-title.is-unconfirmed{font-size:11px;font-weight:500;color:#748094}
-.is-compact-face .piece-card-title.is-number-title{font-size:24px;white-space:nowrap}
-.is-compact-face .piece-face-content>.is-primary{flex-direction:row;align-items:baseline;gap:3px;background:#ffffffed;white-space:nowrap;word-break:normal;overflow-wrap:normal;flex:none}
-.is-compact-face .piece-face-content>.is-primary small{display:none}
-.is-compact-face .piece-face-content>.is-primary strong{font-size:24px;line-height:1;white-space:nowrap}
-.is-compact-face .piece-face-content>.is-auxiliary{display:inline-flex;flex-direction:row;align-items:baseline;gap:3px;min-width:0;max-width:100%;overflow:hidden;background:#ffffffed;border:1px solid #dce4ed;font-size:11px;line-height:1.1;word-break:keep-all;overflow-wrap:normal}
-.is-compact-face .piece-face-content>.is-auxiliary small{display:inline;font-size:11px;line-height:1.1;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.is-compact-face .piece-face-content>.is-auxiliary strong{font-size:11px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.is-compact-face .piece-face-content>.compact-unknowns{font-size:11px;color:#687487;background:#eef1f4;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
-.is-compact-face .piece-face-content>.compact-unknowns strong,.is-compact-face .compact-category strong{font-size:11px;line-height:1.15;font-weight:500}
+/* Compact faces expose at most one primary and one auxiliary literal value. */
+.is-compact-face{isolation:isolate;background:linear-gradient(90deg,var(--piece-color,#eef1f4) 0 4px,#fff 4px);box-shadow:inset 0 0 0 1px #ffffff80}
+.is-compact-face.is-token-face{border-radius:24%}
+.is-compact-face .piece-face-art{opacity:.12}
 .is-compact-face .piece-face-art:has(.component-art--unknown){display:none}
-.restoration-scene-panel .is-compact-face .piece-face-content>.is-auxiliary small{display:inline}
-
-.is-compact-face .piece-face-content>.compact-unknowns{min-width:0;max-width:100%;overflow:hidden}
-.is-compact-face .piece-face-content>.compact-unknowns strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.is-compact-face .piece-face-content{display:flex;flex-flow:column nowrap;align-items:center;justify-content:flex-start;gap:3px;padding:4px 2px 3px;overflow:hidden}
+.is-compact-face [data-compact-name]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;flex:0 0 auto;overflow:hidden;max-width:100%;width:100%;font-size:10px;line-height:1.15;min-height:24px;max-height:26px;word-break:keep-all;overflow-wrap:normal;hyphens:none;text-overflow:ellipsis;text-align:center}
+.is-compact-face [data-compact-name].is-unconfirmed{font-size:10px;font-weight:500;color:#748094}
+.is-compact-face [data-compact-name].is-number-title{font-size:22px;min-height:24px;max-height:26px;white-space:nowrap;word-break:normal}
+.is-compact-face .piece-face-content>.is-primary{display:flex;flex:none;align-items:center;max-width:none;white-space:nowrap}
+.is-compact-face .piece-face-content>.is-primary small{display:none}
+.is-compact-face .piece-face-content>.is-primary strong{font-size:22px;line-height:1.05}
+.is-compact-face .piece-face-content>.is-auxiliary{display:flex;flex-flow:row nowrap;flex:none;align-items:baseline;justify-content:flex-end;gap:2px;min-width:0;width:100%;max-width:100%;font-size:11px;line-height:1.1;overflow:visible}
+.is-compact-face .piece-face-content>.is-auxiliary small,.restoration-scene-panel .is-compact-face .piece-face-content>.is-auxiliary small{display:block;flex:0 1 auto;min-width:0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.is-compact-face .piece-face-content>.is-auxiliary strong{display:block;flex:0 0 auto;font-size:11px;line-height:1.1}
+.is-compact-face [data-compact-value]{white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:visible;text-overflow:clip;max-width:none;flex-shrink:0;font-variant-numeric:tabular-nums}
+.is-compact-face .piece-face-content>.compact-unknowns{flex:none;color:#748094;background:none;white-space:nowrap;overflow:visible;max-width:none}
+.is-compact-face .compact-unknowns strong,.is-compact-face .compact-category strong{font-size:10px;line-height:1.1;font-weight:500;white-space:nowrap}

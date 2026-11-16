@@ -73,7 +73,7 @@ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],ass
  return views.filter(view=>!view.parentStructureId).flatMap(view=>{const display=build(view,new Set());return display?[display]:[];});
 }
 
-function confirmedObservedLine(view:ObservedStateStructureView){return (view.structure.kind==='row'||view.structure.kind==='column')&&view.displayOrder?.axisEvidence?.status==='resolved'&&['observed','derived'].includes(view.displayOrder.status);}
+function confirmedObservedLine(view:ObservedStateStructureView){return ['row','column','pile'].includes(view.structure.kind);}
 function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'줄',column:'줄',grid:'격자',cluster:'무리',pile:'더미'};return `${view.name?view.name+' ':''}${names[view.structure.kind]} ${index+1}`;}
 function observedTemplateNote(view:ObservedStateStructureView,_assertions:readonly Assertion[],_scopeKey:string){
  return (view.userQuestions??[]).map(question=>question.label).join(' · ');
@@ -90,14 +90,10 @@ function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[]
    const located=new Set<string>();
    for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));const direction=view.direction,line=direction?.status==='resolved'?direction.lines.findIndex(refs=>refs.includes(ref??'')):-1;cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`격자 ${at.row}행 ${at.column}열`+(line>=0?` · 규칙으로 확인한 ${direction!.axis==='rows'?'행':'열'} ${line+1}`:''));}
    const unlocated=pieces.filter(m=>!located.has(sceneCanonical(m.ref)));if(unlocated.length){cell('unlocated',[0,height,Math.max(width,1),Math.ceil(unlocated.length/Math.max(width,1))],unlocated,'격자 안 위치 미확인');cells[cells.length-1].slotId=null;height+=Math.ceil(unlocated.length/Math.max(width,1));}
+  }else if(g.kind==='pile'){
+   width=1;height=1;cell('pile',[0,0,width,height],pieces,'더미','overlapping-column');cells[cells.length-1].pile=true;cells[cells.length-1].pileOrder=g.order;
   }else if(confirmedObservedLine(view)){
    width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`줄 · ${i+1}번째 표시`));
-  }else if((g.kind==='row'||g.kind==='column')&&view.displayOrder?.axis==='y'){
-   height=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[0,i,1,1],[p],`세로 줄 · ${i+1}번째 표시`));
-  }else if((g.kind==='row'||g.kind==='column')&&view.displayOrder?.axis==='x'||g.kind==='row'){
-   width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`줄 · ${i+1}번째 표시`));
-  }else if(g.kind==='column'||g.kind==='pile'&&(g.order==='observed'||nested)){
-   width=g.kind==='pile'?1.5:1;height=g.kind==='pile'?pieces.length*.5+1:(pieces.length+1)/2;cell('column',[0,0,width,height],pieces,g.kind==='pile'?'더미':'열','overlapping-column');if(g.kind==='pile'){cells[cells.length-1].pile=true;cells[cells.length-1].pileOrder=g.order;}
   }else{
    width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'실물 · 게임상 순서 미확정',state:'occupied',pieces});
   }
