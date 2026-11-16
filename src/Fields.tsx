@@ -98,5 +98,5 @@ export function CountsEditor({ field, value, onSave, busy, kind = 'resource', on
 }
 
 function TapChoices({ label, options, value, busy, onPick }: { label: string; options: { value: string; label: string }[]; value: string; busy: boolean; onPick: (value: string) => void }) {
-  return <div className="qp qp-chips field-choices" role="group" aria-label={label}><div>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} disabled={busy} onClick={() => onPick(option.value)}>{option.label}</button>)}<button type="button" className="qp-unknown" aria-pressed={value === ''} aria-label={`${label} 모름`} disabled={busy} onClick={() => onPick('')}>?</button></div></div>;
+  return <div className="qp qp-chips field-choices" role="group" aria-label={label}><div>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} disabled={busy} onClick={() => onPick(option.value)}>{option.label}</button>)}<button type="button" className="qp-unknown" aria-pressed={value === ''} aria-label={`${label} 모름`} disabled={busy} onClick={() => onPick('')}>{label} 미확인</button></div></div>;
 }

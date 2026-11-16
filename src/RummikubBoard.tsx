@@ -3,7 +3,7 @@ import type {CSSProperties,ReactNode} from 'react';
 import type {Assertion,Evidence} from '../shared/types';
 import {PhotoLayoutBoard,visiblePhotoItems,photoFallbackReference,type PhotoLayoutItem} from './PhotoLayoutBoard';
 import {PhotoReference} from './PhotoReference';
-import {RUMMIKUB_COLORS,visibleRummikubFace,projectRummikubRules,type RummikubColor,type RummikubGroup,type RummikubScene,type RummikubTile,type RummikubRuleGroup} from '../shared/rummikub';
+import {RUMMIKUB_COLORS,visibleRummikubFace,projectRummikubRules,rummikubRuleInteractions,type RummikubColor,type RummikubGroup,type RummikubScene,type RummikubTile,type RummikubRuleGroup} from '../shared/rummikub';
 
 // Classic set colors offered for new choices. Older records may still hold 'green'; it is shown as-is and flagged, never rewritten.
 export const CLASSIC_COLORS=RUMMIKUB_COLORS;
@@ -52,7 +52,11 @@ function Meld({tiles,label,onOpen,onTile,disabled,dashed=false,renderTile,inferr
 /** Ordered overview: groups/rows and their order only; not photo coordinates. */
 export function RummikubBoardView({scene,rack,manual=false,disabled=false,onOpenGroup,onOpenTile,onAddGroup,compact=false,tileSize=56,drawingItems=[],referenceItems=[],evidence=[],onEvidence}:{scene:RummikubScene;rack:boolean;manual?:boolean;disabled?:boolean;onOpenGroup?:(id:string|'loose')=>void;onOpenTile?:(id:string)=>void;onAddGroup?:()=>void;compact?:boolean;tileSize?:number;drawingItems?:readonly PhotoLayoutItem[];referenceItems?:readonly PhotoLayoutItem[];evidence?:readonly Evidence[];onEvidence?:(photo:Evidence)=>void}){
  const rules=projectRummikubRules(scene,{manual});
- const ruleNotices=rules.gaps.length>0&&<details className="rt-rule-gaps"><summary>타일 묶음 확인 {rules.gaps.length}개</summary><p>값이나 묶음이 미확정인 실물은 원래대로 남겨 뒀어요.</p>{onOpenGroup&&rules.gaps.map((gap,i)=><button type="button" className="button text small-button" key={i} disabled={disabled} onClick={()=>onOpenGroup(gap.groupId??'loose')}>원래 묶음 고치기</button>)}</details>;
+ const interactions=rummikubRuleInteractions(rules.gaps);
+ const ruleNotices=<>
+  {interactions.userQuestions.length>0&&<details className="rt-rule-gaps"><summary>확인할 내용 {interactions.userQuestions.length}개</summary>{interactions.userQuestions.map(q=><p className="small muted" key={q.id}>{q.label}</p>)}</details>}
+  {interactions.diagnostics.length>0&&<details className="restoration-reading-diagnostics"><summary>판독 상세</summary>{interactions.diagnostics.map(q=><p key={q.id}>{q.label} · {q.reason}</p>)}{onOpenGroup&&rules.gaps.map((gap,i)=><button type="button" className="button text small-button" key={i} disabled={disabled} onClick={()=>onOpenGroup(gap.groupId??'loose')}>원래 묶음 고치기</button>)}</details>}
+ </>;
  const ruleLabel=(group:RummikubRuleGroup,index:number)=>group.sourceGroupId===null?`사진 이웃 묶음 ${index+1}`:groupName(scene.groups.find(g=>g.id===group.sourceGroupId),index,rack);
  const open=(id:string|'loose')=>onOpenGroup?()=>onOpenGroup(id):undefined;
  const photoItems=visiblePhotoItems(drawingItems.filter(i=>rules.loose.some(t=>t.id===i.pieceId)&&!scene.groups.some(g=>g.tiles.some(t=>t.id===i.pieceId))),evidence),pictured=new Set(photoItems.map(i=>i.pieceId)),loose=rules.loose.filter(t=>!pictured.has(t.id));

@@ -91,6 +91,8 @@ export interface PlannedAction {
   evidenceIds: string[]; priority: number;
 }
 export interface SessionView {
+  userQuestions?:import('./readingInteraction').ReadingInteractionItem[];
+  diagnostics?:import('./readingInteraction').ReadingInteractionItem[];
   saveIntentId?:string;
   analysis?:{mode:AnalysisResult['mode'];warnings:string[]};
   roomAccess?:RoomAccess;

@@ -1,3 +1,4 @@
+import {classifyReadingInteractions,type ReadingInteractionItem,type ReadingInteractionView} from './readingInteraction';
 import {physicalGroupCandidates,type PhysicalGroupCandidate} from './physicalGroupCandidates';
 import type {Assertion, Evidence, Value} from './types.ts';
 
@@ -140,6 +141,12 @@ export function projectRummikubRules(scene:RummikubScene,options:{manual?:boolea
  const loose=scene.loose.filter(t=>!confirmed.has(t.id));if(loose.length&&!scene.ownerId)gaps.push({groupId:null,tileIds:loose.map(t=>t.id),reason:candidates.length?'photo-candidate-unresolved':'no-observed-group'});
  return {groups,loose,gaps,candidates};
 }
+/** Rule gaps remain editable diagnostics; none is a discrete one-tap answer by itself. */
+export function rummikubRuleInteractions(gaps:readonly RummikubRuleGap[],assertion?:Pick<import('./types').Assertion,'id'|'ownerId'>):ReadingInteractionView {
+ const scopeKey=assertion?.ownerId??'public';return classifyReadingInteractions(gaps.map((gap,index):ReadingInteractionItem=>({id:'native-rule:'+index+':'+gap.groupId,reason:gap.reason,label:'타일 묶음 상세',slotIds:[],observationRefs:[],scopeKey,source:null,structureRefs:[],bindings:assertion?gap.tileIds.map(pieceId=>({assertionId:assertion.id,pieceId})):[],conditions:{changesStateOrDisplay:true,systemCannotDecide:true,oneTapAnswerable:false},blockedBy:[],answerTarget:{kind:'editor',id:'native-group:'+(gap.groupId??index),scopeKey}})));
+}
 export function rummikubRuleActions(session:import('./types').Session):import('./types').PlannedAction[]{
- const latest=session.assertions.filter(a=>a.status==='accepted'&&a.field==='table.scene'&&!a.ownerId).at(-1);if(!latest||(latest.value as any)?.version!==RUMMIKUB_VERSION)return [];const scene=latest.value as unknown as RummikubScene,view=projectRummikubRules(scene,{manual:latest.basis==='user'});if(!view.gaps.length)return [];return [{id:'rummikub-rule-groups',kind:'inspectEvidence',label:'타일 묶음 확인',description:'사진 이웃 후보와 관측 묶음에서 유일하게 합법인 분해만 표시합니다. 조커·값·여러 가능성은 직접 확인해 주세요.',fields:[latest.field],evidenceIds:[...latest.evidenceIds],priority:0}];
+ const latest=session.assertions.filter(a=>a.status==='accepted'&&a.field==='table.scene'&&!a.ownerId).at(-1);if(!latest||(latest.value as any)?.version!==RUMMIKUB_VERSION)return [];
+ const view=projectRummikubRules(latest.value as unknown as RummikubScene,{manual:latest.basis==='user'});
+ return rummikubRuleInteractions(view.gaps,latest).userQuestions.map(q=>({id:q.id,kind:'inspectEvidence',label:q.label,description:'선택한 항목만 확인합니다.',fields:[latest.field],evidenceIds:[...latest.evidenceIds],priority:0}));
 }

@@ -1,0 +1,9 @@
+TASK: B. 사용자 행동을 최소화하는 기존 복원 화면 가독성1~10 구현.
+OUTCOME: 이름·미확인·더미·줄·질문을 읽기 쉽게 표시. 한 번의 선택으로 원 ID 정정→기록/저장 유지. shared A의 userQuestions만 표출.
+CAPABILITY / MODEL / EFFORT: 기존 구현솔1, 사용자 명시 Sol/xhigh. actual/effective/runtime gpt-6.1-sol/xhigh·Normal 확인 완료.
+AUTHORITY: src/CSS 및 직접 UI tests의 무료 구현·검사. root에게 접점 통지만 허용. 화면 기본 흐름 재사용.
+CONTEXT: PROJECT_CONTEXT.md; docs/minimal-interaction-ui-20261116/contract.md; HEAD e61043d. 참조 캡처: /Users/jeonggyuju/KeepBoard-private/reference-nesting-regrade-20261116/{machi-nested-844.png,machi-viewport-844.png}, /Users/jeonggyuju/KeepBoard-private/geometry-axis-line-direction-20261116/chrome/six-nimmt-four-lines.jpg. 이들은 화면 가독성 근거만, 판독/프로필교정 금지. 실제 A export 도착 전 독립 UI 구현/직접 검사 가능.
+ALLOWED SCOPE: src/ 표시계층·CSS·새/직접관련 UI tests, 본인 docs/minimal-interaction-ui-20261116/sol1/**. 혼자가 아니며 타인 변경을 되돌리지 않는다. shared/server 읽기만 가능.
+FORBIDDEN: shared/와 server/ 편집, reader/팩/프로필/추정기하/원응답/값/수동/memberRefs/receipt 변경, 원사진/새6응답/채점기/18영역재채점, 유료/키/배포/Git 변경. 데이터로 이름/색/종류 추측 금지. 추가 사용자 질문 금지.
+ACCEPTANCE: (1)카드 제목 printedName만, 없으면 흐린 '이름 미확인'; cardType 원문 작은 보조. (2)이름 Latin 글자단위 break 금지, 한글keep-all, 최대2줄 ellipsis·최소11px·aria/정정창 전체이름. (3)? 대신 속성 미확인 또는 미확인n배지, 그림없는 빈사각 제거. (4)하위 더미: 맨위이름/이름미확인·더미n장·색띠·최소폭·48px tap; 원 qualified ID마다버튼1개, 펼침/기존정정, Machi40버튼/고유40. (5)사용자 문구 '관측' 제거, 구역별1부터번호(개인도시 줄1 등), data-* 유지. (6)scroll-margin/padding으로헤더가림방지. (7)확정row/column 공유displayOrder순 그대로가로한줄, 물리y도동일, 같은구역줄촘촘히; 390px5장폭내·넘칠때해당줄만scroll; Six4줄390x844두화면이내; 밀어서보기는실제xoverflow만. (8)주값크게·보조값팩속성라벨/아이콘붙은작은배지·3자리값줄바꿈섞임0. (9)public선언구역 소유자선택 숨김(상세정정은허용). (10)A의userQuestions만줄회색확인/확인내용N, diagnostics는접힌개발/상세, 0이면영역숨김. 이름없을때cardType제목금지/구역번호/public소유자숨김 단위회귀 추가. 테스트러너 npx tsx --test tests/<file>.test.ts(비vitest). 원ID정정/저장/재열기·타실물/receipt불변·고정성과유지. 실제Chrome두크기·전후캡처·마감build는root검증.
+ESCALATE IF: 필수typed view/소유권추가 필요할 때만root통지. 다른제품체계/새디자인시스템/사용자추가항목을 기다리지 않고 끝까지 수행. 최종 정확 파일목록·명령·한계·source SHA 반환.

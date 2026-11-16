@@ -20,27 +20,29 @@ export function stateTemplateDisplay(projection:ReturnType<typeof projectStateTe
  // Resolve each instance against its immutable receipt, not the latest profile's type catalogue.
  const instanceSlots=new Map<string,{slot:StateTemplateSlot;metadata:{localSlotId:string;instance:StateTemplateInstanceView}}|null>();
  for(const a of assertions.filter(a=>a.status==='accepted'&&(a.ownerId??'public')===scopeKey))for(const r of a.observationReceipts??[]){const original=r.request.stateTemplate?.template;if(!compatibleStateTemplate(pack,original)||sceneCanonical(original.asset)!==sceneCanonical(template.asset)||!r.result.stateTemplate)continue;try{const filling=validateStoredStateTemplateFilling(r.result.stateTemplate,r.request,r.result,r.transforms),expanded=expandStateTemplateInstances(original,filling);for(const slot of expanded.template.slots){const metadata=expanded.metadata.get(slot.id);if(!metadata)continue;const entry={slot,metadata},prior=instanceSlots.get(slot.id);instanceSlots.set(slot.id,prior===null||prior&&sceneCanonical(prior)!==sceneCanonical(entry)?null:entry);}}catch{continue;}}
- const groups=new Map<string,{label:string;visible:boolean;bounds?:[number,number,number,number];cells:BoardTemplateDisplay['cells'][number][]}>();
+ const groups=new Map<string,{label:string;visible:boolean;publicDeclared:boolean;bounds?:[number,number,number,number];cells:BoardTemplateDisplay['cells'][number][]}>();
  for(const view of projection.slots){if(view.observationLabelOnly||view.instance?.addressing?.kind==='relative-map')continue;const s=view.slot,area=board.areas.find(a=>a.id===s.areaId);if(!area)continue;const rect=s.container?area.slots.length===0?area.bounds:undefined:area.slots.find(slot=>slot.id===s.assetSlotId);const box=Array.isArray(rect)?rect:rect?[rect.x,rect.y,rect.w,rect.h]:undefined;if(!box||box.some((v,i)=>v!==[s.box.x,s.box.y,s.box.width,s.box.height][i]))continue;
   const pieces=liveTemplateMembers([...(view.displayMembers??view.members),...view.members],assertions,scopeKey);
-  const instance=view.instance,pinned=instance&&instanceSlots.get(s.id);if(instance&&(!pinned||pinned.metadata.localSlotId!==view.localSlotId||sceneCanonical(pinned.metadata.instance)!==sceneCanonical(instance)||sceneCanonical(pinned.slot)!==sceneCanonical(s)))continue;const key=instance?sceneCanonical(instance.ref):s.boardGroup??'shared',bounds: [number,number,number,number]|undefined=instance?[instance.assetBounds.x,instance.assetBounds.y,instance.assetBounds.width,instance.assetBounds.height]:undefined,group=groups.get(key)??{label:key==='shared'?'공용 판':'판',visible:!!instance,bounds,cells:[]};groups.set(key,group);
+  const instance=view.instance,pinned=instance&&instanceSlots.get(s.id);if(instance&&(!pinned||pinned.metadata.localSlotId!==view.localSlotId||sceneCanonical(pinned.metadata.instance)!==sceneCanonical(instance)||sceneCanonical(pinned.slot)!==sceneCanonical(s)))continue;const key=instance?sceneCanonical(instance.ref):s.boardGroup??'shared',bounds: [number,number,number,number]|undefined=instance?[instance.assetBounds.x,instance.assetBounds.y,instance.assetBounds.width,instance.assetBounds.height]:undefined,group=groups.get(key)??{label:key==='shared'?'공용 판':'판',visible:!!instance,publicDeclared:true,bounds,cells:[]};groups.set(key,group);group.publicDeclared&&=s.partition==='common_public';
   group.cells.push({id:s.id,areaId:s.areaId,slotId:s.assetSlotId,state:view.state,requested:view.requested,reason:view.reason,...(view.layout==='single-color-column'?{layout:'overlapping-column' as const,columns:(view.ruleGroups??[]).map(g=>({id:g.id,refs:g.members.map(m=>({assertionId:m.assertionId,pieceId:m.pieceId}))}))}:{}),pieces});
  }
- let boardIndex=0;return [...primary,...[...groups].filter(([,group])=>group.visible||group.cells.some(c=>c.state!=='unanswered'||c.pieces.length)).map(([key,group])=>({board,id:key,bounds:group.bounds,label:key==='shared'?'공용 판':'판 '+String.fromCharCode(65+boardIndex++)+(scopeKey==='public'?' · 소유자 미지정':''),areaIds:[...new Set(group.cells.map(c=>c.areaId))],cells:group.cells}))];
+ let boardIndex=0;return [...primary,...[...groups].filter(([,group])=>group.visible||group.cells.some(c=>c.state!=='unanswered'||c.pieces.length)).map(([key,group])=>({board,id:key,publicDeclared:group.publicDeclared,bounds:group.bounds,label:key==='shared'?'공용 판':'판 '+String.fromCharCode(65+boardIndex++)+(scopeKey==='public'?' · 소유자 미지정':''),areaIds:[...new Set(group.cells.map(c=>c.areaId))],cells:group.cells}))];
 }
 
 /** Display only the explicit physical structures. No template count, groupBy or inventory supplies members. */
 function observedTemplateDisplay(views:readonly ObservedStateStructureView[],assertions:readonly Assertion[],scopeKey:string):BoardTemplateDisplay[]{
  const byRef=new Map(views.map(view=>[sceneCanonical(view.structure.ref),view]));
+ const counts=new Map<string,number>(),numbers=new Map<string,number>();for(const view of views.filter(v=>!v.parentStructureId)){const key=sceneCanonical([view.semanticRegionId??view.name,view.structure.ref.partition,view.structure.ref.ownerId]),n=counts.get(key)??0;numbers.set(sceneCanonical(view.structure.ref),n);counts.set(key,n+1);}
+ const labelFor=(view:ObservedStateStructureView)=>observedTemplateLabel(view,numbers.get(sceneCanonical(view.structure.ref))??0);
  const build=(view:ObservedStateStructureView,ancestors:ReadonlySet<string>,nested=false):BoardTemplateDisplay|undefined=>{
   const id=sceneCanonical(view.structure.ref);if(ancestors.has(id))return;
   const path=new Set([...ancestors,id]),parts=view.parts;
   // Old saves have no nesting fields. Leaf nodes still use the exact existing surface adapter.
-  if(!parts?.some(part=>part.kind==='structure')){const display=flatObservedTemplateDisplay([view],assertions,scopeKey,nested)[0];return display&&{...display,label:observedTemplateLabel(view,views.indexOf(view))};}
+  if(!parts?.some(part=>part.kind==='structure')){const display=flatObservedTemplateDisplay([view],assertions,scopeKey,nested)[0];return display&&{...display,label:labelFor(view)};}
   const blocks=parts.flatMap<Pick<BoardTemplateDisplay,'bounds'|'cells'|'note'>>(part=>{
    if(part.kind==='member'){
     const pieces=liveTemplateMembers([part.member],assertions,scopeKey);if(!pieces.length)return [];
-    return [{bounds:[0,0,1,1] as [number,number,number,number],cells:[{id:id+':'+sceneCanonical(pieces[0].ref),areaId:id,slotId:null,bounds:[0,0,1,1] as [number,number,number,number],label:'관측 실물',state:'occupied' as const,pieces}]}];
+    return [{bounds:[0,0,1,1] as [number,number,number,number],cells:[{id:id+':'+sceneCanonical(pieces[0].ref),areaId:id,slotId:null,bounds:[0,0,1,1] as [number,number,number,number],label:'실물',state:'occupied' as const,pieces}]}];
    }
    // The shared relation supplies the child ID; follow it only within this pinned source.
    const child=byRef.get(sceneCanonical({...view.structure.ref,structureId:part.structureId}));
@@ -62,25 +64,19 @@ function observedTemplateDisplay(views:readonly ObservedStateStructureView[],ass
     if(block){put(block,x,y);x+=block.bounds![2];}
    }
   }else{
-   const vertical=view.displayOrder?.axis?view.displayOrder.axis==='y':g.kind==='column'||g.kind==='pile';let offset=0;
+   const vertical=!confirmedObservedLine(view)&&(view.displayOrder?.axis?view.displayOrder.axis==='y':g.kind==='column'||g.kind==='pile');let offset=0;
    for(const block of blocks){put(block,vertical?0:offset,vertical?offset:0);offset+=block.bounds![vertical?3:2];}
   }
-  const notes=[observedTemplateNote(view,assertions,scopeKey),...blocks.map(b=>b.note),g.kind==='grid'?'하위 무리의 격자 위치 확인 필요':null].filter((s):s is string=>!!s);
-  return {id,label:observedTemplateLabel(view,views.indexOf(view)),note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,lineDirection:view.lineDirection,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells};
+  const notes=[observedTemplateNote(view,assertions,scopeKey),...blocks.map(b=>b.note)].filter((s):s is string=>!!s);
+  return {id,label:labelFor(view),publicDeclared:view.declaredPartition==='common_public',note:[...new Set(notes)].join(' · '),board:null,observed:{kind:g.kind,order:g.order,line:confirmedObservedLine(view),direction:view.direction,lineDirection:view.lineDirection,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells};
  };
  return views.filter(view=>!view.parentStructureId).flatMap(view=>{const display=build(view,new Set());return display?[display]:[];});
 }
 
-function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'관측 줄',column:'관측 열',grid:'관측 격자',cluster:'관측 무리',pile:'관측 더미'};return `${view.name?view.name+' · ':''}${names[view.structure.kind]} ${index+1}`;}
-function observedTemplateNote(view:ObservedStateStructureView,assertions:readonly Assertion[],scopeKey:string){
- const g=view.structure,order=view.displayOrder;
- return [g.kind==='grid'&&!g.grid?'격자 위치 확인 필요':null,
-  order?.axisEvidence?.status==='ambiguous'?'위치 축 확인 필요':view.issues.some(i=>i.reason==='observed-kind-axis-mismatch')||order?.reason==='kind-axis-mismatch'?'줄·열 이름표와 위치 축 확인 필요':null,
-  order?.basis==='rule-direction'?'규칙으로 읽기 방향 확인':order?.basis==='input-geometry'?'입력 위치로 순서 표시':order?.status==='conflict'&&order.reason!=='kind-axis-mismatch'?'모델 순서와 입력 위치 확인 필요':g.order==='unknown'?'순서 확인 필요':null,
-  view.lineDirection&&['both','neither','unknown'].includes(view.lineDirection.status)?'읽기 방향 확인 필요':null,
-  view.direction?.status==='resolved'?`규칙으로 ${view.direction.axis==='rows'?'행':'열'} 방향 확인`:view.direction&&['both','neither','unknown'].includes(view.direction.status)?'방향 확인 필요':null,
-  liveTemplateMembers(view.allMembers??view.members,assertions,scopeKey).length<g.memberRefs.length?'일부 실물 연결 확인 필요':null,
-  view.issues.length?'구조·규칙 확인 필요':null].filter(Boolean).join(' · ');
+function confirmedObservedLine(view:ObservedStateStructureView){return (view.structure.kind==='row'||view.structure.kind==='column')&&view.displayOrder?.axisEvidence?.status==='resolved'&&['observed','derived'].includes(view.displayOrder.status);}
+function observedTemplateLabel(view:ObservedStateStructureView,index:number){const names={row:'줄',column:'줄',grid:'격자',cluster:'무리',pile:'더미'};return `${view.name?view.name+' ':''}${names[view.structure.kind]} ${index+1}`;}
+function observedTemplateNote(view:ObservedStateStructureView,_assertions:readonly Assertion[],_scopeKey:string){
+ return (view.userQuestions??[]).map(question=>question.label).join(' · ');
 }
 
 /** Nesting is already validated by the shared projection. This helper only sizes the existing flat body. */
@@ -92,19 +88,21 @@ function flatObservedTemplateDisplay(views:readonly ObservedStateStructureView[]
   if(g.kind==='grid'&&g.grid){
    width=g.grid.columns;height=g.grid.rows;
    const located=new Set<string>();
-   for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));const direction=view.direction,line=direction?.status==='resolved'?direction.lines.findIndex(refs=>refs.includes(ref??'')):-1;cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`관측 격자 ${at.row}행 ${at.column}열`+(line>=0?` · 규칙으로 확인한 ${direction!.axis==='rows'?'행':'열'} ${line+1}`:''));}
-   const unlocated=pieces.filter(m=>!located.has(sceneCanonical(m.ref)));if(unlocated.length){cell('unlocated',[0,height,Math.max(width,1),Math.ceil(unlocated.length/Math.max(width,1))],unlocated,'격자 안 위치 확인 필요');cells[cells.length-1].slotId=null;height+=Math.ceil(unlocated.length/Math.max(width,1));}
+   for(const member of pieces){const ref=view.members.find(m=>m.assertionId===member.ref.assertionId&&m.pieceId===member.ref.pieceId)?.observationRef,at=g.grid.cells.find(c=>c.observationRef===ref);if(!at)continue;located.add(sceneCanonical(member.ref));const direction=view.direction,line=direction?.status==='resolved'?direction.lines.findIndex(refs=>refs.includes(ref??'')):-1;cell(sceneCanonical(member.ref),[at.column-1,at.row-1,1,1],[member],`격자 ${at.row}행 ${at.column}열`+(line>=0?` · 규칙으로 확인한 ${direction!.axis==='rows'?'행':'열'} ${line+1}`:''));}
+   const unlocated=pieces.filter(m=>!located.has(sceneCanonical(m.ref)));if(unlocated.length){cell('unlocated',[0,height,Math.max(width,1),Math.ceil(unlocated.length/Math.max(width,1))],unlocated,'격자 안 위치 미확인');cells[cells.length-1].slotId=null;height+=Math.ceil(unlocated.length/Math.max(width,1));}
+  }else if(confirmedObservedLine(view)){
+   width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`줄 · ${i+1}번째 표시`));
   }else if((g.kind==='row'||g.kind==='column')&&view.displayOrder?.axis==='y'){
-   height=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[0,i,1,1],[p],`관측 세로 줄 · ${i+1}번째 표시`));
+   height=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[0,i,1,1],[p],`세로 줄 · ${i+1}번째 표시`));
   }else if((g.kind==='row'||g.kind==='column')&&view.displayOrder?.axis==='x'||g.kind==='row'){
-   width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`관측 줄 · ${i+1}번째 표시`));
+   width=pieces.length;pieces.forEach((p,i)=>cell(sceneCanonical(p.ref),[i,0,1,1],[p],`줄 · ${i+1}번째 표시`));
   }else if(g.kind==='column'||g.kind==='pile'&&(g.order==='observed'||nested)){
-   height=(pieces.length+1)/2;cell('column',[0,0,1,height],pieces,g.kind==='pile'?'관측 더미':'관측 열','overlapping-column');
+   width=g.kind==='pile'?1.5:1;height=g.kind==='pile'?pieces.length*.5+1:(pieces.length+1)/2;cell('column',[0,0,width,height],pieces,g.kind==='pile'?'더미':'열','overlapping-column');if(g.kind==='pile'){cells[cells.length-1].pile=true;cells[cells.length-1].pileOrder=g.order;}
   }else{
-   width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'관측 회원 · 게임상 순서 미확정',state:'occupied',pieces});
+   width=Math.min(4,pieces.length);height=Math.ceil(pieces.length/width);cells.push({id:id+':members',areaId:id,slotId:null,bounds:[0,0,width,height],label:'실물 · 게임상 순서 미확정',state:'occupied',pieces});
   }
   const note=observedTemplateNote(view,assertions,scopeKey);
-  return [{id,label:observedTemplateLabel(view,index),note,board:null,observed:{kind:g.kind,order:g.order,direction:view.direction,lineDirection:view.lineDirection,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells}];
+  return [{id,label:observedTemplateLabel(view,index),publicDeclared:view.declaredPartition==='common_public',note,board:null,observed:{kind:g.kind,order:g.order,line:confirmedObservedLine(view),direction:view.direction,lineDirection:view.lineDirection,displayOrder:view.displayOrder},bounds:[0,0,width,height],areaIds:[],cells}];
  });
 }
 
@@ -116,17 +114,18 @@ function relativeCellGeometry(view:Pick<StateTemplateRelativeView,'unit'|'x'|'y'
 }
 /** No asset background or fabricated empty cells: only source-qualified, observed relative positions. */
 function relativeTemplateDisplay(projection:ReturnType<typeof projectStateTemplate>,assertions:readonly Assertion[],scopeKey:string):BoardTemplateDisplay[]{
- const groups=new Map<string,{label:string;cells:BoardTemplateDisplay['cells'][number][]}>();
+ const groups=new Map<string,{label:string;publicDeclared:boolean;cells:BoardTemplateDisplay['cells'][number][]}>();
  for(const view of projection.relativePlacements??[]){if(view.observationLabelOnly)continue;const pieces=liveTemplateMembers([view.member],assertions,scopeKey);if(!pieces.length)continue;const anchor=view.anchor&&liveTemplateMembers([view.anchor],assertions,scopeKey)[0];if(view.origin==='observed-reference'&&!anchor)continue;
-  const key=sceneCanonical([view.instance.ref,view.unit,view.origin,view.anchor&&[view.anchor.assertionId,view.anchor.pieceId]]),group=groups.get(key)??{label:view.origin==='observed-reference'?'관측 기준물 중심 상대 위치':'지도무리 안 상대 위치 · 시작 기준물 미확정',cells:[]};groups.set(key,group);
-  if(anchor&&!group.cells.some(c=>c.pieces.some(p=>p.ref.assertionId===anchor.ref.assertionId&&p.ref.pieceId===anchor.ref.pieceId))){group.cells.push({id:key+':origin',areaId:'relative-map',slotId:'origin',label:'관측 기준물 · 원점',state:'occupied',pieces:[anchor],...relativeCellGeometry({...view,x:0,y:0,occupiedCells:null})});}
+  const key=sceneCanonical([view.instance.ref,view.unit,view.origin,view.anchor&&[view.anchor.assertionId,view.anchor.pieceId]]),group=groups.get(key)??{label:view.origin==='observed-reference'?'기준 실물 중심 상대 위치':'지도무리 안 상대 위치 · 시작 기준물 미확정',publicDeclared:true,cells:[]};groups.set(key,group);group.publicDeclared&&=projection.slots.some(s=>s.slot.id===view.slotId&&s.slot.partition==='common_public');
+  if(anchor&&!group.cells.some(c=>c.pieces.some(p=>p.ref.assertionId===anchor.ref.assertionId&&p.ref.pieceId===anchor.ref.pieceId))){group.cells.push({id:key+':origin',areaId:'relative-map',slotId:'origin',label:'기준 실물 · 원점',state:'occupied',pieces:[anchor],...relativeCellGeometry({...view,x:0,y:0,occupiedCells:null})});}
   const identity=sceneCanonical([view.member.assertionId,view.member.pieceId]);group.cells=group.cells.filter(c=>!c.pieces.some(p=>sceneCanonical([p.ref.assertionId,p.ref.pieceId])===identity));group.cells.push({id:key+':'+identity,areaId:'relative-map',slotId:view.slotId,label:`상대 위치 ${view.x}, ${view.y}`+(view.occupiedCells===null?' · 점유 범위 미확정':''),state:'occupied',rotationDegrees:view.rotationDegrees,pieces,...relativeCellGeometry(view)});
  }
- return [...groups].map(([id,g],index)=>{const boxes=g.cells.flatMap(c=>[c.bounds!,...(c.footprint??[]),...(c.polygons??[]).map(ps=>{const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)] as [number,number,number,number];})]),x=Math.min(...boxes.map(b=>b[0]))-.25,y=Math.min(...boxes.map(b=>b[1]))-.25,right=Math.max(...boxes.map(b=>b[0]+b[2]))+.25,bottom=Math.max(...boxes.map(b=>b[1]+b[3]))+.25;return {id,label:`지도 ${index+1} · ${g.label}`,board:null,relative:true,bounds:[x,y,right-x,bottom-y],areaIds:[],cells:g.cells};});
+ return [...groups].map(([id,g],index)=>{const boxes=g.cells.flatMap(c=>[c.bounds!,...(c.footprint??[]),...(c.polygons??[]).map(ps=>{const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)] as [number,number,number,number];})]),x=Math.min(...boxes.map(b=>b[0]))-.25,y=Math.min(...boxes.map(b=>b[1]))-.25,right=Math.max(...boxes.map(b=>b[0]+b[2]))+.25,bottom=Math.max(...boxes.map(b=>b[1]+b[3]))+.25;return {id,publicDeclared:g.publicDeclared,label:`지도 ${index+1} · ${g.label}`,board:null,relative:true,bounds:[x,y,right-x,bottom-y],areaIds:[],cells:g.cells};});
 }
 
 /** Existing explicit move dialog only receives live members of this authorized view. */
 export function stateTemplateLinkSources(display:BoardTemplateDisplay,assertions:readonly Assertion[],scopeKey:string){
+ if(display.publicDeclared)return [];
  const sources=new Map<string,{source:Assertion;ids:string[]}>();
  for(const cell of display.cells)for(const {ref}of cell.pieces){const source=assertions.find(a=>a.id===ref.assertionId&&a.status==='accepted'&&(a.ownerId??'public')===scopeKey),record=source?.value as unknown as GenericRecord|undefined;if(!source||record?.version!=='game-component-record-v1'||!record.pieces.some(p=>p.id===ref.pieceId))continue;const entry=sources.get(source.id)??{source,ids:[]};if(!entry.ids.includes(ref.pieceId))entry.ids.push(ref.pieceId);sources.set(source.id,entry);}
  return [...sources.values()];

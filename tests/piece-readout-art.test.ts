@@ -28,11 +28,11 @@ test('real Sagrada symbols follow English and Korean readouts without changing s
 });
 test('unknown color/face uses neutral or colored literal fallback, retaining zero and unmatched known readings',()=>{
  const knownColor=draw(fixture('sagrada',{dieColor:'노랑',dieValue:null}));
- assert.match(knownColor,/fill="#ffc935"/);assert.match(knownColor,/>\?<\/text>/);assert(!knownColor.includes('<use'));
+ assert.match(knownColor,/fill="#ffc935"/);assert.match(knownColor,/>눈 미확인<\/text>/);assert(!knownColor.includes('<use'));
  const unknownColor=draw(fixture('sagrada',{dieColor:null,dieValue:2}));
  assert.match(unknownColor,/fill="#d8dde5"/);assert.match(unknownColor,/>2<\/text>/);assert(!unknownColor.includes('<use'));
  for(const value of [0,7]){const html=draw(fixture('sagrada',{dieColor:'yellow',dieValue:value}));assert.match(html,new RegExp(`>${value}</text>`));assert(!html.includes('<use'));}
- assert.match(draw(fixture('sagrada',{dieColor:null,dieValue:null})),/>\?<\/text>/);
+ assert.match(draw(fixture('sagrada',{dieColor:null,dieValue:null})),/>눈 미확인<\/text>/);
 });
 test('numeric die symbol grammar works across actual packs and does not assume a mixed component is a die',()=>{
  for(const id of ['grand-austria-hotel','space-base','stone-age']){

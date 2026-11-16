@@ -1,4 +1,4 @@
-import {stateTemplateActions} from '../shared/stateTemplateProjection';
+import {sessionReadingInteractions,readingInteractionActions} from '../shared/sessionReadingInteraction';
 import {sceneQuestionSkipped,sceneContextActions} from '../shared/sceneWorkflow';
 import {recordingTurnField} from '../shared/currentRecording';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
@@ -13,7 +13,7 @@ import { normalizeScene } from '../shared/scene.ts';
 import {deriveCatanNumberAssertion} from '../shared/catanNumberInference';
 import { hasCompleteBoard } from '../shared/sceneBridge.ts';
 import { isSceneField } from '../shared/sceneFields.ts';
-import { rummikubRuleActions,allRummikubTiles, isRummikubField, normalizeRummikubDetailed, rummikubSourceEvidence, validateRummikubColorEdits } from '../shared/rummikub.ts';
+import { allRummikubTiles, isRummikubField, normalizeRummikubDetailed, rummikubSourceEvidence, validateRummikubColorEdits } from '../shared/rummikub.ts';
 
 import {physicalOnlyField,runtimeBinding} from '../shared/gameEssentials.ts';
 import {validateGenericRecord,type GenericRecord} from '../shared/genericRecord.ts';
@@ -241,7 +241,8 @@ export function recompute(session: Session, pack: GamePack): SessionView {
     return { field: assertion.field, text: `${field?.label ?? assertion.field}: ${value}${assertion.basis === 'rule' && assertion.reason && assertion.field !== 'resume.nextProcedure' ? ` · ${assertion.reason}` : ''}`, ownerId: assertion.ownerId, evidenceIds: assertion.evidenceIds, basis: assertion.basis };
   });
   if (pack.id === 'catan-base') { const next = catanNextProcedure(session); const entry=briefing.find(b=>b.field==='resume.nextProcedure'); if(entry)entry.text=next;else briefing.unshift({field:'resume.nextProcedure',text:next,ownerId:undefined,evidenceIds:[],basis:'rule'}); }
-  return { session, pack, questions:questions.filter(q=>!sceneQuestionSkipped(session,q)), derived, briefing, ready: questions.length === 0, progress: { resolved: required.size - questions.length, total: required.size }, differences, actions: [...planActions(session, questions.filter(q=>!sceneQuestionSkipped(session,q))),...sceneContextActions(session),...stateTemplateActions(session,pack),...rummikubRuleActions(session)] };
+  const visibleQuestions=questions.filter(q=>!sceneQuestionSkipped(session,q)),candidates=[...planActions(session,visibleQuestions),...sceneContextActions(session)],automaticReviews=candidates.filter(a=>a.kind==='inspectEvidence'||a.kind==='requestView'),interaction=sessionReadingInteractions(session,pack,automaticReviews);
+  return {session,pack,questions:visibleQuestions,derived,briefing,ready:questions.length===0,progress:{resolved:required.size-questions.length,total:required.size},differences,...interaction,actions:[...candidates.filter(a=>a.kind!=='inspectEvidence'&&a.kind!=='requestView'),...readingInteractionActions(interaction,session)]};
 }
 
 export function nextTurn(session: Session, pack: GamePack, playerId?: string) {

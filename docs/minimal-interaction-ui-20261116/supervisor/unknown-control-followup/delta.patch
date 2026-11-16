@@ -1,0 +1,70 @@
+diff --git a/src/Fields.tsx b/src/Fields.tsx
+index 649c08d..f82a4aa 100644
+--- a/src/Fields.tsx
++++ b/src/Fields.tsx
+@@ -98,5 +98,5 @@ export function CountsEditor({ field, value, onSave, busy, kind = 'resource', on
+ }
+ 
+ function TapChoices({ label, options, value, busy, onPick }: { label: string; options: { value: string; label: string }[]; value: string; busy: boolean; onPick: (value: string) => void }) {
+-  return <div className="qp qp-chips field-choices" role="group" aria-label={label}><div>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} disabled={busy} onClick={() => onPick(option.value)}>{option.label}</button>)}<button type="button" className="qp-unknown" aria-pressed={value === ''} aria-label={`${label} 모름`} disabled={busy} onClick={() => onPick('')}>?</button></div></div>;
++  return <div className="qp qp-chips field-choices" role="group" aria-label={label}><div>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} disabled={busy} onClick={() => onPick(option.value)}>{option.label}</button>)}<button type="button" className="qp-unknown" aria-pressed={value === ''} aria-label={`${label} 모름`} disabled={busy} onClick={() => onPick('')}>{label} 미확인</button></div></div>;
+ }
+diff --git a/src/QuickPick.tsx b/src/QuickPick.tsx
+index 2dfe369..448a6f8 100644
+--- a/src/QuickPick.tsx
++++ b/src/QuickPick.tsx
+@@ -15,7 +15,7 @@ export function ChipPick<T extends string | number | boolean>({ label, options,
+   return <fieldset className={`qp ${withArt ? 'qp-art' : 'qp-chips'}`}><legend>{label}</legend><div>
+     {shown.map(option => <button type="button" key={String(option.value)} aria-pressed={value === option.value} aria-label={withArt ? option.label : undefined} disabled={disabled} onClick={() => onChange(option.value)}>{option.art}<span>{option.label}</span></button>)}
+     {long && <button type="button" className="qp-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '접기' : `+${options.length - shown.length}`}</button>}
+-    {unknown && <button type="button" className="qp-unknown" aria-pressed={value == null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>?</button>}
++    {unknown && <button type="button" className="qp-unknown" aria-pressed={value == null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>{label} 미확인</button>}
+     {onNone && <button type="button" className="qp-none" disabled={disabled} onClick={onNone}>없음</button>}
+   </div></fieldset>;
+ }
+@@ -25,8 +25,8 @@ export function Stepper({ label, value, onChange, min = 0, max, disabled = false
+   const step = (delta: number) => { const base = value ?? (delta > 0 ? min - 1 : min + 1); const next = base + delta; if (next < min || (max !== undefined && next > max)) return; onChange(next); };
+   return <fieldset className="qp qp-stepper"><legend>{label}</legend><div>
+     <button type="button" aria-label={`${label} 하나 줄이기`} disabled={disabled || (value !== null && value <= min)} onClick={() => step(-1)}><Minus size={18} aria-hidden="true"/></button>
+-    <output aria-live="polite">{value ?? '?'}</output>
++    <output aria-live="polite">{value ?? `${label} 미확인`}</output>
+     <button type="button" aria-label={`${label} 하나 늘리기`} disabled={disabled || (value !== null && max !== undefined && value >= max)} onClick={() => step(1)}><Plus size={18} aria-hidden="true"/></button>
+-    <button type="button" className="qp-unknown" aria-pressed={value === null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>?</button>
++    <button type="button" className="qp-unknown" aria-pressed={value === null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>{label} 미확인</button>
+   </div></fieldset>;
+ }
+diff --git a/src/app-shell.css b/src/app-shell.css
+index 68ad07d..73bcf71 100644
+--- a/src/app-shell.css
++++ b/src/app-shell.css
+@@ -503,3 +503,8 @@ html[data-motion=back]::view-transition-new(root){animation-name:vt-in-left}
+ .gb-slot-art{padding:2px;box-sizing:border-box}
+ /* Scenario-map games: the drawn table sits behind free placement (no fixed slots to snap to). */
+ .gb-surface.is-drawn{background-size:contain;background-position:center;background-repeat:no-repeat;background-color:var(--surface-2);height:auto;min-height:0}
++
++/* Unknown is an optional named choice, not an unexplained question mark. */
++.qp .qp-unknown{padding:0 10px;word-break:keep-all}
++.qp-stepper .qp-unknown{width:auto;flex-shrink:0;font-size:var(--text-sm)}
++.qp-stepper output{font-size:clamp(11px,3.5vw,var(--text-xl))}
+diff --git a/tests/quick-correction.test.ts b/tests/quick-correction.test.ts
+index 522b832..39f6856 100644
+--- a/tests/quick-correction.test.ts
++++ b/tests/quick-correction.test.ts
+@@ -1,6 +1,6 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';
+ import {catalogPacks} from '../gamepacks/catalog';import {effectiveRecognitionPack} from '../shared/recognition';import {componentDefinition,emptyGameReadout} from '../shared/readouts/registry';
+-import {applyQuickChoice,bulkChoice,nextOption,quickChoice,quickValue} from '../src/quickCorrection';import {readingGaps} from '../src/readingGaps';import {ChipPick} from '../src/QuickPick';
++import {applyQuickChoice,bulkChoice,nextOption,quickChoice,quickValue} from '../src/quickCorrection';import {readingGaps} from '../src/readingGaps';import {ChipPick,Stepper} from '../src/QuickPick';
+ const pack=effectiveRecognitionPack(catalogPacks.find(p=>p.id==='sagrada')!),ids=pack.runtime!.fieldBindings.find(b=>b.editor==='component-catalog')!.componentIds;
+ const card=(id:string,readout:unknown=emptyGameReadout(pack,'cards'))=>({id,componentId:'cards',variant:null,quantity:1,label:'',anchor:'',evidenceId:'e',region:null,readout}) as any;
+ test('the choices come from the pack; a value with no fixed choices offers none',()=>{
+@@ -34,6 +34,9 @@ test('없음 only appears where a caller can remove the piece',()=>{
+  const base={label:'종류',options:[{value:'a',label:'A'}],value:'a',onChange(){}};
+  assert.match(renderToStaticMarkup(React.createElement(ChipPick as any,{...base,onNone(){}})),/qp-none[^>]*>없음/);assert.doesNotMatch(renderToStaticMarkup(React.createElement(ChipPick as any,base)),/qp-none/);
+ });
++test('unknown numeric correction output names its field while zero and existing unknown/step events stay exact',()=>{
++ const changes:(number|null)[]=[],props={label:'공개 줄',value:null,onChange:(v:number|null)=>changes.push(v)},tree=Stepper(props),output=(tree.props.children[1].props.children as any[]).find(n=>n.type==='output');assert.equal(output.props.children,'공개 줄 미확인');const html=renderToStaticMarkup(React.createElement(Stepper,{...props,value:0}));assert.match(html,/<output[^>]*>0<\/output>/);assert.match(html,/공개 줄 미확인/);assert(!html.includes('>?</button>'));const controls=tree.props.children[1].props.children as any[];controls.find(n=>n.props?.className==='qp-unknown').props.onClick();controls.find(n=>n.props?.['aria-label']==='공개 줄 하나 늘리기').props.onClick();assert.deepEqual(changes,[null,0]);
++});
+ import {CATAN_TOPOLOGY as T} from '../shared/scene';import {boardFit,fitPerspective,suggestSlots} from '../shared/catanSlotSuggestion';
+ // A tilted camera: board units to normalized photo coordinates.
+ const toPhoto=(p:{x:number;y:number})=>{const w=1+.03*p.y;return {x:(.5+.08*p.x+.01*p.y)/w,y:(.5+.02*p.x+.07*p.y)/w};};

@@ -296,3 +296,37 @@
 시작 전 이전 라운드 47파일을 `4c57519`로 커밋했다. 기존 구현솔/구현솔2의 actual/effective/runtime `gpt-6.1-sol/high`, Normal/default, plan false를 재확인했다. Sol2는 decoder/공유 nested·방향 계약과 실제 저장 wire 직접검사, Sol1은 src 중첩 표시·원 ID 편집과 직접 UI 검사, 감독은 기준 입력 pin·봉인 메모 불변/별도 젝스님트 판정·무료7 재생/재채점·Chrome 두 크기·빌드/최종 통합을 소유한다. [작업 폴더](reference-nesting-regrade-20261116/), [설정 근거](reference-nesting-regrade-20261116/supervisor/worker-settings.json). 프로필/사진/추정기하/원값/수동값은 편집하지 않으며 유료 호출·키·배포0. 홀드아웃 사진·봉인 메모는 구현자에게 전달하지 않고 실제 저장 응답의 형식 fixture만 허용한다. 공유 워크스페이스에서 타인 소유 변경을 되돌리지 않는다.
 
 최종 소유권 반환: Sol1 제품2+테스트1파일 동결/UI30·범위tsc 통과. Sol2 공유/reader7+실제형식fixture7+테스트2=16파일 재동결(요청ref패턴 누락을 후속 보완), 직접14·관련53·HTTP1·기존113body golden1·tsc 통과. 감독은 합계19파일 SHA와 입력/봉인39·보호36핀 불변, 관련68/schema후속14·최종build·Chrome 두크기 실제정정/저장/reload·같은18영역3/0/15→11/0/7을 확인했다. [최종 결과](reference-nesting-regrade-20261116/RESULTS.md). 워커 인계 수치를 사진 정확도로 합산하지 않는다. 추가 제품 변경·유료·키·배포0, 새 라운드 시작 권한 없이 후속 확장은 하지 않는다.
+
+## 2026-11-16 스키마 실측·미독 분류·조건부 홀드아웃 새 판독
+시작 전 제품·테스트19파일과 reference-nesting 문서를 3b1045f로 커밋했다. 감독은 Sol/low Machi 스키마1회와 통과 조건부 기본설정 홀드아웃6회(각retry0), 호출 전 key 인증, 봉인메모/SHA·사전 채점 스크립트 커밋·보고를 소유한다. Sol2 actual/effective/runtime gpt-6.1-sol/high/Normal 확인 후 원371속성 무료 분류를 sol2-task.md로 배정하며 docs/schema-reread-unknowns-20261116/sol2/**만 소유한다. 사진·키·제품·새결과 접근0. Sol1 화면 가독성은 사용자 구체 항목 도착 대기, 아직 전달/편집0. 기존 제품/default·원사진/봉인메모·원관측 변경0.
+
+스키마 감독 실제1회는 Sol/low HTTP200·retry0, item-N 41/다른형식0. 단 a[].v의 JSON 문자열 인코딩 불일치로 원42행 중38행이 계약검증에서 탈락했고 이를 참조한7구조가 유보됐다. 사진 정확도 수치로 사용0. 따라서 조건부 홀드아웃6회 gate 미통과/호출0이며 제품 수정·재호출0. 원응답은 Git 밖 private live-smoke에 보존, key pointer 제거. 제품·테스트19핀 및 봉인메모/선택3핀 불변. 채점 스크립트 커밋/새채점은 조건부 단계 진입 전이라 미실행이다. Sol2 무료371 분류 검수 후 최종보고 예정, UI 구체 요청은 미도착이다.
+
+Sol2 소유권 반환 확인: 미독371 원장·분류합/중복0·24입력SHA PASS. 감독은371원 pointer를 다시 대조하고 worker 산출 SHA를 확인했다. 최종 a2/b0/c8/d361, c 상위3조합만 있으며 개선제안2개만 보고한다. 단계3 gate 실패로 paid6회 미실행, 기존11/0/7 및537/371의 새 비교값은 만들지 않는다. 제품19핀과 원 메모 불변/추가수정0. 이번 제품·테스트 변경이 없어 build/Chrome 재실행0. 감독 분석 산출과 PROJECT_CONTEXT 갱신을 종료하며 제품 소유권 변경은 없었다.
+
+## 2026-11-16 format-invalid 속성 격리 → 조건부 홀드아웃6 새 판독
+사용자 후속 승인. 기존 Sol2 actual/effective/runtime gpt-6.1-sol/high·Normal 재확인 후 docs/format-invalid-holdout-20261116/sol2-task.md를 배정한다. Sol2는 compact malformed v의 속성 단위 unknown/format-invalid·raw receipt보존/행·참조·구조 유지와 실제 스모크+기존7 회귀 및 관련 최소파일만 소유한다. 감독은 frozen메모SHA/호출전채점스크립트커밋·기본설정6회/retry0·매사진 format-invalid계수·새미독30 무작위 추출과 직접 사진 대조·보고를 소유한다. 기존371분류 종료, 이전(c) 기반 개선안 보류. 추가 스키마 유료 점검0, UI 구체사항 미도착으로 미착수. 서로 변경을 되돌리지 않고 제품·프로필·기하·default·원값 덮기 금지.
+Sol2 최소 전파 추가 승인: shared/observationGaps.ts의 exhaustive format-invalid 표시 이유1항목만 추가. provider reason enum/프롬프트·요청 schema bytes는 유지한다. raw unknown 속성 수와 hosted deferred ref/property 유일 수는 보고에서 구분한다.
+Sol2 테스트 최소 소유 추가: tests/terra-compact.test.ts의 v:'{' 전체행 거절 단언1개를 새 승인 unknown+행보존 단언으로 분리한다. 그 외 malformed shape/code/typed null/중복 guard는 유지한다.
+감독 사전 채점 고정 완료:7076314에 같은 봉인18영역 자동 기준/개별 보류 규칙·script·새미독30 균등무작위 seed를 커밋했다. 원371 추가분류/이전(c) 개선제안은 종료·보류한다. 기존 수동11/0/7과 새 고정 자동기준으로 기존저장을 평가한9/0/8/1은 평가방법 차이로 구분하며 새6도 같은script로만 채점한다. 원537/371 전체속성 집계와 제한 메모상 확인가능 오독 부분집합을 구분한다. 무료스모크98 format-invalid/7구조/42행·승격0 및3b1045f exact기존7 raw+trace/body동일, 고정 Azu25/SG15/Han5/Code25·Rummi17/58 보존 PASS. 관련37/37·build·6mock 저장재개 PASS, paid 전 source동결 확인 대기.
+
+
+2026-11-16 format-invalid 후속 종료: Sol2 소유8파일 source freeze·소유권 반환 확인. 실제스모크42행/7구조/41회원·미상98/승격0, 기존7 exact·113golden/관련37/저장HTTP/타입 통과. 감독의 사전 채점7076314 후 실제 기본Terra/high6회 HTTP200/retry0·auth6·저장재개6 완료. 새format-invalid0/참조item-N257/다른형식0, 기하불일치1행의 구조1유보는 유지했다. 새18영역8/0/9/보류1(기존동일script9/0/8/1), raw539/439, 제한값18 중13맞음/5보류. 새미독439 무작위30 사진대조25안보임/4가시빈값/1불가, 재추출0·원메모/스크립트 변경0. 제품163/채점11/보호36핀 최종불변, 결과후 제품수정/추가paid0. 앞선스모크1+새6 승인총7, 임시credential pointer 제거. 감독 결과·사진가시성 분석 소유권도 종료하며 RESULTS/PROJECT_CONTEXT만 갱신. 이전371분류와(c)개선안은 종료·보류, UI 구체요청 대기/추가제품 작업0.
+
+
+## 2026-11-16 입력 bbox 순서·무료 재채점·앞면 유효bbox 지표
+사용자 승인. 기존 Sol2 actual/effective/runtime gpt-6.1-sol/high·Normal 재확인 후 카드 docs/input-geometry-order-20261116/sol2-task.md 배정. Sol2는 shared observed 순서 타입/relations/projection·질문 최소 연결과 직접 tests, root는 src 실제 순서/basis 표시·UI 회귀, 새 grader/지표/설계 메모 및 채점 별도 커밋→저장 새6+이전7 무료 재생을 소유한다. 원 grader7076314·봉인메모·원응답·decoder형식격리 dirty 보호. 유료/사진 기반 프로필수정/기하helper/기본값/값/원 memberRefs 변경0. 지도/칸 인접3영역·구조누락2영역은 원인별 설계 메모만, 구현은 사용자 결정 후. 결과 후 제품/채점 수정0.
+
+
+2026-11-16 입력 bbox 순서 종료: Sol2 실제 typed 계약/제품3+test2 동결·5파일 SHA 대조 및 소유권 반환. root src2/test1 연결도 반환한다. 채점·지표9파일만 별도커밋 f484edd 후 무료 재채점, 새6 8/0/9/1→9/0/8/1·이전홀드아웃6 9/0/8/1 유지. 젝스님트 보조 자동helper kind 선택실패는 남기고 기존별도4/4와20 raw회원·값 일치만 감사했다(새 자동축점수로 합산0). 앞면+유효bbox만 기본미독률: 새518/313(37.7%)·other21/126, 이전519/296·other18/75. 관련39/39/타입포함build/Chrome합성2크기/고정성과 유지·제품166/채점9/입력60/보호7핀 불변, 결과후제품/채점수정0. 지도3/구조누락2는 설계메모만이며 다음제품권한은 사용자결정대기. 유료/키/사진재열람/배포0. 새 제품5/test3은 미커밋diff, 이전decoder dirty를 보호했다.
+
+## 2026-11-16 geometry 축·단일 줄 읽기 방향
+시작 전 decoder+입력순서 제품/테스트16파일을 6189ba8로 커밋했다. 사용자 지시로 18영역 재채점·채점기 수정은 중단하며 개선 지표로 사용하지 않는다. 기존 Sol2 actual/effective/runtime gpt-6.1-sol/high·Normal/plan false 확인 후 sol2-task.md 범위의 공유 axis/direction+직접tests만 위임한다. root는 src typed 계약 소비·선언 규칙 근거 조사·실제 Six Nimmt 저장 화면/Chrome캡처·무료 고정회귀/build/문서 담당. 원사진 기반 판독/프로필교정·유료·키·기본값·gameId분기·원값/수동/receipt 변경0. grader·봉인메모·이전결과는 보호한다.
+사용자 추가 확인 수신: Six Nimmt '줄 안 숫자 오름차순'을 프로필 데이터에 추가하도록 승인했다. root가 source/six-nimmt.json과 기존 generator 출력을 소유하며 sourceAreaId=rows, property=number의 단일 order만 추가한다. 원 request/receipt/회원/값은 그대로이고 게임별 코드 분기는 없다. Sol2 공통 resolver는 exact current pack/template/asset·영역·허용부품/속성 검증 후 현 선언을 읽기 방향 검사에만 쓴다.
+
+geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 대조·소유권 반환 확인(직접39/타입0). root profile data2+UI2/test1까지 전체 제품테스트11파일 SHA동결, 최종 통합71/71(중복등록비합산)·113golden·타입포함build·diff PASS. 기존고정Azu25/SG15/Han5/Code25·native17/58 유지. source동결후 실제 저장본 서버를 재시작해 Chrome4y/4reverse/숫자오름·위반문구0·3자리값표시/원20ID/receipt 불변을 확인하고 Git밖 캡처1장을 마감했다. label-axis 질문4는 유지한다. 채점기/원저장6 SHA 불변·18영역 재채점0·유료/키/default/배포0. 결과와 검수는 geometry-axis-line-direction-20261116/RESULTS.md와 supervisor/verification.json. 이전16파일은6189ba8, 이번11파일은미커밋diff 유지. 원사진/캡처는 공개하지 않고 root 소유 검수 프로세스만 종료한다. 소유권을 반환하며 새 확장은 시작하지 않는다.
+
+## 2026-11-16 최소 상호작용 UI
+사용자 A/B1~10 전체 범위 승인. 이전제품/테스트11파일을 e61043d로 먼저 커밋했다. 구현 전 격리 Chrome DSF2의 390×844/844×390 세게임 전후 기준을 고정했다: Six 사용자확인4/주20고유20, Machi1/주40고유40, Cockroach0/주21고유21. 기존 Sol2 actual/effective/runtime Sol/high·Normal, 기존 Sol1을 재개해 사용자 명시 Sol/xhigh·Normal runtime까지 확인했다. contract.md를 먼저 고정하며 Sol2는 shared/질문정책·집계와 관련tests, Sol1은 src/CSS와 UItests만 소유한다. root는 baseline/후속 Chrome·원저장SHA/고정무료회귀·정정/저장/리로드·build·모든변경커밋/RESULTS를 소유한다. 원receipt/raw/manual/memberRefs불변·유료/키/배포/18재채점/채점수정0. 질문후보는3조건모두통과시에만userQuestions, 나머지는원receipt-ref를가진diagnostics이며원영수증에쓰지않는다. 서로소유를되돌리지않고자료/사진기반의미교정금지. 사용자추가질문대기없이진행한다.
+
+최소 상호작용 UI 마감: Sol2 A20파일·Sol1 B25파일 소유권 반환/SHA 확인. 감독은 실제 정정창의 남은 미상 버튼·누구 차례 `?`를 대상명+미확인으로 바꾸는 QuickPick/Fields/app-shell/quick-correction 문구 후속만 소유·완료했다(값/이벤트/저장 불변, supervisor/unknown-control-followup). 지정 npx 최종 관련86/86·별도 engine/room22/22·타입 포함 npm run build PASS. 실제 Chrome DSF2 두 크기×3게임 전후12캡처, 원ID 정정/기록/저장/reload6흐름과 타 실물/receipt불변, Machi40/40·48px 중심hit40, Six4오름·숫자위반0·5장 무넘침을 확인했다. 질문 Six4→0/Machi1→0/Cockroach0→0은 표시 정책 변화이며 사진 정확도가 아니다. 원저장3/채점기3 보호 SHA 불변·유료/키/배포/18재채점0. 최종 source-inventory와 RESULTS를 감독이 고정하고 이번 변경 전부를 커밋한다. 별도 기존 미추적7개는 손대지 않는다.

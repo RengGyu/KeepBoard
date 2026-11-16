@@ -15,7 +15,7 @@ export function ChipPick<T extends string | number | boolean>({ label, options, 
   return <fieldset className={`qp ${withArt ? 'qp-art' : 'qp-chips'}`}><legend>{label}</legend><div>
     {shown.map(option => <button type="button" key={String(option.value)} aria-pressed={value === option.value} aria-label={withArt ? option.label : undefined} disabled={disabled} onClick={() => onChange(option.value)}>{option.art}<span>{option.label}</span></button>)}
     {long && <button type="button" className="qp-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '접기' : `+${options.length - shown.length}`}</button>}
-    {unknown && <button type="button" className="qp-unknown" aria-pressed={value == null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>?</button>}
+    {unknown && <button type="button" className="qp-unknown" aria-pressed={value == null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>{label} 미확인</button>}
     {onNone && <button type="button" className="qp-none" disabled={disabled} onClick={onNone}>없음</button>}
   </div></fieldset>;
 }
@@ -25,8 +25,8 @@ export function Stepper({ label, value, onChange, min = 0, max, disabled = false
   const step = (delta: number) => { const base = value ?? (delta > 0 ? min - 1 : min + 1); const next = base + delta; if (next < min || (max !== undefined && next > max)) return; onChange(next); };
   return <fieldset className="qp qp-stepper"><legend>{label}</legend><div>
     <button type="button" aria-label={`${label} 하나 줄이기`} disabled={disabled || (value !== null && value <= min)} onClick={() => step(-1)}><Minus size={18} aria-hidden="true"/></button>
-    <output aria-live="polite">{value ?? '?'}</output>
+    <output aria-live="polite">{value ?? `${label} 미확인`}</output>
     <button type="button" aria-label={`${label} 하나 늘리기`} disabled={disabled || (value !== null && max !== undefined && value >= max)} onClick={() => step(1)}><Plus size={18} aria-hidden="true"/></button>
-    <button type="button" className="qp-unknown" aria-pressed={value === null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>?</button>
+    <button type="button" className="qp-unknown" aria-pressed={value === null} aria-label={`${label} 모름`} disabled={disabled} onClick={() => onChange(null)}>{label} 미확인</button>
   </div></fieldset>;
 }

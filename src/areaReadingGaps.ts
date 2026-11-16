@@ -1,4 +1,4 @@
-import {observationPropertyApplicable} from '../shared/observationGaps';
+import {observationGapInteractions,observationPropertyApplicable} from '../shared/observationGaps';
 import {fixedTemplateProperties} from '../shared/ruleValues';
 import {componentDefinition} from '../shared/readouts/registry';
 import {projectStateTemplate} from '../shared/stateTemplateProjection';
@@ -9,6 +9,12 @@ import type {ScanTarget} from '../shared/scanObservation';
 
 export interface ReadingCorrectionTarget extends ScanTarget {request:string}
 export interface AreaReadingGap {key:string;areaId:string|null;label:string;evidenceId:string;unread:number;total:number;target:ScanTarget}
+
+/** Route the shared policy's existing targets only; unread totals do not create a request to the user. */
+export function userFacingReadingGaps(gaps:readonly AreaReadingGap[],assertions:readonly Assertion[],definition?:PhotoDefinition){
+ const interactions=new Map(assertions.map(a=>[a.id,observationGapInteractions(a,definition)]));
+ return gaps.filter(g=>interactions.get(g.target.assertionId??'')?.userQuestions.some(q=>q.source?.evidenceId===g.evidenceId&&q.bindings.some(b=>b.assertionId===g.target.assertionId&&(!g.target.pieceId||b.pieceId===g.target.pieceId))));
+}
 const RETAKE_REASONS=new Set(['unreadable','occluded','ambiguous']);
 // Identity/placement and descriptive metadata have existing correction flows, not a promise of better pixels.
 const NON_VALUES=new Set(['face','quantity','observedColor','cell','row','column','orientation','rotationDegrees','selectedSide']);

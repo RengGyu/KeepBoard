@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';
 import {catalogPacks} from '../gamepacks/catalog';import {effectiveRecognitionPack} from '../shared/recognition';import {componentDefinition,emptyGameReadout} from '../shared/readouts/registry';
-import {applyQuickChoice,bulkChoice,nextOption,quickChoice,quickValue} from '../src/quickCorrection';import {readingGaps} from '../src/readingGaps';import {ChipPick} from '../src/QuickPick';
+import {applyQuickChoice,bulkChoice,nextOption,quickChoice,quickValue} from '../src/quickCorrection';import {readingGaps} from '../src/readingGaps';import {ChipPick,Stepper} from '../src/QuickPick';
 const pack=effectiveRecognitionPack(catalogPacks.find(p=>p.id==='sagrada')!),ids=pack.runtime!.fieldBindings.find(b=>b.editor==='component-catalog')!.componentIds;
 const card=(id:string,readout:unknown=emptyGameReadout(pack,'cards'))=>({id,componentId:'cards',variant:null,quantity:1,label:'',anchor:'',evidenceId:'e',region:null,readout}) as any;
 test('the choices come from the pack; a value with no fixed choices offers none',()=>{
@@ -33,6 +33,9 @@ test('the extra-photo prompt follows one rule for every game',()=>{
 test('없음 only appears where a caller can remove the piece',()=>{
  const base={label:'종류',options:[{value:'a',label:'A'}],value:'a',onChange(){}};
  assert.match(renderToStaticMarkup(React.createElement(ChipPick as any,{...base,onNone(){}})),/qp-none[^>]*>없음/);assert.doesNotMatch(renderToStaticMarkup(React.createElement(ChipPick as any,base)),/qp-none/);
+});
+test('unknown numeric correction output names its field while zero and existing unknown/step events stay exact',()=>{
+ const changes:(number|null)[]=[],props={label:'공개 줄',value:null,onChange:(v:number|null)=>changes.push(v)},tree=Stepper(props),output=(tree.props.children[1].props.children as any[]).find(n=>n.type==='output');assert.equal(output.props.children,'공개 줄 미확인');const html=renderToStaticMarkup(React.createElement(Stepper,{...props,value:0}));assert.match(html,/<output[^>]*>0<\/output>/);assert.match(html,/공개 줄 미확인/);assert(!html.includes('>?</button>'));const controls=tree.props.children[1].props.children as any[];controls.find(n=>n.props?.className==='qp-unknown').props.onClick();controls.find(n=>n.props?.['aria-label']==='공개 줄 하나 늘리기').props.onClick();assert.deepEqual(changes,[null,0]);
 });
 import {CATAN_TOPOLOGY as T} from '../shared/scene';import {boardFit,fitPerspective,suggestSlots} from '../shared/catanSlotSuggestion';
 // A tilted camera: board units to normalized photo coordinates.

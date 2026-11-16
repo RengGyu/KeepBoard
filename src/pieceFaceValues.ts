@@ -23,6 +23,14 @@ export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:read
   const option=f.options?.find(o=>o.value===value),color=!unknown&&(/(?:colou?r|suit)/i.test(f.id)||/색/.test(f.label))?readoutColor(value,option?.label):undefined;
   // Compact absence is omitted, never converted to unknown or written back. Zero remains meaningful.
   const absent=!unknown&&(f.type==='boolean'&&value===false||f.type==='enum'&&option?.label==='없음'||Array.isArray(value)&&value.length===0||value==='');
-  return {id:f.id,label:f.label,text:unknown?'?':color?.label??detailText(value,f),unknown,absent,numeric:typeof value==='number',color:color?.color};
+  return {id:f.id,label:f.label,text:unknown?'?':color?.label??detailText(value,f),rawText:typeof value==='string'?value:null,unknown,absent,numeric:typeof value==='number',color:color?.color};
  });
+}
+
+/** Display priorities only. A category/label never supplies a missing printed card title. */
+export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:boolean){
+ const known=rows.filter(f=>!f.unknown&&!f.absent),title=card?known.find(f=>f.id==='printedName'):undefined;
+ const primary=known.find(f=>f.numeric),numericTitle=!!title&&primary?.text===title.text,main=numericTitle?undefined:primary;
+ const auxiliary=known.filter(f=>f!==title&&f!==primary);
+ return {title,numericTitle,main,auxiliary,unknowns:rows.filter(f=>f.unknown)};
 }

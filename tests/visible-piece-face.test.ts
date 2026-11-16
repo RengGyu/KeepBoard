@@ -7,7 +7,7 @@ const fixture=(game:string,componentId:string,values:Record<string,any>)=>{const
 test('generic card faces visibly show actual name/color/number instead of an aria-only category picture',()=>{
  const f=fixture('lost-cities','cards',{face:'front',suit:'yellow',number:6}),before=structuredClone(f.piece),rows=pieceFaceValues(f.pack,f.piece,['suit','number','printedName']);
  assert.equal(rows.find(r=>r.id==='printedName')!.text,'?');assert(!rows.some(r=>['face','cardArea','investments'].includes(r.id)));
- const html=renderToStaticMarkup(React.createElement(GenericPieceArt,{...f,requestedPropertyIds:['suit','number','printedName']}));assert.match(html,/>6<\/strong>/);assert.match(html,/>노랑<\/strong>/);assert.match(html,/>\?<\/strong>/);assert.match(html,/#ffc935/);assert.deepEqual(f.piece,before);
+ const html=renderToStaticMarkup(React.createElement(GenericPieceArt,{...f,requestedPropertyIds:['suit','number','printedName']}));assert.match(html,/>6<\/strong>/);assert.match(html,/>노랑<\/strong>/);assert.match(html,/>속성 미확인<\/strong>/);assert.match(html,/#ffc935/);assert.deepEqual(f.piece,before);
  const seven=fixture('seven-wonders','age-cards',{face:'front',printedName:'APOTHECARY',cardColor:'green'});const visible=renderToStaticMarkup(React.createElement(GenericPieceArt,seven));assert.match(visible,/>APOTHECARY<\/strong>/);assert.match(visible,/>초록<\/strong>/);
 });
 test('requested-only unknowns retain literal null/zero and manual values; no unrequested placement/owner guesses appear',()=>{
@@ -18,7 +18,7 @@ test('requested-only unknowns retain literal null/zero and manual values; no unr
 test('compact artwork keeps literal color and zero readable, folds auxiliary absence, and never translates a card name as color',()=>{
  const f=fixture('lost-cities','cards',{face:'front',printedName:'Blue',suit:'blue',number:0,investments:false}),before=JSON.stringify(f.piece);
  const compact=renderToStaticMarkup(React.createElement(GenericPieceArt,{...f,compact:true,symbols:['piece-cards-card']}));
- assert.match(compact,/#piece-cards-card/);assert.match(compact,/class="is-number"[^>]*><small>.*?<\/small><strong>0<\/strong>/);assert.match(compact,/>파랑<\/strong>/);assert.match(compact,/>Blue<\/strong>/);assert(!compact.includes('>없음<'));
+ assert.match(compact,/#piece-cards-card/);assert.match(compact,/class="is-number is-primary"[^>]*><small>.*?<\/small><strong>0<\/strong>/);assert.match(compact,/>파랑<\/strong>/);assert.match(compact,/>Blue<\/strong>/);assert(!compact.includes('>없음<'));
  const detailed=renderToStaticMarkup(React.createElement(GenericPieceArt,f));assert.match(detailed,/>없음<\/strong>/);assert.equal(JSON.stringify(f.piece),before);
  const coin=fixture('seven-wonders','coins',{observedColor:'silver',nominalValue:3}),coinBefore=JSON.stringify(coin.piece),html=renderToStaticMarkup(React.createElement(GenericPieceArt,{...coin,compact:true,symbols:['piece-coins-coin']}));assert.match(html,/>은색<\/strong>/);assert.match(html,/>3<\/strong>/);assert.match(html,/#b7c0ca/);assert.match(html,/#piece-coins-coin/);assert.equal(JSON.stringify(coin.piece),coinBefore);
 });
@@ -27,6 +27,7 @@ test('compact numeric name duplicates appear once while requested unreadable car
  const known=fixture('hanabi','cards',{face:'front',printedName:'4',suit:'yellow',number:4}),unknown=fixture('hanabi','cards',{face:'front',printedName:null,suit:'green',number:null}),before=JSON.stringify([known.piece,unknown.piece]);
  const html=renderToStaticMarkup(React.createElement(GenericPieceArt,{...known,compact:true}));assert.equal((html.match(/>4<\/strong>/g)??[]).length,1);assert.match(html,/>노랑<\/strong>/);
  const full=renderToStaticMarkup(React.createElement(GenericPieceArt,known));assert.equal((full.match(/>4<\/strong>/g)??[]).length,2,'detail representation retains both original fields');
- const requested=renderToStaticMarkup(React.createElement(GenericPieceArt,{...unknown,compact:true,requestedPropertyIds:['number','suit']}));assert.match(requested,/>초록<\/strong>/);assert.match(requested,/class="is-unknown compact-unknowns"[^>]*aria-label="[^\"]*\?/);assert.match(requested,/>\?<\/strong>/);
+ const requested=renderToStaticMarkup(React.createElement(GenericPieceArt,{...unknown,compact:true,requestedPropertyIds:['number','suit']}));assert.match(requested,/>초록<\/strong>/);assert.match(requested,/class="is-unknown compact-unknowns"[^>]*aria-label="[^"]*미확인/);assert.match(requested,/>허용된 화면에서 본 숫자 미확인<\/strong>/);assert(!requested.includes('>미확인 1<'));
+ const named=renderToStaticMarkup(React.createElement(GenericPieceArt,{...unknown,compact:true,requestedPropertyIds:['printedName','number','suit']}));assert.match(named,/>이름 미확인<\/strong>/);assert.match(named,/>허용된 화면에서 본 숫자 미확인<\/strong>/);assert(!named.includes('>미확인 2<'));const multiple=renderToStaticMarkup(React.createElement(GenericPieceArt,{...fixture('hanabi','cards',{face:'front',suit:null,number:null}),compact:true,requestedPropertyIds:['number','suit']}));assert.match(multiple,/>미확인 2<\/strong>/);
  const unasked=renderToStaticMarkup(React.createElement(GenericPieceArt,{...unknown,compact:true}));assert(!unasked.includes('compact-unknowns'));assert.equal(JSON.stringify([known.piece,unknown.piece]),before);
 });
