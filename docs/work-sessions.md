@@ -365,3 +365,7 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 사용자가 미선언은bc68514 fallback·감사두지표악화0·기존개선유지·지표별양방향사례/게임수표와 전체미커밋커밋을 명시했다. 이어 선언identity미상+knownprintedName4합성사례의 보조값보존을 선택했다. root는 기존 selector/일반면·더미·metrics/audit를 직접 보완하고 동결bc68514 oracle로404×5제목/칩/숫자/back/unknown을 대조했다. 기존선택이비어있을때만 알려진원문보조값을허용해이전개선도유지하며, 사진/감사에서선언을새로추론하지않았다. worker추가생성·제품재위임없음, 기존7미추적파일보존.
 
 마감:2107동일caseSHA에서 knownButNoDisplayedValue 악화0/0게임·개선82/28게임, knownButEmpty 악화0/0게임·개선75/22게임이고 모든지표이전개선ID보존이다. 22화면 기존3지표/N/Aunknown0·칩반복직전22→60(4화면/2게임악화)/bc106→60(4화면/2게임개선)·패딩80칩경계밖0,22정정저장reload/원11/고정9/서명3유지. privateharness의실물로드전클릭검사실패는버튼대기를추가하고성공건을건너뛰어재개했다(제품변경0). 전체npmtest1786/1787PASS·fail/cancel0·browser skip1, 실제Chrome24검사·타입포함build0·최종소스25핀/보호334불변. root소유서버58188/별도Chrome58288종료확인,유료/재판독/키/배포0. 현재미커밋선언구현과복구38파일을사용자명시지시대로커밋한다. 근거는undeclared-recovery-20261117/RESULTS/EVIDENCE/REVIEW_GUIDE와지정private폴더다.
+
+
+## 2026-11-17 새3게임6사진 실사용 측정
+기준 b536e0c. 기존 Sol2 configured/effective/runtime gpt-6.1-sol/high·Normal을 확인하고 WORKER_RUNTIME_RULES+공식자료 선언12종류 카드만 전달했다. 사진/결과 접근·유료·키·commit 금지, source JSON/재생성/직접test/DECLARATIONS 문서만 소유했다. worker 공식근거 identity3/category5·새N/A0,7/7 뒤 동결·소유권 반환. root는 공개6사진 선정/구조3값5봉인/seed·사진SHA/label1건·bc68514 감사·기존22회귀/전체검사·실제앱6회 상한과 retry0·Chrome/WebKit·결과보고/commit 소유다. 결과 후 제품·선언 수정은 사용자 예외만 허용하며 사진/키/캡처는private에만 둔다. 키 파일 경로 미도착으로 유료0/6, 새 결과 미열람 상태에서 무료 게이트를 마감한다.

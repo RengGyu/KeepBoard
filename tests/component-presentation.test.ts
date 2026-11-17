@@ -56,6 +56,40 @@ test('presentation-only regeneration is byte reproducible and preserves every ex
  const hashes=await Promise.all(protectedFiles.map(async f=>[f,hash(await readFile(f))] as const));const temp=await mkdtemp(path.join(tmpdir(),'kb-presentation-'));
  for(const label of ['a','b'])execFileSync('python3',['tools/readouts/generate.py','--presentation-only','--presentation-output',path.join(temp,label+'.json'),'--report-dir',path.join(temp,label)],{stdio:'pipe'});
  assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile(path.join(temp,'b.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile('shared/readouts/component-presentation.generated.json','utf8'));
- assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile('docs/identity-declarations-20261117/generated-list.json','utf8'));
+ assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile('docs/new-games-trial-20261117/declarations-list.json','utf8'));
  for(const [f,h] of hashes)assert.equal(hash(await readFile(f)),h,f+' modified');
+});
+
+
+test('pre-call official declarations cover every component of the three games and retain URL/page/section evidence',async()=>{
+ const author=JSON.parse(await readFile('tools/readouts/component-presentation.source.json','utf8'));
+ for(const gameId of ['ticket-to-ride','wingspan','kingdomino']){
+  const rows=author.components.filter((c:any)=>c.gameId===gameId),expected=GAME_READOUTS[gameId].components;
+  assert.deepEqual(rows.map((c:any)=>c.componentId).sort(),expected.map(c=>c.id).sort());
+  const d=games.find(g=>g.gameId===gameId)!;
+  for(const row of rows){
+   const actual=componentPresentation(packFor(d),row.componentId)!;assert.deepEqual(actual.identityPropertyIds,row.identityPropertyIds);assert.deepEqual(actual.categoryPropertyIds,row.categoryPropertyIds);
+   assert.equal(row.provenance.kind,'official-material-declaration');assert(row.provenance.reason.length>30);assert(row.provenance.sources.length>0);
+   for(const source of row.provenance.sources){assert.match(source.url,/^https:\/\//);assert(source.quotePointer);assert(source.section);if(source.page!==undefined&&source.page!==null)assert(source.page>0);}
+   if(!row.identityPropertyIds.length)assert(row.provenance.undeclared.identity);
+   if(!row.categoryPropertyIds.length)assert(row.provenance.undeclared.category);
+   assert(row.provenance.undeclared.subtype);
+  }
+ }
+ assert.equal(author.components.filter((c:any)=>['ticket-to-ride','wingspan','kingdomino'].includes(c.gameId)).length,12);
+});
+
+test('official identity/category choices do not promote manual owner, one ticket endpoint, hidden domino number or cosmetic eggs',()=>{
+ const get=(id:string,c:string)=>componentPresentation(packFor(games.find(g=>g.gameId===id)!),c)!;
+ assert.deepEqual(get('ticket-to-ride','cards').identityPropertyIds,['trainType']);
+ assert.deepEqual(get('wingspan','birds').identityPropertyIds,['printedName']);
+ assert.deepEqual(get('wingspan','food').identityPropertyIds,['foodSymbol']);assert.deepEqual(get('wingspan','food').categoryPropertyIds,['itemType']);
+ assert.deepEqual(get('kingdomino','dominoes').identityPropertyIds,[]);assert.deepEqual(get('kingdomino','dominoes').categoryPropertyIds,['firstTerrain','secondTerrain']);assert.deepEqual(get('kingdomino','markers').categoryPropertyIds,['markerType']);
+ for(const [id,component] of [['ticket-to-ride','tickets'],['ticket-to-ride','map'],['ticket-to-ride','trains'],['ticket-to-ride','score'],['wingspan','eggs'],['wingspan','actions'],['wingspan','goals'],['kingdomino','markers']])assert.deepEqual(get(id,component).identityPropertyIds,[]);
+});
+
+test('unproven subtype exclusions remain empty for known and unknown subtype spellings and preserve literal/manual-null values',()=>{
+ const values={goalType:{status:'known' as const,value:'bonus card'},selectedSide:{status:'unknown' as const,value:null},itemType:{status:'known' as const,value:'food die'},markerType:{status:'known' as const,value:'castle'},face:{status:'known' as const,value:'back'},tileNumber:{status:'known' as const,value:0},owner:{status:'unknown' as const,value:null}},before=JSON.stringify(values);
+ for(const d of games.filter(g=>['ticket-to-ride','wingspan','kingdomino'].includes(g.gameId)))for(const c of d.components){assert.equal(c.propertyApplicability,undefined);assert.deepEqual(displayNonApplicablePropertyIds(c,values),[]);assert.deepEqual(displayNonApplicablePropertyIds(c,{goalType:{status:'unknown',value:'bonus card'}}),[]);}
+ assert.equal(JSON.stringify(values),before);
 });
