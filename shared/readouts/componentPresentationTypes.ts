@@ -2,8 +2,12 @@ import type {GamePack} from '../types';
 import type {GameReadoutDefinition} from './types';
 
 export interface PresentationEvidence {ruleId:string;propertyIds:string[];reason:string;source:{file:string;sha256:string;pointer?:string;line?:number}}
+/** Exact display groups within one physical component; membership is authored, never inferred from IDs. */
+export interface ComponentPresentationPart {id:string;label:string;categoryPropertyIds:string[];numericPropertyIds:string[]}
 export interface ComponentPresentation {
- componentId:string;identityPropertyIds:string[];categoryPropertyIds:string[];
+ /** Omitted: legacy fallback. Empty: explicitly no identity. Populated: identity priority. */
+ componentId:string;identityPropertyIds?:string[];categoryPropertyIds:string[];
+ parts?:ComponentPresentationPart[];
  propertyApplicability?:{nonApplicableWhen:{propertyId:string;values:(string|number|boolean)[];propertyIds:string[]}[]};
  status:'explicit'|'draft'|'undeclared';evidence:PresentationEvidence[];undeclaredReasons:string[];
 }

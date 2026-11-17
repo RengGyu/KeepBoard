@@ -20,6 +20,15 @@ test('invalid or unavailable source regions remain outside the picture instead o
  const invalid=item('bad');invalid.position.box.x=.95;
  const noBox=item('no-box');(noBox.position as any).box=null;assert.equal(renderToStaticMarkup(createElement(PhotoLayoutBoard,{items:[invalid,noBox,item('missing','absent')],evidence:[photo],renderItem:()=>null,labelFor:id=>id})), '');
 });
+test('embedded photo rows reclaim padding while preserving readable faces, source records and qualified order',()=>{
+ const upper=item('first'),lower=item('second');upper.position.box={x:.1,y:.1,width:.1,height:.1};lower.position.box={x:.1,y:.75,width:.1,height:.1};
+ const props={items:[upper,lower],evidence:[photo],renderItem:(id:string)=>createElement('span',null,id),labelFor:(id:string)=>id,tileSize:{width:64,height:68}},before=JSON.stringify(props.items);
+ const render=(compact:boolean)=>renderToStaticMarkup(createElement(PhotoLayoutBoard,{...props,compact})),base=render(false),embedded=render(true),ids=(html:string)=>[...html.matchAll(/data-drawing-piece="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(ids(embedded),ids(base));assert.deepEqual(ids(embedded),['first','second']);
+ assert.equal((embedded.match(/<button[^>]*width:64px;height:68px/g)??[]).length,2,'each actual face keeps its original readable size');
+ const heights=(html:string)=>[...html.matchAll(/class="photo-layout-canvas" style="width:[^;]+;height:([\d.]+)px/g)].map(m=>Number(m[1]));
+ assert.deepEqual(heights(base),[92,92]);assert.deepEqual(heights(embedded),[74,74]);assert.equal(JSON.stringify(props.items),before);
+});
 test('selection edits the original piece ID and changing source never superimposes viewpoints',()=>{
  const internals=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,old=internals.H,slots:any[]=[];let cursor=0,picked='',opened:any;
  const props={items:[item('a'),item('b','second')],evidence:[photo,{...photo,id:'second'}],renderItem:(id:string)=>createElement('svg',{'data-art':id}),labelFor:(id:string)=>id,onSelect:(id:string)=>{picked=id;},onEvidence:(p:Evidence,box:any)=>{opened={p,box};}};

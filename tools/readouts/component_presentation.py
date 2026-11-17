@@ -8,6 +8,21 @@ LITERAL_TYPES={'text','enum','integer','boolean'}
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def pointer(s):return str(s).replace('~','~0').replace('/','~1')
 
+def validate_parts(parts,visible,identity,category,ident):
+    if parts is not None and not isinstance(parts,list):raise ValueError('Invalid display parts '+ident)
+    seen_parts=set();seen_properties=set()
+    for part in parts or []:
+        if not isinstance(part,dict):raise ValueError('Invalid display part '+ident)
+        if not isinstance(part.get('id'),str) or not part['id'].strip() or part['id'] in seen_parts or not isinstance(part.get('label'),str) or not part['label'].strip():raise ValueError('Invalid display part '+ident)
+        seen_parts.add(part['id'])
+        categories=part.get('categoryPropertyIds');numbers=part.get('numericPropertyIds')
+        if not isinstance(categories,list) or not isinstance(numbers,list) or not categories+numbers or any(not isinstance(k,str) for k in categories+numbers):raise ValueError('Invalid display part membership '+ident)
+        for key in categories+numbers:
+            if key not in visible or key in seen_properties or key in (identity or []):raise ValueError('Invalid display part property '+ident+'/'+str(key))
+            seen_properties.add(key)
+        if any(key not in category for key in categories):raise ValueError('Undeclared display part category '+ident)
+        if any(visible[key]['type']!='integer' for key in numbers):raise ValueError('Nonnumeric display part property '+ident)
+
 def generate_presentation(root:Path,output:Path,report:Path):
     here=root/'tools/readouts';author_path=here/'component-presentation.source.json'
     author=json.loads(author_path.read_text());assert author['version']=='component-presentation-authoring-v1'
@@ -49,14 +64,20 @@ def generate_presentation(root:Path,output:Path,report:Path):
                 ev=[evidence('exact-component-contract-v1',[], 'Existing exact component and property domains; no new judgment semantics.',path,base),evidence('pinned-component-material-v1',[], 'Existing source component description and official source_refs, not a photo or saved output.',target_path,'/'+str(ti)+'/components/'+str(target_ci))]
                 if identity:ev.extend([evidence(identity_rule['id'],identity,identity_rule['reason'],author_path,'/draftRules/identity'),evidence(identity_rule['id'],identity,'Authored visible profile fields; order follows the existing profile.',profile_path,line=profile[0])])
                 if category:ev.extend([evidence(category_rule['id'],category,category_rule['reason'],author_path,'/draftRules/category'),evidence(category_rule['id'],category,'Authored visible profile fields; text alone is not a classification rule.',profile_path,line=profile[0])])
-                override=overrides.get((gid,c['id']));applicability=None
+                override=overrides.get((gid,c['id']));applicability=None;parts=None
                 if override:
-                    oi,o=override;identity=o['identityPropertyIds'];category=o['categoryPropertyIds'];applicability=o.get('propertyApplicability')
-                    # Explicit authoring replaces the draft, including its evidence and priority.
-                    ev=ev[:2]+[evidence('explicit-user-invariant-20261117',identity+category,o['provenance']['reason'],author_path,'/components/'+str(oi))]
-                for ids in [identity,category]:
+                    oi,o=override;identity=o.get('identityPropertyIds');category=o['categoryPropertyIds'];applicability=o.get('propertyApplicability');parts=o.get('parts')
+                    if 'identityPropertyIds' in o and not isinstance(identity,list):raise ValueError('Invalid identity declaration '+ident)
+                elif not identity:identity=None
+                for ids in [identity or [],category]:
+                    if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ValueError('Invalid display properties '+ident)
                     if len(set(ids))!=len(ids) or any(k not in visible for k in ids):raise ValueError('Invalid visible display property '+ident)
-                if set(identity)&set(category):raise ValueError('Identity/category overlap '+ident)
+                if set(identity or [])&set(category):raise ValueError('Identity/category overlap '+ident)
+                validate_parts(parts,visible,identity,category,ident)
+                if override:
+                    # Explicit authoring replaces the draft, including its evidence and priority.
+                    ids=list(dict.fromkeys((identity or [])+category+[k for part in (parts or []) for k in part['categoryPropertyIds']+part['numericPropertyIds']]))
+                    ev=ev[:2]+[evidence('explicit-user-invariant-20261117',ids,o['provenance']['reason'],author_path,'/components/'+str(oi))]
                 for rule in (applicability or {}).get('nonApplicableWhen',[]):
                     f=visible.get(rule['propertyId'])
                     if not f or not rule['values'] or not rule['propertyIds'] or any(k not in visible for k in rule['propertyIds']):raise ValueError('Invalid display applicability '+ident)
@@ -64,20 +85,20 @@ def generate_presentation(root:Path,output:Path,report:Path):
                         if type(v) not in (str,int,float,bool):raise ValueError('Nonliteral discriminator')
                         if f['type']=='text' and type(v)!=str or f['type']=='integer' and type(v)!=int or f['type']=='boolean' and type(v)!=bool or f['type']=='enum' and v not in [o['value'] for o in f['options']]:raise ValueError('Discriminator domain mismatch '+ident)
                 reasons=[]
-                if not identity:reasons.append('identity: generic base printedName is not an authored identity declaration; no supported explicit profile identifier.' if 'printedName' in visible and 'printedName' not in authored else 'identity: no authored visible name/identifier mapping; color, quantity, category and general text are not identity evidence.')
+                if identity is None:reasons.append('identity: generic base printedName is not an authored identity declaration; no supported explicit profile identifier.' if 'printedName' in visible and 'printedName' not in authored else 'identity: no authored visible name/identifier mapping; color, quantity, category and general text are not identity evidence.')
                 if not category:reasons.append('category: no authored visible Type-field declaration; no category inferred from generic text or component name.')
                 if not applicability:reasons.append('subtype: no exact discriminator-literal exclusion declaration; fields remain applicable/unknown.')
-                row={'componentId':c['id'],'identityPropertyIds':identity,'categoryPropertyIds':category,**({'propertyApplicability':applicability} if applicability else {}),'status':'explicit' if override else 'draft' if identity or category else 'undeclared','evidence':ev,'undeclaredReasons':reasons}
+                row={'componentId':c['id'],**({'identityPropertyIds':identity} if identity is not None else {}),'categoryPropertyIds':category,**({'parts':parts} if parts else {}),**({'propertyApplicability':applicability} if applicability else {}),'status':'explicit' if override else 'draft' if identity or category else 'undeclared','evidence':ev,'undeclaredReasons':reasons}
                 components.append(row);rows.append({'gameId':gid,**{k:v for k,v in row.items() if k!='evidence'},'ruleIds':list(dict.fromkeys(e['ruleId'] for e in ev))})
             games.append({'version':'component-presentation-v1','packId':d['runtimePackId'],'packVersion':d['packVersion'],'gameId':gid,'editionId':d['editionId'],'sourceSHA':d['sourceSHA'],'schema':d['schema'],'components':components})
     if len(seen)!=117 or len(rows)!=421:raise ValueError('Expected exact117 games/421 common components')
     if set(overrides)-{(r['gameId'],r['componentId']) for r in rows}:raise ValueError('Unknown explicit declaration')
     games.sort(key=lambda g:g['gameId']);rows.sort(key=lambda r:(r['gameId'],r['componentId']))
     artifact={'version':'component-presentations-v1','games':games,'inputs':[{'file':f,'sha256':h} for f,h in sorted(inputs.items())]}
-    counts={'games':len(games),'components':len(rows),'identityDeclared':sum(bool(r['identityPropertyIds']) for r in rows),'categoryDeclared':sum(bool(r['categoryPropertyIds']) for r in rows),'subtypeDeclared':sum('propertyApplicability' in r for r in rows),'status':{s:sum(r['status']==s for r in rows) for s in ['explicit','draft','undeclared']}}
-    counts['gamesWithIdentityUndeclared']=sum(any(not c['identityPropertyIds'] for c in g['components']) for g in games)
+    counts={'games':len(games),'components':len(rows),'identityDeclared':sum('identityPropertyIds' in r for r in rows),'identityWithProperties':sum(bool(r.get('identityPropertyIds')) for r in rows),'identityNoneDeclared':sum(r.get('identityPropertyIds')==[] for r in rows),'identityUndeclared':sum('identityPropertyIds' not in r for r in rows),'categoryDeclared':sum(bool(r['categoryPropertyIds']) for r in rows),'partsDeclared':sum('parts' in r for r in rows),'subtypeDeclared':sum('propertyApplicability' in r for r in rows),'status':{s:sum(r['status']==s for r in rows) for s in ['explicit','draft','undeclared']}}
+    counts['gamesWithIdentityUndeclared']=sum(any('identityPropertyIds' not in c for c in g['components']) for g in games)
     counts['fullyUndeclaredGames']=sum(all(c['status']=='undeclared' for c in g['components']) for g in games)
     counts['gamesWithUndeclaredComponents']=sum(any(c['status']=='undeclared' for c in g['components']) for g in games)
-    report_value={'version':'component-presentation-draft-report-v1','counts':counts,'rules':author['draftRules'],'rows':rows,'identityUndeclared':[r['gameId']+'/'+r['componentId'] for r in rows if not r['identityPropertyIds']],'categoryUndeclared':[r['gameId']+'/'+r['componentId'] for r in rows if not r['categoryPropertyIds']],'subtypeUndeclared':[r['gameId']+'/'+r['componentId'] for r in rows if 'propertyApplicability' not in r],'identityUndeclaredGames':[g['gameId'] for g in games if any(not c['identityPropertyIds'] for c in g['components'])],'fullyUndeclaredGames':[g['gameId'] for g in games if all(c['status']=='undeclared' for c in g['components'])],'note':'Conservative display-only draft, not reviewed rule completeness or reading accuracy. User invariants are explicit authoring; unknown subtype is never inferred.'}
+    report_value={'version':'component-presentation-draft-report-v1','counts':counts,'rules':author['draftRules'],'rows':rows,'identityUndeclared':[r['gameId']+'/'+r['componentId'] for r in rows if 'identityPropertyIds' not in r],'identityNoneDeclared':[r['gameId']+'/'+r['componentId'] for r in rows if r.get('identityPropertyIds')==[]],'categoryUndeclared':[r['gameId']+'/'+r['componentId'] for r in rows if not r['categoryPropertyIds']],'subtypeUndeclared':[r['gameId']+'/'+r['componentId'] for r in rows if 'propertyApplicability' not in r],'identityUndeclaredGames':[g['gameId'] for g in games if any('identityPropertyIds' not in c for c in g['components'])],'fullyUndeclaredGames':[g['gameId'] for g in games if all(c['status']=='undeclared' for c in g['components'])],'note':'Display-only declarations: omitted identityPropertyIds preserves legacy fallback, authored [] declares no identity, populated arrays declare identity priority. Parts are exact authored membership. Not rule completeness or reading accuracy; unknown subtype is never inferred.'}
     for p,v in [(output,artifact),(report,report_value)]:p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
     return counts

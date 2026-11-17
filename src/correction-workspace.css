@@ -323,3 +323,14 @@ html,body{overflow-x:clip}
 .board-record-session .cw-grid{grid-template-columns:minmax(0,1fr)}
 .board-record-session .cw-side[hidden]{display:none}
 .restoration-record-organization .cw-photo-bar{margin-top:4px}
+
+/* Saved physical records take the first view; full photo history follows the board. */
+@media(max-width:600px){
+ .board-record-session:has(.restoration-scene){gap:4px;padding-top:4px}
+ .board-record-session:has(.restoration-scene) .cw-title p{font-size:11px;line-height:1.2;margin-top:0;gap:2px 8px}
+ .board-record-session:has(.restoration-scene) .cw-main{gap:4px}
+ .board-record-session:has(.restoration-scene) .cw-title h1{font-size:18px;line-height:1.2}
+}
+
+/* The native workspace keeps table and physical surfaces as its two border levels. */
+.rummikub-session .rt-workspace{border:0}

@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.5';
+  const version = 'compact-ui-metrics/1.7';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -273,14 +273,181 @@ export async function measureCompactUI(options = {}) {
     const identityChips = [...element.querySelectorAll('[data-compact-identity]')].filter(displayed)
       .map(chip => ({fieldId: chip.getAttribute('data-compact-identity'), text: visibleText(chip)})).filter(chip => chip.text !== '');
     const preservedNames=[...element.querySelectorAll('[data-compact-preserved-name]')].filter(displayed).map(value=>visibleText(value)).filter(Boolean);
-    return {...describe(element), text, identityChips, preservedNames,
-      empty: !element.classList.contains('is-back-face') && !knownName && !knownValue && !knownColor && !identityChips.length && !preservedNames.length};
+    const knownPartNames = [...element.querySelectorAll('[data-compact-part] [data-compact-name]')]
+      .filter(value => displayed(value) && !value.classList.contains('is-unconfirmed'))
+      .map(value => visibleText(value)).filter(value => value && !/미확인(?:\s*\d+)?$|^\?$/u.test(value));
+    return {...describe(element), text, identityChips, preservedNames, knownPartNames,
+      empty: !element.classList.contains('is-back-face') && !knownName && !knownValue && !knownColor && !identityChips.length && !preservedNames.length && !knownPartNames.length};
   });
   const boardSelector = '.restoration-scene-pan,.gb-workbench,.photo-layout-row-pan,.rt-table,.rt-rack,.restoration-template-piles';
   const boards = query(boardSelector).filter(displayed).map(element => ({...describe(element),
     rects: clipRects([rect(element.getBoundingClientRect())], element.parentElement)
       .map(r => intersect(r, viewportRect)).filter(nonempty)}));
   const boardArea = unionArea(boards.flatMap(board => board.rects));
+  // Usefulness is a separate, stricter paint-candidate measurement. Never infer
+  // correct facts from DOM text: the caller freezes the eligible denominator and
+  // supplies the production selector's qualified property/role projection.
+  const usefulnessLimits = new Set([
+    'Layout paint candidates do not prove pixel-level occlusion, clip-path, rounded corners, or rotated clipping.',
+    'Page scrolling is modeled without mutation; fixed/sticky elements retain their initial positions.',
+  ]);
+  const pageWindow = rect({left:0, right:innerWidth, top:-scrollY, bottom:2 * innerHeight - scrollY});
+  const usefulnessClip = (rectangles, element, windowRect) => {
+    let clipped = rectangles;
+    for (let current = element; current; current = current.parentElement) {
+      const css = style(current);
+      const clipX = /^(hidden|clip|auto|scroll)$/.test(css.overflowX);
+      // The document's own scrolling can reveal the second screen. A nested
+      // scroller cannot: its current client box remains a real paint boundary.
+      const pageScroller = current === document.scrollingElement || current === document.documentElement || current === document.body;
+      const clipY = !pageScroller && /^(hidden|clip|auto|scroll)$/.test(css.overflowY);
+      if (clipY && current.scrollHeight > current.clientHeight + tolerance)
+        usefulnessLimits.add('Nested vertical scroll content is measured at its initial scroll offset; page scrolling cannot reveal it.');
+      if (!clipX && !clipY) continue;
+      const bounds = current.getBoundingClientRect();
+      const sx = current.offsetWidth ? bounds.width / current.offsetWidth : 1;
+      const sy = current.offsetHeight ? bounds.height / current.offsetHeight : 1;
+      const box = rect({left:bounds.left + current.clientLeft * sx, top:bounds.top + current.clientTop * sy,
+        right:bounds.left + (current.clientLeft + current.clientWidth) * sx,
+        bottom:bounds.top + (current.clientTop + current.clientHeight) * sy});
+      clipped = clipped.map(r => intersect(r, box, clipX, clipY)).filter(nonempty);
+    }
+    return clipped.map(r => intersect(r, windowRect)).filter(nonempty);
+  };
+  const qualifiedElements = new Map();
+  for (const element of query('[data-drawing-piece]')) {
+    const identity = describe(element);
+    const key = JSON.stringify([identity.assertionId, identity.pieceId]);
+    if (!qualifiedElements.has(key)) qualifiedElements.set(key, []);
+    qualifiedElements.get(key).push(element);
+  }
+  const roleElements = (root, property) => {
+    const all = [root, ...root.querySelectorAll('*')];
+    const exact = all.filter(element => element.getAttribute('data-compact-property') === property.propertyId);
+    if (exact.length) return {elements:exact, source:'displayed-dom-property-id'};
+    const selectors = {title:'[data-compact-name]', primary:'[data-compact-value="primary"]',
+      auxiliary:'[data-compact-value="auxiliary"],[data-compact-preserved-name]',
+      identityChip:'[data-compact-identity]', preservedName:'[data-compact-preserved-name]', part:'[data-compact-part]'};
+    const selector = selectors[property.role];
+    return {source:'frozen-presentation-role', elements:selector ? all.filter(element => {
+      if (!element.matches(selector)) return false;
+      const explicit = element.getAttribute('data-compact-property');
+      if (explicit !== null && explicit !== property.propertyId) return false;
+      const id = element.getAttribute('data-compact-preserved-name') ?? element.getAttribute('data-compact-identity')
+        ?? element.getAttribute('data-compact-part');
+      return id === null || id === property.propertyId;
+    }) : []};
+  };
+  const textPaint = (element, expected) => {
+    const empty = reason => ({exposed:false, reason, rects:[], paintRects:[]});
+    if (!displayed(element)) return empty('hidden');
+    if (parseFloat(style(element).fontSize) === 0 || /^(transparent|rgba\([^)]*,\s*0\))$/u.test(style(element).color))
+      return empty('transparent-text');
+    const nodes = textNodes(element);
+    const literal = nodes.map(item => item.node.textContent).join('');
+    if (!clean(expected) || clean(literal) !== clean(expected)) return empty('painted-literal-mismatch');
+    const rectangles = [], paint = [];
+    for (const word of literal.matchAll(/\S+/gu)) {
+      const range = rangeFor(nodes, word.index, word.index + word[0].length);
+      const raw = [...(range?.getClientRects() ?? [])].map(rect).filter(nonempty);
+      // A range can cross a hidden descendant, which is never painted text.
+      const wordNodes = nodes.filter(item => item.end > word.index && item.start < word.index + word[0].length);
+      if (wordNodes.some(item => !displayed(item.node.parentElement))) return empty('hidden-text-descendant');
+      const clipped = raw.flatMap(r => usefulnessClip([r], element, pageWindow));
+      rectangles.push(...raw); paint.push(...clipped);
+      if (!raw.length || raw.some(r => {
+        const visible = usefulnessClip([r], element, pageWindow);
+        return unionArea(visible) + 0.05 < r.width * r.height;
+      })) return {exposed:false, reason:'partial-or-offscreen-word', rects:rectangles.map(outputRect), paintRects:paint.map(outputRect)};
+    }
+    return {exposed:rectangles.length > 0, reason:rectangles.length ? 'fully-painted-literal' : 'no-painted-text',
+      rects:rectangles.map(outputRect), paintRects:paint.map(outputRect)};
+  };
+  const colorContext = document.createElement('canvas').getContext('2d');
+  const cssColor = value => {
+    if (!colorContext || !CSS.supports('color', String(value ?? ''))) return null;
+    colorContext.fillStyle = String(value);
+    return colorContext.fillStyle.replace(/\s+/gu, '').toLowerCase();
+  };
+  const colorPaint = (root, property) => {
+    const surfaces = [root,...root.querySelectorAll('.piece-face-values')].filter(element => element.matches('.piece-face-values.is-compact-face'));
+    const attempts = surfaces.map(element => {
+      const css = style(element), bounds = element.getBoundingClientRect();
+      const actual = css.getPropertyValue('--piece-color').trim();
+      const expected = property.color;
+      // Restrict to the existing explicit horizontal 4px color strip contract.
+      const gradient = css.backgroundImage;
+      const gradientColor = /^linear-gradient\(90deg,\s*(rgba?\([^)]*\)|[^,\s]+)/u.exec(gradient)?.[1];
+      if (!displayed(element) || !expected || cssColor(actual) !== cssColor(expected)
+        || cssColor(gradientColor) !== cssColor(expected) || !/\b4px\b/u.test(gradient))
+        return {exposed:false,reason:'color-band-mismatch-or-hidden',rects:[],paintRects:[]};
+      const sx = element.offsetWidth ? bounds.width / element.offsetWidth : 1;
+      const sy = element.offsetHeight ? bounds.height / element.offsetHeight : 1;
+      const raw = rect({left:bounds.left + element.clientLeft * sx, top:bounds.top + element.clientTop * sy,
+        right:Math.min(bounds.right - element.clientLeft * sx, bounds.left + (element.clientLeft + 4) * sx),
+        bottom:bounds.bottom - element.clientTop * sy});
+      const paint = usefulnessClip([raw], element, pageWindow);
+      return {exposed:paint.some(r => r.width >= 0.5 && r.height >= 0.5),reason:paint.length ? 'visible-known-color-band' : 'color-band-offscreen',
+        rects:[outputRect(raw)],paintRects:paint.map(outputRect)};
+    });
+    return attempts.find(item => item.exposed) ?? attempts[0] ?? {exposed:false,reason:'no-color-band',rects:[],paintRects:[]};
+  };
+  const presentation = options.presentationMetadata ?? {};
+  const coreFacts = (options.coreFacts ?? []).map(fact => {
+    const candidates = (fact.candidates ?? []).map(candidate => {
+      const qualifiedKey = JSON.stringify([candidate.assertionId, candidate.pieceId]);
+      const properties = presentation[qualifiedKey]?.properties?.filter(property => property.propertyId === candidate.propertyId) ?? [];
+      const roots = qualifiedElements.get(qualifiedKey) ?? [];
+      const attempts = properties.flatMap(property => roots.flatMap(root => {
+        if (property.role === 'color') return [{role:property.role,source:'known-css-color-band',...colorPaint(root,property)}];
+        const {elements,source} = roleElements(root,property);
+        return elements.map(element => ({role:property.role,source,...textPaint(element,property.text)}));
+      }));
+      const painted = attempts.find(item => item.exposed);
+      return {...candidate,qualifiedKey,exposed:!!painted,
+        reason:painted?.reason ?? (!properties.length ? 'no-frozen-property-presentation' : !roots.length ? 'qualified-piece-not-rendered' : attempts[0]?.reason ?? 'property-not-rendered'),
+        attempts};
+    });
+    return {id:fact.id,exposed:candidates.some(candidate => candidate.exposed),candidates};
+  });
+  const coreNumerator = coreFacts.filter(fact => fact.exposed).length;
+  const coreInformationExposure = {numerator:coreNumerator,denominator:coreFacts.length,
+    ratio:coreFacts.length ? round(coreNumerator / coreFacts.length) : null,
+    window:{documentTop:0,documentBottom:2 * innerHeight,initialScrollX:scrollX,initialScrollY:scrollY},facts:coreFacts};
+  // Only actual physical face/art surfaces contribute. A large board pane,
+  // button hitbox, empty slot, padding or the gap between pieces contributes 0.
+  const physicalSelector = '.piece-face-values,.real-piece,.gb-pile-chip,[data-drawing-piece] svg,[data-drawing-piece] img';
+  const physicalCandidates = query(physicalSelector).filter(displayed);
+  const physicalSurfaces = physicalCandidates.filter(element => !physicalCandidates.some(other => other !== element
+    && other.contains(element) && other.matches('.piece-face-values,.real-piece,.gb-pile-chip'))).map(element => {
+    let rectangle = rect(element.getBoundingClientRect());
+    if (element instanceof SVGGraphicsElement) {
+      try {
+        const box = element.getBBox(), matrix = element.getScreenCTM();
+        if (matrix && box.width > 0 && box.height > 0) {
+          const corners = [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]
+            .map(([x,y]) => new DOMPoint(x,y).matrixTransform(matrix));
+          rectangle = rect({left:Math.min(...corners.map(p=>p.x)),right:Math.max(...corners.map(p=>p.x)),
+            top:Math.min(...corners.map(p=>p.y)),bottom:Math.max(...corners.map(p=>p.y))});
+        }
+      } catch { usefulnessLimits.add('An SVG without getBBox geometry uses its rendered element rectangle.'); }
+    }
+    const painted = usefulnessClip([rectangle],element,viewportRect);
+    return {...describe(element),rect:outputRect(rectangle),paintRects:painted.map(outputRect)};
+  });
+  const intervals = physicalSurfaces.flatMap(surface => surface.paintRects.map(r => [r.top,r.bottom])).sort((a,b)=>a[0]-b[0]);
+  const unionIntervals = [];
+  for (const [top,bottom] of intervals) {
+    const last = unionIntervals[unionIntervals.length-1];
+    if (last && top <= last[1]) last[1] = Math.max(last[1],bottom);
+    else unionIntervals.push([top,bottom]);
+  }
+  const paintedHeight = unionIntervals.reduce((sum,[top,bottom])=>sum+bottom-top,0);
+  const firstScreenContentRatio = {ratio:round(paintedHeight / Math.max(1,innerHeight)),paintedHeightPx:round(paintedHeight),
+    viewportHeightPx:innerHeight,intervals:unionIntervals.map(interval=>interval.map(round)),surfaces:physicalSurfaces};
+  coreInformationExposure.limitations = [...usefulnessLimits];
+  firstScreenContentRatio.limitations = [...usefulnessLimits];
+
   const documentHeight = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
   return {version, policy: {
     words: 'Non-whitespace spans across descendant text nodes; UTF-16 offsets.',
@@ -294,7 +461,9 @@ export async function measureCompactUI(options = {}) {
     chipRepetitions: 'Second and later displayed nonempty chips with exactly the same bound component ID, field ID and whitespace-collapsed visible literal. Includes identity/category chips, not titles; no suppression is performed.',
     nonApplicableUnknown: 'Actually displayed unknown-badge field IDs intersect exact-pin display declaration masks from current effective values. Earlier UI uses frozen exact qualified baseline projection IDs, explicitly tagged; no text guessing.',
     chipPaddingOverflow: 'Displayed chip bounding box crosses its immediate parent content box (padding excluded) by more than 1 CSS px, with axis scaling.',
-    emptyFaces: 'A displayed nonempty data-compact-identity chip or data-compact-preserved-name literal is known information, alongside the existing name/numeric/color/back-face checks.',
+    emptyFaces: 'A displayed nonempty data-compact-identity chip or data-compact-preserved-name literal is known information, alongside the existing name/numeric/color/back-face checks. For declared parts, every displayed nonempty part name without is-unconfirmed or unknown text is also known information.',
+    coreInformationExposure: 'Frozen correctly read facts; one exact qualified property/role literal must fully survive initial horizontal and nested overflow clipping in page document interval [0, 2*viewportHeight]. Attribute-only labels never qualify.',
+    firstScreenContentRatio: 'Vertical union of actual physical face/art rectangles clipped to initial viewport and ancestor client boxes, divided by viewport height. Excludes board containers and empty layout space.',
     limits: ['Ranges describe layout, including line-clamped or ellipsized text, not exact painted glyphs.',
       'Candidate paint cannot prove occlusion, ellipsis masking, clip-path, border-radius or rotated/skewed clipping.',
       'Empty faces is a DOM content heuristic; native SVG faces are excluded.',
@@ -320,5 +489,6 @@ export async function measureCompactUI(options = {}) {
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
+  coreInformationExposure, firstScreenContentRatio,
   names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }

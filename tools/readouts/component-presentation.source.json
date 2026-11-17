@@ -413,7 +413,7 @@
       "provenance": {
         "kind": "official-material-declaration",
         "date": "2026-11-17",
-        "reason": "Each domino has two landscape squares and an opposite numbered side. The two terrain fields describe the landscape categories in their existing order. Crowns remain numeric values, not categories. identity: tileNumber is unique on the numbered side, but the current readout marks it faceOnly. It must not become a hidden-number or front-side identity requirement; no landscape identity field is proven. subtype: The known face enum does not define which physical side is the numbered side, and tileNumber is currently faceOnly. No front/back reinterpretation or mask is added; this pre-existing contract limitation is reported.",
+        "reason": "Each domino has two landscape squares and an opposite numbered side. The two terrain fields describe the landscape categories in their existing order. Crowns remain numeric values, not categories. identity: tileNumber is unique on the numbered side, but the current readout marks it faceOnly. It must not become a hidden-number or front-side identity requirement; no landscape identity field is proven. subtype: The known face enum does not define which physical side is the numbered side, and tileNumber is currently faceOnly. No front/back reinterpretation or mask is added; this pre-existing contract limitation is reported. Display grouping authoring 2026-11-17: preserve the existing first/second territory-square field membership; each part pairs its terrain category with its own numeric crowns. Explicit identityPropertyIds [] declares no landscape identity; no hidden tile number is inferred.",
         "sources": [
           {
             "url": "https://blueorangegames.eu/wp-content/uploads/2023/04/Kingdomino-Rules-EN.pdf",
@@ -436,8 +436,30 @@
           "identity": "tileNumber is unique on the numbered side, but the current readout marks it faceOnly. It must not become a hidden-number or front-side identity requirement; no landscape identity field is proven.",
           "subtype": "The known face enum does not define which physical side is the numbered side, and tileNumber is currently faceOnly. No front/back reinterpretation or mask is added; this pre-existing contract limitation is reported."
         },
-        "verification": "Source-only, before new-game photo results. Official PDF text/HTML sections directly read; no photographs or saved readouts accessed."
-      }
+        "verification": "Original identity/category declaration was source-only before the new-game trial. Display parts were authored after the frozen UI baseline from the same existing contract, official references and user decision; this declaration worker accessed no photographs or saved readouts."
+      },
+      "parts": [
+        {
+          "id": "first",
+          "label": "첫 절반",
+          "categoryPropertyIds": [
+            "firstTerrain"
+          ],
+          "numericPropertyIds": [
+            "firstCrowns"
+          ]
+        },
+        {
+          "id": "second",
+          "label": "둘째 절반",
+          "categoryPropertyIds": [
+            "secondTerrain"
+          ],
+          "numericPropertyIds": [
+            "secondCrowns"
+          ]
+        }
+      ]
     },
     {
       "gameId": "kingdomino",

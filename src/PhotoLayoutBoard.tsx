@@ -36,9 +36,9 @@ export function PhotoLayoutLocation({photo,box,label,onEvidence}:{photo:Evidence
  const width=Math.min(150,120*(photo.width&&photo.height?photo.width/photo.height:1));
  return <figure className="photo-layout-location"><button style={{width,flexBasis:width}} type="button" className="photo-layout-location-image" aria-label={label+' · 원사진 위치 보기'} disabled={!onEvidence} onClick={()=>onEvidence?.(photo,box)}><img src={photo.url} alt="선택한 실물의 원사진"/><span className="photo-layout-location-outline" aria-hidden="true" style={{left:`${box.x*100}%`,top:`${box.y*100}%`,width:`${box.width*100}%`,height:`${box.height*100}%`}}/></button><figcaption>{label}</figcaption></figure>;
 }
-export function PhotoLayoutBoard({items,evidence,renderItem,labelFor,onSelect,onEvidence,disabled=false,selected,renderGroup,tileSize,referenceItems=[],selectedRef,onSelectRef,renderTile,labelForRef}:{
+export function PhotoLayoutBoard({items,evidence,renderItem,labelFor,onSelect,onEvidence,disabled=false,selected,renderGroup,tileSize,referenceItems=[],selectedRef,onSelectRef,renderTile,labelForRef,compact=false}:{
  labelForRef?:(ref:Pick<PhotoLayoutItem,'assertionId'|'pieceId'>)=>string;selectedRef?:Pick<PhotoLayoutItem,'assertionId'|'pieceId'>;onSelectRef?:(ref:Pick<PhotoLayoutItem,'assertionId'|'pieceId'>)=>void;renderTile?:(item:PhotoLayoutItem)=>ReactNode;
- referenceItems?:readonly PhotoLayoutItem[];items:readonly PhotoLayoutItem[];evidence:readonly Evidence[];renderItem:(id:string)=>ReactNode;labelFor:(id:string)=>string;
+ compact?:boolean;referenceItems?:readonly PhotoLayoutItem[];items:readonly PhotoLayoutItem[];evidence:readonly Evidence[];renderItem:(id:string)=>ReactNode;labelFor:(id:string)=>string;
  onSelect?:(id:string)=>void;onEvidence?:(photo:Evidence,box?:PhotoLayoutItem['position']['box'])=>void;disabled?:boolean;selected?:string;renderGroup?:(ids:readonly string[],select:(id:string)=>void)=>ReactNode;tileSize?:{width:number;height:number};
 }){
  const [choice,setChoice]=useState(''),[picked,setPicked]=useState<Pick<PhotoLayoutItem,'assertionId'|'pieceId'>|null>(null),references=useRef(new Map<string,DrawingLayout>());
@@ -49,7 +49,7 @@ export function PhotoLayoutBoard({items,evidence,renderItem,labelFor,onSelect,on
  useEffect(()=>{if(!photo)return;for(const pan of rowPans.current.values()){const x=Number(pan.dataset.firstPieceX);if(Number.isFinite(x))pan.scrollLeft=Math.max(0,x-8);}},[key]);
  if(!photo||!shown.length)return null;
  const aspect=photo.width&&photo.height?photo.width/photo.height:1,referenceKey=key+'\u0000'+aspect;
- const options={tileWidth:tileSize?.width??56,tileHeight:tileSize?.height??76,sourceAspectRatio:aspect};
+ const options={tileWidth:tileSize?.width??56,tileHeight:tileSize?.height??76,sourceAspectRatio:aspect,...(compact?{padding:3,groupGap:8}:{})};
  const sourceReference=visiblePhotoItems(referenceItems,evidence).filter(i=>i.position.evidenceId+'\u0000'+i.position.sourceSHA===key);
  const stableReference=sourceReference.length?layoutDrawingItems(sourceReference,options):references.current.get(referenceKey);
  const layout=layoutDrawingItems(shown,{...options,reference:stableReference});

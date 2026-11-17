@@ -11,6 +11,7 @@ register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
 const {CarcassonneLayoutPreview}=await import('../src/readouts/CarcassonneLayoutPreview');
 const {SceneGroupControls}=await import('../src/RestorationSceneView');
 const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray(v)?v.flatMap(nodes):[v,...nodes(v.props?.children)];
+const renderedText=(v:any):string=>v===null||v===undefined||typeof v==='boolean'?'':typeof v==='string'||typeof v==='number'?String(v):Array.isArray(v)?v.map(renderedText).join(''):renderedText(v.props?.children);
 function render(component:any,props:any){const internal=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,old=internal.H;internal.H={useState:(v:any)=>[typeof v==='function'?v():v,()=>{}],useRef:(v:any)=>({current:v}),useEffect(){}};try{return component(props);}finally{internal.H=old;}}
 function fixture(id='04'){const d=JSON.parse(readFileSync(`docs/real-photo-review-20261110/cases/final-pool-${id}/view.json`,'utf8')),pack=withRestoration(d.pack),session=d.session;return {pack,session,scene:projectRestorationScene({pack,session})};}
 
@@ -116,6 +117,6 @@ test('confirmed role grid can reuse photo corner correction without inventing an
 });
 
 test('capture-area headings do not assert the role of mixed or unconfirmed groups',async()=>{
- const {RestorationSceneView}=await import('../src/RestorationSceneView'),f=fixture(),g=f.scene.groups[0],renderProps=(scene:any)=>({scene,pack:f.pack,assertions:f.session.assertions,evidence:f.session.evidence,busy:false,onSelect(){},onCommand:async()=>{}}),titles=(tree:any)=>nodes(tree).filter(n=>n.type==='h4').map(n=>n.props.children);const initial=render(RestorationSceneView,renderProps(f.scene));assert(titles(initial).some(t=>typeof t==='string'&&/^\d+\. 촬영 범위 · /.test(t)));
+ const {RestorationSceneView}=await import('../src/RestorationSceneView'),f=fixture(),g=f.scene.groups[0],renderProps=(scene:any)=>({scene,pack:f.pack,assertions:f.session.assertions,evidence:f.session.evidence,busy:false,onSelect(){},onCommand:async()=>{}}),titles=(tree:any)=>nodes(tree).filter(n=>n.type==='h4').map(n=>renderedText(n.props.children));const initial=render(RestorationSceneView,renderProps(f.scene));assert(titles(initial).some(t=>typeof t==='string'&&/^\d+\. 촬영 범위 · /.test(t)));
  const ui=await liveControls(f,g.id);ui.select(g.entityIds.slice(0,2));await ui.role('fireworks');const p=current(f),mixed=render(RestorationSceneView,renderProps(p));assert(titles(mixed).some(t=>typeof t==='string'&&/^\d+\. 촬영 범위 · /.test(t)));assert.match(JSON.stringify(mixed),/색별 모아보기/);assert(!JSON.stringify(mixed).includes('의미별 펼침'));
 });

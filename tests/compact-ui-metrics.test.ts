@@ -85,8 +85,89 @@ export const compactMetricsBrowserTest = String.raw`async function (measureSourc
     check(result.nonApplicableUnknowns.some(item => item.source === 'frozen-baseline-projection'), 'legacy baseline projection provenance is explicit');
     check(result.nonApplicableUnknowns.every(item => item.fieldId === 'activationNumber'), 'applicable unknown fields never count as nonapplicable');
     check(result.faces.some(face => !face.empty && face.preservedNames.includes('retained literal')), 'retained known names count as visible face information');
+    frame.contentDocument.body.insertAdjacentHTML('beforeend',
+      '<span class="piece-face-values is-compact-face" data-part-fixture="mixed"><span data-compact-part="first"><strong data-compact-name class="is-unconfirmed">첫 절반 지형 미확인</strong></span><span data-compact-part="second"><strong data-compact-name>wheat field</strong></span></span>' +
+      '<span class="piece-face-values is-compact-face" data-part-fixture="unknown"><span data-compact-part="first"><strong data-compact-name class="is-unconfirmed">첫 절반 지형 미확인</strong></span><span data-compact-part="second"><strong data-compact-name class="is-unconfirmed">둘째 절반 지형 미확인</strong></span></span>');
+    const partResult = await run({fetchSession:false});
+    check(partResult.faces.some(face => !face.empty && face.knownPartNames.length === 1 && face.knownPartNames[0] === 'wheat field'), 'unknown first declared part and known second part form a nonempty face');
+    check(partResult.faces.some(face => face.text.includes('둘째 절반 지형 미확인') && face.empty && face.knownPartNames.length === 0), 'all unknown declared part names leave the face empty');
     return {checks, counts:result.counts, board:result.board, version:result.version};
   } finally { frame.remove(); }
+}`;
+
+// Independent fixed-geometry fixture for the stricter v1.6 usefulness contract.
+// This is exported for the supervisor's existing real Chrome runner as well.
+export const compactUsefulnessBrowserTest = String.raw`async function (measureSource) {
+  const frame = document.createElement('iframe');
+  frame.style.cssText='position:fixed;left:0;top:0;width:400px;height:600px;border:0;z-index:2147483647';
+  const piece=(id,content,css='')=>'<div data-assertion-id="a" data-drawing-piece="'+id+'" style="position:absolute;left:10px;'+css+'">'+content+'</div>';
+  frame.srcdoc='<!doctype html><meta charset="utf-8"><style>html,body{margin:0}body{font:16px/20px Arial;height:1500px}'+
+    '.piece-face-values{display:block;width:100px;height:100px;background:white;border:0;box-sizing:border-box}'+
+    '.is-compact-face{background:linear-gradient(90deg,var(--piece-color) 0 4px,#fff 4px)}'+
+    '.clip{width:12px;overflow:hidden;white-space:nowrap}.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;width:55px;max-height:20px}'+
+    '</style><div class="gb-workbench" style="position:absolute;inset:0;width:400px;height:600px"></div>'+
+    piece('equal','<span data-compact-value="primary">7</span><span data-compact-value="auxiliary" hidden>7</span>','top:10px')+
+    piece('label','<span data-compact-value="primary" aria-label="42" title="42">?</span>','top:35px')+
+    piece('paint','<span data-compact-property="score" data-compact-value="primary">42</span>','top:60px')+
+    piece('preserved','<span data-compact-preserved-name="printedName">Preserved literal</span>','top:550px')+
+    piece('clip','<span class="clip" style="display:block" data-compact-value="primary">123456789</span>','top:85px')+
+    piece('horizontal','<span data-compact-value="primary">88</span>','top:110px;left:450px')+
+    piece('second','<span data-compact-value="primary">99</span>','top:900px')+
+    piece('third','<span data-compact-value="primary">101</span>','top:1250px')+
+    piece('color','<span class="piece-face-values is-compact-face" style="--piece-color:#ff0000"></span>','top:200px')+
+    piece('overlap','<span class="piece-face-values"></span>','top:250px')+
+    piece('separate','<span class="piece-face-values"><svg class="real-piece" width="50" height="50"><rect width="50" height="50"/></svg></span>','top:400px')+
+    piece('clamp','<span class="clamp" data-compact-value="primary">alpha beta gamma</span>','top:135px')+
+    piece('part','<span data-compact-property="crowns" data-compact-value="primary">2</span><span data-compact-property="score" data-compact-value="primary">2</span>','top:160px')+
+    '<div style="position:absolute;top:1000px;left:200px;height:30px;width:100px;overflow:auto">'+piece('nested','<span data-compact-value="primary">77</span>','top:50px')+'</div>'+
+    '<div style="position:absolute;left:150px;top:200px;width:30px;height:40px;overflow:hidden">'+piece('clipped-surface','<span class="piece-face-values"></span>','top:0;left:0')+'</div>'+
+    '<details>'+piece('hidden','<span data-compact-value="primary">123</span>','top:0')+'</details>';
+  const loaded=new Promise(resolve=>frame.onload=resolve); document.body.append(frame);
+  try {
+    await loaded;
+    const run=frame.contentWindow.eval('('+measureSource+')');
+    const metadata={},facts=[];
+    const add=(pieceId,propertyId,role,text,color)=>{
+      const key=JSON.stringify(['a',pieceId]);
+      (metadata[key]??={properties:[]}).properties.push({propertyId,role,text,color});
+      facts.push({id:pieceId+':'+propertyId,candidates:[{assertionId:'a',pieceId,propertyId}]});
+    };
+    add('equal','wrong','auxiliary','7'); add('equal','right','primary','7');
+    add('label','score','primary','42'); add('paint','score','primary','42');
+    add('preserved','printedName','preservedName','Preserved literal');
+    add('clip','score','primary','123456789'); add('horizontal','score','primary','88');
+    add('second','score','primary','99'); add('third','score','primary','101');
+    add('color','color','color','red','#ff0000'); add('clamp','name','primary','alpha beta gamma');
+    add('part','crowns','primary','2'); add('nested','score','primary','77');add('hidden','score','primary','123');
+    facts.push({id:'same-number-wrong-property',candidates:[{assertionId:'a',pieceId:'part',propertyId:'unpainted'}]});
+    metadata['["a","part"]'].properties.push({propertyId:'unpainted',role:'auxiliary',text:'2'});
+    facts.push({id:'alternatives',candidates:[{assertionId:'a',pieceId:'third',propertyId:'score'},{assertionId:'a',pieceId:'paint',propertyId:'score'}]});
+    const before=frame.contentDocument.body.innerHTML;
+    const result=await run({fetchSession:false,coreFacts:facts,presentationMetadata:metadata});
+    const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
+    const fact=id=>result.coreInformationExposure.facts.find(item=>item.id===id);
+    check(result.version==='compact-ui-metrics/1.7','usefulness measurement has version 1.7');
+    check(!fact('equal:wrong').exposed&&fact('equal:right').exposed,'same numeral in another role cannot expose a property');
+    check(!fact('label:score').exposed,'aria label and title do not substitute for painted text');
+    check(fact('paint:score').exposed,'qualified exact DOM property literal counts');
+    check(fact('preserved:printedName').exposed,'visible preservedName literal counts through its exact property selector');
+    check(!fact('clip:score').exposed,'partially clipped word is not exposed');
+    check(!fact('horizontal:score').exposed,'offscreen horizontal content is not exposed');
+    check(fact('second:score').exposed&&!fact('third:score').exposed,'first two document screens include second screen and exclude third');
+    check(fact('color:color').exposed,'known CSS four-pixel color strip counts');
+    check(!fact('clamp:name').exposed,'line-clamped literal is not fully exposed');
+    check(fact('part:crowns').exposed&&!fact('same-number-wrong-property').exposed,'part property IDs disambiguate equal numerals');
+    check(!fact('nested:score').exposed&&result.coreInformationExposure.limitations.some(s=>s.includes('Nested vertical')),'nested scroll clipping and page-scroll limitation are explicit');
+    check(!fact('hidden:score').exposed,'closed details never expose their facts');
+    check(fact('alternatives').exposed,'one qualified original candidate suffices for a fact');
+    check(result.coreInformationExposure.denominator===16&&result.coreInformationExposure.numerator===7,'frozen facts supply denominator and each fact counts once');
+    check(result.firstScreenContentRatio.paintedHeightPx===250&&Math.abs(result.firstScreenContentRatio.ratio-250/600)<0.001,'physical surface vertical union excludes empty board space and overlap');
+    check(JSON.stringify(result.firstScreenContentRatio.intervals)==='[[200,350],[400,500]]','surface intervals retain raw union evidence');
+    check(result.firstScreenContentRatio.surfaces.filter(item=>item.pieceId==='separate').length===1,'nested art inside physical face is not double counted');
+    check(result.firstScreenContentRatio.surfaces.find(item=>item.pieceId==='clipped-surface').paintRects[0].height===40,'ancestor clipping applies to actual physical surfaces');
+    check(before===frame.contentDocument.body.innerHTML&&frame.contentWindow.scrollX===0&&frame.contentWindow.scrollY===0,'usefulness measurement does not mutate DOM or scroll');
+    return {checks,coreInformationExposure:result.coreInformationExposure,firstScreenContentRatio:result.firstScreenContentRatio};
+  } finally {frame.remove();}
 }`;
 
 const moduleURL = new URL('../tools/compact-ui-metrics.mjs', import.meta.url).href;
@@ -97,6 +178,7 @@ test('compact UI measurement and real-DOM fixture serialize as standalone browse
   assert.equal(restored.name, 'measureCompactUI');
   assert.equal(restored.constructor.name, 'AsyncFunction');
   assert.equal(new Function(`return (${compactMetricsBrowserTest})`)().constructor.name, 'AsyncFunction');
+  assert.equal(new Function(`return (${compactUsefulnessBrowserTest})`)().constructor.name, 'AsyncFunction');
 });
 
 // Browser ownership belongs to the supervisor. Supply the websocket URL of a
@@ -113,7 +195,7 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
       timer = setTimeout(() => reject(new Error('Scratch Chrome test timed out')), 15000);
       socket.addEventListener('error', () => reject(new Error('Could not connect to scratch Chrome page')));
       socket.addEventListener('open', () => socket.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{
-        expression:`(${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())})`,
+        expression:`(async()=>{const results=[];results.push(await (${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${compactUsefulnessBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));return {checks:results.flatMap(result=>result.checks)};})()`,
         awaitPromise:true,returnByValue:true,
       }})));
       socket.addEventListener('message', event => {
@@ -123,6 +205,6 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
     });
     assert.equal(message.error, undefined);
     assert.equal(message.result?.exceptionDetails, undefined, JSON.stringify(message.result?.exceptionDetails));
-    assert.equal(message.result?.result?.value?.checks.length, 24);
+    assert.equal(message.result?.result?.value?.checks.length, 46);
   } finally { clearTimeout(timer); socket.close(); }
 });

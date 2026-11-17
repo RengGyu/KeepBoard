@@ -4,7 +4,7 @@ import type {GenericPiece} from '../shared/genericRecord';
 import {componentDefinition,gameReadoutView} from '../shared/readouts/registry';
 import {detailText} from '../shared/readouts/presentation';
 import {readoutColor} from './pieceReadoutArt';
-import {componentPresentation,displayNonApplicablePropertyIds,type ComponentPresentation} from '../shared/readouts/componentPresentation';
+import {componentPresentation,presentationIdentityState,displayNonApplicablePropertyIds,type ComponentPresentation} from '../shared/readouts/componentPresentation';
 import {observationPropertyApplicable} from '../shared/observationGaps';
 export function requestedFaceProperties(assertion:Assertion|undefined,pieceId:string){
  return [...new Set((assertion?.observationReceipts??[]).flatMap(r=>Object.entries(r.componentRefs).filter(([,id])=>id===pieceId).flatMap(([ref])=>{
@@ -29,6 +29,11 @@ export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:read
 }
 
 export type FaceRow=ReturnType<typeof pieceFaceValues>[number];
+export interface CompactFacePart {id:string;label:string;categories:FaceRow[];numbers:FaceRow[]}
+/** Names are display-inapplicable only when the exact component explicitly declares no identity. */
+export function compactNamePropertyIds(pack:GamePack,componentId:string|null){
+ return componentDefinition(pack,componentId)?.fields.filter(f=>/^(printedName|cardName|name|title)$/i.test(f.id)||/이름|명칭|카드명/.test(f.label)).map(f=>f.id)??[];
+}
 export interface CompactFacePopulationItem {piece:GenericPiece;requestedPropertyIds?:readonly string[];effectiveValues?:Record<string,EffectiveRuleValue>}
 export interface CompactFaceContext {componentId:string|null;componentNames:readonly string[]}
 function declaredFaceContext(pack:GamePack,componentId:string|null):CompactFaceContext{
@@ -45,31 +50,35 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  const back=face==='back',known=rows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color);
  const nameField=(f:FaceRow)=>/^(printedName|name|title)$/i.test(f.id)||/이름/.test(f.label);
  const namePriority=(f:FaceRow)=>['printedname','name','title'].indexOf(f.id.toLocaleLowerCase())<0?3:['printedname','name','title'].indexOf(f.id.toLocaleLowerCase());
- const identityIds=declaration?.identityPropertyIds??[],declaredIdentity=identityIds.length>0;
- const title=declaredIdentity?identityIds.map(id=>known.find(row=>row.id===id)).find(Boolean):visible.filter(nameField).sort((a,b)=>namePriority(a)-namePriority(b))[0];
+ const identityIds=declaration?.identityPropertyIds??[],identityState=presentationIdentityState(declaration),declaredIdentity=identityState==='declared',noIdentity=identityState==='none';
+ const parts:CompactFacePart[]=(declaration?.parts??[]).map(part=>({id:part.id,label:part.label,categories:part.categoryPropertyIds.flatMap(id=>rows.filter(row=>row.id===id)),numbers:part.numericPropertyIds.flatMap(id=>rows.filter(row=>row.id===id))}));
+ const partIds=new Set(parts.flatMap(part=>[...part.categories,...part.numbers].map(row=>row.id)));
+ const title=declaredIdentity?identityIds.map(id=>known.find(row=>row.id===id)).find(Boolean):noIdentity?declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean):visible.filter(nameField).sort((a,b)=>namePriority(a)-namePriority(b))[0];
  const identifying=(f:FaceRow)=>(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric&&!/(?:colou?r|suit)/i.test(f.id)&&!/색/.test(f.label);
  const identityKey=(value:string)=>value.trim().toLocaleLowerCase();
  const kindEqual=(f:FaceRow)=>context?.componentNames.some(name=>[f.text,f.rawText].some(value=>value!==null&&identityKey(value)===identityKey(name)));
- const identityChip=declaredIdentity?(title?undefined:declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean)):visible.find(f=>!nameField(f)&&identifying(f)&&!kindEqual(f));
- const numbers=visible.filter(f=>f!==title&&(f.type==='integer'||f.numeric||f.literalNumberText));
+ const identityChip=noIdentity?undefined:declaredIdentity?(title?undefined:declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean)):visible.find(f=>!nameField(f)&&identifying(f)&&!kindEqual(f));
+ const numbers=visible.filter(f=>f!==title&&!partIds.has(f.id)&&(f.type==='integer'||f.numeric||f.literalNumberText));
  const primary=numbers.find(f=>/^(number|dieValue|value|printedValue)$/i.test(f.id)||/숫자|눈 값/.test(f.label))??numbers[0];
  const numericTitle=!!title&&(declaredIdentity?(title.numeric||title.literalNumberText||primary?.text===title.text):primary?.text===title.text),main=numericTitle?undefined:primary;
  const auxiliary=numbers.filter(f=>f!==primary).slice(0,1);
  // Retain an already-known literal when the legacy selector would show no known value.
  // This does not promote a component kind to a title or activate undeclared category rules.
- const preservedName=declaredIdentity&&!title?visible.find(f=>nameField(f)&&!identityIds.includes(f.id)&&f!==primary):!declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip?visible.find(f=>(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric):undefined;
+ const preservedName=declaredIdentity&&!title?visible.find(f=>nameField(f)&&!identityIds.includes(f.id)&&f!==primary):!declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip?visible.find(f=>!partIds.has(f.id)&&(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric):undefined;
  if(!auxiliary.length&&preservedName)auxiliary.push(preservedName);
- const unknowns=rows.filter(f=>f.unknown),needsName=declaredIdentity||card||rows.some(nameField),missingIdentityLabel=declaredIdentity?rows.find(row=>row.id===identityIds[0])?.label:undefined;
- return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))),back,identityText:back?'뒷면':title?.text??(needsName?(missingIdentityLabel??'이름')+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
+ const unknowns=rows.filter(f=>f.unknown),needsName=!noIdentity&&(declaredIdentity||card||rows.some(nameField)),missingIdentityLabel=declaredIdentity?rows.find(row=>row.id===identityIds[0])?.label:undefined;
+ const missingCategoryLabel=noIdentity?rows.find(row=>row.id===declaration?.categoryPropertyIds[0])?.label:undefined;
+ return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,parts:back?[]:parts,identityState,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!partIds.has(f.id)&&!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))&&!(missingCategoryLabel&&!title&&declaration?.categoryPropertyIds[0]===f.id)),back,identityText:back?'뒷면':title?.text??(needsName?(missingIdentityLabel??'이름')+' 미확인':missingCategoryLabel?missingCategoryLabel+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
 }
 /** No top member is claimed for an unordered pile; use only the declared property label. */
 export function compactUnknownIdentityText(pack:GamePack,componentId:string|null){
- const id=componentPresentation(pack,componentId)?.identityPropertyIds[0],label=id?componentDefinition(pack,componentId)?.fields.find(f=>f.id===id)?.label:undefined;
+ const declaration=componentPresentation(pack,componentId),none=presentationIdentityState(declaration)==='none',id=none?declaration?.categoryPropertyIds[0]:declaration?.identityPropertyIds?.[0],label=id?componentDefinition(pack,componentId)?.fields.find(f=>f.id===id)?.label:undefined;
+ if(none)return (label??'속성')+' 미확인';
  return (label??'이름')+' 미확인';
 }
 /** One production path for normal faces, pile representatives and the audit. Explicit current back always wins. */
 export function compactFaceForPiece(pack:GamePack,piece:GenericPiece,options:{requestedPropertyIds?:readonly string[];effectiveValues?:Record<string,EffectiveRuleValue>;context?:CompactFaceContext}={}){
- const values=currentFaceValues(pack,{piece,...options}),candidate=componentPresentation(pack,piece.componentId),declaration=candidate?.identityPropertyIds.length?candidate:undefined,nonApplicablePropertyIds=displayNonApplicablePropertyIds(declaration,values),rows=pieceFaceValues(pack,piece,options.requestedPropertyIds,values,declaration?.identityPropertyIds).filter(row=>!row.unknown||!nonApplicablePropertyIds.includes(row.id)),card=pack.runtime?.components.find(c=>c.id===piece.componentId)?.kind==='card',face=values.face?.status==='known'?values.face.value:null;
+ const values=currentFaceValues(pack,{piece,...options}),candidate=componentPresentation(pack,piece.componentId),declaration=presentationIdentityState(candidate)==='undeclared'?undefined:candidate,nameIds=compactNamePropertyIds(pack,piece.componentId),nonApplicablePropertyIds=displayNonApplicablePropertyIds(declaration,values,nameIds),noIdentity=presentationIdentityState(declaration)==='none',includeIds=[...(declaration?.identityPropertyIds??[]),...(declaration?.categoryPropertyIds??[]),...(declaration?.parts??[]).flatMap(part=>[...part.categoryPropertyIds,...part.numericPropertyIds])],rows=pieceFaceValues(pack,piece,options.requestedPropertyIds,values,includeIds).filter(row=>!(nonApplicablePropertyIds.includes(row.id)&&(row.unknown||noIdentity&&nameIds.includes(row.id)))),card=pack.runtime?.components.find(c=>c.id===piece.componentId)?.kind==='card',face=values.face?.status==='known'?values.face.value:null;
  return {...compactFaceContent(rows,card,options.context??declaredFaceContext(pack,piece.componentId),face,declaration),rows,nonApplicablePropertyIds};
 }
 /** Short display-only label. The complete pack label remains in aria/title and the editor. */

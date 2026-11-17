@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFile,mkdtemp,readdir} from 'node:fs/promises';
+import {readFile,mkdtemp,readdir,cp,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import generated from '../shared/readouts/component-presentation.generated.json';
 import {GAME_READOUTS} from '../shared/readouts/catalog';
-import {componentPresentation,displayNonApplicablePropertyIds} from '../shared/readouts/componentPresentation';
+import {componentPresentation,displayNonApplicablePropertyIds,presentationIdentityState} from '../shared/readouts/componentPresentation';
 import {matchesGamePresentation,type GamePresentationDefinition} from '../shared/readouts/componentPresentationTypes';
 import type {GamePack} from '../shared/types';
 const games=generated.games as GamePresentationDefinition[];
@@ -20,16 +20,17 @@ test('117 exact games / 421 components have conservative valid literal declarati
  for(const input of generated.inputs){const bytes=await readFile(input.file);assert.equal(hash(bytes),input.sha256);files.set(input.file,input.file.endsWith('.json')?JSON.parse(bytes.toString()):bytes.toString().split('\n'));}
  for(const g of games){const d=GAME_READOUTS[g.gameId],pack=packFor(g);assert(matchesGamePresentation(g,pack,d));assert.deepEqual(g.components.map(c=>c.componentId),d.components.map(c=>c.id));
   for(const c of g.components){assert.deepEqual(componentPresentation(pack,c.componentId),c);const original=d.components.find(x=>x.id===c.componentId)!;
-   const ids=[...c.identityPropertyIds,...c.categoryPropertyIds];assert.equal(new Set(ids).size,ids.length);
+   const ids=[...(c.identityPropertyIds??[]),...c.categoryPropertyIds];assert.equal(new Set(ids).size,ids.length);
    for(const id of ids){const f=original.fields.find(f=>f.id===id);assert(f?.acquisition==='visible');assert(['text','enum','integer','boolean'].includes(f.type));}
-   if(!c.identityPropertyIds.length)assert(c.undeclaredReasons.some(s=>s.startsWith('identity:')));
+   if(c.identityPropertyIds===undefined)assert(c.undeclaredReasons.some(s=>s.startsWith('identity:')));
+   else assert(!c.undeclaredReasons.some(s=>s.startsWith('identity:')));
    if(!c.categoryPropertyIds.length)assert(c.undeclaredReasons.some(s=>s.startsWith('category:')));
    for(const e of c.evidence){assert(e.ruleId);assert.equal(generated.inputs.find(i=>i.file===e.source.file)?.sha256,e.source.sha256);const content=files.get(e.source.file);if(e.source.pointer!==undefined){let value=content;for(const key of e.source.pointer.split('/').slice(1))value=value?.[key.replaceAll('~1','/').replaceAll('~0','~')];assert.notEqual(value,undefined,`${g.gameId}/${c.componentId} ${e.source.pointer}`);}if(e.source.line!==undefined)assert.match(content[e.source.line-1],new RegExp('^'+g.gameId+'/'+c.componentId+'\\|'));}
   }
  }
  const cock=componentPresentation(packFor(games.find(g=>g.gameId==='cockroach-poker')!),'cards')!;assert.deepEqual(cock.identityPropertyIds,['creature']);assert.equal(cock.status,'explicit');
  const printedOnly=games.flatMap(g=>g.components.map(c=>({g,c}))).find(({g,c})=>g.gameId==='dominion'&&c.componentId==='cards')!;
- assert.deepEqual(printedOnly.c.identityPropertyIds,[]);assert.deepEqual(printedOnly.c.categoryPropertyIds,['cardType']);assert(printedOnly.c.undeclaredReasons.some(s=>s.includes('base printedName')));
+ assert.equal(printedOnly.c.identityPropertyIds,undefined);assert(!Object.hasOwn(printedOnly.c,'identityPropertyIds'));assert.deepEqual(printedOnly.c.categoryPropertyIds,['cardType']);assert(printedOnly.c.undeclaredReasons.some(s=>s.includes('base printedName')));
  assert.deepEqual(componentPresentation(packFor(games.find(g=>g.gameId==='aeons-end')!),'mages')?.identityPropertyIds,['mageName']);
 });
 
@@ -56,7 +57,7 @@ test('presentation-only regeneration is byte reproducible and preserves every ex
  const hashes=await Promise.all(protectedFiles.map(async f=>[f,hash(await readFile(f))] as const));const temp=await mkdtemp(path.join(tmpdir(),'kb-presentation-'));
  for(const label of ['a','b'])execFileSync('python3',['tools/readouts/generate.py','--presentation-only','--presentation-output',path.join(temp,label+'.json'),'--report-dir',path.join(temp,label)],{stdio:'pipe'});
  assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile(path.join(temp,'b.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile('shared/readouts/component-presentation.generated.json','utf8'));
- assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile('docs/new-games-trial-20261117/declarations-list.json','utf8'));
+ assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile('docs/general-usefulness-20261117/declarations-list.json','utf8'));
  for(const [f,h] of hashes)assert.equal(hash(await readFile(f)),h,f+' modified');
 });
 
@@ -92,4 +93,44 @@ test('unproven subtype exclusions remain empty for known and unknown subtype spe
  const values={goalType:{status:'known' as const,value:'bonus card'},selectedSide:{status:'unknown' as const,value:null},itemType:{status:'known' as const,value:'food die'},markerType:{status:'known' as const,value:'castle'},face:{status:'known' as const,value:'back'},tileNumber:{status:'known' as const,value:0},owner:{status:'unknown' as const,value:null}},before=JSON.stringify(values);
  for(const d of games.filter(g=>['ticket-to-ride','wingspan','kingdomino'].includes(g.gameId)))for(const c of d.components){assert.equal(c.propertyApplicability,undefined);assert.deepEqual(displayNonApplicablePropertyIds(c,values),[]);assert.deepEqual(displayNonApplicablePropertyIds(c,{goalType:{status:'unknown',value:'bonus card'}}),[]);}
  assert.equal(JSON.stringify(values),before);
+});
+
+test('identity absence, explicit none and declared properties remain distinct without mutating values',()=>{
+ const base=games.find(g=>g.gameId==='dominion')!.components.find(c=>c.componentId==='cards')!;
+ const none={...base,identityPropertyIds:[]},declared={...base,identityPropertyIds:['printedName']};
+ assert.equal(presentationIdentityState(undefined),'undeclared');assert.equal(presentationIdentityState(base),'undeclared');assert.equal(presentationIdentityState(none),'none');assert.equal(presentationIdentityState(declared),'declared');
+ const values={printedName:{status:'known' as const,value:'literal text'},name:{status:'unknown' as const,value:null},quantity:{status:'known' as const,value:0},owner:{status:'unknown' as const,value:null}},before=JSON.stringify(values),names=['printedName','name','title','printedName'];
+ assert.deepEqual(displayNonApplicablePropertyIds(base,values,names),[]);assert.deepEqual(displayNonApplicablePropertyIds(undefined,values,names),[]);assert.deepEqual(displayNonApplicablePropertyIds(declared,values,names),[]);
+ assert.deepEqual(displayNonApplicablePropertyIds(none,values,names),['printedName','name','title']);assert.deepEqual(displayNonApplicablePropertyIds(none,values),[]);assert.equal(JSON.stringify(values),before);
+ const rows=games.flatMap(g=>g.components);assert.equal(rows.filter(c=>presentationIdentityState(c)==='none').length,9);assert.equal(rows.filter(c=>presentationIdentityState(c)==='undeclared').length,392);assert.equal(rows.filter(c=>presentationIdentityState(c)==='declared').length,20);
+ for(const c of rows.filter(c=>presentationIdentityState(c)==='none'))assert.equal(c.status,'explicit');
+});
+
+test('parts pair exact visible terrain and numeric properties within the same physical component',()=>{
+ const d=games.find(g=>g.gameId==='kingdomino')!,c=componentPresentation(packFor(d),'dominoes')!;
+ assert.deepEqual(c.parts,[{id:'first',label:'첫 절반',categoryPropertyIds:['firstTerrain'],numericPropertyIds:['firstCrowns']},{id:'second',label:'둘째 절반',categoryPropertyIds:['secondTerrain'],numericPropertyIds:['secondCrowns']}]);
+ for(const g of games)for(const c of g.components){
+  const fields=GAME_READOUTS[g.gameId].components.find(d=>d.id===c.componentId)!.fields,members=(c.parts??[]).flatMap(p=>[...p.categoryPropertyIds,...p.numericPropertyIds]);assert.equal(new Set(members).size,members.length);
+  for(const part of c.parts??[]){assert(part.id);assert(part.label);for(const id of part.categoryPropertyIds)assert(c.categoryPropertyIds.includes(id));for(const id of part.numericPropertyIds)assert.equal(fields.find(f=>f.id===id)?.type,'integer');for(const id of [...part.categoryPropertyIds,...part.numericPropertyIds])assert.equal(fields.find(f=>f.id===id)?.acquisition,'visible');}
+ }
+ const values={firstTerrain:{status:'known' as const,value:'forest'},firstCrowns:{status:'known' as const,value:0},secondTerrain:{status:'unknown' as const,value:null},secondCrowns:{status:'unknown' as const,value:null}},before=JSON.stringify(values);
+ assert.deepEqual(displayNonApplicablePropertyIds(c,values,['printedName']),['printedName']);assert.equal(JSON.stringify(values),before);
+});
+
+test('generator rejects invalid, duplicate, undeclared category and nonnumeric part membership',async()=>{
+ const temp=await mkdtemp(path.join(tmpdir(),'kb-presentation-parts-')),root=path.join(temp,'source');await mkdir(path.join(root,'tools/readouts'),{recursive:true});await mkdir(path.join(root,'shared/readouts'),{recursive:true});
+ await Promise.all(['profiles.tsv','targets-117.source.json'].map(f=>cp(path.join('tools/readouts',f),path.join(root,'tools/readouts',f))));await cp('shared/readouts/catalogs',path.join(root,'shared/readouts/catalogs'),{recursive:true});
+ const author=JSON.parse(await readFile('tools/readouts/component-presentation.source.json','utf8')),authorPath=path.join(root,'tools/readouts/component-presentation.source.json');
+ const run=()=>execFileSync('python3',['-c','import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from component_presentation import generate_presentation; generate_presentation(Path(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4]))',path.resolve('tools/readouts'),root,path.join(temp,'generated.json'),path.join(temp,'report.json')],{stdio:'pipe'});
+ await writeFile(authorPath,JSON.stringify(author));run();
+ const changes=[
+  (r:any)=>r.parts[0].categoryPropertyIds.push('missingField'),
+  (r:any)=>r.parts[0].categoryPropertyIds.push('printedName'),
+  (r:any)=>r.parts[0].numericPropertyIds.push('firstTerrain'),
+  (r:any)=>{r.parts[0].numericPropertyIds=['printedName'];},
+  (r:any)=>r.parts[1].numericPropertyIds.push('firstCrowns'),
+  (r:any)=>{r.parts[1].id='first';},
+  (r:any)=>{r.parts[1].label=' ';},
+ ];
+ for(const change of changes){const fixture=structuredClone(author),row=fixture.components.find((c:any)=>c.gameId==='kingdomino'&&c.componentId==='dominoes');change(row);await writeFile(authorPath,JSON.stringify(fixture));assert.throws(run,/display part/);}
 });

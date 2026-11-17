@@ -375,3 +375,9 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 실제 라운드 마감: 사용자 제공 키 파일은 내용 열람/출력/복사 없이 앱 내부 로더에만 연결했다. pre-call 소스504핀 그대로 실제 새기록/업로드/기본Terra-high job6회 HTTP200·retry0·사진당1회·추가paid0을 실행했다. Chrome390×844와 WebKit iPhone13근사 동크기/DSF3의 원정정 전12측정·캡처, 정정/저장/reload/재개12/12와 별도실제tap12/12를 확인했다. 원physicalID/타실물/receipt/evidence 유지·snapshot추가·assertion revision정상갱신이며 마지막GET의 job은각1개다. 봉인구조18항목12맞음/6모름·값30항목27맞음/보류3(실제오독1·봉인오류2), seed고정미독28표본17안보임/4가시빈값/7불가를 별도grading파일에 기록했다. 원사진/봉인메모 수정0·소스504/보호334/원11·봉인6쌍불변, 결과후제품/선언/프로필/예외수정0·배포0. 동일제품의 전체1789PASS/실패취소0/skip1·build0 근거를 유지하며 중복전수는 반복하지 않았다. private검수 도구의 revisionID/field정렬·숨은재개control·null수량0·무료GET중단은 도구만 보수/재개했고 유료재시도는 없다. RESULTS/EVIDENCE/PROJECT_CONTEXT만 갱신해커밋하며 3게임6장 한계·일반후보5개를 보고한다.
 
 소유58191 listener 종료·브라우저 finally close 확인. 키/사진/원응답/캡처/도구 로그는 Git밖에 두고 짧은 결과문서와 현재상태만 마감한다.
+
+
+## 2026-11-17 새 결과 기반 일반 개선 — 유료0
+사용자 범위는 명시적 identity없음/parts·두 유용성 지표·중첩 테두리/원사진 진입 정리다. WORKER_RUNTIME_RULES와 범위 카드만 전달한 gpt-6.1-sol/high 작업자3명에게 각각 표시 선언/generator/types·검수 metric/fixture·기존 scene/photo/template 배치를 맡겼다. 각 소유권 반환 뒤 root가 공통 selector/parts renderer·workspace 상단 밀도·audit/고정 후보 바인딩·실제 Chrome/WebKit·전체 gates/문서를 통합했다. photo결과나 full대화를 선언 worker에게 전달하지 않았고 공식 계약/기존 공식 근거만 썼다. ASTRA·새 유료·프롬프트/판정/schema/profile·새 판/노선/용기 등록은 변경0이다.
+
+마감: 기준3c56605의 동일2107합성값, 기존22+새12+이전봉인추가1=35화면 전후·새6 각각52.7~54.6%·테두리최대2, 핵심27사실9→17 및이전9사실3→5, 전감사지표악화0. LostCities portrait 내용비율1사례/1게임 악화14.6→10.9%를 상쇄하지 않고 기록했다. 표시13/선언13/배치22·제목관련45, 실제Chrome fixture46·영역제목tap원사진12, 정정저장reload34/34·복원가능32/32(전용Rummi2 N/A), 고정9/보호334/원본·봉인·최종소스2259 SHA 유지다. 중간전체제목가정1실패후 첫재실행완료1796/1799·2실패·skip1의 같은가정2곳을추가보수하고, 최종전체1798/1799PASS·실패취소0·browser skip1·타입포함build0을처음부터확인했다. 제품은이때바꾸지않아화면근거는동일하다. metric은엄격한core/geometry규칙을유지하며부분known이름빈면진단만v1.7로보수·전후재측정했다. 색fact의exact-field누락은원관측동일물리색일때만대안을추가하고원봉인/초기계열을보존했다. private도구native값/GET조회/렌더대기/접힌복원버튼탐색오류를제품실패와구분해기록했다. root 소유58193/58194·브라우저·기준작업사본정리,사용자4317/기존7미추적보존. 전체검증결과와코드를함께커밋한다.
