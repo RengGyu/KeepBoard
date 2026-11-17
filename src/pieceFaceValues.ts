@@ -28,8 +28,16 @@ export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:read
  });
 }
 
-export type FaceRow=ReturnType<typeof pieceFaceValues>[number];
+export type FaceRow=ReturnType<typeof pieceFaceValues>[number]&{categoryPresentation?:{color:string;label:string;literal:string}};
 export interface CompactFacePart {id:string;label:string;categories:FaceRow[];numbers:FaceRow[]}
+/** Exact known literals only. Raw text and the stored value never become translated data. */
+function categoryRow(row:FaceRow,declaration:ComponentPresentation|undefined):FaceRow{
+ const colors=declaration?.categoryColors,literal=row.rawText;
+ if(row.unknown||row.absent||literal===null||presentationIdentityState(declaration)==='undeclared'||!declaration?.categoryPropertyIds.includes(row.id)||!colors||!Object.hasOwn(colors,row.id))return row;
+ const values=colors[row.id];if(!Object.hasOwn(values,literal))return row;
+ return {...row,categoryPresentation:{...values[literal],literal}};
+}
+export const compactCategoryText=(row:FaceRow)=>row.categoryPresentation?.label??row.text;
 /** Names are display-inapplicable only when the exact component explicitly declares no identity. */
 export function compactNamePropertyIds(pack:GamePack,componentId:string|null){
  return componentDefinition(pack,componentId)?.fields.filter(f=>/^(printedName|cardName|name|title)$/i.test(f.id)||/이름|명칭|카드명/.test(f.label)).map(f=>f.id)??[];
@@ -47,11 +55,12 @@ export function compactFaceContexts(pack:GamePack,population:readonly CompactFac
 }
 /** Declared identity/category priority; undeclared kinds retain bc68514 face selection. */
 export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:boolean,context?:CompactFaceContext,face?:unknown,declaration?:ComponentPresentation){
- const back=face==='back',known=rows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color);
+ const displayedRows:FaceRow[]=rows.map(row=>categoryRow(row,declaration));
+ const back=face==='back',known=displayedRows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color);
  const nameField=(f:FaceRow)=>/^(printedName|name|title)$/i.test(f.id)||/이름/.test(f.label);
  const namePriority=(f:FaceRow)=>['printedname','name','title'].indexOf(f.id.toLocaleLowerCase())<0?3:['printedname','name','title'].indexOf(f.id.toLocaleLowerCase());
  const identityIds=declaration?.identityPropertyIds??[],identityState=presentationIdentityState(declaration),declaredIdentity=identityState==='declared',noIdentity=identityState==='none';
- const parts:CompactFacePart[]=(declaration?.parts??[]).map(part=>({id:part.id,label:part.label,categories:part.categoryPropertyIds.flatMap(id=>rows.filter(row=>row.id===id)),numbers:part.numericPropertyIds.flatMap(id=>rows.filter(row=>row.id===id))}));
+ const parts:CompactFacePart[]=(declaration?.parts??[]).map(part=>({id:part.id,label:part.label,categories:part.categoryPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id)),numbers:part.numericPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id))}));
  const partIds=new Set(parts.flatMap(part=>[...part.categories,...part.numbers].map(row=>row.id)));
  const title=declaredIdentity?identityIds.map(id=>known.find(row=>row.id===id)).find(Boolean):noIdentity?declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean):visible.filter(nameField).sort((a,b)=>namePriority(a)-namePriority(b))[0];
  const identifying=(f:FaceRow)=>(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric&&!/(?:colou?r|suit)/i.test(f.id)&&!/색/.test(f.label);
@@ -68,7 +77,14 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  if(!auxiliary.length&&preservedName)auxiliary.push(preservedName);
  const unknowns=rows.filter(f=>f.unknown),needsName=!noIdentity&&(declaredIdentity||card||rows.some(nameField)),missingIdentityLabel=declaredIdentity?rows.find(row=>row.id===identityIds[0])?.label:undefined;
  const missingCategoryLabel=noIdentity?rows.find(row=>row.id===declaration?.categoryPropertyIds[0])?.label:undefined;
- return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,parts:back?[]:parts,identityState,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!partIds.has(f.id)&&!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))&&!(missingCategoryLabel&&!title&&declaration?.categoryPropertyIds[0]===f.id)),back,identityText:back?'뒷면':title?.text??(needsName?(missingIdentityLabel??'이름')+' 미확인':missingCategoryLabel?missingCategoryLabel+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
+ return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,parts:back?[]:parts,identityState,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!partIds.has(f.id)&&!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))&&!(missingCategoryLabel&&!title&&declaration?.categoryPropertyIds[0]===f.id)),back,identityText:back?'뒷면':title?compactCategoryText(title):(needsName?(missingIdentityLabel??'이름')+' 미확인':missingCategoryLabel?missingCategoryLabel+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
+}
+/** Reserve space for the rendered rows rather than a category-wide blank card. */
+export function compactFaceHeight(content:ReturnType<typeof compactFaceContent>){
+ if(content.back)return 44;
+ const partHeight=Math.max(0,...content.parts.map(part=>{const heights=[...part.categories.map(row=>row.categoryPresentation?14:28),...part.numbers.map(()=>26)];return heights.reduce((n,h)=>n+h,8)+Math.max(0,heights.length-1)*4;}));
+ const rows=[...(content.parts.length?[partHeight]:content.identityText?[content.numericTitle?28:content.title?.categoryPresentation?14:26]:[]),...(content.identityChip?[14]:[]),...(content.main?[28]:[]),...content.auxiliary.map(row=>row.numeric||row.literalNumberText?15:28),...(content.unknownBadges.length?[14]:[])];
+ return Math.ceil(Math.max(44,rows.reduce((n,h)=>n+h,11)+Math.max(0,rows.length-1)*3)/2)*2;
 }
 /** No top member is claimed for an unordered pile; use only the declared property label. */
 export function compactUnknownIdentityText(pack:GamePack,componentId:string|null){

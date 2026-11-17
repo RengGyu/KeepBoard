@@ -33,7 +33,8 @@ test('authored two-part face exposes both terrain and crown values including zer
  assert(content.nonApplicablePropertyIds.includes('printedName'));assert(!content.rows.some(r=>r.id==='printedName'));assert(!content.unknownBadges.some(r=>r.id==='printedName'));
  assert(content.unknownBadges.some(r=>r.id==='tileNumber'),'no undeclared face applicability is inferred');
  const html=renderToStaticMarkup(React.createElement(GenericPieceArt,{...f,compact:true,requestedPropertyIds:['printedName','tileNumber']}));
- for(const id of ['firstTerrain','firstCrowns','secondTerrain','secondCrowns'])assert.equal((html.match(new RegExp('data-compact-property="'+id+'"','g'))??[]).length,1,id+' rendered exactly once');
+ // A category's color cell and text share provenance; its literal text still renders once.
+ for(const id of ['firstTerrain','firstCrowns','secondTerrain','secondCrowns'])assert.equal((html.match(new RegExp('<strong\\b[^>]*data-compact-property="'+id+'"','g'))??[]).length,1,id+' text rendered exactly once');
  assert.match(html,/data-compact-property="firstCrowns">0</);assert.match(html,/data-compact-property="secondCrowns">2</);assert(!html.includes('이름 미확인'));
  assert.equal(JSON.stringify(f.piece),before);assert.equal(JSON.stringify(JSON.parse(before)),before);
 });

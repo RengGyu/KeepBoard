@@ -57,7 +57,8 @@ test('presentation-only regeneration is byte reproducible and preserves every ex
  const hashes=await Promise.all(protectedFiles.map(async f=>[f,hash(await readFile(f))] as const));const temp=await mkdtemp(path.join(tmpdir(),'kb-presentation-'));
  for(const label of ['a','b'])execFileSync('python3',['tools/readouts/generate.py','--presentation-only','--presentation-output',path.join(temp,label+'.json'),'--report-dir',path.join(temp,label)],{stdio:'pipe'});
  assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile(path.join(temp,'b.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile('shared/readouts/component-presentation.generated.json','utf8'));
- assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a/generated-list.json'),'utf8'),await readFile('docs/general-usefulness-20261117/declarations-list.json','utf8'));
+ const report=await readFile(path.join(temp,'a/generated-list.json'));assert.equal(report.toString(),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(hash(report),'77e785aa85aabd5fe958044cdfc009c9b9164fdf701a7e15d7e862bad13fafeb');
+ const previous=JSON.parse(await readFile('docs/general-usefulness-20261117/declarations-list.json','utf8'));assert.equal(previous.version,'private-report-pointer-v1');assert.equal(previous.sha256,'a130d9c873c3cf22db31fafcb041be23630314aee31021b1e51e969116d02320');assert.equal(previous.bytes,283761);assert.match(previous.privatePath,/previous-declarations-list\.json$/);
  for(const [f,h] of hashes)assert.equal(hash(await readFile(f)),h,f+' modified');
 });
 
@@ -133,4 +134,25 @@ test('generator rejects invalid, duplicate, undeclared category and nonnumeric p
   (r:any)=>{r.parts[1].label=' ';},
  ];
  for(const change of changes){const fixture=structuredClone(author),row=fixture.components.find((c:any)=>c.gameId==='kingdomino'&&c.componentId==='dominoes');change(row);await writeFile(authorPath,JSON.stringify(fixture));assert.throws(run,/display part/);}
+});
+
+test('category colors are optional exact literal declarations with Korean labels, independent of identity state',()=>{
+ const c=games.find(g=>g.gameId==='kingdomino')!.components.find(c=>c.componentId==='dominoes')!,before=JSON.stringify(c);
+ assert.deepEqual(c.categoryColors?.firstTerrain,c.categoryColors?.secondTerrain);assert.deepEqual(c.categoryColors?.firstTerrain.forest,{color:'#397450',label:'숲'});assert.deepEqual(c.categoryColors?.firstTerrain['밀밭'],{color:'#E8C45A',label:'밀밭'});
+ for(const literal of ['Forest',' forest','forestland','wheat','water','unknown','constructor'])assert(!Object.hasOwn(c.categoryColors!.firstTerrain,literal));
+ assert.equal(presentationIdentityState(c),'none');assert.equal(JSON.stringify(c),before);
+ for(const g of games)for(const row of g.components)if(g.gameId!=='kingdomino'||row.componentId!=='dominoes')assert.equal(row.categoryColors,undefined);
+});
+
+test('category color validation accepts contract enum literals and rejects malformed styles or unsupported literal evidence',()=>{
+ const enumField=GAME_READOUTS.wyrmspan.components.find(c=>c.id==='resources')!.fields.find(f=>f.id==='resourceType')!,textField=GAME_READOUTS.kingdomino.components.find(c=>c.id==='dominoes')!.fields.find(f=>f.id==='firstTerrain')!;
+ const validate=(colors:unknown,visible:unknown,category:unknown,proof:unknown)=>execFileSync('python3',['-c','import json,sys; sys.path.insert(0,sys.argv[1]); from component_presentation import validate_category_colors; validate_category_colors(*json.loads(sys.argv[2]),"contract-test")',path.resolve('tools/readouts'),JSON.stringify([colors,visible,category,proof])],{stdio:'pipe'});
+ const style={color:'#E8C45A',label:'금'},enumMap={resourceType:{gold:style}};
+ validate(enumMap,{resourceType:enumField},['resourceType'],undefined);
+ assert.throws(()=>validate({resourceType:{Gold:style}},{resourceType:enumField},['resourceType'],undefined),/enum mismatch/);
+ const colors={firstTerrain:{forest:{color:'#397450',label:'숲'}}},visible={firstTerrain:textField},category=['firstTerrain'],proof={firstTerrain:{basis:'official-material',url:'https://example.org/official-rules',section:'Terrain',literals:['forest']}};
+ validate(colors,visible,category,proof);validate(undefined,visible,category,undefined);
+ for(const color of ['green','#FFF','#12345678','red;display:none','url(https://example.org/x)',null,4])assert.throws(()=>validate({firstTerrain:{forest:{color,label:'숲'}}},visible,category,proof),/category colors style/);
+ for(const label of ['', 'forest','숲숲숲숲숲숲숲',' 숲'])assert.throws(()=>validate({firstTerrain:{forest:{color:'#397450',label}}},visible,category,proof),/category colors style/);
+ assert.throws(()=>validate(colors,visible,[],proof),/category colors property/);assert.throws(()=>validate(colors,visible,category,undefined),/literal evidence/);assert.throws(()=>validate(colors,visible,category,{firstTerrain:{...proof.firstTerrain,literals:['lake']}}),/literal evidence/);
 });

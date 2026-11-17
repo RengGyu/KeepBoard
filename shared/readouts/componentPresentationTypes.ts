@@ -8,6 +8,8 @@ export interface ComponentPresentation {
  /** Omitted: legacy fallback. Empty: explicitly no identity. Populated: identity priority. */
  componentId:string;identityPropertyIds?:string[];categoryPropertyIds:string[];
  parts?:ComponentPresentationPart[];
+ /** Only exact authored known literals receive a display color and short label. */
+ categoryColors?:Record<string,Record<string,{color:string;label:string}>>;
  propertyApplicability?:{nonApplicableWhen:{propertyId:string;values:(string|number|boolean)[];propertyIds:string[]}[]};
  status:'explicit'|'draft'|'undeclared';evidence:PresentationEvidence[];undeclaredReasons:string[];
 }

@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.7';
+  const version = 'compact-ui-metrics/1.9';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -392,6 +392,14 @@ export async function measureCompactUI(options = {}) {
     });
     return attempts.find(item => item.exposed) ?? attempts[0] ?? {exposed:false,reason:'no-color-band',rects:[],paintRects:[]};
   };
+  const categoryColorMatch = (cell,property) => {
+    const literal=cell.getAttribute('data-compact-category-value'),declaredColor=cell.getAttribute('data-compact-category-color');
+    const actual=style(cell).backgroundColor;
+    return displayed(cell) && cell.getAttribute('data-compact-property')===property.propertyId
+      && property.rawValue!==undefined && String(property.rawValue)===literal
+      && !!declaredColor && !/^(transparent|rgba\([^)]*,\s*0(?:\.0+)?\))$/u.test(actual)
+      && cssColor(declaredColor)===cssColor(actual);
+  };
   const presentation = options.presentationMetadata ?? {};
   const coreFacts = (options.coreFacts ?? []).map(fact => {
     const candidates = (fact.candidates ?? []).map(candidate => {
@@ -401,7 +409,19 @@ export async function measureCompactUI(options = {}) {
       const attempts = properties.flatMap(property => roots.flatMap(root => {
         if (property.role === 'color') return [{role:property.role,source:'known-css-color-band',...colorPaint(root,property)}];
         const {elements,source} = roleElements(root,property);
-        return elements.map(element => ({role:property.role,source,...textPaint(element,property.text)}));
+        const textAttempts = elements.map(element => {
+          const cell=element.closest('[data-compact-category-color]');
+          const expected=cell && root.contains(cell) && categoryColorMatch(cell,property) && property.displayedLabel
+            ? property.displayedLabel : property.text;
+          return {role:property.role,source,...textPaint(element,expected)};
+        });
+        const categoryAttempts=[root,...root.querySelectorAll('[data-compact-category-color]')]
+          .filter(cell=>cell.hasAttribute('data-compact-category-color')&&categoryColorMatch(cell,property)).map(cell=>{
+            const raw=rect(cell.getBoundingClientRect()),paint=usefulnessClip([raw],cell,pageWindow);
+            return {role:property.role,source:'qualified-authored-category-color-cell',exposed:paint.some(r=>r.width>=0.5&&r.height>=0.5),
+              reason:paint.length?'visible-known-category-color':'category-color-offscreen',rects:[outputRect(raw)],paintRects:paint.map(outputRect)};
+          });
+        return [...textAttempts,...categoryAttempts];
       }));
       const painted = attempts.find(item => item.exposed);
       return {...candidate,qualifiedKey,exposed:!!painted,
@@ -418,8 +438,9 @@ export async function measureCompactUI(options = {}) {
   // button hitbox, empty slot, padding or the gap between pieces contributes 0.
   const physicalSelector = '.piece-face-values,.real-piece,.gb-pile-chip,[data-drawing-piece] svg,[data-drawing-piece] img';
   const physicalCandidates = query(physicalSelector).filter(displayed);
-  const physicalSurfaces = physicalCandidates.filter(element => !physicalCandidates.some(other => other !== element
-    && other.contains(element) && other.matches('.piece-face-values,.real-piece,.gb-pile-chip'))).map(element => {
+  const physicalElements = physicalCandidates.filter(element => !physicalCandidates.some(other => other !== element
+    && other.contains(element) && other.matches('.piece-face-values,.real-piece,.gb-pile-chip')));
+  const physicalSurfaces = physicalElements.map(element => {
     let rectangle = rect(element.getBoundingClientRect());
     if (element instanceof SVGGraphicsElement) {
       try {
@@ -447,6 +468,252 @@ export async function measureCompactUI(options = {}) {
     viewportHeightPx:innerHeight,intervals:unionIntervals.map(interval=>interval.map(round)),surfaces:physicalSurfaces};
   coreInformationExposure.limitations = [...usefulnessLimits];
   firstScreenContentRatio.limitations = [...usefulnessLimits];
+
+  // General text diagnostics use direct text owners, so a badge counts once
+  // without also counting its card, button, pane, and page ancestors.
+  const geometryTolerance = 0.5;
+  const clientBox = element => {
+    const b = element.getBoundingClientRect();
+    const sx = element.offsetWidth ? b.width / element.offsetWidth : 1;
+    const sy = element.offsetHeight ? b.height / element.offsetHeight : 1;
+    return rect({left:b.left + element.clientLeft * sx, top:b.top + element.clientTop * sy,
+      right:b.left + (element.clientLeft + element.clientWidth) * sx,
+      bottom:b.top + (element.clientTop + element.clientHeight) * sy});
+  };
+  const directTextRects = element => [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && /\S/u.test(node.textContent ?? ''))
+    .flatMap(node => {
+      const literal = node.textContent ?? '', start = literal.search(/\S/u), end = literal.search(/\s*$/u);
+      const range = document.createRange();range.setStart(node,start);range.setEnd(node,end);
+      return [...range.getClientRects()].map(rect).filter(nonempty);
+    });
+  const transparentColor = color => color === 'transparent' || /rgba\([^)]*,\s*0(?:\.0+)?\)$/u.test(color);
+  const textVisible = element => {
+    if(parseFloat(style(element).fontSize)===0||transparentColor(style(element).color))return false;
+    if(displayed(element))return true;
+    // display:contents has no element box, but its direct text still paints.
+    // Keep the old displayed() contract unchanged for historical metrics.
+    if(style(element).display!=='contents'||!element.isConnected||element.closest('option,template,script,style'))return false;
+    for(let current=element;current;current=current.parentElement){
+      const css=style(current);
+      if(css.display==='none'||css.visibility==='hidden'||css.visibility==='collapse'||css.contentVisibility==='hidden'||Number(css.opacity)===0)return false;
+      if(current.tagName==='DETAILS'&&!current.open){
+        const summary=[...current.children].find(child=>child.tagName==='SUMMARY');
+        if(!summary?.contains(element))return false;
+      }
+    }
+    return directTextRects(element).some(nonempty);
+  };
+  const inlineContent = container => [...container.children].every(child=>{
+    if(style(child).display==='none')return true;
+    if(style(child).display==='contents')return inlineContent(child);
+    return style(child).display==='inline'&&inlineContent(child);
+  });
+  const sameInlineContext = (owner,container) => {
+    for(let current=owner;current&&current!==container;current=current.parentElement){
+      if(!['inline','contents'].includes(style(current).display))return false;
+    }
+    return container===owner||container.contains(owner);
+  };
+  const clampTruncationFragment = container => textNodes(container).some(({node})=>{
+    if(!textVisible(node.parentElement))return false;
+    const range=document.createRange();range.selectNodeContents(node);
+    const rectangles=[...range.getClientRects()].map(rect).filter(nonempty);
+    // Chrome normalizes legacy box display values. Its active truncation adds
+    // a shorter overlapping fragment inside the SAME text-node Range. Avoid
+    // ancestor-range duplicate inline boxes and nonoverlapping bidi fragments.
+    return rectangles.some((a,i)=>rectangles.slice(i+1).some(b=>
+      Math.abs(a.top-b.top)<=geometryTolerance&&Math.abs(a.bottom-b.bottom)<=geometryTolerance
+      &&(Math.abs(a.left-b.left)<=geometryTolerance||Math.abs(a.right-b.right)<=geometryTolerance)
+      &&Math.abs(a.width-b.width)>geometryTolerance&&nonempty(intersect(a,b))));
+  });
+  const inlineLegacyBoxEvidence = element => {
+    const declared=element.style.getPropertyValue('display').trim(),css=style(element);
+    if(!['-webkit-box','-webkit-inline-box'].includes(declared))return false;
+    const expected=declared==='-webkit-box'?'flow-root':'inline-block';
+    if(css.display!==expected||css.animationName.split(',').some(name=>name.trim()!=='none'))return false;
+    if(css.transitionDuration.split(',').some(value=>parseFloat(value)>0)
+      &&css.transitionProperty.split(',').some(value=>['all','display'].includes(value.trim())))return false;
+    let uncertain=false;
+    const inlineImportant=element.style.getPropertyPriority('display')==='important';
+    const inspect = rules => {
+      for(const rule of rules){
+        if(rule.style?.getPropertyPriority('display')==='important'&&!inlineImportant){
+          try{if(rule.selectorText&&element.matches(rule.selectorText)
+            &&rule.style.getPropertyValue('display').trim()!==declared)uncertain=true;}
+          catch{uncertain=true;}
+        }
+        // A nonmatching media condition cannot compete. Other grouping rules
+        // are inspected conservatively without attempting a cascade engine.
+        if(rule.media&&!matchMedia(rule.media.mediaText).matches)continue;
+        try{if(rule.styleSheet)inspect(rule.styleSheet.cssRules);else if(rule.cssRules)inspect(rule.cssRules);}
+        catch{uncertain=true;}
+      }
+    };
+    for(const sheet of [...document.styleSheets,...(document.adoptedStyleSheets??[])]){
+      if(sheet.disabled||sheet.media?.mediaText&&!matchMedia(sheet.media.mediaText).matches)continue;
+      try{inspect(sheet.cssRules);}catch{uncertain=true;}
+    }
+    return !uncertain;
+  };
+  const ellipsisStyle = (element,owner=element) => {
+    const css=style(element),clamp=Number.parseInt(css.getPropertyValue('-webkit-line-clamp')||css.getPropertyValue('line-clamp'),10);
+    const declaredClamp=Number.isFinite(clamp)&&clamp>0?clamp:null;
+    const sameContext=sameInlineContext(owner,element)&&inlineContent(element);
+    // CSS declarations alone do not prove an ellipsis mechanism is active.
+    // Nested blocks/atomic inline boxes are not this container's line content.
+    const blockContainer=['block','flow-root','inline-block','list-item','table-cell','table-caption'].includes(css.display);
+    const textActive=css.textOverflow==='ellipsis'&&blockContainer&&/^(nowrap|pre)$/u.test(css.whiteSpace)&&sameContext;
+    const legacyBox=['-webkit-box','-webkit-inline-box'].includes(css.display);
+    const normalizedBox=['flow-root','inline-block'].includes(css.display);
+    const truncationFragment=declaredClamp!==null&&normalizedBox&&css.textOverflow!=='ellipsis'
+      &&css.getPropertyValue('-webkit-box-orient')==='vertical'&&sameContext&&clampTruncationFragment(element);
+    const inlineAuthoredBox=declaredClamp!==null&&normalizedBox&&sameContext&&inlineLegacyBoxEvidence(element);
+    const clampActive=declaredClamp!==null&&(legacyBox||truncationFragment||inlineAuthoredBox)
+      &&css.getPropertyValue('-webkit-box-orient')==='vertical'&&sameContext;
+    return {textOverflow:textActive,lineClamp:clampActive?declaredClamp:null,truncationFragment,inlineAuthoredBox,
+      declaredTextOverflow:css.textOverflow==='ellipsis',declaredLineClamp:declaredClamp,
+      activeInlineContext:sameContext,display:css.display,whiteSpace:css.whiteSpace,boxOrient:css.getPropertyValue('-webkit-box-orient')};
+  };
+  // No viewport boundary here: ordinary offscreen page text remains reachable.
+  // A nested scroll boundary is recorded separately from a fixed lost glyph.
+  const textOwners = query('*').filter(element => !element.matches('textarea') && textVisible(element)
+    && [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && /\S/u.test(node.textContent ?? '')));
+  const generalTextElements = textOwners.map((element,index) => {
+    const raw = directTextRects(element), css = style(element), own = overflow(element);
+    const ownX = element.clientWidth > 0 && element.scrollWidth > element.clientWidth;
+    const ownY = element.clientHeight > 0 && element.scrollHeight > element.clientHeight;
+    const ownStyle = ellipsisStyle(element), losses = [];
+    let remaining = raw;
+    for (let current = element; current; current = current.parentElement) {
+      if (current === document.scrollingElement || current === document.documentElement || current === document.body) continue;
+      const currentStyle = style(current), box = clientBox(current), intended = ellipsisStyle(current,element);
+      // A non-replaced inline does not establish an overflow clipping box.
+      if (currentStyle.display === 'contents' || currentStyle.display === 'inline' && current.clientWidth === 0 && current.clientHeight === 0) continue;
+      const xKind = /^(hidden|clip)$/.test(currentStyle.overflowX) ? 'fixed' : /^(auto|scroll)$/.test(currentStyle.overflowX) ? 'reachable-scroll' : null;
+      const yKind = /^(hidden|clip)$/.test(currentStyle.overflowY) ? 'fixed' : /^(auto|scroll)$/.test(currentStyle.overflowY) ? 'reachable-scroll' : null;
+      if (!xKind && !yKind) continue;
+      const xLoss = xKind && remaining.some(r => r.left < box.left - geometryTolerance || r.right > box.right + geometryTolerance);
+      const yLoss = yKind && remaining.some(r => r.top < box.top - geometryTolerance || r.bottom > box.bottom + geometryTolerance);
+      if (xLoss || yLoss) losses.push({...describe(current),id:current.id || null,self:current===element,
+        kind:xLoss && xKind === 'fixed' || yLoss && yKind === 'fixed' ? 'fixed' : 'reachable-scroll',
+        x:xLoss ? xKind : null,y:yLoss ? yKind : null,
+        intentionalX:!!xLoss && intended.textOverflow && xKind === 'fixed',
+        intentionalY:!!yLoss && intended.lineClamp !== null && yKind === 'fixed',
+        ellipsis:intended,box:outputRect(box),beforeRects:remaining.map(outputRect),
+        afterRects:remaining.map(r=>intersect(r,box,!!xKind,!!yKind)).filter(nonempty).map(outputRect)});
+      remaining = remaining.map(r=>intersect(r,box,!!xKind,!!yKind)).filter(nonempty);
+    }
+    const fixedGlyphClipping = losses.some(loss=>loss.x==='fixed'||loss.y==='fixed');
+    const accidentalGlyphClipping = losses.some(loss=>loss.x==='fixed'&&!loss.intentionalX || loss.y==='fixed'&&!loss.intentionalY);
+    const intentionalEllipsis = losses.some(loss=>loss.intentionalX||loss.intentionalY)
+      || ownX && ownStyle.textOverflow && /^(hidden|clip)$/.test(css.overflowX)
+      || ownY && ownStyle.lineClamp !== null && /^(hidden|clip)$/.test(css.overflowY);
+    const ownAccidental = ownX && !(ownStyle.textOverflow && /^(hidden|clip)$/.test(css.overflowX))
+      || ownY && !(ownStyle.lineClamp !== null && /^(hidden|clip)$/.test(css.overflowY));
+    return {index,...describe(element),id:element.id||null,text:clean([...element.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join('')),
+      rect:outputRect(rect(element.getBoundingClientRect())),rects:raw.map(outputRect),paintCandidateRects:remaining.map(outputRect),
+      inInitialViewport:raw.some(r=>nonempty(intersect(r,viewportRect))),
+      ownScroll:{...own,horizontal:ownX,vertical:ownY,widthDifference:element.scrollWidth-element.clientWidth,heightDifference:element.scrollHeight-element.clientHeight,
+        widthMeasurable:element.clientWidth>0,heightMeasurable:element.clientHeight>0},
+      fixedGlyphClipping,accidentalGlyphClipping,intentionalEllipsis,
+      reachableScrollClipping:losses.some(loss=>loss.x==='reachable-scroll'||loss.y==='reachable-scroll'),
+      generalTextOverflow:!!ownAccidental||accidentalGlyphClipping,losses};
+  });
+  for(const element of query('input:not([type="hidden"]),textarea,select').filter(displayed)){
+    if(element.matches('input[type="checkbox"],input[type="radio"],input[type="range"],input[type="color"],input[type="file"],input[type="image"]'))continue;
+    const selected=element.tagName==='SELECT'?[...element.selectedOptions].map(option=>option.label||option.textContent).join(' '):null;
+    const value=selected??element.value??'',placeholder=element.getAttribute('placeholder')??'';
+    const literal=String(value||placeholder);if(!clean(literal))continue;
+    const css=style(element),own=overflow(element),intended=ellipsisStyle(element);
+    const x=element.clientWidth>0&&element.scrollWidth>element.clientWidth,y=element.clientHeight>0&&element.scrollHeight>element.clientHeight;
+    const intentionalX=x&&intended.textOverflow&&/^(hidden|clip)$/.test(css.overflowX);
+    const intentionalY=y&&intended.lineClamp!==null&&/^(hidden|clip)$/.test(css.overflowY);
+    const rectangle=rect(element.getBoundingClientRect());
+    generalTextElements.push({index:generalTextElements.length,...describe(element),id:element.id||null,
+      text:element.matches('input[type="password"]')?'[masked password: '+literal.length+' characters]':clean(literal),
+      nativeTextSource:selected!==null?'selected-options':value?'current-value':'placeholder',nativeGlyphClipping:'unverified-no-dom-range',
+      rect:outputRect(rectangle),rects:[],paintCandidateRects:[],inInitialViewport:nonempty(intersect(rectangle,viewportRect)),
+      ownScroll:{...own,horizontal:x,vertical:y,widthDifference:element.scrollWidth-element.clientWidth,heightDifference:element.scrollHeight-element.clientHeight,
+        widthMeasurable:element.clientWidth>0,heightMeasurable:element.clientHeight>0},
+      fixedGlyphClipping:false,accidentalGlyphClipping:false,intentionalEllipsis:!!intentionalX||!!intentionalY,
+      reachableScrollClipping:false,generalTextOverflow:x&&!intentionalX||y&&!intentionalY,losses:[]});
+  }
+  const generalTextOverflow = {count:generalTextElements.filter(item=>item.generalTextOverflow).length,
+    checkedElements:generalTextElements.length,ownScrollOverflow:generalTextElements.filter(item=>item.ownScroll.horizontal||item.ownScroll.vertical).length,
+    fixedGlyphClipping:generalTextElements.filter(item=>item.fixedGlyphClipping).length,
+    accidentalGlyphClipping:generalTextElements.filter(item=>item.accidentalGlyphClipping).length,
+    intentionalEllipsis:generalTextElements.filter(item=>item.intentionalEllipsis).length,
+    reachableScrollClipping:generalTextElements.filter(item=>item.reachableScrollClipping).length,
+    geometryTolerancePx:geometryTolerance,elements:generalTextElements,
+    limitations:['Direct text-owner elements are units. Visible native input current value/placeholder, textarea current value and selected option labels use own scroll/client dimensions; native glyph/ancestor clipping is unverified because no DOM Range exists.',
+      'Native controls without own scroll excess can still truncate native text; placeholder/selected label glyph visibility cannot be proved. CSS generated text is excluded; password contents are masked.',
+      'Range rectangles describe font layout bounds, not exact painted glyph pixels. Clip-path, rounded corners, masks, occlusion and transforms can differ.',
+      'Own scroll differences are exact positive integers; zero-client inline and display:contents text owners use Range geometry instead.',
+      'Intentional ellipsis is conservative: active nonwrapping block text-overflow or vertical legacy box line-clamp in the same inline formatting context. Chrome normalized flow-root/inline-block additionally needs a shorter overlapping truncation fragment within one text-node Range, or explicit inline legacy-box display with no unresolved important stylesheet/animation competition. Inaccessible CSS or class-only no-fragment evidence stays uncertain; inline ancestor duplicates and nonoverlapping bidi fragments cannot excuse clipping.',
+      'Ordinary page/viewport offscreen content is checked. Nested reachable scrolling is recorded separately; fixed hidden/clip losses remain failures.']};
+  // Blank area is an area-weighted DOM approximation, independent of the old
+  // empty-face boolean and the viewport vertical-union content ratio.
+  const layoutClip = (rectangles,element) => {
+    let result = rectangles;
+    for(let current=element;current;current=current.parentElement){
+      if(current===document.scrollingElement||current===document.documentElement||current===document.body)continue;
+      const css=style(current),x=/^(hidden|clip|auto|scroll)$/.test(css.overflowX),y=/^(hidden|clip|auto|scroll)$/.test(css.overflowY);
+      if(!x&&!y)continue;
+      if(css.display==='contents'||css.display==='inline'&&current.clientWidth===0&&current.clientHeight===0)continue;
+      const box=clientBox(current);result=result.map(r=>intersect(r,box,x,y)).filter(nonempty);
+    }
+    return result;
+  };
+  const svgBounds = element => {
+    if(element instanceof SVGGraphicsElement){try{
+      const b=element.getBBox(),m=element.getScreenCTM();
+      if(m&&b.width>0&&b.height>0){const points=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(m));
+        return rect({left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.min(...points.map(p=>p.y)),bottom:Math.max(...points.map(p=>p.y))});}
+    }catch{/* The fallback and limitation are explicit below. */}}
+    return rect(element.getBoundingClientRect());
+  };
+  const blankFaces = physicalElements.map((element,index) => {
+    const box=rect(element.getBoundingClientRect()),faceRects=layoutClip([box],element);
+    const regions=[];
+    const add=(kind,source,raw,owner,details={})=>{
+      const paint=layoutClip(raw,owner).flatMap(r=>faceRects.map(face=>intersect(r,face))).filter(nonempty);
+      if(paint.length)regions.push({kind,...details,...describe(owner),id:owner.id||null,source,rects:raw.map(outputRect),paintRects:paint.map(outputRect)});
+    };
+    for(const owner of textOwners.filter(owner=>element===owner||element.contains(owner)))add('text','direct-nonwhitespace-text-ranges',directTextRects(owner),owner);
+    const arts=[...(element.matches('svg,img')?[element]:[]),...element.querySelectorAll('svg,img')]
+      .filter(art=>displayed(art)&&!art.closest('.piece-face-art[aria-hidden="true"]'));
+    for(const art of arts.filter(art=>!arts.some(other=>other!==art&&other.contains(art))))add('icon','svg-getBBox-or-image-layout-bounds',[svgBounds(art)],art);
+    const key=bindingFor(element).qualifiedKey,properties=presentation[key]?.properties??[];
+    for(const property of properties.filter(property=>property.role==='color')){
+      for(const face of [element,...element.querySelectorAll('.piece-face-values')].filter(face=>face.matches('.piece-face-values.is-compact-face'))){
+        const css=style(face),gradient=/^linear-gradient\(90deg,\s*(rgba?\([^)]*\)|[^,\s]+)/u.exec(css.backgroundImage)?.[1];
+        if(!property.color||cssColor(css.getPropertyValue('--piece-color').trim())!==cssColor(property.color)||cssColor(gradient)!==cssColor(property.color)||!/\b4px\b/u.test(css.backgroundImage))continue;
+        const b=face.getBoundingClientRect(),sx=face.offsetWidth?b.width/face.offsetWidth:1,sy=face.offsetHeight?b.height/face.offsetHeight:1;
+        const strip=rect({left:b.left+face.clientLeft*sx,top:b.top+face.clientTop*sy,right:Math.min(b.right-face.clientLeft*sx,b.left+(face.clientLeft+4)*sx),bottom:b.bottom-face.clientTop*sy});
+        add('known-color','exact-qualified-presentation-color-band',[strip],face,{propertyId:property.propertyId,color:property.color});
+      }
+    }
+    for(const cell of [element,...element.querySelectorAll('[data-compact-category-color]')].filter(cell=>cell.hasAttribute('data-compact-category-color')&&displayed(cell))){
+      const propertyId=cell.getAttribute('data-compact-property'),literal=cell.getAttribute('data-compact-category-value'),declaredColor=cell.getAttribute('data-compact-category-color'),actualColor=style(cell).backgroundColor;
+      const property=properties.find(property=>property.propertyId===propertyId&&categoryColorMatch(cell,property));
+      if(!property||!declaredColor||transparentColor(actualColor)||cssColor(declaredColor)!==cssColor(actualColor))continue;
+      add('known-category-color','qualified-authored-category-color-cell',[rect(cell.getBoundingClientRect())],cell,{propertyId,literal,color:actualColor});
+    }
+    const faceArea=unionArea(faceRects),informationArea=unionArea(regions.flatMap(region=>region.paintRects)),blank=Math.max(0,faceArea-informationArea);
+    const firstRects=faceRects.map(r=>intersect(r,viewportRect)).filter(nonempty),firstInformation=regions.flatMap(region=>region.paintRects.map(r=>intersect(r,viewportRect)).filter(nonempty));
+    return {index,...describe(element),box:outputRect(box),faceRects:faceRects.map(outputRect),faceAreaPx:round(faceArea),informationAreaPx:round(informationArea),blankAreaPx:round(blank),blankAreaRatio:faceArea?round(blank/faceArea):null,
+      firstViewport:{faceAreaPx:round(unionArea(firstRects)),informationAreaPx:round(unionArea(firstInformation)),blankAreaPx:round(Math.max(0,unionArea(firstRects)-unionArea(firstInformation)))},regions};
+  });
+  const sumFace = key => blankFaces.reduce((sum,face)=>sum+face[key],0);
+  const totalFaceArea=sumFace('faceAreaPx'),totalBlankArea=sumFace('blankAreaPx');
+  const firstFaceArea=blankFaces.reduce((sum,face)=>sum+face.firstViewport.faceAreaPx,0),firstBlankArea=blankFaces.reduce((sum,face)=>sum+face.firstViewport.blankAreaPx,0);
+  const physicalFaceBlankArea = {ratio:totalFaceArea?round(totalBlankArea/totalFaceArea):null,faceAreaPx:round(totalFaceArea),informationAreaPx:round(sumFace('informationAreaPx')),blankAreaPx:round(totalBlankArea),
+    firstViewport:{ratio:firstFaceArea?round(firstBlankArea/firstFaceArea):null,faceAreaPx:round(firstFaceArea),blankAreaPx:round(firstBlankArea)},faces:blankFaces,
+    limitations:['DOM area approximation, not painted pixel density: text uses Range layout boxes and icons use SVG bounds or image element boxes.',
+      'Plain backgrounds, borders, shadows and whole content containers are not information. Known exact-qualified color strips and authored category color cells are.',
+      'All displayed page-layout faces are included; page offscreen position does not remove them. Nested overflow is clipped at initial offsets; a separate firstViewport aggregate is reported.',
+      'Face areas are summed per physical face; overlapping separate faces remain separate physical surfaces. Regions within each face use an area union.',
+      'Ellipsis glyphs, CSS generated icons, clip-path, rounded corners, occlusion, image object-fit whitespace and SVG bounds containing internal empty space are not pixel-resolved.']};
 
   const documentHeight = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
   return {version, policy: {
@@ -485,10 +752,12 @@ export async function measureCompactUI(options = {}) {
     exceptionButtons: exceptionNotices.reduce((sum, notice) => sum + notice.buttons.length, 0),
     chipRepetitions: chips.filter(chip => chip.repeated).length, nonApplicableUnknown: nonApplicableUnknowns.length,
     chipPaddingOverflow: chips.filter(chip => chip.paddingOverflow).length,
-    emptyFaces: faces.filter(face => face.empty).length, compactFaces: faces.length},
+    emptyFaces: faces.filter(face => face.empty).length, compactFaces: faces.length,
+    generalTextOverflow:generalTextOverflow.count, generalTextIntentionalEllipsis:generalTextOverflow.intentionalEllipsis,
+    generalTextFixedGlyphClipping:generalTextOverflow.fixedGlyphClipping, generalTextReachableScrollClipping:generalTextOverflow.reachableScrollClipping},
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
-  coreInformationExposure, firstScreenContentRatio,
+  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea,
   names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }

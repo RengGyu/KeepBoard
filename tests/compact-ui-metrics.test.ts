@@ -146,7 +146,7 @@ export const compactUsefulnessBrowserTest = String.raw`async function (measureSo
     const result=await run({fetchSession:false,coreFacts:facts,presentationMetadata:metadata});
     const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
     const fact=id=>result.coreInformationExposure.facts.find(item=>item.id===id);
-    check(result.version==='compact-ui-metrics/1.7','usefulness measurement has version 1.7');
+    check(result.version==='compact-ui-metrics/1.9','usefulness measurement has version 1.9');
     check(!fact('equal:wrong').exposed&&fact('equal:right').exposed,'same numeral in another role cannot expose a property');
     check(!fact('label:score').exposed,'aria label and title do not substitute for painted text');
     check(fact('paint:score').exposed,'qualified exact DOM property literal counts');
@@ -170,6 +170,88 @@ export const compactUsefulnessBrowserTest = String.raw`async function (measureSo
   } finally {frame.remove();}
 }`;
 
+// All-text overflow and physical-face blank area use deliberately independent
+// fixtures: no compact-title selector is needed to detect a clipped badge.
+export const generalPaintBrowserTest = String.raw`async function (measureSource) {
+  const frame=document.createElement('iframe');
+  frame.style.cssText='position:fixed;left:0;top:0;width:400px;height:600px;border:0;z-index:2147483647';
+  frame.srcdoc='<!doctype html><meta charset="utf-8"><style>html,body{margin:0}body{font:16px/24px Arial;height:1500px}'+
+    '.own{display:block;width:30px;height:24px;white-space:nowrap;overflow:hidden}.normalized-but-inactive{display:flow-root!important}'+
+    '.piece-face-values{position:absolute;display:block;width:100px;height:100px;border:0;background:white;box-sizing:border-box}'+
+    '.is-compact-face{background:linear-gradient(90deg,var(--piece-color,#eef1f4) 0 4px,#fff 4px)}'+
+    '</style><span id="badge" class="own">미확인 12345</span>'+
+    '<div id="ancestor" style="width:30px;overflow:hidden;white-space:nowrap"><span id="unknown">지형 미확인 123</span></div>'+
+    '<span id="ellipsis" class="own" style="text-overflow:ellipsis">intentional ellipsis label</span>'+
+    '<span id="onePixel" style="display:block;width:80px;height:19px;line-height:20px;overflow:hidden">X</span>'+
+    '<div style="width:40px;overflow:auto;white-space:nowrap"><span id="reachable">scroll accessible long literal</span></div>'+
+    '<div id="clamp" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;line-height:20px;height:20px;width:55px">alpha beta gamma delta</div>'+
+    '<div style="width:30px;overflow:hidden;white-space:nowrap"><span id="contents" style="display:contents">clipped visible badge</span></div>'+
+    '<div id="inactiveClamp" style="display:block;-webkit-line-clamp:1;overflow:hidden;line-height:20px;height:10px;width:120px">plain text line</div>'+
+    '<div id="inactiveFlowRoot" style="display:flow-root;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;line-height:20px;height:20px;width:55px">alpha beta gamma delta</div>'+
+    '<div id="inactiveImportant" class="normalized-but-inactive" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:20px;height:40px;width:55px">alpha beta gamma delta</div>'+
+    '<div id="inactiveInlineDup" style="display:flow-root;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;line-height:20px;height:20px;width:55px">alpha<span> beta gamma </span>delta</div>'+
+    '<div id="inactiveBidi" dir="rtl" style="display:flow-root;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;line-height:20px;height:20px;width:55px">אבג abc דהו def</div>'+
+    '<div style="width:20px;overflow:hidden;text-overflow:ellipsis"><div id="nestedBlock" style="width:200px;white-space:nowrap">nested block literal</div></div>'+
+    '<div id="twoLineClamp" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:20px;height:40px;width:55px">alpha beta gamma delta epsilon zeta</div>'+
+    '<div style="display:block;width:35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="inlineEllipsis">inline ancestor ellipsis</span></div>'+
+    '<div id="mixed">direct <strong id="nested">nested</strong></div>'+
+    '<span id="offscreen" style="position:absolute;top:1100px;left:700px;white-space:nowrap">ordinary offscreen page</span>'+
+    '<span hidden id="hidden">hidden text</span><details><summary>details label</summary><span id="closed">closed text</span></details>'+
+    '<input id="nativeInput" style="width:40px" value="Native input long overflow literal 123456789"><textarea id="nativeArea" style="width:50px;height:20px">stale old value</textarea>'+
+    '<input id="nativePlaceholder" placeholder="Visible placeholder"><select id="nativeSelect"><option>unselected old</option><option selected>selected current</option></select><input id="nativeHidden" type="hidden" value="not visible">'+
+    '<div data-drawing-piece="blank" data-assertion-id="a"><span id="blank" class="piece-face-values" style="top:300px;left:0"></span></div>'+
+    '<div data-drawing-piece="color" data-assertion-id="a"><span id="color" class="piece-face-values is-compact-face" style="top:300px;left:110px;--piece-color:#ff0000"></span></div>'+
+    '<div data-drawing-piece="category" data-assertion-id="a"><span id="category" class="piece-face-values" style="top:410px;left:0"><span data-compact-category-color="#00aa00" data-compact-property="terrain" data-compact-category-value="wheat field" style="display:block;width:50px;height:50px;background:#00aa00"></span></span></div>'+
+    '<div data-drawing-piece="background" data-assertion-id="a"><span id="background" class="piece-face-values" style="top:410px;left:110px"><span style="display:block;width:100px;height:100px;background:#00aa00"></span></span></div>'+
+    '<div data-drawing-piece="unknownFace" data-assertion-id="a"><span id="unknownFace" class="piece-face-values" style="top:520px;left:0">미확인</span></div>'+
+    '<div data-drawing-piece="icon" data-assertion-id="a"><span id="icon" class="piece-face-values" style="top:520px;left:110px"><svg width="20" height="20"><rect x="5" y="5" width="10" height="10"/></svg></span></div>'+
+    '<div data-drawing-piece="offscreenFace" data-assertion-id="a"><span id="offscreenFace" class="piece-face-values" style="top:1000px;left:0"></span></div>'+
+    '<div data-drawing-piece="wrong" data-assertion-id="a"><span id="wrong" class="piece-face-values" style="top:630px;left:110px"><span data-compact-category-color="#00aa00" data-compact-property="other" data-compact-category-value="wheat field" style="display:block;width:50px;height:50px;background:#00aa00"></span></span></div>';
+  const loaded=new Promise(resolve=>frame.onload=resolve);document.body.append(frame);
+  try{
+    await loaded;const run=frame.contentWindow.eval('('+measureSource+')');
+    frame.contentDocument.getElementById('nativeArea').value='current textarea line one\nline two\nline three';
+    const metadata={'["a","color"]':{properties:[{propertyId:'observedColor',role:'color',text:'red',color:'#ff0000'}]},
+      '["a","category"]':{properties:[{propertyId:'terrain',role:'part',text:'wheat field',rawValue:'wheat field',displayedLabel:'field'}]},
+      '["a","wrong"]':{properties:[{propertyId:'terrain',role:'part',text:'wheat field',rawValue:'wheat field',displayedLabel:'field'}]}};
+    const before=frame.contentDocument.body.innerHTML;
+    const result=await run({fetchSession:false,presentationMetadata:metadata,coreFacts:[{id:'category',candidates:[{assertionId:'a',pieceId:'category',propertyId:'terrain'}]}]});
+    const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
+    const text=id=>result.generalTextOverflow.elements.find(item=>item.id===id),face=id=>result.physicalFaceBlankArea.faces.find(item=>item.pieceId===id);
+    check(result.version==='compact-ui-metrics/1.9','general paint metrics have version 1.9');
+    check(text('badge').generalTextOverflow&&text('badge').ownScroll.horizontal,'non-title unknown badge own scroll overflow is measured');
+    check(text('unknown').accidentalGlyphClipping&&text('unknown').losses.some(loss=>loss.id==='ancestor'),'ancestor-clipped unknown badge is measured through direct-text glyph ranges');
+    check(text('unknown').ownScroll.widthMeasurable===false&&!text('unknown').ownScroll.horizontal,'zero-client inline does not get bogus own-scroll overflow');
+    check(text('onePixel').ownScroll.heightDifference===1&&text('onePixel').generalTextOverflow,'strict one-pixel own scroll excess is not suppressed');
+    check(text('ellipsis').intentionalEllipsis&&!text('ellipsis').generalTextOverflow,'real intentional text ellipsis remains separate from accidental clipping');
+    check(text('clamp').intentionalEllipsis&&!text('clamp').generalTextOverflow,'active line clamp remains an intentional truncation candidate');
+    check(text('contents')&&text('contents').accidentalGlyphClipping&&text('contents').generalTextOverflow,'display contents direct text is measured through real Range clipping');
+    check(['inactiveClamp','inactiveFlowRoot','inactiveInlineDup','inactiveBidi','inactiveImportant'].every(id=>text(id).generalTextOverflow&&!text(id).intentionalEllipsis),'inactive block/flow-root clamp, important display override, inline duplicates and bidi fragments cannot suppress clipping');
+    check(text('nestedBlock').generalTextOverflow&&!text('nestedBlock').intentionalEllipsis,'ellipsis ancestor cannot excuse a separately formatted nested block');
+    check(text('twoLineClamp').intentionalEllipsis&&!text('twoLineClamp').generalTextOverflow,'genuine active two-line vertical webkit box clamp stays intentional');
+    check(text('inlineEllipsis').intentionalEllipsis&&!text('inlineEllipsis').generalTextOverflow,'active nowrap ellipsis ancestor still handles its inline text content');
+    check(text('reachable').reachableScrollClipping&&!text('reachable').generalTextOverflow,'reachable horizontal ancestor scrolling is recorded separately');
+    check(text('offscreen')&&!text('offscreen').inInitialViewport&&!text('offscreen').generalTextOverflow,'ordinary page offscreen text is checked without viewport clipping');
+    check(!text('hidden')&&!text('closed'),'hidden and closed disclosure text are excluded');
+    check(text('mixed').text==='direct'&&text('nested').text==='nested','direct text owners avoid descendant-text ancestor duplication');
+    check(text('nativeInput').ownScroll.horizontal&&text('nativeInput').generalTextOverflow&&text('nativeInput').nativeGlyphClipping==='unverified-no-dom-range','native input text overflow uses exact own scroll dimensions with glyph uncertainty');
+    check(text('nativeArea').ownScroll.vertical&&text('nativeArea').text.startsWith('current textarea')&&result.generalTextOverflow.elements.filter(item=>item.id==='nativeArea').length===1,'textarea uses current value once instead of stale default text');
+    check(text('nativePlaceholder').nativeTextSource==='placeholder'&&text('nativePlaceholder').text==='Visible placeholder','native visible placeholder is included with no Range claim');
+    check(text('nativeSelect').nativeTextSource==='selected-options'&&text('nativeSelect').text==='selected current','only selected native option text is included');
+    check(!text('nativeHidden'),'hidden native input is excluded');
+    check(face('blank').blankAreaRatio===1&&face('blank').informationAreaPx===0,'blank white physical background is entirely blank area');
+    check(face('color').informationAreaPx===400&&face('color').blankAreaPx===9600,'known exact color band counts only its actual four-pixel region');
+    check(face('category').informationAreaPx===2500&&face('category').blankAreaPx===7500,'authored exact-property category color counts its semantic region');
+    check(face('background').informationAreaPx===0&&face('wrong').informationAreaPx===0,'plain colored containers and wrong property markers do not count as information');
+    check(face('unknownFace').informationAreaPx>0&&face('unknownFace').informationAreaPx<10000,'visible unknown label counts text bounds rather than its whole container');
+    check(face('icon').informationAreaPx===100,'SVG icon getBBox excludes empty SVG viewport area');
+    check(face('offscreenFace').faceAreaPx===10000&&face('offscreenFace').firstViewport.faceAreaPx===0,'full-layout and first-viewport blank areas are separate');
+    check(result.coreInformationExposure.numerator===1,'exact authored property/literal color can expose the matching frozen fact');
+    check(before===frame.contentDocument.body.innerHTML&&frame.contentWindow.scrollY===0,'general paint measurement does not mutate DOM or scroll');
+    return {checks,generalTextOverflow:result.generalTextOverflow,physicalFaceBlankArea:result.physicalFaceBlankArea};
+  }finally{frame.remove();}
+}`;
+
 const moduleURL = new URL('../tools/compact-ui-metrics.mjs', import.meta.url).href;
 const {measureCompactUI} = await import(moduleURL) as {measureCompactUI: (options?: object) => Promise<unknown>};
 
@@ -179,6 +261,7 @@ test('compact UI measurement and real-DOM fixture serialize as standalone browse
   assert.equal(restored.constructor.name, 'AsyncFunction');
   assert.equal(new Function(`return (${compactMetricsBrowserTest})`)().constructor.name, 'AsyncFunction');
   assert.equal(new Function(`return (${compactUsefulnessBrowserTest})`)().constructor.name, 'AsyncFunction');
+  assert.equal(new Function(`return (${generalPaintBrowserTest})`)().constructor.name, 'AsyncFunction');
 });
 
 // Browser ownership belongs to the supervisor. Supply the websocket URL of a
@@ -195,7 +278,7 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
       timer = setTimeout(() => reject(new Error('Scratch Chrome test timed out')), 15000);
       socket.addEventListener('error', () => reject(new Error('Could not connect to scratch Chrome page')));
       socket.addEventListener('open', () => socket.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{
-        expression:`(async()=>{const results=[];results.push(await (${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${compactUsefulnessBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));return {checks:results.flatMap(result=>result.checks)};})()`,
+        expression:`(async()=>{const results=[];results.push(await (${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${compactUsefulnessBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${generalPaintBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));return {checks:results.flatMap(result=>result.checks)};})()`,
         awaitPromise:true,returnByValue:true,
       }})));
       socket.addEventListener('message', event => {
@@ -205,6 +288,6 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
     });
     assert.equal(message.error, undefined);
     assert.equal(message.result?.exceptionDetails, undefined, JSON.stringify(message.result?.exceptionDetails));
-    assert.equal(message.result?.result?.value?.checks.length, 46);
+    assert.equal(message.result?.result?.value?.checks.length, 76);
   } finally { clearTimeout(timer); socket.close(); }
 });

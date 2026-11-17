@@ -21,6 +21,7 @@ test('selected-game assets carry only exact-game declarations; native/retired/un
  const oldDefs=JSON.parse(await readFile('shared/readouts/retired.json','utf8')),old=oldDefs.azul,base=catalogPacks.find(p=>p.id==='azul')!;
  const retired={...base,id:old.runtimePackId,version:old.packVersion,runtime:{...base.runtime!,source:{...base.runtime!.source,gameId:old.gameId,editionId:old.editionId,sha256:old.sourceSHA}}};assert.equal(payload(retired).presentation,null);assert.equal(componentPresentation(retired,'tiles'),undefined);
  const current=payload(pack);assert.equal(current.presentation.components.length,current.readout.components.length);assert.deepEqual(current.presentation.components.find((c:any)=>c.componentId==='cards').identityPropertyIds,['printedName']);
+ const dominoPack=catalogPacks.find(p=>p.id==='kingdomino')!,domino=payload(dominoPack).presentation.components.find((c:any)=>c.componentId==='dominoes');assert.deepEqual(domino.categoryColors,componentPresentation(dominoPack,'dominoes')?.categoryColors);assert.deepEqual(domino.categoryColors.firstTerrain.forest,{color:'#397450',label:'숲'});
 });
 
 test('old payloads and optional mismatched display data never invalidate pinned old readouts',async()=>{
