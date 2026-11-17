@@ -7,6 +7,7 @@ This is not a rule or image recognizer and makes no game-completeness claim.
 from pathlib import Path
 from collections import defaultdict
 import json, argparse, hashlib, re
+from component_presentation import generate_presentation
 ROOT=Path(__file__).resolve().parents[2]; HERE=Path(__file__).resolve().parent
 MAX_SAFE=9007199254740991
 PROFILE_DELTAS={'new_components_with_visible_base_fields':[],'retired_component_profiles':[]}
@@ -189,7 +190,10 @@ def build_doc(g,d,art,status):
     return '\n'.join(s)+'\n'
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--report-dir',default='../result');args=ap.parse_args();report=(ROOT/args.report_dir).resolve()
+    ap=argparse.ArgumentParser();ap.add_argument('--report-dir');ap.add_argument('--presentation-only',action='store_true');ap.add_argument('--presentation-output',default='shared/readouts/component-presentation.generated.json');args=ap.parse_args();report=(ROOT/(args.report_dir or ('docs/identity-declarations-20261117' if args.presentation_only else '../result'))).resolve()
+    presentation_output=(ROOT/args.presentation_output).resolve()
+    if args.presentation_only:
+        print(json.dumps(generate_presentation(ROOT,presentation_output,report/'generated-list.json'),ensure_ascii=False));return
     games=json.loads((HERE/'targets-117.source.json').read_text());profiles=read_profiles();assert len(games)==117
     # Source manifests are read, never rewritten.
     defs=[build_game(g,profiles) for g in games]
@@ -221,5 +225,6 @@ def main():
     text(ROOT/'shared/readouts/generated-types.ts','\n'.join(type_index)+'\nexport interface ReadoutByGameId {\n'+'\n'.join(type_map)+'\n}\nexport type ReadoutGameId=keyof ReadoutByGameId;\nexport type KnownGameReadout=ReadoutByGameId[ReadoutGameId];\n')
     write_json(report/'batches.json',[{'id':b,'games':list(ds),'gameCount':len(ds),'componentCount':sum(len(d['components']) for d in ds.values())} for b,ds in sorted(buckets.items())])
     write_json(report/'coverage.json',{'games':len(defs),'components':sum(len(d['components']) for d in defs),'fields':sum(len(c['fields']) for d in defs for c in d['components']),'verification':dict(__import__('collections').Counter(d['sourceVerification'] for d in defs)),'meaning':'Implemented source-pinned schema/UI forms, not a claim of full game/vision correctness.'})
+    generate_presentation(ROOT,presentation_output,report/'generated-list.json')
     print(json.dumps({'games':len(defs),'components':sum(len(d['components']) for d in defs),'batches':{b:len(v) for b,v in buckets.items()}},ensure_ascii=False))
 if __name__=='__main__':main()

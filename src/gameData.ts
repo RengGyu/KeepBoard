@@ -1,9 +1,10 @@
 import type {GamePack} from '../shared/types';
 import type {GameReadoutDefinition} from '../shared/readouts/types';
+import {matchesGamePresentation,type GamePresentationDefinition} from '../shared/readouts/componentPresentationTypes';
 import type {PhotoDefinition} from '../shared/lightweightRecognition';
 import type {CaptureProfile} from '../shared/photoCapture';
 import {gameDataKey,gameDataPath,matchesReadout} from '../shared/readouts/identity';
-export interface GameData {version:1;photo:PhotoDefinition;readout:GameReadoutDefinition|null;capture:CaptureProfile|null;generation:'current'|'retired'}
+export interface GameData {version:1;photo:PhotoDefinition;readout:GameReadoutDefinition|null;capture:CaptureProfile|null;generation:'current'|'retired';presentation?:GamePresentationDefinition|null}
 const matches=(d:PhotoDefinition,pack:GamePack)=>d?.packId===pack.id&&d.packVersion===pack.version&&d.gameId===pack.runtime?.source.gameId&&d.editionId===pack.runtime?.source.editionId&&d.sourceSHA===pack.runtime?.source.sha256;
 export function createGameDataLoader(fetchData:(url:string)=>Promise<unknown>){
  const rows=new Map<string,GameData>(),pending=new Map<string,Promise<void>>();
@@ -13,7 +14,10 @@ export function createGameDataLoader(fetchData:(url:string)=>Promise<unknown>){
   const task=Promise.resolve().then(()=>fetchData(gameDataPath(pack))).then(raw=>{
    const d=raw as GameData;
    if(d?.version!==1||!['current','retired'].includes(d.generation)||!matches(d.photo,pack)||d.readout!==null&&!matchesReadout(d.readout,pack)||d.capture!==null&&(!d.capture||d.capture.packId!==pack.id||d.capture.gameId!==pack.runtime?.source.gameId||d.capture.editionId!==pack.runtime?.source.editionId||d.capture.sourceSHA!==pack.runtime?.source.sha256))throw Error('요청한 게임·판본의 편집 데이터가 아닙니다. 기존 기록은 보존됩니다.');
-   rows.set(key,structuredClone(d));
+   // Optional display data cannot invalidate an otherwise valid old readout.
+   const selected=structuredClone(d);
+   if(!matchesGamePresentation(selected.presentation,pack,selected.readout))delete selected.presentation;
+   rows.set(key,selected);
   }).finally(()=>{pending.delete(key);});pending.set(key,task);return task;
  };
  return {find,load};
@@ -26,3 +30,5 @@ export async function loadGameData(pack:GamePack){await loader.load(pack);const 
 export const readoutDefinitionFor=(pack:GamePack)=>loader.find(pack)?.readout??undefined;
 export const photoDefinitionFor=(pack:GamePack)=>loader.find(pack)?.photo;
 export async function loadPhotoDefinitions(pack?:GamePack){if(!pack)throw Error('선택한 게임의 판본이 필요합니다.');await loadGameData(pack);}
+
+export const componentPresentationDefinitionFor=(pack:GamePack)=>{const d=loader.find(pack);return matchesGamePresentation(d?.presentation,pack,d?.readout)?d!.presentation!:undefined;};

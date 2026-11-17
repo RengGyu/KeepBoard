@@ -1,0 +1,86 @@
+{
+  "version": "component-presentation-authoring-v1",
+  "draftRules": {
+    "identity": {
+      "id": "authored-profile-name-or-identifier-v1",
+      "profileIdSuffixes": [
+        "Name",
+        "Identity"
+      ],
+      "profilePropertyIds": [
+        "word",
+        "investigator",
+        "instanceLabel"
+      ],
+      "reason": "Draft only: use an authored visible name/identity or explicit instance label. Generic base_fields printedName is not evidence that every component has an identifying printed name."
+    },
+    "category": {
+      "id": "authored-profile-type-v1",
+      "profileIdSuffixes": [
+        "Type"
+      ],
+      "reason": "Draft only: an authored visible Type field describes category. Text type alone never establishes identity or category."
+    }
+  },
+  "components": [
+    {
+      "gameId": "cockroach-poker",
+      "componentId": "cards",
+      "identityPropertyIds": [
+        "creature"
+      ],
+      "categoryPropertyIds": [],
+      "provenance": {
+        "kind": "explicit-user-invariant",
+        "date": "2026-11-17",
+        "reason": "User identifies the creature as card identity; generic base printedName is not the preferred identity.",
+        "sources": [
+          {
+            "url": "https://www.dreimagier.de/files/Onlinespiele/Produkte/40829%20-%20Kakerlakenpoker/40829_Kakerlakenpoker_DE_GB_FR_IT.pdf",
+            "page": 9,
+            "supports": "64 critter cards / eight species; creature is a visible identifying category.",
+            "verification": "Supervisor verified official bytes/text, 2026-11-17; worker did not fetch."
+          }
+        ]
+      }
+    },
+    {
+      "gameId": "machi-koro",
+      "componentId": "cards",
+      "identityPropertyIds": [
+        "printedName"
+      ],
+      "categoryPropertyIds": [
+        "cardType"
+      ],
+      "propertyApplicability": {
+        "nonApplicableWhen": [
+          {
+            "propertyId": "cardType",
+            "values": [
+              "landmark",
+              "랜드마크"
+            ],
+            "propertyIds": [
+              "activationNumber"
+            ]
+          }
+        ]
+      },
+      "provenance": {
+        "kind": "explicit-user-invariant",
+        "date": "2026-11-17",
+        "reason": "User declares printedName identity/cardType category and no activationNumber for known landmark subtype. The two discriminator literals are exact spellings of the stated English/Korean subtype, not inferred from a card name.",
+        "sources": [
+          {
+            "url": "https://pandasaurusgames.com/products/machi-koro",
+            "linkedRulebook": "https://www.dropbox.com/scl/fi/v2hw5o0zu9wefj8bjfhrb/Machi-Koro-Rulebook.pdf?rlkey=h10b4dxeeeo43wugb7cfvt493&dl=1",
+            "page": 3,
+            "supports": "Separate establishment and landmark diagrams; only establishment diagram includes activation dice roll.",
+            "verification": "Supervisor verified publisher-linked PDF/text, 2026-11-17; exact subtype matching remains required."
+          }
+        ]
+      }
+    }
+  ]
+}

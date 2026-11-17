@@ -37,16 +37,23 @@ export const compactMetricsBrowserTest = String.raw`async function (measureSourc
     '<div class="is-card" data-drawing-piece="excluded" data-assertion-id="assertion"><strong data-compact-name>Archived</strong><strong data-compact-name>PrintedOnly</strong><strong data-compact-name>Wrapped</strong></div>' +
     '<span class="piece-face-values is-compact-face" style="display:inline-block;width:80px;min-height:20px"><span data-compact-identity="cardType">establishment</span></span>' +
     '<span class="piece-face-values is-compact-face" style="display:inline-block;width:80px;min-height:20px"><span data-compact-identity="cardType">  </span></span>' +
-    '<span class="piece-face-values is-compact-face" style="display:inline-block;width:80px;min-height:20px"><span hidden data-compact-identity="cardType">hidden information</span></span>';
+    '<span class="piece-face-values is-compact-face" style="display:inline-block;width:80px;min-height:20px"><span hidden data-compact-identity="cardType">hidden information</span></span>' +
+    '<div data-drawing-piece="piece" data-assertion-id="assertion"><span data-compact-identity="category">same</span><span data-compact-identity="category">same</span><span hidden data-compact-identity="category">same</span><span data-compact-identity="other">same</span>' +
+    '<span class="compact-unknowns" data-compact-unknown-properties="[&quot;activationNumber&quot;,&quot;other&quot;]">미확인 2</span><span hidden class="compact-unknowns" data-compact-unknown-properties="[&quot;activationNumber&quot;]">hidden</span></div>' +
+    '<span class="piece-face-values is-compact-face"><strong data-compact-preserved-name="printedName">retained literal</strong></span>' +
+    '<div data-drawing-piece="legacy" data-assertion-id="assertion"><span class="compact-unknowns">미확인 1</span></div>';
   const loaded = new Promise(resolve => frame.onload = resolve);
   document.body.append(frame);
   try {
     await loaded;
     const run = frame.contentWindow.eval('(' + measureSource + ')');
     const before = frame.contentDocument.body.innerHTML;
-    const result = await run({fetchSession:false, sessionView:{
+    const result = await run({fetchSession:false, displayDeclarations:{
+      '["assertion","piece"]':{nonApplicablePropertyIds:['activationNumber']},
+      '["assertion","legacy"]':{nonApplicablePropertyIds:['activationNumber'],baselineUnknownBadgePropertyIds:['activationNumber']}
+    },sessionView:{
       pack:{runtime:{components:[{id:'property',kind:'card',name:'Property Card'}]}},
-      session:{assertions:[{id:'assertion',value:{pieces:[{id:'piece',componentId:'property'},
+      session:{assertions:[{id:'assertion',value:{pieces:[{id:'piece',componentId:'property'},{id:'legacy',componentId:'property'},
         ...kindCases.map((item,index) => ({id:'kind-' + index,componentId:'property',readout:{values:{[item.field]:item.value}}})),
         {id:'excluded',componentId:'property',readout:{values:{cardType:null,printedName:'PrintedOnly',prototypeType:'PrintedOnly',type:{value:'Wrapped'},category:false},previousValues:{cardType:'Archived'}}}
       ]}}]}
@@ -72,6 +79,12 @@ export const compactMetricsBrowserTest = String.raw`async function (measureSourc
     check(name('ESTABLISHMENT').kindValueTitleMatches.some(item => item.source === 'readout.values' && item.fieldId === 'cardType' && item.value === ' establishment '), 'literal matches retain exact source fields and values while comparing normalized text');
     check(['Archived','PrintedOnly','Wrapped'].every(text => !name(text).kindAsCardTitle && name(text).kindValueCandidates.length === 0), 'null, nonstring, unrelated field IDs and historical values are excluded');
     check(result.faces.some(face => !face.empty && face.identityChips.some(chip => chip.fieldId === 'cardType' && chip.text === 'establishment')), 'visible identity chips are recorded as known face information');
+    check(result.counts.chipRepetitions === 1, 'only second and later same-component field/literal chips repeat; hidden and different fields excluded');
+    check(result.counts.nonApplicableUnknown === 2, 'only visible exact nonapplicable field IDs count');
+    check(result.nonApplicableUnknowns.some(item => item.source === 'displayed-dom-property-ids'), 'updated DOM field provenance is explicit');
+    check(result.nonApplicableUnknowns.some(item => item.source === 'frozen-baseline-projection'), 'legacy baseline projection provenance is explicit');
+    check(result.nonApplicableUnknowns.every(item => item.fieldId === 'activationNumber'), 'applicable unknown fields never count as nonapplicable');
+    check(result.faces.some(face => !face.empty && face.preservedNames.includes('retained literal')), 'retained known names count as visible face information');
     return {checks, counts:result.counts, board:result.board, version:result.version};
   } finally { frame.remove(); }
 }`;
@@ -110,6 +123,6 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
     });
     assert.equal(message.error, undefined);
     assert.equal(message.result?.exceptionDetails, undefined, JSON.stringify(message.result?.exceptionDetails));
-    assert.equal(message.result?.result?.value?.checks.length, 18);
+    assert.equal(message.result?.result?.value?.checks.length, 24);
   } finally { clearTimeout(timer); socket.close(); }
 });

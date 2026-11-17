@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.3';
+  const version = 'compact-ui-metrics/1.5';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -159,7 +159,7 @@ export async function measureCompactUI(options = {}) {
     }
     const candidates = unqualifiedPieces.get(pieceId) ?? [];
     const piece = pieces.get(JSON.stringify([assertionId, pieceId])) ?? (candidates.length === 1 ? candidates[0] : null);
-    return {piece, component: components.get(piece?.componentId) ?? null};
+    return {piece, component: components.get(piece?.componentId) ?? null, qualifiedKey: JSON.stringify([assertionId, pieceId])};
   };
   const kindFieldIds = new Set(['kind', 'type', 'cardtype', 'componenttype', 'category']);
   const kindValuesFor = piece => Object.entries(piece?.readout?.values ?? {})
@@ -228,17 +228,53 @@ export async function measureCompactUI(options = {}) {
   const exceptionNotices = query('[data-photo-reading-notice]').filter(displayed).map(element => ({
     text: visibleText(element), buttons: [...element.querySelectorAll('button')].filter(displayed)
       .map(button => ({text: visibleText(button), disabled: button.disabled}))}));
+  // The baseline runner supplies exact qualified projection metadata because the
+  // earlier UI had no field IDs on its aggregate unknown badge. Updated UI emits
+  // the actually displayed IDs. Neither path infers applicability from photos.
+  const declarations = options.displayDeclarations ?? {};
+  const chips = query('[data-compact-identity]').filter(displayed).map(element => {
+    const binding = bindingFor(element), bounds = element.getBoundingClientRect();
+    const parent = element.parentElement, box = parent.getBoundingClientRect(), css = style(parent);
+    const sx = parent.offsetWidth ? box.width / parent.offsetWidth : 1;
+    const sy = parent.offsetHeight ? box.height / parent.offsetHeight : 1;
+    const contentBox = {left:box.left + (parent.clientLeft + parseFloat(css.paddingLeft || 0)) * sx,
+      right:box.left + (parent.clientLeft + parent.clientWidth - parseFloat(css.paddingRight || 0)) * sx,
+      top:box.top + (parent.clientTop + parseFloat(css.paddingTop || 0)) * sy,
+      bottom:box.top + (parent.clientTop + parent.clientHeight - parseFloat(css.paddingBottom || 0)) * sy};
+    return {...describe(element), componentId:binding.piece?.componentId ?? null,
+      fieldId:element.getAttribute('data-compact-identity'), text:visibleText(element),
+      category:element.hasAttribute('data-compact-category'), rect:outputRect(rect(bounds)),
+      paddingOverflow:bounds.left < contentBox.left - tolerance || bounds.right > contentBox.right + tolerance
+        || bounds.top < contentBox.top - tolerance || bounds.bottom > contentBox.bottom + tolerance};
+  }).filter(chip => chip.text !== '');
+  const chipGroups = new Map();
+  for (const chip of chips) {
+    const key = JSON.stringify([chip.componentId, chip.fieldId, chip.text]);
+    chip.repeated = !!chip.componentId && chipGroups.has(key);
+    if (chip.componentId) chipGroups.set(key, true);
+  }
+  const nonApplicableUnknowns = query('.compact-unknowns').filter(displayed).flatMap(element => {
+    const {qualifiedKey} = bindingFor(element), metadata = declarations[qualifiedKey];
+    const attribute = element.getAttribute('data-compact-unknown-properties');
+    let ids = [];
+    try { ids = attribute === null ? metadata?.baselineUnknownBadgePropertyIds ?? [] : JSON.parse(attribute); }
+    catch { /* Invalid instrumentation never becomes a guessed property ID. */ }
+    if (!Array.isArray(ids)) return [];
+    return ids.filter(id => metadata?.nonApplicablePropertyIds?.includes(id)).map(fieldId => ({
+      ...describe(element), fieldId, source:attribute === null ? 'frozen-baseline-projection' : 'displayed-dom-property-ids'}));
+  });
   const faces = query('.piece-face-values.is-compact-face').filter(displayed).map(element => {
     const text = visibleText(element);
     const name = element.querySelector('[data-compact-name]');
-    const knownName = name && !/^(?:이름\s*)?미확인(?:\s*\d+)?$|^\?$/u.test(clean(name.textContent)) && !!clean(name.textContent);
+    const knownName = name && !/미확인(?:\s*\d+)?$|^\?$/u.test(clean(name.textContent)) && !!clean(name.textContent);
     const knownValue = [...element.querySelectorAll('[data-compact-value]')].some(value => /\d/u.test(value.textContent ?? ''));
     const color = element.style.getPropertyValue('--piece-color').trim();
     const knownColor = !!color && !['#eef1f4', 'transparent'].includes(color.toLowerCase());
     const identityChips = [...element.querySelectorAll('[data-compact-identity]')].filter(displayed)
       .map(chip => ({fieldId: chip.getAttribute('data-compact-identity'), text: visibleText(chip)})).filter(chip => chip.text !== '');
-    return {...describe(element), text, identityChips,
-      empty: !element.classList.contains('is-back-face') && !knownName && !knownValue && !knownColor && !identityChips.length};
+    const preservedNames=[...element.querySelectorAll('[data-compact-preserved-name]')].filter(displayed).map(value=>visibleText(value)).filter(Boolean);
+    return {...describe(element), text, identityChips, preservedNames,
+      empty: !element.classList.contains('is-back-face') && !knownName && !knownValue && !knownColor && !identityChips.length && !preservedNames.length};
   });
   const boardSelector = '.restoration-scene-pan,.gb-workbench,.photo-layout-row-pan,.rt-table,.rt-rack,.restoration-template-piles';
   const boards = query(boardSelector).filter(displayed).map(element => ({...describe(element),
@@ -255,7 +291,10 @@ export async function measureCompactUI(options = {}) {
     overflow: 'scrollWidth/clientWidth or scrollHeight/clientHeight differs by more than 1 CSS px.',
     boardArea: 'Union of viewport-clipped board container rectangles; overlapping/nested boards counted once.',
     kindAsCardTitle: 'Card title equals component id/name/kind or a current bound piece.readout.values string. Field IDs lowercased with whitespace/_/- removed must equal kind/type/cardtype/componenttype/category. Nonempty literal strings only; title equality collapses whitespace and case-folds. No history, labels, translations or game branches.',
-    emptyFaces: 'A displayed nonempty data-compact-identity chip is known information, alongside the existing name/numeric/color/back-face checks.',
+    chipRepetitions: 'Second and later displayed nonempty chips with exactly the same bound component ID, field ID and whitespace-collapsed visible literal. Includes identity/category chips, not titles; no suppression is performed.',
+    nonApplicableUnknown: 'Actually displayed unknown-badge field IDs intersect exact-pin display declaration masks from current effective values. Earlier UI uses frozen exact qualified baseline projection IDs, explicitly tagged; no text guessing.',
+    chipPaddingOverflow: 'Displayed chip bounding box crosses its immediate parent content box (padding excluded) by more than 1 CSS px, with axis scaling.',
+    emptyFaces: 'A displayed nonempty data-compact-identity chip or data-compact-preserved-name literal is known information, alongside the existing name/numeric/color/back-face checks.',
     limits: ['Ranges describe layout, including line-clamped or ellipsized text, not exact painted glyphs.',
       'Candidate paint cannot prove occlusion, ellipsis masking, clip-path, border-radius or rotated/skewed clipping.',
       'Empty faces is a DOM content heuristic; native SVG faces are excluded.',
@@ -275,9 +314,11 @@ export async function measureCompactUI(options = {}) {
     closedDisclosureLabels: statuses.filter(status => status.closedDisclosureLabel).length,
     conventionalActions: actions.length, exceptionNotices: exceptionNotices.length,
     exceptionButtons: exceptionNotices.reduce((sum, notice) => sum + notice.buttons.length, 0),
+    chipRepetitions: chips.filter(chip => chip.repeated).length, nonApplicableUnknown: nonApplicableUnknowns.length,
+    chipPaddingOverflow: chips.filter(chip => chip.paddingOverflow).length,
     emptyFaces: faces.filter(face => face.empty).length, compactFaces: faces.length},
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
-  names, values, statuses, actions, exceptionNotices, faces};
+  names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }
