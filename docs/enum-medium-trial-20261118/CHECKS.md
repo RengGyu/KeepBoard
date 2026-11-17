@@ -11,3 +11,7 @@
 - 제품/도구/테스트914파일을 동결했고 전체 게이트 종료까지 drift0이다. private 소스핀·원시 로그는 `source-freeze.json`, `precall-checks.json`, `npm-test-final.log`, `build.log`다.
 
 키·사진·큰 원시자료는 `/Users/jeonggyuju/KeepBoard-private/enum-medium-trial-20261118/`에만 둔다. 이 게이트는 실제API 수락이나 medium 정확도를 입증하지 않는다. 호출전 커밋 뒤 첫Kingdomino 한장으로 확인하며 schema거부면 전체중단한다.
+
+## 호출 후 마감
+
+첫요청HTTP400 invalid_json_schema로1/6에서중단했다. provider응답·이미지판독결과가 없으므로 정확도/enum위반0을 주장하지 않는다. 결과 뒤 제품/프롬프트/선언/예외수정0·재호출0이다. 호출전전체게이트의914소스 SHA·갱신보호334·원본63·도구7은 마감까지0변경이므로 같은 전체검사를 중복실행하지 않았다. STOP·ledger1·첫수락마커없음을 확인했다. 추가읽기전용 캡처도구의 quick-save 대기 timeout은 시험도구 실패이며 제품/WebKit통과로 치환하지 않는다.

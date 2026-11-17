@@ -398,3 +398,5 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 사용자 승인 같은6사진·medium·retry0·최대6회, 첫schema거부 전체중단. 기존 verified gpt-6.1-sol/high Normal 작업자를 compact card로 재사용했다. declarations는 선언/호환 helper/생성기, layout은 observation compile/모든 Terra enum wire·직접 테스트, metrics는 추가 색미적용 지표·실Chrome fixture를 맡았고 root는 전체 게이트/원본핀/저장본 재생·실사용 실행/독립 채점/통합 커밋을 소유한다. 제품 동결 후 작업자 후속은 private 요약·실엔진 정정 도구 준비에만 제한했다. 사진/키/큰원시자료는 private, 배포 없음. 호출 전 기준은 docs/enum-medium-trial-20261118/PRECALL.md와 EVALUATION.md에 고정한다.
 
 호출전 게이트: 첫전체 시도에서 mock wire4·최종진행저장 전 정리경쟁1의5실패 확인 후 중단, 해당2테스트만 보수하고 최종전체1813/1814PASS·실패취소0/skip1·타입build0. 관련14/14·실Chrome91·동일2107감사악화0·저장본34+1불변·실정정reload34/공통재개32·보호331불변+승인요청3변경·원본63/동결소스914를 확인했다. 아직 유료0이며 root가 호출전커밋 뒤 첫Kingdomino schema수락을 확인한다.
+
+호출후 마감: 5e593ac 커밋 뒤 첫king-clean만 실제gpt-6.1-terra/medium/retry0 호출. HTTP400 invalid_json_schema가 enum v의JSON따옴표문자를거부해 즉시STOP·1/6시도·재호출0·나머지5미실행. source914/protected334/original63/tool7핀0변경·결과뒤제품수정0, 성공결과없음으로속도/정확도/medium화면평가불가·현행high유지권고다. 첫Chrome실패캡처는보존, 추가새context캡처도구timeout은WebKit통과로쓰지않았다. root는결과문서커밋과소유서버/작업사본정리만마감한다.
