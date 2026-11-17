@@ -369,3 +369,5 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 
 ## 2026-11-17 새3게임6사진 실사용 측정
 기준 b536e0c. 기존 Sol2 configured/effective/runtime gpt-6.1-sol/high·Normal을 확인하고 WORKER_RUNTIME_RULES+공식자료 선언12종류 카드만 전달했다. 사진/결과 접근·유료·키·commit 금지, source JSON/재생성/직접test/DECLARATIONS 문서만 소유했다. worker 공식근거 identity3/category5·새N/A0,7/7 뒤 동결·소유권 반환. root는 공개6사진 선정/구조3값5봉인/seed·사진SHA/label1건·bc68514 감사·기존22회귀/전체검사·실제앱6회 상한과 retry0·Chrome/WebKit·결과보고/commit 소유다. 결과 후 제품·선언 수정은 사용자 예외만 허용하며 사진/키/캡처는private에만 둔다. 키 파일 경로 미도착으로 유료0/6, 새 결과 미열람 상태에서 무료 게이트를 마감한다.
+
+호출 전 마감: f3d4edf에15파일 봉인/선언/라벨/감사 커밋. 전체 npm test 1789/1790 PASS·fail/cancel0·skip1, build0, source504·보호334/원11·사진6/메모6·고정9 불변,22회귀 전후 동일과 bc68514 두 손실지표 악화0 확인. 양 엔진 production 앱 진입/게임선택 오류0만 확인했으며 새사진 업로드/job/유료0이고 실제정확도·정정재개·새6화면은 미실행이다. 키 파일 경로 미도착으로 외부 입력을 기다리며 결과표를 임의 채점하지 않는다. root 소유58190/58191 서버와 브라우저 종료, 타 프로세스/기존7미추적 보존. 후속은 문서 상태만 커밋한다.
