@@ -1,3 +1,4 @@
+import {constrainTerraValueEnums,normalizeTerraValueEnumItems} from './terraValueEnums';
 import {normalizeObservedReferences} from '../../shared/observedReferences';
 import {normalizeDeclaredValue} from '../../shared/ruleValues';
 import {validateStateTemplateFilling} from '../../shared/stateTemplate';
@@ -7,7 +8,7 @@ import {setTimeout as wait} from 'node:timers/promises';
 import type {ObservationRequest,PhotoDefinition,TerraReaderIdentity,LunaReaderIdentity,TerraHighReaderIdentity,HostedObservationWire,PhysicalUnitClaim,ObservationProgressCallback} from '../../shared/lightweightRecognition';
 import type {Evidence,GamePack,Session} from '../../shared/types';
 import type {PhotoTransform} from '../../shared/photoGeometry';
-import {buildGeminiGameBody,decodeLiteralObservationPayload} from './geminiGameReader';
+import {buildGeminiGameBody,hostedVisibleProperty,decodeLiteralObservationPayload} from './geminiGameReader';
 import {catanScenePrompt,catanSceneResponseSchema,decodeCatanScenePayload} from './catanSceneReading';
 import {parseModelJSON} from './response';
 import {COMPACT_TERRA_PROFILE,LEAN_TERRA_PROFILE,compactTerraContract,expandCompactTerraPayload} from './terraCompact';
@@ -54,6 +55,7 @@ export function buildTerraGameBody(request:ObservationRequest,definition:PhotoDe
   schema.properties.items.items.properties.physicalUnit={type:'string',enum:['single','group','unknown']};schema.properties.items.items.required.push('physicalUnit');
  }
  if(profile===DETAIL_TERRA_PROFILE)prompt+=terraDetailInstructions(request,definition);
+ prompt+=constrainTerraValueEnums(schema,request,definition,{kind:'kind',attributes:'attributes',property:'id',value:'valueJson',reason:'unknownReason',reasons:['unreadable','occluded','out-of-frame','not-present-unconfirmed','wrong-face','ambiguous','unsupported'],kinds:request.allowedComponents.map(id=>({id,code:id,properties:definition.components.find(c=>c.id===id)!.properties.filter(p=>request.allowedPropertyIds[id]?.includes(p.id)&&hostedVisibleProperty(definition.components.find(c=>c.id===id)!,p.id)).map(p=>({id:p.id,code:p.id}))}))});
  return body(identity,prompt,schema,image,mimeType);
 }
 function scanCompleteItems(text:string){
@@ -112,7 +114,8 @@ function decodeTerraPayload(payload:unknown,request:ObservationRequest,definitio
  const compact=profile===COMPACT_TERRA_PROFILE||profile===LEAN_TERRA_PROFILE;
  const sourceItems=compact?expandCompactTerraPayload(payload,request,definition,profile as typeof COMPACT_TERRA_PROFILE):(()=>{if(!object(payload)||!Array.isArray(payload.items)||Object.keys(payload).some(k=>!['items',...(request.spatial?['spatial']:[]),...(request.scene?['scene']:[])].includes(k)))throw Error('Terra 관측 형식을 확인하세요.');return payload.items;})();
  const physicalUnits:Record<string,PhysicalUnitClaim>={},unitDeferred:HostedObservationWire['deferred']=[];let version2=false;
- const decodingItems=(profile===DETAIL_TERRA_PROFILE||profile==='literal-named-fill-unit-marks-v5'||profile===LEAN_TERRA_PROFILE)?normalizeTerraDetailItems(sourceItems,request,definition):sourceItems;
+ const enumItems=normalizeTerraValueEnumItems(sourceItems,request);
+ const decodingItems=(profile===DETAIL_TERRA_PROFILE||profile==='literal-named-fill-unit-marks-v5'||profile===LEAN_TERRA_PROFILE)?normalizeTerraDetailItems(enumItems,request,definition):enumItems;
  const items=decodingItems.map((source:any,index:number)=>{
   // Rows that break the contract pass through unchanged for the literal decoder to drop and record.
   if(!object(source))return source;

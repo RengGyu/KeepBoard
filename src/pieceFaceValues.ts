@@ -4,7 +4,7 @@ import type {GenericPiece} from '../shared/genericRecord';
 import {componentDefinition,gameReadoutView} from '../shared/readouts/registry';
 import {detailText} from '../shared/readouts/presentation';
 import {readoutColor} from './pieceReadoutArt';
-import {componentPresentation,presentationIdentityState,displayNonApplicablePropertyIds,type ComponentPresentation} from '../shared/readouts/componentPresentation';
+import {componentPresentation,presentationIdentityState,displayNonApplicablePropertyIds,resolveCategoryColor,type ComponentPresentation} from '../shared/readouts/componentPresentation';
 import {observationPropertyApplicable} from '../shared/observationGaps';
 export function requestedFaceProperties(assertion:Assertion|undefined,pieceId:string){
  return [...new Set((assertion?.observationReceipts??[]).flatMap(r=>Object.entries(r.componentRefs).filter(([,id])=>id===pieceId).flatMap(([ref])=>{
@@ -32,10 +32,10 @@ export type FaceRow=ReturnType<typeof pieceFaceValues>[number]&{categoryPresenta
 export interface CompactFacePart {id:string;label:string;categories:FaceRow[];numbers:FaceRow[]}
 /** Exact known literals only. Raw text and the stored value never become translated data. */
 function categoryRow(row:FaceRow,declaration:ComponentPresentation|undefined):FaceRow{
- const colors=declaration?.categoryColors,literal=row.rawText;
- if(row.unknown||row.absent||literal===null||presentationIdentityState(declaration)==='undeclared'||!declaration?.categoryPropertyIds.includes(row.id)||!colors||!Object.hasOwn(colors,row.id))return row;
- const values=colors[row.id];if(!Object.hasOwn(values,literal))return row;
- return {...row,categoryPresentation:{...values[literal],literal}};
+ const literal=row.rawText;
+ if(row.unknown||row.absent||literal===null||presentationIdentityState(declaration)==='undeclared'||!declaration?.categoryPropertyIds.includes(row.id))return row;
+ const presentation=resolveCategoryColor(declaration,row.id,literal);if(!presentation)return row;
+ return {...row,categoryPresentation:{...presentation,literal}};
 }
 export const compactCategoryText=(row:FaceRow)=>row.categoryPresentation?.label??row.text;
 /** Names are display-inapplicable only when the exact component explicitly declares no identity. */

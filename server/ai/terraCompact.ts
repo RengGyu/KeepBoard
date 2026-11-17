@@ -1,7 +1,8 @@
 import {stateTemplateWireSchema,stateTemplateInstructions} from './stateTemplateWire';
 import {sceneWireSchema,sceneInstructions} from './sceneWire';
 import {spatialWireSchema} from './spatialWire';
-import type {ObservationRequest,PhotoDefinition,ObservationUnknownReason} from '../../shared/lightweightRecognition';
+import {observationPropertyValueEnum,type ObservationRequest,type PhotoDefinition,type ObservationUnknownReason} from '../../shared/lightweightRecognition';
+import {constrainTerraValueEnums} from './terraValueEnums';
 import {hostedVisibleProperty} from './geminiGameReader';
 import {VISIBLE_INSTANCE_CONTRACT} from './visibleUnitContract';
 
@@ -25,7 +26,7 @@ export function compactTerraKinds(request:ObservationRequest,definition:PhotoDef
   const component=definition.components.find(c=>c.id===id);if(!component)return invalid();
   const allowed=request.allowedPropertyIds[id]??[];
   if(new Set(allowed).size!==allowed.length||new Set(component.properties.map(p=>p.id)).size!==component.properties.length)return invalid();
-  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index)=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(p.faceOnly?{frontOnly:true}:{})};});
+  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id)&&!observationPropertyValueEnum(request,id,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index)=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(p.faceOnly?{frontOnly:true}:{})};});
   return {k,id,...(request.componentLabels?.[id]??{}),properties};
  });
 }
@@ -58,6 +59,8 @@ export function compactTerraContract(request:ObservationRequest,definition:Photo
  if(request.readingTarget?.mode==='public-scene')prompt+='\nFor this public scene include ar on each item: the observed sourceAreaId or actual null; all other codes are unchanged.';
  if(request.scene){(schema.properties as any).scene=sceneWireSchema(request.scene);schema.required.push('scene');}
  if(request.stateTemplate){if(!lean)throw Error('상태 틀은 Terra v7 compact에서만 사용합니다.');(schema.properties as any).stateTemplate=stateTemplateWireSchema(request);schema.required.push('stateTemplate');prompt+=stateTemplateInstructions(request);}
+ const enumInstructions=constrainTerraValueEnums(schema,request,definition,{kind:'k',attributes:'a',property:'p',value:'v',reason:'r',reasons:Object.keys(reasons),kinds:kinds.map(k=>({id:k.id,code:k.k,properties:k.properties.map(p=>({id:p.id,code:p.p}))})),lean});
+ prompt+=enumInstructions;
  if(lean){prompt+='\nEach item has exactly k,b,f,q,u,a,x'+(request.readingTarget?.mode==='public-scene'?',ar':'')+'. f is f=front/b=back/u=unknown. q is physical quantity (a visible count or actual null), not a printed value. u is s=single, g=group or u=unknown.\n'+VISIBLE_INSTANCE_CONTRACT.replace('Report physicalUnit from','Report u from').replace('Quantity remains','q remains');if(request.readMode==='values'||request.readMode==='cells')prompt=prompt.replace('exactly k,b,f','exactly k,f');return {prompt,schema};}
  prompt+='\nEach item has exactly k,b,f,q,u,a'+(request.readingTarget?.mode==='public-scene'?',ar':'')+'. f is f=front/b=back/u=unknown. q is physical quantity (a visible count or actual null), not a printed value. Report u as s=single when it is one distinguishable physical object, g=group when the box describes several objects as an inseparable aggregate, or u=unknown when that distinction cannot be observed. This is separate from physical quantity: do not invent a count for a single or group, and do not split a group using expected inventory. A group can have q:null. Preserve individually distinguishable neighboring objects separately.';
  if(request.readMode==='values'||request.readMode==='cells')prompt=prompt.replace('exactly k,b,f','exactly k,f');
@@ -76,6 +79,16 @@ export function expandCompactTerraPayload(payload:unknown,request:ObservationReq
   if(raw.a.length>kind.properties.length)return invalid();
   const seen=new Set<number>();
   const attributes=raw.a.map((row:unknown)=>{
+   const enumProperty=record(row)&&typeof row.p==='number'?kind.properties[row.p]:undefined;
+   const enumValues=enumProperty?observationPropertyValueEnum(request,kind.id,enumProperty.id):undefined;
+   if(enumValues){
+    if(!exact(row,['p','v','r'])||typeof row.p!=='number'||!Number.isSafeInteger(row.p)||seen.has(row.p))return invalid();
+    seen.add(row.p);
+    if(row.v===null)return {id:enumProperty!.id,valueJson:null,unknownReason:code(reasons,row.r)};
+    if(typeof row.v!=='string'||row.r!==null)return invalid();
+    const allowed=enumValues.some(v=>JSON.stringify(v)===row.v);
+    return {id:enumProperty!.id,valueJson:allowed?row.v:null,unknownReason:allowed?null:'format-invalid' as const};
+   }
    if(lean){
     if(!exact(row,['p','v'])||typeof row.p!=='number'||!Number.isSafeInteger(row.p)||!kind.properties[row.p]||seen.has(row.p)||typeof row.v!=='string')return invalid();
     seen.add(row.p);let literal:unknown;try{literal=JSON.parse(row.v);}catch{return {id:kind.properties[row.p].id,valueJson:null,unknownReason:'format-invalid' as const};}if(literal===null)return invalid();
@@ -89,11 +102,11 @@ export function expandCompactTerraPayload(payload:unknown,request:ObservationReq
    return {id,valueJson:row.v,unknownReason:null};
   });
   // A value row wins over the same code in x; x carries no reason, so it becomes the generic unreadable.
-  if(lean){if(!Array.isArray(raw.x)||raw.x.some((c:unknown)=>typeof c!=='number'||!kind.properties[c]))return invalid();for(const c of new Set(raw.x as number[]))if(!seen.has(c))attributes.push({id:kind.properties[c].id,valueJson:null,unknownReason:'unreadable'});}
+  if(lean){if(!Array.isArray(raw.x)||raw.x.some((c:unknown)=>typeof c!=='number'||!kind.properties[c]||!!observationPropertyValueEnum(request,kind.id,kind.properties[c].id)))return invalid();for(const c of new Set(raw.x as number[]))if(!seen.has(c))attributes.push({id:kind.properties[c].id,valueJson:null,unknownReason:'unreadable'});}
   if(lean){
    const component=definition.components.find(c=>c.id===kind.id)!,allowed=request.allowedPropertyIds[kind.id]??[];
    for(const p of component.properties){
-    const from=allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)?derivedFrom(component,p.id):null;
+    const from=allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!observationPropertyValueEnum(request,kind.id,p.id)?derivedFrom(component,p.id):null;
     if(from==='f'){if(face!=='unknown')attributes.push({id:p.id,valueJson:JSON.stringify(face),unknownReason:null});}
     else if(from==='q'){if(raw.q!==null)attributes.push({id:p.id,valueJson:JSON.stringify(raw.q),unknownReason:null});}
     else if(from){const source=attributes.find((a:{id:string})=>a.id===from);if(source)attributes.push({...source,id:p.id});}

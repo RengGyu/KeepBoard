@@ -33,7 +33,7 @@ test('native strict schema retains every original property and nullable optional
 });
 test('every catalog definition area can build a Terra request without per-game adapter branches',()=>{
  let games=0,areas=0;
- for(const p of catalogPacks){const d=photoDefinition(p);games++;for(const a of d.areas){if(!a.componentIds.length)continue;const r=compileObservationTask({pack:p,definition:d,areaId:a.id,taskId:'catalog',scope:{partition:a.partition,ownerId:a.partition==='owner_private'?'synthetic-owner':null,captureEpoch:'epoch'},images:request.images});const b=buildTerraGameBody(r,d,Buffer.from('original'),'image/png');assert.equal(b.model,'gpt-6-luna');assert.deepEqual([...(b.text.format.schema as any).properties.items.items.properties.kind.enum].sort(),[...r.allowedComponents].sort());areas++;}}
+ for(const p of catalogPacks){const d=photoDefinition(p);games++;for(const a of d.areas){if(!a.componentIds.length)continue;const r=compileObservationTask({pack:p,definition:d,areaId:a.id,taskId:'catalog',scope:{partition:a.partition,ownerId:a.partition==='owner_private'?'synthetic-owner':null,captureEpoch:'epoch'},images:request.images});const b=buildTerraGameBody(r,d,Buffer.from('original'),'image/png');assert.equal(b.model,'gpt-6-luna');const item=(b.text.format.schema as any).properties.items.items;assert.deepEqual((item.anyOf??[item]).flatMap((branch:any)=>branch.properties.kind.enum).sort(),[...r.allowedComponents].sort());areas++;}}
  assert.equal(games,120);assert(areas>=120);
 });
 test('an HTTP rejection causes exactly one request and no fallback',async()=>{

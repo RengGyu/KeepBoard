@@ -4,7 +4,7 @@ import React from 'react';
 import {register} from 'node:module';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {compactFaceContent,compactFaceForPiece,compactFaceHeight,type FaceRow} from '../src/pieceFaceValues';
-import type {ComponentPresentation} from '../shared/readouts/componentPresentation';
+import {componentPresentation,type ComponentPresentation} from '../shared/readouts/componentPresentation';
 import {catalogPacks} from '../gamepacks/catalog';
 import {emptyGameReadout,setReadoutValue} from '../shared/readouts/registry';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
@@ -33,4 +33,14 @@ test('the real renderer binds translated colors to original fields and a current
  const piece={id:'one-physical-piece',componentId:'dominoes',variant:null,quantity:null,label:'',anchor:'',evidenceId:'photo',region:null,readout},before=JSON.stringify(piece),render=()=>renderToStaticMarkup(React.createElement(GenericPieceArt,{pack,piece,compact:true}));
  const markup=render();assert.equal((markup.match(/data-compact-part=/g)??[]).length,2);for(const id of ['firstTerrain','secondTerrain','firstCrowns','secondCrowns'])assert(markup.includes(`data-compact-property="${id}"`));assert.match(markup,/data-compact-category-value="forest"/);assert.equal(JSON.stringify(piece),before);
  readout.values.firstTerrain=null;readout.sources.firstTerrain='user';const manualBefore=JSON.stringify(piece),content=compactFaceForPiece(pack,piece),next=render();assert.equal(content.parts[0].categories[0].unknown,true);assert.equal(content.parts[0].categories[0].categoryPresentation,undefined);assert(!next.includes('data-compact-category-value="forest"'));assert.equal(readout.sources.firstTerrain,'user');assert.equal(JSON.stringify(piece),manualBefore);
+});
+
+test('legacy terrain aliases keep exact display and raw saved values; unrelated unknown number remains applicable',()=>{
+ const pack=catalogPacks.find(p=>p.id==='kingdomino')!,decl=componentPresentation(pack,'dominoes')!,legacy=Object.keys(decl.categoryColorAliases!.firstTerrain);
+ for(const literal of legacy){
+  let readout=emptyGameReadout(pack,'dominoes');for(const [id,value]of Object.entries({face:'front',firstTerrain:literal,secondTerrain:'lake',firstCrowns:0,secondCrowns:2}))readout=setReadoutValue(pack,readout,id,value);
+  const piece={id:'legacy',componentId:'dominoes',variant:null,quantity:null,label:'',anchor:'',evidenceId:null,region:null,readout},before=JSON.stringify(piece),content=compactFaceForPiece(pack,piece,{requestedPropertyIds:['printedName','tileNumber']});
+  const category=content.parts[0].categories[0];assert(category.categoryPresentation);assert.equal(category.rawText,literal);assert.equal(category.categoryPresentation.literal,literal);assert.equal(readout.values.firstTerrain,literal);assert.equal(JSON.stringify(piece),before);
+  assert.deepEqual(content.unknownBadges.map(row=>row.id),['tileNumber']);assert(!content.nonApplicablePropertyIds.includes('tileNumber'));
+ }
 });

@@ -146,7 +146,7 @@ export const compactUsefulnessBrowserTest = String.raw`async function (measureSo
     const result=await run({fetchSession:false,coreFacts:facts,presentationMetadata:metadata});
     const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
     const fact=id=>result.coreInformationExposure.facts.find(item=>item.id===id);
-    check(result.version==='compact-ui-metrics/1.9','usefulness measurement has version 1.9');
+    check(result.version==='compact-ui-metrics/1.10','usefulness measurement has version 1.10');
     check(!fact('equal:wrong').exposed&&fact('equal:right').exposed,'same numeral in another role cannot expose a property');
     check(!fact('label:score').exposed,'aria label and title do not substitute for painted text');
     check(fact('paint:score').exposed,'qualified exact DOM property literal counts');
@@ -218,7 +218,7 @@ export const generalPaintBrowserTest = String.raw`async function (measureSource)
     const result=await run({fetchSession:false,presentationMetadata:metadata,coreFacts:[{id:'category',candidates:[{assertionId:'a',pieceId:'category',propertyId:'terrain'}]}]});
     const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
     const text=id=>result.generalTextOverflow.elements.find(item=>item.id===id),face=id=>result.physicalFaceBlankArea.faces.find(item=>item.pieceId===id);
-    check(result.version==='compact-ui-metrics/1.9','general paint metrics have version 1.9');
+    check(result.version==='compact-ui-metrics/1.10','general paint metrics have version 1.10');
     check(text('badge').generalTextOverflow&&text('badge').ownScroll.horizontal,'non-title unknown badge own scroll overflow is measured');
     check(text('unknown').accidentalGlyphClipping&&text('unknown').losses.some(loss=>loss.id==='ancestor'),'ancestor-clipped unknown badge is measured through direct-text glyph ranges');
     check(text('unknown').ownScroll.widthMeasurable===false&&!text('unknown').ownScroll.horizontal,'zero-client inline does not get bogus own-scroll overflow');
@@ -252,6 +252,53 @@ export const generalPaintBrowserTest = String.raw`async function (measureSource)
   }finally{frame.remove();}
 }`;
 
+export const categoryColorBrowserTest = String.raw`async function (measureSource) {
+  const frame=document.createElement('iframe');frame.style.cssText='position:fixed;left:0;top:0;width:400px;height:600px;border:0;z-index:2147483647';
+  const cell=(id,pieceId,literal,color,background,content,extra='')=>'<div '+extra+' data-assertion-id="a" data-drawing-piece="'+pieceId+'"><span id="'+id+'" data-compact-property="terrain"'+(literal===null?'':' data-compact-category-value="'+literal+'"')+(color?' data-compact-category-color="'+color+'"':'')+' style="display:block;width:100px;min-height:24px;'+(background?'background:'+background:'')+'">'+content+'</span></div>';
+  frame.srcdoc='<!doctype html><meta charset="utf-8"><style>body{font:16px/24px Arial}</style>'+
+    cell('canonical','canonical','wheat field','#00aa00','#00aa00','<span data-compact-name data-compact-property="terrain" data-compact-category-value="wheat field">field</span>')+
+    cell('canonicalSibling','canonical','wheat field','#00aa00','#00aa00','field')+
+    cell('alias','alias','wheat-field','#00aa00','#00aa00','field')+
+    cell('noPalette','noPalette','forest',null,'#8844ff','forest')+
+    cell('unmapped','unmapped','unlisted terrain',null,null,'unlisted terrain')+
+    cell('unknown','unknown',null,null,null,'terrain 미확인')+
+    cell('foreignColor','foreignColor','wheat field','#ff0000','#ff0000','field')+
+    cell('wrongBackground','wrongBackground','wheat field','#00aa00','#ff0000','field')+
+    cell('missingColor','missingColor','wheat field',null,null,'field')+
+    cell('wrongAliasCase','wrongAliasCase','WHEAT-FIELD','#00aa00','#00aa00','field')+
+    cell('hidden','hidden','wheat field','#00aa00','#00aa00','field','hidden')+
+    '<div data-assertion-id="foreign" data-drawing-piece="canonical"><span id="foreignBinding" data-compact-property="terrain" data-compact-category-value="wheat field" data-compact-category-color="#00aa00" style="background:#00aa00">field</span></div>';
+  const loaded=new Promise(resolve=>frame.onload=resolve);document.body.append(frame);
+  try{
+    await loaded;const run=frame.contentWindow.eval('('+measureSource+')');
+    const metadata={};
+    const category=(pieceId,rawValue,status,paletteDeclared,color)=>metadata[JSON.stringify(['a',pieceId])]={categories:[{propertyId:'terrain',rawValue,status,paletteDeclared,color,label:color?'field':undefined}]};
+    category('canonical','wheat field','known',true,'#00aa00');category('alias','wheat-field','known',true,'#00aa00');
+    category('noPalette','forest','known',false);category('unmapped','unlisted terrain','known',true);category('unknown',null,'unknown',true);
+    for(const id of ['foreignColor','wrongBackground','missingColor','hidden'])category(id,'wheat field','known',true,'#00aa00');
+    category('wrongAliasCase','wheat-field','known',true,'#00aa00');
+    const before=frame.contentDocument.body.innerHTML,noMetadata=await run({fetchSession:false}),result=await run({fetchSession:false,presentationMetadata:metadata});
+    const report=result.categoryColorApplication,find=id=>report.cells.find(item=>item.id===id),checks=[];
+    function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
+    check(result.version==='compact-ui-metrics/1.10','category application has additive version 1.10');
+    check(!noMetadata.categoryColorApplication.metadataProvided&&noMetadata.categoryColorApplication.total===0,'no metadata produces no inferred category cells');
+    check(JSON.stringify(noMetadata.counts)===JSON.stringify(result.counts),'optional category metadata preserves all existing metric counts');
+    check(report.metadataProvided&&report.total===10,'only actual displayed qualified category cells count');
+    check(report.knownColored===3&&report.knownUncolored===6&&report.unknown===1,'known colored, known uncolored and unknown totals remain separate');
+    check(report.cells.filter(item=>item.pieceId==='canonical').length===2,'semantic color parent and nested property label deduplicate while sibling cells remain distinct');
+    check(find('canonical').colored&&find('alias').colored&&find('alias').rawValue==='wheat-field','canonical and externally resolved exact alias colors both count');
+    check(report.knownUncoloredNoPalette===1&&find('noPalette').reason==='no-declared-palette','undeclared palette is not treated as unmatched or recognition error');
+    check(report.knownUncoloredUnmatchedLiteral===1&&find('unmapped').reason==='palette-declared-unmatched-literal','palette-present unmatched literal remains a distinct application gap');
+    check(report.knownUncoloredExpectedColorMissingOrWrong===4,'missing or incorrect expected colors form a separate gap count');
+    check(find('unknown').status==='unknown'&&!find('unknown').colored&&!find('hidden')&&!find('foreignBinding'),'unknown is separate and hidden or foreign qualified cells are excluded');
+    check(!find('foreignColor').colored&&!find('wrongBackground').colored&&find('wrongBackground').reason==='expected-background-color-missing-or-mismatched','foreign marker and foreign actual background cannot count as correct color');
+    check(!find('wrongAliasCase').colored&&find('wrongAliasCase').reason==='original-literal-marker-missing-or-mismatched','metric does not case-fold or invent aliases for original literal markers');
+    check(!find('noPalette').colored&&find('noPalette').actualBackgroundColor!=='rgba(0, 0, 0, 0)','arbitrary colored background does not establish a declared category color');
+    check(before===frame.contentDocument.body.innerHTML&&frame.contentWindow.scrollY===0,'category application measurement does not mutate DOM or scroll');
+    return {checks,categoryColorApplication:report};
+  }finally{frame.remove();}
+}`;
+
 const moduleURL = new URL('../tools/compact-ui-metrics.mjs', import.meta.url).href;
 const {measureCompactUI} = await import(moduleURL) as {measureCompactUI: (options?: object) => Promise<unknown>};
 
@@ -262,6 +309,7 @@ test('compact UI measurement and real-DOM fixture serialize as standalone browse
   assert.equal(new Function(`return (${compactMetricsBrowserTest})`)().constructor.name, 'AsyncFunction');
   assert.equal(new Function(`return (${compactUsefulnessBrowserTest})`)().constructor.name, 'AsyncFunction');
   assert.equal(new Function(`return (${generalPaintBrowserTest})`)().constructor.name, 'AsyncFunction');
+  assert.equal(new Function(`return (${categoryColorBrowserTest})`)().constructor.name, 'AsyncFunction');
 });
 
 // Browser ownership belongs to the supervisor. Supply the websocket URL of a
@@ -278,7 +326,7 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
       timer = setTimeout(() => reject(new Error('Scratch Chrome test timed out')), 15000);
       socket.addEventListener('error', () => reject(new Error('Could not connect to scratch Chrome page')));
       socket.addEventListener('open', () => socket.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{
-        expression:`(async()=>{const results=[];results.push(await (${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${compactUsefulnessBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${generalPaintBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));return {checks:results.flatMap(result=>result.checks)};})()`,
+        expression:`(async()=>{const results=[];results.push(await (${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${compactUsefulnessBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${generalPaintBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${categoryColorBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));return {checks:results.flatMap(result=>result.checks)};})()`,
         awaitPromise:true,returnByValue:true,
       }})));
       socket.addEventListener('message', event => {
@@ -288,6 +336,6 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
     });
     assert.equal(message.error, undefined);
     assert.equal(message.result?.exceptionDetails, undefined, JSON.stringify(message.result?.exceptionDetails));
-    assert.equal(message.result?.result?.value?.checks.length, 76);
+    assert.equal(message.result?.result?.value?.checks.length, 91);
   } finally { clearTimeout(timer); socket.close(); }
 });

@@ -1,3 +1,4 @@
+import {componentPresentation} from './readouts/componentPresentation';
 import {validateStoredStateTemplateFilling} from './stateTemplate';
 import {validateStoredSceneReading} from './sceneReading';
 import {readingAreas,compatibleRestoration,type ReadingTarget} from './restoration';
@@ -12,7 +13,7 @@ export interface ObservationScope {partition:ObservationPartition;ownerId:string
 export interface ObservationImage {evidenceId:string;sha256:string;width:number;height:number;inputId:string;transformId:string|null}
 export type ObservationReadMode='values'|'cells'|'boxes';
 export const validObservationReadMode=(v:unknown):v is ObservationReadMode=>['values','cells','boxes'].includes(v as string);
-export interface ObservationRequest {stateTemplate?:import('./stateTemplate').StateTemplateRequest;scene?:import('./sceneReading').SceneReadingRequest;readModePolicy?:'visible-values-v1';readMode?:ObservationReadMode;readingTarget?:ReadingTarget;propertyApplicability?:{frontOnlyPropertyIds:Record<string,string[]>;areaPropertyIds?:Record<string,Record<string,string[]>>;policySHA?:string};spatial?:import('./spatialDefinition').SpatialRequest;version:typeof OBSERVATION_VERSION;taskId:string;gameId:string;packId:string;editionId:string;sourceSHA:string;definitionSHA:string;areaId:string;scope:ObservationScope;images:ObservationImage[];allowedComponents:string[];allowedPropertyIds:Record<string,string[]>;componentLabels?:Record<string,{name:string;physicalType:string}>;referenceSetId:string|null;geometryFrameId:string|null}
+export interface ObservationRequest {/** Exact strings pinned when this request is compiled; absent on historical requests. */propertyValueEnums?:Record<string,Record<string,string[]>>;stateTemplate?:import('./stateTemplate').StateTemplateRequest;scene?:import('./sceneReading').SceneReadingRequest;readModePolicy?:'visible-values-v1';readMode?:ObservationReadMode;readingTarget?:ReadingTarget;propertyApplicability?:{frontOnlyPropertyIds:Record<string,string[]>;areaPropertyIds?:Record<string,Record<string,string[]>>;policySHA?:string};spatial?:import('./spatialDefinition').SpatialRequest;version:typeof OBSERVATION_VERSION;taskId:string;gameId:string;packId:string;editionId:string;sourceSHA:string;definitionSHA:string;areaId:string;scope:ObservationScope;images:ObservationImage[];allowedComponents:string[];allowedPropertyIds:Record<string,string[]>;componentLabels?:Record<string,{name:string;physicalType:string}>;referenceSetId:string|null;geometryFrameId:string|null}
 export type ObservationUnknownReason='format-invalid'|'unreadable'|'occluded'|'out-of-frame'|'not-present-unconfirmed'|'wrong-face'|'ambiguous'|'unsupported';
 export type ObservationProperty={state:'observed';value:string|number|boolean|unknown[]|Record<string,unknown>}|{state:'unknown';value:null;reason:ObservationUnknownReason};
 export interface ObservationBox {x:number;y:number;width:number;height:number}
@@ -65,10 +66,28 @@ export function compileObservationTask(input:CompileObservationInput):Observatio
   if(!Array.isArray(selected)||new Set(selected).size!==selected.length||selected.some(p=>!fields.some(f=>f.id===p)))return fail('게임 판독 정책 속성을 확인하세요.');
   return [id,[...selected]];
  }));
+ const propertyValueEnums=Object.fromEntries(components.flatMap(id=>{
+  const declaration=componentPresentation(pack,id),fields=d.components.find(c=>c.id===id)!.properties;
+  const entries=allowedPropertyIds[id].flatMap(propertyId=>{
+   if(!declaration?.categoryPropertyIds.includes(propertyId)||!declaration.allowedValues||!Object.hasOwn(declaration.allowedValues,propertyId))return [];
+   const field=fields.find(f=>f.id===propertyId)!,values=declaration.allowedValues[propertyId];
+   if(!['text','enum'].includes(field.type)||!Array.isArray(values)||!values.length||values.some(v=>typeof v!=='string')||new Set(values).size!==values.length)return fail('관측 허용 문자열 선언을 확인하세요.');
+   return [[propertyId,[...values]]];
+  });
+  return entries.length?[[id,Object.fromEntries(entries)]]:[];
+ }));
  const areaPropertyIds=scene&&policy?Object.fromEntries(areas.map(a=>[a.id,Object.fromEntries(a.componentIds.map(id=>[id,[...(policy.areas[a.id]?.[id]??[])]]))])):undefined;
  const propertyApplicability={...(areaPropertyIds?{areaPropertyIds}:{}),frontOnlyPropertyIds:Object.fromEntries(components.map(id=>[id,d.components.find(c=>c.id===id)!.properties.filter(f=>f.faceOnly&&allowedPropertyIds[id].includes(f.id)).map(f=>f.id)])),...(policy?{policySHA:policy.policySHA}:{})};
  const componentLabels=Object.fromEntries((pack.runtime?.components??[]).filter(c=>components.includes(c.id)).map(c=>[c.id,{name:c.name,physicalType:c.kind}]));
- return {...(input.readMode?{readMode:input.readMode,readModePolicy:'visible-values-v1' as const}:{}),...(input.readingTarget?{readingTarget:structuredClone(input.readingTarget)}:{}),version:OBSERVATION_VERSION,taskId,gameId:d.gameId,packId:d.packId,editionId:d.editionId,sourceSHA:d.sourceSHA,definitionSHA:d.definitionSHA,areaId,scope:structuredClone(scope),images:structuredClone(images),allowedComponents:[...components],allowedPropertyIds,propertyApplicability,componentLabels,referenceSetId:null,geometryFrameId:input.geometryFrameId??null};
+ return {...(input.readMode?{readMode:input.readMode,readModePolicy:'visible-values-v1' as const}:{}),...(input.readingTarget?{readingTarget:structuredClone(input.readingTarget)}:{}),version:OBSERVATION_VERSION,taskId,gameId:d.gameId,packId:d.packId,editionId:d.editionId,sourceSHA:d.sourceSHA,definitionSHA:d.definitionSHA,areaId,scope:structuredClone(scope),images:structuredClone(images),allowedComponents:[...components],allowedPropertyIds,...(Object.keys(propertyValueEnums).length?{propertyValueEnums}:{}),propertyApplicability,componentLabels,referenceSetId:null,geometryFrameId:input.geometryFrameId??null};
+}
+/** No current-pack lookup here: saved requests retain their original domains. */
+export function observationPropertyValueEnum(request:ObservationRequest,componentId:string,propertyId:string):readonly string[]|undefined{
+ const kinds=request.propertyValueEnums;if(!kinds||!Object.hasOwn(kinds,componentId))return;
+ const fields=kinds[componentId];if(!fields||!Object.hasOwn(fields,propertyId))return;
+ const values=fields[propertyId];
+ if(!Array.isArray(values)||!values.length||values.some(v=>typeof v!=='string')||new Set(values).size!==values.length)return fail('요청에 고정된 관측 허용 문자열을 확인하세요.');
+ return values;
 }
 export function validateObservationResult(raw:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[]=[]):ObservationResult {
  const r=exact(raw,['version','observations','coverage','completion',...(isObject(raw)&&Object.hasOwn(raw,'spatial')?['spatial']:[]),...(isObject(raw)&&Object.hasOwn(raw,'scene')?['scene']:[]),...(isObject(raw)&&Object.hasOwn(raw,'stateTemplate')?['stateTemplate']:[])],'관측 응답');if(r.version!==OBSERVATION_VERSION||r.coverage!=='partial'||r.completion!=='complete')return fail('관측 응답이 완료되지 않았거나 잘렸습니다(truncated). 기존 기록은 보존됩니다.');
@@ -87,7 +106,7 @@ export function validateObservationResult(raw:unknown,request:ObservationRequest
   for(const [id,rawProperty]of Object.entries(o.properties)){const f=c?.properties.find(f=>f.id===id);if(!f||!request.allowedPropertyIds[c!.id]?.includes(id)||f.acquisition!=='visible'||c!.manualPropertyIds.includes(id))return fail('사진으로 수동 필드 또는 다른 영역을 확정할 수 없습니다.');
    if(!isObject(rawProperty))return fail('관측 속성 형식을 확인하세요.');
    if(rawProperty.state==='unknown'){const u=exact(rawProperty,['state','value','reason'],'미확인 속성');if(u.value!==null||!['unreadable','occluded','out-of-frame','not-present-unconfirmed','wrong-face','ambiguous','unsupported','format-invalid'].includes(u.reason as string))return fail('미확인 이유를 확인하세요.');}
-   else{const p=exact(rawProperty,['state','value'],'관측 속성');if(p.state!=='observed'||p.value===null||f.faceOnly&&o.face!=='front')return fail('보이지 않는 앞면/속성은 확정할 수 없습니다.');validateDetailValue(p.value,f);if(f.options&&f.type!=='marks'&&!f.options.some(x=>x.value===p.value))return fail('관측 값 도메인을 확인하세요.');if(id==='face'&&p.value!==o.face||id==='quantity'&&p.value!==o.quantity)return fail('면/수량 중복 값이 일치하지 않습니다.');}
+   else{const p=exact(rawProperty,['state','value'],'관측 속성');if(p.state!=='observed'||p.value===null||f.faceOnly&&o.face!=='front')return fail('보이지 않는 앞면/속성은 확정할 수 없습니다.');validateDetailValue(p.value,f);const values=observationPropertyValueEnum(request,c!.id,id);if(values&&!values.includes(p.value as string))return fail('요청에 고정된 관측 허용 값을 확인하세요.');if(f.options&&f.type!=='marks'&&!f.options.some(x=>x.value===p.value))return fail('관측 값 도메인을 확인하세요.');if(id==='face'&&p.value!==o.face||id==='quantity'&&p.value!==o.quantity)return fail('면/수량 중복 값이 일치하지 않습니다.');}
   }
  }
  if(Object.hasOwn(r,'spatial')&&!request.spatial)return fail('요청하지 않은 공간 응답입니다.');

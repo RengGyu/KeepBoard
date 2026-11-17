@@ -391,3 +391,10 @@ geometry 축·단일 줄 방향 마감: Sol2 공유3+tests3 source FROZEN/SHA6 �
 - 소유 범위 밖 변경은 보존하고, 원값/ID/receipt·판독/판정·게임별 제품 분기를 바꾸지 않는다. 최종 완료 근거는 root의 전체 npm test/build다.
 
 마감(2026-11-18): 작업자 소유권 반환 후 제품을 동결했다. 측정기 실제DOM 보수 후 같은v1.9 전후35조건을 재실행해 요청34조건 자체/고정잘림0, 별도Calico1도0을 확인했다. 사용자가 이동판 배치유지·경계부분노출 별도집계를 선택해35+58을 공개한다. 빈면적 개선과 첫화면내용 감소를 상쇄하지 않고 양방향 표에 적었다. 동일2107감사9지표악화0, 고정9·정정저장reload34·공통재개32/전용2N/A·영역제목원사진tap12·실Chrome fixture76을 확인했다. 최초전체 실패2는 문자출처marker 가정/최종job저장 전 테스트폴더 정리 경쟁을 고친 뒤 최종전체1803PASS/실패취소0/skip1·타입build0으로 마감했다. 제품수정 후 전체실행 중 측정기만 보수했으므로 마지막측정기직렬화/실DOM·전후측정·타입build를 추가확인했다. 보호334/원본37/소스2274·기준2260핀0변경, private자료·기존7미추적·사용자4317은 보존하고 소유58195/58196/기준worktree만 정리했다. 커밋은 root 사용자승인 범위로 진행한다.
+
+
+## 2026-11-18 enum·medium 비교
+
+사용자 승인 같은6사진·medium·retry0·최대6회, 첫schema거부 전체중단. 기존 verified gpt-6.1-sol/high Normal 작업자를 compact card로 재사용했다. declarations는 선언/호환 helper/생성기, layout은 observation compile/모든 Terra enum wire·직접 테스트, metrics는 추가 색미적용 지표·실Chrome fixture를 맡았고 root는 전체 게이트/원본핀/저장본 재생·실사용 실행/독립 채점/통합 커밋을 소유한다. 제품 동결 후 작업자 후속은 private 요약·실엔진 정정 도구 준비에만 제한했다. 사진/키/큰원시자료는 private, 배포 없음. 호출 전 기준은 docs/enum-medium-trial-20261118/PRECALL.md와 EVALUATION.md에 고정한다.
+
+호출전 게이트: 첫전체 시도에서 mock wire4·최종진행저장 전 정리경쟁1의5실패 확인 후 중단, 해당2테스트만 보수하고 최종전체1813/1814PASS·실패취소0/skip1·타입build0. 관련14/14·실Chrome91·동일2107감사악화0·저장본34+1불변·실정정reload34/공통재개32·보호331불변+승인요청3변경·원본63/동결소스914를 확인했다. 아직 유료0이며 root가 호출전커밋 뒤 첫Kingdomino schema수락을 확인한다.

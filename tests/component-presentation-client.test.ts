@@ -21,7 +21,7 @@ test('selected-game assets carry only exact-game declarations; native/retired/un
  const oldDefs=JSON.parse(await readFile('shared/readouts/retired.json','utf8')),old=oldDefs.azul,base=catalogPacks.find(p=>p.id==='azul')!;
  const retired={...base,id:old.runtimePackId,version:old.packVersion,runtime:{...base.runtime!,source:{...base.runtime!.source,gameId:old.gameId,editionId:old.editionId,sha256:old.sourceSHA}}};assert.equal(payload(retired).presentation,null);assert.equal(componentPresentation(retired,'tiles'),undefined);
  const current=payload(pack);assert.equal(current.presentation.components.length,current.readout.components.length);assert.deepEqual(current.presentation.components.find((c:any)=>c.componentId==='cards').identityPropertyIds,['printedName']);
- const dominoPack=catalogPacks.find(p=>p.id==='kingdomino')!,domino=payload(dominoPack).presentation.components.find((c:any)=>c.componentId==='dominoes');assert.deepEqual(domino.categoryColors,componentPresentation(dominoPack,'dominoes')?.categoryColors);assert.deepEqual(domino.categoryColors.firstTerrain.forest,{color:'#397450',label:'숲'});
+ const dominoPack=catalogPacks.find(p=>p.id==='kingdomino')!,domino=payload(dominoPack).presentation.components.find((c:any)=>c.componentId==='dominoes');assert.deepEqual(domino.categoryColors,componentPresentation(dominoPack,'dominoes')?.categoryColors);assert.deepEqual(domino.categoryColors.firstTerrain.forest,{color:'#397450',label:'숲'});assert.deepEqual(domino.allowedValues,componentPresentation(dominoPack,'dominoes')?.allowedValues);assert.equal(domino.categoryColorAliases.firstTerrain['숲'],'forest');
 });
 
 test('old payloads and optional mismatched display data never invalidate pinned old readouts',async()=>{
@@ -42,6 +42,7 @@ test('actual Vite browser alias exposes sparse shared API after one selected fet
   await data.loadGameData(pack);assert.equal(calls.length,1);assert.deepEqual(api.componentPresentation(pack,'cards'),componentPresentation(pack,'cards'));
   assert.deepEqual(api.displayNonApplicablePropertyIds(api.componentPresentation(pack,'cards'),{cardType:{status:'known',value:'landmark'}}),['activationNumber']);
   const cock=catalogPacks.find(p=>p.id==='cockroach-poker')!;assert.equal(api.componentPresentation(cock,'cards'),undefined);await data.loadGameData(cock);assert.equal(calls.length,2);assert.deepEqual(api.componentPresentation(cock,'cards').identityPropertyIds,['creature']);
+  const dominoPack=catalogPacks.find(p=>p.id==='kingdomino')!;await data.loadGameData(dominoPack);assert.equal(calls.length,3);const domino=api.componentPresentation(dominoPack,'dominoes');assert.deepEqual(api.resolveCategoryColor(domino,'firstTerrain','숲'),{color:'#397450',label:'숲'});assert.deepEqual(domino.allowedValues.firstTerrain,['wheat field','forest','lake','grasslands','swamp','mine']);
   const helper=await server.transformRequest('/shared/readouts/componentPresentation.ts'),client=await server.transformRequest('/src/gameData.ts');assert(helper&&client);assert.match(helper.code,/\/src\/gameData\.ts/);assert.doesNotMatch(helper.code,/componentPresentationSource|component-presentation\.generated/);assert.doesNotMatch(client.code,/component-presentation\.generated|\/catalogs\//);
  }finally{globalThis.fetch=original;await server.close();}
 });

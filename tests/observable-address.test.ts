@@ -14,6 +14,7 @@ import {assembleObservations} from '../server/ai/observationAssembly';
 import {manualStateTemplateRelative,projectStateTemplate} from '../shared/stateTemplateProjection';
 import {validateGenericRecord} from '../shared/genericRecord';
 import {sceneDigest} from '../shared/restorationIdentity';
+import {observationPropertyValueEnum} from '../shared/lightweightRecognition';
 import {compileObservableAddresses} from '../shared/observableAddress';
 import {createRummikubTile,emptyRummikub,projectRummikubRules} from '../shared/rummikub';
 
@@ -22,7 +23,9 @@ export async function observableFixture(game='kingdomino'){
  const pack=effectiveRecognitionPack(catalogPacks.find(p=>p.id===game)!),definition=photoDefinition(pack),target=publicSceneTarget(pack)!,e:any={id:'observable-photo',scope:'public',kind:'photo',captureEpoch:'observable-epoch',capturedAt:'now',url:'/mock',label:''};
  const plan=await prepareHostedObservation({pack,selection:{kind:TERRA_HIGH_IDENTITY.kind,definitionSHA:definition.definitionSHA,areaId:target.mode==='public-scene'?target.areaIds[0]:'',readingTarget:target,stateTemplate:true},taskId:'observable-task',captureEpoch:e.captureEpoch,evidence:[e],reader:{identity:TERRA_HIGH_IDENTITY,status:async()=>({available:true})} as any,readImage:async()=>({data:png,mimeType:'image/png'})});
  const request=plan.request,t=request.stateTemplate!.template,type=t.boardTypes!.find(t=>t.addressing?.kind==='relative-map')!,k=compactTerraKinds(request,definition,LEAN_TERRA_PROFILE).find(k=>type.slots[0].allowedComponentIds.includes(k.id))!;
- const item={k:k.k,b:[100,100,200,200],f:'f',q:1,u:'s',a:[],x:k.properties.map(p=>p.p),ar:null};
+ // Fresh opted-in requests give category unknowns an explicit reason row; other properties retain lean x.
+ const enumProperties=k.properties.filter(p=>observationPropertyValueEnum(request,k.id,p.id));
+ const item={k:k.k,b:[100,100,200,200],f:'f',q:1,u:'s',a:enumProperties.map(p=>({p:p.p,v:null,r:'u'})),x:k.properties.filter(p=>!enumProperties.includes(p)).map(p=>p.p),ar:null};
  const wire:any={v:3,items:[item,{...item,b:[200,200,300,300]}],stateTemplate:{version:'state-template-filling-v2',templateSHA:t.templateSHA,instances:[{instanceId:'map-A',typeId:type.id,imageIndex:0,box_1000:{xmin:50,ymin:50,xmax:900,ymax:900},literalObservationRef:null}],slots:[],relativePlacements:[{instanceId:'map-A',observationRef:'item-1',anchorObservationRef:null,x:-1,y:0,occupiedCells:[{x:-1,y:0},{x:0,y:0}],rotationDegrees:60},{instanceId:'map-A',observationRef:'item-2',anchorObservationRef:null,x:1,y:0,occupiedCells:null,rotationDegrees:null}]}};
  const decode=(w=wire,r=request)=>decodeTerraGameObservation({status:'completed',output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(w)}]}]},r,definition,[],LEAN_TERRA_PROFILE);
  const decoded=decode(),assembled=assembleObservations({request,result:decoded.raw,definition,pack,reader:TERRA_HIGH_IDENTITY,turnInstanceId:'observable-turn',hostedWire:decoded.hostedWire}),session:any={id:'observable-session',turnInstanceId:'observable-turn',captureEpoch:e.captureEpoch,stage:'record',players:[],notes:{public:'preserved'},snapshots:[],preservations:[],evidence:[e],assertions:assembled.assertions.map(a=>({...a,status:'accepted'}))};

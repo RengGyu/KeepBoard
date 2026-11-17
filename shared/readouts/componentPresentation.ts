@@ -12,6 +12,17 @@ export function componentPresentation(pack:GamePack,componentId:string|null):Com
 export function presentationIdentityState(decl:ComponentPresentation|undefined):'undeclared'|'none'|'declared'{
  return decl?.identityPropertyIds===undefined?'undeclared':decl.identityPropertyIds.length?'declared':'none';
 }
+/** Exact display lookup only. This never normalizes a request or stored value. */
+export function resolveCategoryColor(decl:ComponentPresentation|undefined,propertyId:string,literal:unknown):{color:string;label:string}|undefined{
+ const colors=decl?.categoryColors;
+ if(typeof literal!=='string'||!colors||!Object.hasOwn(colors,propertyId))return;
+ const palette=colors[propertyId];
+ if(Object.hasOwn(palette,literal))return palette[literal];
+ const aliases=decl?.categoryColorAliases;
+ if(!aliases||!Object.hasOwn(aliases,propertyId)||!Object.hasOwn(aliases[propertyId],literal))return;
+ const canonical=aliases[propertyId][literal];
+ return Object.hasOwn(palette,canonical)?palette[canonical]:undefined;
+}
 /** Authored no-identity names and exact known subtype exclusions affect display only. */
 export function displayNonApplicablePropertyIds(decl:ComponentPresentation|undefined,effectiveValues:Readonly<Record<string,Pick<EffectiveRuleValue,'status'|'value'>>>,namePropertyIds:readonly string[]=[]):string[]{
  return [...new Set([...(presentationIdentityState(decl)==='none'?namePropertyIds:[]),...(decl?.propertyApplicability?.nonApplicableWhen??[]).flatMap(rule=>{

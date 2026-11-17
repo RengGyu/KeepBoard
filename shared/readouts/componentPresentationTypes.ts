@@ -10,6 +10,10 @@ export interface ComponentPresentation {
  parts?:ComponentPresentationPart[];
  /** Only exact authored known literals receive a display color and short label. */
  categoryColors?:Record<string,Record<string,{color:string;label:string}>>;
+ /** Canonical request literals only; compatibility aliases never extend this set. */
+ allowedValues?:Record<string,string[]>;
+ /** Exact one-hop legacy display aliases. Stored values are never rewritten. */
+ categoryColorAliases?:Record<string,Record<string,string>>;
  propertyApplicability?:{nonApplicableWhen:{propertyId:string;values:(string|number|boolean)[];propertyIds:string[]}[]};
  status:'explicit'|'draft'|'undeclared';evidence:PresentationEvidence[];undeclaredReasons:string[];
 }

@@ -7,7 +7,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import generated from '../shared/readouts/component-presentation.generated.json';
 import {GAME_READOUTS} from '../shared/readouts/catalog';
-import {componentPresentation,displayNonApplicablePropertyIds,presentationIdentityState} from '../shared/readouts/componentPresentation';
+import {componentPresentation,displayNonApplicablePropertyIds,presentationIdentityState,resolveCategoryColor} from '../shared/readouts/componentPresentation';
 import {matchesGamePresentation,type GamePresentationDefinition} from '../shared/readouts/componentPresentationTypes';
 import type {GamePack} from '../shared/types';
 const games=generated.games as GamePresentationDefinition[];
@@ -57,7 +57,7 @@ test('presentation-only regeneration is byte reproducible and preserves every ex
  const hashes=await Promise.all(protectedFiles.map(async f=>[f,hash(await readFile(f))] as const));const temp=await mkdtemp(path.join(tmpdir(),'kb-presentation-'));
  for(const label of ['a','b'])execFileSync('python3',['tools/readouts/generate.py','--presentation-only','--presentation-output',path.join(temp,label+'.json'),'--report-dir',path.join(temp,label)],{stdio:'pipe'});
  assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile(path.join(temp,'b.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile('shared/readouts/component-presentation.generated.json','utf8'));
- const report=await readFile(path.join(temp,'a/generated-list.json'));assert.equal(report.toString(),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(hash(report),'77e785aa85aabd5fe958044cdfc009c9b9164fdf701a7e15d7e862bad13fafeb');
+ const report=await readFile(path.join(temp,'a/generated-list.json'));assert.equal(report.toString(),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(hash(report),'92860e6d717e337c5f1cfd4633e718288bcb7e11fca850781140ec76f6d442d3');
  const previous=JSON.parse(await readFile('docs/general-usefulness-20261117/declarations-list.json','utf8'));assert.equal(previous.version,'private-report-pointer-v1');assert.equal(previous.sha256,'a130d9c873c3cf22db31fafcb041be23630314aee31021b1e51e969116d02320');assert.equal(previous.bytes,283761);assert.match(previous.privatePath,/previous-declarations-list\.json$/);
  for(const [f,h] of hashes)assert.equal(hash(await readFile(f)),h,f+' modified');
 });
@@ -138,7 +138,7 @@ test('generator rejects invalid, duplicate, undeclared category and nonnumeric p
 
 test('category colors are optional exact literal declarations with Korean labels, independent of identity state',()=>{
  const c=games.find(g=>g.gameId==='kingdomino')!.components.find(c=>c.componentId==='dominoes')!,before=JSON.stringify(c);
- assert.deepEqual(c.categoryColors?.firstTerrain,c.categoryColors?.secondTerrain);assert.deepEqual(c.categoryColors?.firstTerrain.forest,{color:'#397450',label:'숲'});assert.deepEqual(c.categoryColors?.firstTerrain['밀밭'],{color:'#E8C45A',label:'밀밭'});
+ assert.deepEqual(c.categoryColors?.firstTerrain,c.categoryColors?.secondTerrain);assert.deepEqual(c.categoryColors?.firstTerrain.forest,{color:'#397450',label:'숲'});assert.deepEqual(resolveCategoryColor(c,'firstTerrain','밀밭'),{color:'#E8C45A',label:'밀밭'});assert(!Object.hasOwn(c.categoryColors!.firstTerrain,'밀밭'));
  for(const literal of ['Forest',' forest','forestland','wheat','water','unknown','constructor'])assert(!Object.hasOwn(c.categoryColors!.firstTerrain,literal));
  assert.equal(presentationIdentityState(c),'none');assert.equal(JSON.stringify(c),before);
  for(const g of games)for(const row of g.components)if(g.gameId!=='kingdomino'||row.componentId!=='dominoes')assert.equal(row.categoryColors,undefined);
@@ -155,4 +155,31 @@ test('category color validation accepts contract enum literals and rejects malfo
  for(const color of ['green','#FFF','#12345678','red;display:none','url(https://example.org/x)',null,4])assert.throws(()=>validate({firstTerrain:{forest:{color,label:'숲'}}},visible,category,proof),/category colors style/);
  for(const label of ['', 'forest','숲숲숲숲숲숲숲',' 숲'])assert.throws(()=>validate({firstTerrain:{forest:{color:'#397450',label}}},visible,category,proof),/category colors style/);
  assert.throws(()=>validate(colors,visible,[],proof),/category colors property/);assert.throws(()=>validate(colors,visible,category,undefined),/literal evidence/);assert.throws(()=>validate(colors,visible,category,{firstTerrain:{...proof.firstTerrain,literals:['lake']}}),/literal evidence/);
+});
+
+test('canonical allowed values match palette keys while exact legacy display aliases preserve all seventeen literals',()=>{
+ const c=games.find(g=>g.gameId==='kingdomino')!.components.find(c=>c.componentId==='dominoes')!,before=JSON.stringify(c),canonical=['wheat field','forest','lake','grasslands','swamp','mine'];
+ const legacy:[string[],{color:string;label:string}][]=[
+  [['wheat field','wheat fields','밀밭'],{color:'#E8C45A',label:'밀밭'}],[['forest','forests','숲'],{color:'#397450',label:'숲'}],[['lake','lakes','호수'],{color:'#5A9FCC',label:'호수'}],
+  [['grasslands','초원'],{color:'#96BE69',label:'초원'}],[['swamp','swamps','늪'],{color:'#A68B67',label:'늪'}],[['mine','mines','광산'],{color:'#73747C',label:'광산'}],
+ ];
+ for(const id of ['firstTerrain','secondTerrain']){
+  assert.deepEqual(c.allowedValues?.[id],canonical);assert.deepEqual(Object.keys(c.categoryColors![id]),canonical);assert.equal(Object.keys(c.categoryColorAliases![id]).length,11);
+  for(const [literals,style] of legacy)for(const literal of literals)assert.deepEqual(resolveCategoryColor(c,id,literal),style,`${id}/${literal}`);
+  for(const literal of [null,undefined,0,'Forest',' forest','wheat','water','constructor','__proto__'])assert.equal(resolveCategoryColor(c,id,literal),undefined);
+ }
+ assert.equal(resolveCategoryColor(c,'missing','forest'),undefined);assert.equal(resolveCategoryColor(undefined,'firstTerrain','forest'),undefined);assert.equal(JSON.stringify(c),before);
+ const inherited={...c,categoryColorAliases:{firstTerrain:Object.create({'숲':'forest'})}};assert.equal(resolveCategoryColor(inherited,'firstTerrain','숲'),undefined);
+ const chained={...c,categoryColorAliases:{firstTerrain:{'숲':'forests','forests':'forest'}}};assert.equal(resolveCategoryColor(chained,'firstTerrain','숲'),undefined);
+ for(const g of games)for(const row of g.components)if(g.gameId!=='kingdomino'||row.componentId!=='dominoes'){assert.equal(row.allowedValues,undefined);assert.equal(row.categoryColorAliases,undefined);}
+});
+
+test('canonical and alias authoring rejects duplicate/out-of-palette values, alias chains and missing compatibility evidence',()=>{
+ const field=GAME_READOUTS.kingdomino.components.find(c=>c.id==='dominoes')!.fields.find(f=>f.id==='firstTerrain')!,colors={firstTerrain:{forest:{color:'#397450',label:'숲'}}},allowed={firstTerrain:['forest']},aliases={firstTerrain:{'숲':'forest'}},visible={firstTerrain:field},proof={firstTerrain:{basis:'legacy-display-compatibility',sourceSHA:'65a6a9e79aa561e93fe16b7fb8c2a029fc5121de8f9c1d089468e6adb00a01f3',literals:['숲']}};
+ const validate=(a:unknown,b:unknown,c:unknown=colors,p:unknown=proof)=>execFileSync('python3',['-c','import json,sys; sys.path.insert(0,sys.argv[1]); from component_presentation import validate_allowed_values; validate_allowed_values(*json.loads(sys.argv[2]),"canonical-test")',path.resolve('tools/readouts'),JSON.stringify([a,b,c,visible,p])],{stdio:'pipe'});
+ validate(allowed,aliases);validate(undefined,undefined);
+ for(const invalid of [{firstTerrain:[]},{firstTerrain:['forest','forest']},{firstTerrain:['forests']},{firstTerrain:['forest','lake']},{tileNumber:['forest']}])assert.throws(()=>validate(invalid,undefined),/allowed values|Allowed values/);
+ assert.throws(()=>validate(allowed,aliases,colors,null),/aliases evidence/);
+ for(const invalid of [{firstTerrain:{'숲':'forests'}},{firstTerrain:{forest:'forest'}},{firstTerrain:{'숲':'숲'}}])assert.throws(()=>validate(allowed,invalid),/alias/);
+ assert.throws(()=>validate(undefined,aliases),/aliases property/);
 });

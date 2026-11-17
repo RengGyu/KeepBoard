@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.9';
+  const version = 'compact-ui-metrics/1.10';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -715,6 +715,49 @@ export async function measureCompactUI(options = {}) {
       'Face areas are summed per physical face; overlapping separate faces remain separate physical surfaces. Regions within each face use an area union.',
       'Ellipsis glyphs, CSS generated icons, clip-path, rounded corners, occlusion, image object-fit whitespace and SVG bounds containing internal empty space are not pixel-resolved.']};
 
+  // Category palettes are supplied from exact declarations/effective values.
+  // This is application coverage, never a photo-recognition score. Do not
+  // resolve aliases or infer a category from a background color in this tool.
+  const categoryMetadataProvided = Object.values(presentation).some(metadata=>Array.isArray(metadata?.categories));
+  const categoryCandidates = query('[data-compact-property],[data-compact-identity],[data-compact-category]').filter(displayed).flatMap(element=>{
+    const identity=describe(element),qualifiedKey=JSON.stringify([identity.assertionId,identity.pieceId]);
+    const propertyId=element.getAttribute('data-compact-property')??element.getAttribute('data-compact-identity')??element.getAttribute('data-compact-category');
+    const rows=(presentation[qualifiedKey]?.categories??[]).filter(row=>row.propertyId===propertyId&&['known','unknown'].includes(row.status));
+    if(!rows.length)return [];
+    const literal=element.getAttribute('data-compact-category-value');
+    const exact=rows.filter(row=>literal!==null&&String(row.rawValue)===literal);
+    const category=exact.length===1?exact[0]:rows.length===1?rows[0]:null;
+    return category?[{element,category,qualifiedKey,propertyId}]:[];
+  });
+  const categoryCells = categoryCandidates.filter(candidate=>!categoryCandidates.some(other=>other!==candidate
+    &&other.qualifiedKey===candidate.qualifiedKey&&other.propertyId===candidate.propertyId&&other.element.contains(candidate.element)))
+    .map(({element,category,qualifiedKey,propertyId},index)=>{
+      const literal=element.getAttribute('data-compact-category-value'),marker=element.getAttribute('data-compact-category-color');
+      const actualColor=style(element).backgroundColor,expectedColor=category.color??null;
+      const literalMatches=literal!==null&&String(category.rawValue)===literal;
+      const markerMatches=!!marker&&!!expectedColor&&cssColor(marker)!==null&&cssColor(marker)===cssColor(expectedColor);
+      const backgroundMatches=!!expectedColor&&!transparentColor(actualColor)&&cssColor(actualColor)===cssColor(expectedColor);
+      const colored=category.status==='known'&&category.paletteDeclared===true&&literalMatches&&markerMatches&&backgroundMatches;
+      const reason=category.status==='unknown'?'unknown-value':colored?'exact-category-color-applied':!category.paletteDeclared?'no-declared-palette':!expectedColor?'palette-declared-unmatched-literal'
+        :!literalMatches?'original-literal-marker-missing-or-mismatched':!markerMatches?'expected-color-marker-missing-or-mismatched':'expected-background-color-missing-or-mismatched';
+      return {index,...describe(element),id:element.id||null,qualifiedKey,propertyId,rawValue:category.rawValue??null,
+        status:category.status,paletteDeclared:category.paletteDeclared===true,label:category.label??null,expectedColor,
+        colored,reason,displayedText:visibleText(element),literalMarker:literal,colorMarker:marker,actualBackgroundColor:actualColor,
+        literalMatches,markerMatches,backgroundMatches,rect:outputRect(rect(element.getBoundingClientRect()))};
+    });
+  const categoryColorApplication = {metadataProvided:categoryMetadataProvided,total:categoryCells.length,
+    knownColored:categoryCells.filter(cell=>cell.status==='known'&&cell.colored).length,
+    knownUncolored:categoryCells.filter(cell=>cell.status==='known'&&!cell.colored).length,
+    unknown:categoryCells.filter(cell=>cell.status==='unknown').length,
+    knownUncoloredNoPalette:categoryCells.filter(cell=>cell.status==='known'&&!cell.colored&&!cell.paletteDeclared).length,
+    knownUncoloredUnmatchedLiteral:categoryCells.filter(cell=>cell.status==='known'&&!cell.colored&&cell.paletteDeclared&&!cell.expectedColor).length,
+    knownUncoloredExpectedColorMissingOrWrong:categoryCells.filter(cell=>cell.status==='known'&&!cell.colored&&cell.paletteDeclared&&cell.expectedColor).length,
+    cells:categoryCells,limitations:[
+      'Only exact qualified metadata categories with displayed property/identity DOM cells are counted; no metadata yields zero category counts.',
+      'A same-property semantic parent and its descendant text form one cell. Distinct sibling or repeated physical renderings remain separate cells.',
+      'Displayed scope matches existing metrics: ordinary offscreen/scrollable content can count. This is computed CSS application coverage, not viewport exposure, raster occlusion or recognition accuracy.',
+      'Expected colors and alias resolution are supplied externally from exact declarations/effective values; this tool performs no color or text alias inference.']};
+
   const documentHeight = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
   return {version, policy: {
     words: 'Non-whitespace spans across descendant text nodes; UTF-16 offsets.',
@@ -758,6 +801,6 @@ export async function measureCompactUI(options = {}) {
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
-  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea,
+  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication,
   names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }
