@@ -36,6 +36,16 @@ test('explicit observation-first setting uses the real reader selection; off/leg
  const modes:any[]=[],reads:any[]=[],tree=LightweightReaderControls({mode:'terra',onMode(){},available:false,terraAvailable:true,busy:false,hasDefinition:true,hasPhotos:true,onRead:()=>reads.push(true),stateTemplateReading:true,onStateTemplateReading:v=>modes.push(v)}),select=nodes(tree).find(n=>n.props?.['aria-label']==='판 배치 읽기 기준')!;select.props.onChange({target:{value:'observation-first'}});assert.deepEqual(modes,['observation-first']);assert.deepEqual(reads,[]);assert.equal(select.props.value,'template');
 });
 
+test('registered-board default follows the scope and keeps an explicit reader choice',async()=>{
+ const {selectedTemplateMode}=await import('../src/LightweightReaderControls');
+ assert.equal(selectedTemplateMode(undefined,true),'registered-structures');
+ assert.equal(selectedTemplateMode(undefined,true,false),false,'no automatic switch on a targeted crop');
+ assert.equal(selectedTemplateMode(undefined,false),false);
+ assert.equal(selectedTemplateMode(false,true),false,'explicit opt-out');
+ assert.equal(selectedTemplateMode('observation-first',true),'observation-first');
+ assert.equal(selectedTemplateMode('registered-structures',false),false);
+});
+
 test('only registered editions expose the optional physical board reading choice',async()=>{
  const {catalogPacks}=await import('../gamepacks/catalog');
  const {registeredStructureDeclaration}=await import('../shared/registeredStructureDeclaration');

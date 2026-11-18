@@ -77,7 +77,7 @@ test('product paste stores photos first; one Save carries its intent into a sing
 
 
 test('saving after remount reuses a current running job or a matching original receipt without another model job',async()=>{
- const m=mocks();try{for(const prior of ['running','receipt'] as const){const view=fixture();view.session.evidence=[{id:'source',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/synthetic.png'}];const definition=photoDefinitionFor(view.pack)!,areaId=definition.areas.find(a=>a.partition!=='owner_private'&&observablePhotoArea(definition,a))!.id;
+ const m=mocks();try{for(const game of ['sagrada','kingdomino'])for(const prior of ['running','receipt'] as const){const view=fixture(game);view.session.evidence=[{id:'source',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/synthetic.png'}];const definition=photoDefinitionFor(view.pack)!,areaId=definition.areas.find(a=>a.partition!=='owner_private'&&observablePhotoArea(definition,a))!.id;
   api.analysisJobs=async()=>({jobs:prior==='running'?[{id:'already-reading',sessionId:view.session.id,ownerId:undefined,captureEpoch:'epoch',state:'running',evidenceIds:['source']}]:[]} as any);
   if(prior==='receipt')view.session.assertions=[{id:'read',ownerId:undefined,field:'__photo.public',observationReceipts:[{request:{definitionSHA:definition.definitionSHA,readingTarget:publicSceneTarget(view.pack),scope:{ownerId:null,captureEpoch:'epoch'},areaId,images:[{evidenceId:'source'}]},result:{observations:[]}}]}];
   api.commit=async()=>view;const ui=mount(Workspace,props(view));try{await settle(ui);find(workspaceControls(ui.tree),n=>n.type==='button'&&n.props.className==='button primary quick-save-button').props.onClick();await settle(ui);assert.equal(m.starts.length,0,prior);}finally{ui.dispose();}
@@ -110,6 +110,7 @@ test('all120 production Save buttons send exactly one real analysis-job POST for
     if(jobs.length!==1||commits.length!==1){failures.push(`${pack.id}: commits=${commits.length}, jobs=${jobs.length}`);continue;}
     const job=jobs[0].body;assert.equal(job.scope,'public',pack.id);assert.equal(job.ownerId,undefined,pack.id);
     assert.equal(job.reader.kind,'terra-high-game-observation-v1',pack.id);assert.deepEqual(job.reader.readingTarget,publicSceneTarget(pack),pack.id);
+    assert.equal(job.reader.stateTemplate,['ticket-to-ride','kingdomino','wingspan'].includes(pack.id)?'registered-structures':undefined,pack.id);
     assert.equal(job.saveIntentId,`intent-${pack.id}`,pack.id);assert.deepEqual(job.evidenceIds,['source'],pack.id);
     assert.deepEqual(commits[0].body.reading.reader,job.reader,pack.id);
     const definition=photoDefinitionFor(pack)!;

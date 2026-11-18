@@ -1,6 +1,14 @@
 import './lightweight-reader.css';
 import type {LocalReaderSelection,LocalReaderTaskCapability} from '../shared/lightweightRecognition';
 export type StateTemplateReadingMode=boolean|'observation-first'|'registered-structures';
+/** Set to false to restore the previously measured public-photo default. */
+export const REGISTERED_BOARD_DEFAULT: StateTemplateReadingMode = 'registered-structures';
+
+export function selectedTemplateMode(selected: StateTemplateReadingMode | undefined, available: boolean, fullPhoto = true): StateTemplateReadingMode {
+  if (selected === 'registered-structures' && !available) return false;
+  return selected ?? (available && fullPhoto ? REGISTERED_BOARD_DEFAULT : false);
+}
+
 export const stateTemplateReadingSelection=(mode:StateTemplateReadingMode)=>mode?{stateTemplate:mode}:{};
 export type SceneReadingProtocol='scene-reading-v1'|'scene-reading-v2';
 export const sceneReadingSelection=(enabled:boolean,protocol:SceneReadingProtocol='scene-reading-v1')=>enabled?{scene:protocol==='scene-reading-v2'?'scene-reading-v2' as const:true as const}:{};

@@ -7,7 +7,7 @@ import {ScanObservationResults,ScanProgressPreview} from './ScanObservationResul
 import {rereadPhotoRegion} from './photoRegionReread';
 import type {LocalReaderSelection,LocalReaderCapabilities,PhotoReaderSelection} from '../shared/lightweightRecognition';
 import {validatePhotoFrame,type ConfirmedPhotoFrame} from '../shared/photoGeometry';
-import {LightweightReaderControls,sceneReadingSelection,stateTemplateReadingSelection,type SceneReadingProtocol,type StateTemplateReadingMode} from './LightweightReaderControls';
+import {LightweightReaderControls,sceneReadingSelection,selectedTemplateMode,stateTemplateReadingSelection,type SceneReadingProtocol,type StateTemplateReadingMode} from './LightweightReaderControls';
 import {CatanPhotoFrame,CatanOverview,SceneWorkspace,RummikubWorkspace} from './nativeScreens';
 import {usePhotoDefinition,selectPhotoReadingArea,loadPhotoDefinitions,photoDefinitionFor} from './photoDefinitions';
 import {PhotoCaptureGuide,captureGuideText} from './PhotoCaptureGuide';
@@ -85,9 +85,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const gemini=readers?.readers.find(r=>r.kind==='gemini-game-observation-v1'),geminiAvailable=!!gemini?.available;
   // Keep the production reader fixed unless the user explicitly changes the optional settings.
   const [readerMode,setReaderMode]=useState<ReaderMode>('terra');
-  const [selectedTemplateReading,setStateTemplateReading]=useState<StateTemplateReadingMode>(false);
+  const [selectedTemplateReading,setStateTemplateReading]=useState<StateTemplateReadingMode>();
   const registeredStructuresAvailable=!ownerId&&!localCaptureAreaId&&!!registeredStructureDeclaration(view.pack);
-  const stateTemplateReading=selectedTemplateReading==='registered-structures'&&!registeredStructuresAvailable?false:selectedTemplateReading;
+  const stateTemplateReading=selectedTemplateMode(selectedTemplateReading, registeredStructuresAvailable);
   const [sceneReading,setSceneReading]=useState(false),[sceneProtocol,setSceneProtocol]=useState<SceneReadingProtocol>('scene-reading-v1');
   const [gapCorrection,setGapCorrection]=useState<ReadingCorrectionTarget>();
   const luna=readers?.readers.find(r=>r.kind==='luna-game-observation-v1'),lunaAvailable=!!luna?.available,terra=readers?.readers.find(r=>r.kind==='terra-high-game-observation-v1'),terraAvailable=!!terra?.available;
@@ -206,7 +206,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const mayRereadRegion=drawing&&!readonlyPublic&&!privateLocked&&!locked&&hostedMode&&hostedAvailable&&!(visibleJob&&activeAnalysisJob(visibleJob));
   async function rereadRegion(source:Evidence,input:PhotoInput){
     if(!mayRereadRegion||regionReadInFlight.current)return;
-    const reader=resolveReader(readerMode,false);if(!isHostedReader(reader))throw Error('선택한 판독기를 준비한 뒤 다시 시도해 주세요.');
+    const reader=resolveReader(readerMode,false,false);if(!isHostedReader(reader))throw Error('선택한 판독기를 준비한 뒤 다시 시도해 주세요.');
     regionReadInFlight.current=true;setWorking(true);
     const current=()=>alive.current&&currentScreen.current.sessionId===session.id&&currentScreen.current.ownerId===ownerId&&currentScreen.current.captureEpoch===session.captureEpoch;
     try{const response=await rereadPhotoRegion({sessionId:session.id,epoch:session.captureEpoch,ownerId,source,input,reader,requestId:crypto.randomUUID(),current,flush,mutate});
@@ -214,19 +214,19 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     }finally{regionReadInFlight.current=false;if(current())setWorking(false);}
   }
   // Built from the definition table itself (not hook state) so a photo added the moment the board opens still starts its read.
-  function resolveReader(mode:ReaderMode,useFrame:boolean):PhotoReaderSelection|undefined{
+  function resolveReader(mode:ReaderMode,useFrame:boolean,fullPhoto=true):PhotoReaderSelection|undefined{
     if(!drawing||mode==='existing')return undefined;
     const def=photoDefinitionFor(view.pack);if(!def)return undefined;
     const {area,supported,readingTarget}=selectPhotoReadingArea(view.pack,def,{ownerId,areaId:localCaptureAreaId,publicScene:isHostedMode(mode)});
     if(!area||!supported)return undefined;
     const framed=mode==='local'&&useFrame&&canUseCatanFrame&&currentFrame?{frame:currentFrame}:{};
-    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(mode==='terra'?stateTemplateReadingSelection(stateTemplateReading):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
+    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(mode==='terra'?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
   }
   const resolveReaderRef=useRef(resolveReader);resolveReaderRef.current=resolveReader;
-  function newCaptureRun(capturedOwner: string | undefined, purpose: 'capture' | 'restore' = 'capture', useFrame=false,explicitRead=false): RunningCapture {
+  function newCaptureRun(capturedOwner: string | undefined, purpose: 'capture' | 'restore' = 'capture', useFrame=false,explicitRead=false,fullPhoto=true): RunningCapture {
     setLastScan(null);
     const profile=captureProfile(view.pack),area=captureAreas(view.pack,capturedOwner).find(a=>a.id===(scoped?localCaptureAreaId:captureAreaId));
-    const mayRead=drawing&&explicitRead,mode=drawing?readerMode:'existing',reader=resolveReader(mode,useFrame);
+    const mayRead=drawing&&explicitRead,mode=drawing?readerMode:'existing',reader=resolveReader(mode,useFrame,fullPhoto&&!detailTarget.current);
     return {reader,readingMode:mode, guidance:profile?`${view.pack.title} · ${area?.name??'전체'}: ${captureGuideText(view.pack,area)}`:undefined,...(profile&&area?{captureTarget:{version:1 as const,gameId:profile.gameId,sourceSHA:profile.sourceSHA,areaId:area.id}}:{}),batch: createScanBatch({ id: globalThis.crypto?.randomUUID?.() || `scan-${Date.now()}-${Math.random().toString(36).slice(2)}`, sessionId: session.id, captureEpoch: session.captureEpoch, ownerId: capturedOwner, purpose, instruction: '', aiEnabled: mayRead&&(hostedMode?hostedAvailable:scoped?localEnabled&&(!localTask||localInputMode!=='catan-atlas'||useFrame):!!status?.configured&&canRecognizePhotos(view.pack,capturedOwner)) }) };
   }
   function openCamera(options?: { ownerId?: string; purpose?: 'capture' | 'restore' }) {
@@ -270,7 +270,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     if(currentScreen.current.sessionId!==session.id||currentScreen.current.ownerId!==ownerId||currentScreen.current.captureEpoch!==session.captureEpoch)return;
     await loadPhotoDefinitions(view.pack).catch(()=>undefined);
     if(currentScreen.current.sessionId!==session.id||currentScreen.current.ownerId!==ownerId||currentScreen.current.captureEpoch!==session.captureEpoch)return;
-    let reader=resolveReader(readerMode,true);
+    let reader=resolveReader(readerMode,true,false);
     const job=latestAnalysisJob.current??discovered.job,currentJob=job?.sessionId===session.id&&job.ownerId===ownerId&&job.captureEpoch===session.captureEpoch?job:null;
     if(currentJob&&activeAnalysisJob(currentJob)){
       const intent=session.saveIntents?.find(i=>i.id===currentJob.saveIntentId),saved=latestSnapshot(session,ownerId??'public');
@@ -291,6 +291,12 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       const selections=targets.map(t=>isHostedReader(t!.reader)?t!.reader.target:undefined);
       if(selections[0]&&selections.every(t=>JSON.stringify(t)===JSON.stringify(selections[0])))reader={...reader,target:selections[0]};
     }
+    // Apply the measured default only after the exact batch and any supplementary target are known.
+    if(selectedTemplateReading===undefined && stateTemplateReading && readerMode==='terra' && isHostedReader(reader)
+      && reader.readingTarget?.mode==='public-scene' && !reader.target
+      && readingPhotos.every(photo=>!ids.includes(photo.id)||!photo.sourceEvidenceId)){
+      reader={...reader,...stateTemplateReadingSelection(stateTemplateReading)};
+    }
     const key=JSON.stringify([session.id,ownerId??null,session.captureEpoch,reader??readerMode,[...ids].sort()]);
     if(saveReadClaims.current.has(key))return;
     return {reader,evidenceIds:ids,key,reuseOnly:false};
@@ -300,9 +306,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     try {
       if(scoped&&!localEnabled)throw new Error('선택한 판독기·촬영 부분·현재 사진을 확인해 주세요. 원본은 보관돼요.');
       await flush(PHOTO_INPUT_SAVE_OPTIONS);
-      const run = newCaptureRun(ownerId,'capture',true,true);
-      const photos=readingPhotos;
-      const ids=photos.slice(-SCAN_LIMIT).map(p=>p.id);
+      const photos=readingPhotos.slice(-SCAN_LIMIT);
+      const run = newCaptureRun(ownerId,'capture',true,true,photos.every(photo=>!photo.sourceEvidenceId));
+      const ids=photos.map(photo=>photo.id);
       await analyzeBatch({reader:run.reader,readingMode:run.readingMode,captureTarget:run.captureTarget,context:run.batch.context,evidenceIds:ids});
     } finally { setWorking(false); }
   }
