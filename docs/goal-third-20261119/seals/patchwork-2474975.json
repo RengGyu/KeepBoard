@@ -1,0 +1,388 @@
+{
+  "schema": "fresh-photo-truth-v1",
+  "id": "patchwork-2474975-20261119",
+  "status": "pre-call author seal; supervisor owns final freeze; no result access",
+  "authoredAtUTC": "2026-11-18T16:00:34.506061+00:00",
+  "gameId": "patchwork",
+  "photo": {
+    "gameId": "patchwork",
+    "galleryPhotoId": "2474975",
+    "sourcePage": "https://boardgamegeek.com/image/2474975/patchwork",
+    "sourceURL": "https://cf.geekdo-images.com/w-HD9tpVzGL_JMJvdDrY9g__original/img/9fSzbyHt_9ZudwHCvI8G7schd2Y=/0x0/filters:format(jpeg)/pic2474975.jpg",
+    "metadataURL": "https://api.geekdo.com/api/images/2474975",
+    "metadataPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/patchwork-2474975.json",
+    "metadataSHA": "94d73aeaaf5e92a40f224f7a0bd7ebdeca817a1cdf4388df150337c131a20096",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/photos/patchwork-2474975.jpg",
+    "sha256": "48924a943725b5f88c2e6e1b2619ac8795b412b6791aade9b4d7f883f65d32d2",
+    "dimensions": [
+      5184,
+      3456
+    ],
+    "caption": "My first completely filled in quilt!  VERY satisfying!",
+    "postedAt": "2015-04-04T00:57:17+00:00"
+  },
+  "primaryInput": "The exact full original bytes at photo.path; no crop/rotation/overlay replaces the original input.",
+  "directlyViewedOriginal": true,
+  "quality": "A: original5184×3456 nearly overhead physical full9×9 quilt. Patch cut edges/printed tags and full selected footprints visible. Bonus tile/currency outside board excluded; full-board fill is not inferred from rules.",
+  "edition": "Original2014-style base quilt/cardboard artwork; exact printing unknown. No themed/Express patches or inventory completion assumptions.",
+  "anchors": [
+    {
+      "id": "quilt-board",
+      "kind": "board-reference",
+      "bboxNormalized": [
+        0.055,
+        0.055,
+        0.704,
+        0.93
+      ],
+      "locator": "Only9×9 quilt board at left, nearly face-on; top is original image top. Separate7×7 bonus tile and currency at right excluded.",
+      "bboxPixels": [
+        285,
+        190,
+        3650,
+        3214
+      ]
+    },
+    {
+      "id": "top-left-U5",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.115,
+        0.079,
+        0.305,
+        0.253
+      ],
+      "locator": "Black/yellow argyle U-shaped patch at upper-left of quilt. Hole at its lower middle is filled by a separate pink I2, not part of this U.",
+      "bboxPixels": [
+        596,
+        273,
+        1581,
+        874
+      ]
+    },
+    {
+      "id": "top-center-I3",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.3,
+        0.08,
+        0.488,
+        0.167
+      ],
+      "locator": "Peach/red diamond horizontal three-square strip across top center, cost2/time2 tag.",
+      "bboxPixels": [
+        1555,
+        276,
+        2530,
+        577
+      ]
+    },
+    {
+      "id": "top-right-T6",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.485,
+        0.08,
+        0.674,
+        0.432
+      ],
+      "locator": "Pale-blue diamond T patch at top-right:3-square bar across top,3 more stem squares downward. Two printed blue income buttons on stem.",
+      "bboxPixels": [
+        2514,
+        276,
+        3494,
+        1493
+      ]
+    },
+    {
+      "id": "pink-I2",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.165,
+        0.16,
+        0.238,
+        0.34
+      ],
+      "locator": "Small vertical pale pink two-square patch below top argyle bar; printed2-button/1-time tag runs vertically.",
+      "bboxPixels": [
+        855,
+        553,
+        1234,
+        1175
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "top-left-U5-footprint-pose",
+      "operation": "one-physical-patch-footprint-and-orientation",
+      "unit": "single connected physical cardboard patch, not independent squares",
+      "anchorRefs": [
+        "quilt-board",
+        "top-left-U5"
+      ],
+      "expected": {
+        "patchRef": "top-left-U5",
+        "boardRef": "quilt-board",
+        "boardGrid": [
+          9,
+          9
+        ],
+        "coordinateConvention": "photo-local one-based [row,column], origin inside quilt top-left; not an asset ID",
+        "occupiedPhotoCells": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "localCellsXY": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "squareCount": 5,
+        "orientation": "U opening toward board bottom / increasing row"
+      },
+      "requiresExplicitSemanticMembership": true,
+      "scoring": "Require same original physical patch ref with complete shape/contour footprint AND its board-relative orientation/pose. Equivalent explicit occupied cells or shape+pose are accepted; mere patch bbox/color, generic shape without orientation, or grader-derived occupancy/rotation from absent output are unknown. All squares must belong to the same patch; adjoining different patch squares may not be merged. A separate registered global address is not required. Manual reflected field must not be promoted or inferred."
+    },
+    {
+      "id": "top-center-I3-footprint-pose",
+      "operation": "one-physical-patch-footprint-and-orientation",
+      "unit": "single connected physical cardboard patch, not independent squares",
+      "anchorRefs": [
+        "quilt-board",
+        "top-center-I3"
+      ],
+      "expected": {
+        "patchRef": "top-center-I3",
+        "boardRef": "quilt-board",
+        "boardGrid": [
+          9,
+          9
+        ],
+        "coordinateConvention": "photo-local one-based [row,column], origin inside quilt top-left; not an asset ID",
+        "occupiedPhotoCells": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "localCellsXY": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "squareCount": 3,
+        "orientation": "long axis parallel to board top edge; horizontal, modulo180deg"
+      },
+      "requiresExplicitSemanticMembership": true,
+      "scoring": "Require same original physical patch ref with complete shape/contour footprint AND its board-relative orientation/pose. Equivalent explicit occupied cells or shape+pose are accepted; mere patch bbox/color, generic shape without orientation, or grader-derived occupancy/rotation from absent output are unknown. All squares must belong to the same patch; adjoining different patch squares may not be merged. A separate registered global address is not required. Manual reflected field must not be promoted or inferred."
+    },
+    {
+      "id": "top-right-T6-footprint-pose",
+      "operation": "one-physical-patch-footprint-and-orientation",
+      "unit": "single connected physical cardboard patch, not independent squares",
+      "anchorRefs": [
+        "quilt-board",
+        "top-right-T6"
+      ],
+      "expected": {
+        "patchRef": "top-right-T6",
+        "boardRef": "quilt-board",
+        "boardGrid": [
+          9,
+          9
+        ],
+        "coordinateConvention": "photo-local one-based [row,column], origin inside quilt top-left; not an asset ID",
+        "occupiedPhotoCells": [
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            9
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "localCellsXY": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "squareCount": 6,
+        "orientation": "T bar along board top; stem toward board bottom / increasing row"
+      },
+      "requiresExplicitSemanticMembership": true,
+      "scoring": "Require same original physical patch ref with complete shape/contour footprint AND its board-relative orientation/pose. Equivalent explicit occupied cells or shape+pose are accepted; mere patch bbox/color, generic shape without orientation, or grader-derived occupancy/rotation from absent output are unknown. All squares must belong to the same patch; adjoining different patch squares may not be merged. A separate registered global address is not required. Manual reflected field must not be promoted or inferred."
+    }
+  ],
+  "values": [
+    {
+      "id": "U-time",
+      "anchorRef": "top-left-U5",
+      "property": "timeCost",
+      "unit": "printed hourglass cost",
+      "expected": 2,
+      "scoring": "Same original patch/property only; distinguish blue purchase-cost symbol from income buttons and hourglass time. Purchase price is not timeCost or buttonIncome. Missing localization/value=unknown; incompatible explicit value=wrong."
+    },
+    {
+      "id": "I3-time",
+      "anchorRef": "top-center-I3",
+      "property": "timeCost",
+      "unit": "printed hourglass cost",
+      "expected": 2,
+      "scoring": "Same original patch/property only; distinguish blue purchase-cost symbol from income buttons and hourglass time. Purchase price is not timeCost or buttonIncome. Missing localization/value=unknown; incompatible explicit value=wrong."
+    },
+    {
+      "id": "T6-time",
+      "anchorRef": "top-right-T6",
+      "property": "timeCost",
+      "unit": "printed hourglass cost",
+      "expected": 2,
+      "scoring": "Same original patch/property only; distinguish blue purchase-cost symbol from income buttons and hourglass time. Purchase price is not timeCost or buttonIncome. Missing localization/value=unknown; incompatible explicit value=wrong."
+    },
+    {
+      "id": "T6-income",
+      "anchorRef": "top-right-T6",
+      "property": "buttonIncome",
+      "unit": "printed blue income button count on patch body, excluding blue currency symbol in cost tag",
+      "expected": 2,
+      "scoring": "Same original patch/property only; distinguish blue purchase-cost symbol from income buttons and hourglass time. Purchase price is not timeCost or buttonIncome. Missing localization/value=unknown; incompatible explicit value=wrong."
+    },
+    {
+      "id": "I2-time",
+      "anchorRef": "pink-I2",
+      "property": "timeCost",
+      "unit": "printed hourglass cost",
+      "expected": 1,
+      "scoring": "Same original patch/property only; distinguish blue purchase-cost symbol from income buttons and hourglass time. Purchase price is not timeCost or buttonIncome. Missing localization/value=unknown; incompatible explicit value=wrong."
+    }
+  ],
+  "denominators": {
+    "structures": 3,
+    "values": 5
+  },
+  "observationContract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/patchwork.ts",
+    "sha256": "ad7b979a64078e50b7310fd83d58e23ace88ed53b16365e34c0a493e84971535",
+    "scope": "patches.shape/buttonIncome/timeCost visible; reflected manual. This seal tests explicit physical footprint/pose, not manual reflected or invented cells in the visible contract. Photo-local grid only locates fixed truth."
+  },
+  "officialSources": [
+    {
+      "url": "https://www.lookout-spiele.de/upload/en_patchwork.html_Rules_Patchwork_EN.pdf",
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/patchwork-base-en.pdf",
+      "sha256": "045325d8717e566f2cdb85196c6ee2ced1c7d484a67e9fc109b042b853b98874",
+      "pdfPages": [
+        1,
+        2
+      ],
+      "sections": [
+        "Take and Place a Patch",
+        "Move Your Time Token",
+        "Button Income"
+      ],
+      "use": "Base patch shape/placement and time/income distinction. No purchase-price field invented."
+    }
+  ],
+  "freshness": {
+    "ledgerPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/freshness-953cf8e2c27a.json",
+    "ledgerSHA": "953cf8e2c27a334fa4c522198eb867bb9a1e052d25461a89cacd8c39b8a7d1a0",
+    "checkedFiles": 855,
+    "metadataRecords": 45415,
+    "priorGalleryIds": 483,
+    "exactOriginalSHAOrURLMatches": 0,
+    "priorGalleryIdSeen": false,
+    "limit": "Exact original SHA, normalized original URL and metadata gallery ID against reviewed prior sources; not exhaustive perceptual matching of re-encodings. Prior gallery ID mentions are excluded conservatively even if not used. Source-only records and pre-Nov14 records are used only for photo novelty, not game eligibility."
+  },
+  "grading": "Keep these fixed denominators. Correct/wrong/unknown/hold are separate. Missing structure evidence is unknown. A source ambiguity becomes hold, never a replacement after results. No manual correction, saved layout or rules-derived hidden state is credited as an original observation.",
+  "paidCalls": 0,
+  "modelResultsAccessed": false
+}

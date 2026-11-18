@@ -1,0 +1,292 @@
+{
+  "schema": "fresh-photo-truth-v1",
+  "id": "king-of-tokyo-1094536-20261119",
+  "status": "pre-call author seal; supervisor owns final freeze; no result access",
+  "authoredAtUTC": "2026-11-18T15:54:26.238729+00:00",
+  "gameId": "king-of-tokyo",
+  "photo": {
+    "gameId": "king-of-tokyo",
+    "galleryPhotoId": "1094536",
+    "sourcePage": "https://boardgamegeek.com/image/1094536/king-of-tokyo",
+    "sourceURL": "https://cf.geekdo-images.com/zWfRlO0rdE8mdHF1hz46-w__original/img/zMvw4Hyre45zUtXlBpp_LVuV_M0=/0x0/filters:format(jpeg)/pic1094536.jpg",
+    "metadataURL": "https://api.geekdo.com/api/images/1094536",
+    "metadataPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/king-of-tokyo-1094536.json",
+    "metadataSHA": "459fab565065b636f57537a8000f3deb8e3b85cb40134c389d59904520fd287f",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/photos/king-of-tokyo-1094536.jpg",
+    "sha256": "60e5679b036e9e14032a094170dde84370ab03972ad19cf9b27eca02fe43cb70",
+    "dimensions": [
+      2178,
+      1702
+    ],
+    "caption": "King of Tokyo: most everything contained in the box",
+    "postedAt": "2011-09-19T02:58:54+00:00"
+  },
+  "primaryInput": "The exact full original bytes at photo.path; no crop/rotation/overlay replaces the original input.",
+  "directlyViewedOriginal": true,
+  "quality": "B: original2178×1702 physical flatlay of classic components. Many small cards and glare elsewhere; selected first5 costs are large, visible and unobscured. No inference of full deck count or readiness.",
+  "edition": "Classic first-edition English cards/components, visibly different scene and language from dice closeup. Exact printing unknown; target numeric cost comes directly from shown cards, no current-deck equivalence claimed.",
+  "anchors": [
+    {
+      "id": "top-card-1",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.002,
+        0.002,
+        0.075,
+        0.145
+      ],
+      "locator": "Leftmost top-row card; cost4 at top-left, monster with spikes.",
+      "bboxPixels": [
+        4,
+        3,
+        163,
+        247
+      ]
+    },
+    {
+      "id": "top-card-2",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.072,
+        0.002,
+        0.15,
+        0.145
+      ],
+      "locator": "Second top-row card, Burrowing, cost4.",
+      "bboxPixels": [
+        157,
+        3,
+        327,
+        247
+      ]
+    },
+    {
+      "id": "top-card-3",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.146,
+        0.002,
+        0.219,
+        0.145
+      ],
+      "locator": "Third top-row card, Freeze Time, cost5.",
+      "bboxPixels": [
+        318,
+        3,
+        477,
+        247
+      ]
+    },
+    {
+      "id": "top-card-4",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.216,
+        0.002,
+        0.291,
+        0.145
+      ],
+      "locator": "Fourth top-row card, Alien Origin, cost3.",
+      "bboxPixels": [
+        470,
+        3,
+        634,
+        247
+      ]
+    },
+    {
+      "id": "top-card-5",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.288,
+        0.002,
+        0.364,
+        0.145
+      ],
+      "locator": "Fifth top-row card, Energy Hoarder, cost3.",
+      "bboxPixels": [
+        627,
+        3,
+        793,
+        247
+      ]
+    },
+    {
+      "id": "left-row-2",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.002,
+        0.143,
+        0.078,
+        0.282
+      ],
+      "locator": "Leftmost second-row card directly below top-card-1, cost4.",
+      "bboxPixels": [
+        4,
+        243,
+        170,
+        480
+      ]
+    },
+    {
+      "id": "left-row-3",
+      "kind": "cards",
+      "bboxNormalized": [
+        0.002,
+        0.279,
+        0.078,
+        0.419
+      ],
+      "locator": "Leftmost third-row card directly below left-row-2, cost4.",
+      "bboxPixels": [
+        4,
+        475,
+        170,
+        713
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "five-top-cards",
+      "operation": "exact-visible-set-count",
+      "unit": "distinct face-up physical card",
+      "anchorRefs": [
+        "top-card-1",
+        "top-card-2",
+        "top-card-3",
+        "top-card-4",
+        "top-card-5"
+      ],
+      "expected": {
+        "count": 5,
+        "members": [
+          "top-card-1",
+          "top-card-2",
+          "top-card-3",
+          "top-card-4",
+          "top-card-5"
+        ]
+      },
+      "condition": "Only first five face-up cards on top row (left edge through Energy Hoarder); remaining top-row cards are outside this anchored subset.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Map distinct raw observation refs/bboxes to these photo-local units. Require exactly these visible individual members; do not use a rules inventory total, hidden pieces or overlapping aliases. Missing localization/members=unknown; explicitly different count for this same bounded set=wrong."
+    },
+    {
+      "id": "top-row-five",
+      "operation": "photo-horizontal-order",
+      "unit": "same physical object center",
+      "anchorRefs": [
+        "top-card-1",
+        "top-card-2",
+        "top-card-3",
+        "top-card-4",
+        "top-card-5"
+      ],
+      "expected": {
+        "leftToRight": [
+          "top-card-1",
+          "top-card-2",
+          "top-card-3",
+          "top-card-4",
+          "top-card-5"
+        ]
+      },
+      "condition": "Original-photo left-to-right order of these five cards.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Use x centers of the distinct matched raw observation bboxes for these exact units; no manual occupiedCells/owner/cardArea is inferred. Missing localization is unknown; contrary order for the same units is wrong."
+    },
+    {
+      "id": "left-column-three",
+      "operation": "photo-vertical-order",
+      "unit": "same physical object center",
+      "anchorRefs": [
+        "top-card-1",
+        "left-row-2",
+        "left-row-3"
+      ],
+      "expected": {
+        "topToBottom": [
+          "top-card-1",
+          "left-row-2",
+          "left-row-3"
+        ]
+      },
+      "condition": "Original-photo top-to-bottom order of the first three cards in leftmost column.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Use y centers of the distinct matched raw observation bboxes for these exact units; no manual occupiedCells/owner/cardArea is inferred. Missing localization is unknown; contrary order for the same units is wrong."
+    }
+  ],
+  "values": [
+    {
+      "id": "top-card-1-cost",
+      "anchorRef": "top-card-1",
+      "property": "printedCost",
+      "unit": "printed top-left energy cost integer",
+      "expected": 4,
+      "scoring": "Same physical card top-left printed cost only; do not substitute current energy, points, card name digit or cost of another copy."
+    },
+    {
+      "id": "top-card-2-cost",
+      "anchorRef": "top-card-2",
+      "property": "printedCost",
+      "unit": "printed top-left energy cost integer",
+      "expected": 4,
+      "scoring": "Same physical card top-left printed cost only; do not substitute current energy, points, card name digit or cost of another copy."
+    },
+    {
+      "id": "top-card-3-cost",
+      "anchorRef": "top-card-3",
+      "property": "printedCost",
+      "unit": "printed top-left energy cost integer",
+      "expected": 5,
+      "scoring": "Same physical card top-left printed cost only; do not substitute current energy, points, card name digit or cost of another copy."
+    },
+    {
+      "id": "top-card-4-cost",
+      "anchorRef": "top-card-4",
+      "property": "printedCost",
+      "unit": "printed top-left energy cost integer",
+      "expected": 3,
+      "scoring": "Same physical card top-left printed cost only; do not substitute current energy, points, card name digit or cost of another copy."
+    },
+    {
+      "id": "top-card-5-cost",
+      "anchorRef": "top-card-5",
+      "property": "printedCost",
+      "unit": "printed top-left energy cost integer",
+      "expected": 3,
+      "scoring": "Same physical card top-left printed cost only; do not substitute current energy, points, card name digit or cost of another copy."
+    }
+  ],
+  "denominators": {
+    "structures": 3,
+    "values": 5
+  },
+  "observationContract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/king-of-tokyo.ts",
+    "sha256": "434f7e94fcf347382213311566b05ffda8232c8c0dc5a3258c3157f79a9459d7",
+    "scope": "cards.printedCost visible, face visible; cardArea manual. Only fixed face-up original card refs/count/order are used."
+  },
+  "officialSources": [
+    {
+      "url": "https://iellogames.com/wp-content/uploads/2021/10/KOT_Rules_EN_11-2023_Light.pdf",
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/king-of-tokyo-rules.pdf",
+      "sha256": "8ad8bba7f868b3925bb82ba206bd5cc8eab9a1c5d08e2b36fccad615af57e5fe",
+      "use": "Official base component provenance only. Expected colors, shapes, counts, printed digits and original-photo order are read directly from the original photograph; no rule inventory total or hidden state is substituted."
+    }
+  ],
+  "freshness": {
+    "ledgerPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/freshness-a5b2e4f74ab1.json",
+    "ledgerSHA": "a5b2e4f74ab109e03b9349f6f3c65ae741f1d9c4f79b7b227c9187f680bf6a00",
+    "checkedFiles": 855,
+    "metadataRecords": 45415,
+    "priorGalleryIds": 483,
+    "exactOriginalSHAOrURLMatches": 0,
+    "priorGalleryIdSeen": false,
+    "limit": "Exact original SHA, normalized original URL and metadata gallery ID against reviewed prior sources; not exhaustive perceptual matching of re-encodings. Prior gallery ID mentions are excluded conservatively even if not used. Source-only records and pre-Nov14 records are used only for photo novelty, not game eligibility."
+  },
+  "grading": "Keep these fixed denominators. Correct/wrong/unknown/hold are separate. Missing structure evidence is unknown. A source ambiguity becomes hold, never a replacement after results. No manual correction, saved layout or rules-derived hidden state is credited as an original observation.",
+  "paidCalls": 0,
+  "modelResultsAccessed": false
+}

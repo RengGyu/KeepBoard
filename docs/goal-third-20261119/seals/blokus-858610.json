@@ -1,0 +1,325 @@
+{
+  "schema": "fresh-photo-truth-v1",
+  "id": "blokus-858610-20261119",
+  "status": "pre-call author seal; supervisor owns final freeze; no result access",
+  "authoredAtUTC": "2026-11-18T15:54:26.209538+00:00",
+  "gameId": "blokus",
+  "photo": {
+    "gameId": "blokus",
+    "galleryPhotoId": "858610",
+    "sourcePage": "https://boardgamegeek.com/image/858610/blokus",
+    "sourceURL": "https://cf.geekdo-images.com/O0UdRX9breOiP6Sn0bixCw__original/img/JR2y9KOkf7t2IW8lqimhEhzMUU0=/0x0/filters:format(jpeg)/pic858610.jpg",
+    "metadataURL": "https://api.geekdo.com/api/images/858610",
+    "metadataPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/blokus-858610.json",
+    "metadataSHA": "06eb2805395574765dc402c4889ad2783e13c5fae17c73a998ff8383d3f3e84f",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/photos/blokus-858610.jpg",
+    "sha256": "4177c50824d624a57c1a322454849cd3adee4237ae5679f9ba093733b931ae1a",
+    "dimensions": [
+      3194,
+      2120
+    ],
+    "caption": "Blokus in play",
+    "postedAt": "2010-11-25T07:51:46+00:00"
+  },
+  "primaryInput": "The exact full original bytes at photo.path; no crop/rotation/overlay replaces the original input.",
+  "directlyViewedOriginal": true,
+  "quality": "B: original3194×2120 sharp physical close-up; many board edges and some pieces cropped. Only five complete individually outlined target pieces count. Photograph tilted; structures use original-photo x/y, not a canonical board address.",
+  "edition": "Classic square Blokus board and four-color transparent pieces; exact printing unknown. Selected visible polyominoes/paint/order do not rely on edition inventory.",
+  "anchors": [
+    {
+      "id": "red-U",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.307,
+        0,
+        0.546,
+        0.262
+      ],
+      "locator": "Complete red U-shaped five-square physical piece near top; not separate red squares.",
+      "bboxPixels": [
+        981,
+        0,
+        1744,
+        555
+      ]
+    },
+    {
+      "id": "green-Z",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.25,
+        0.296,
+        0.456,
+        0.654
+      ],
+      "locator": "Complete green five-square zigzag immediately above green cross.",
+      "bboxPixels": [
+        798,
+        628,
+        1456,
+        1386
+      ]
+    },
+    {
+      "id": "green-X",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.191,
+        0.654,
+        0.406,
+        0.925
+      ],
+      "locator": "Complete green cross-shaped five-square piece in lower-left.",
+      "bboxPixels": [
+        610,
+        1386,
+        1297,
+        1961
+      ]
+    },
+    {
+      "id": "blue-T",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.357,
+        0.158,
+        0.594,
+        0.457
+      ],
+      "locator": "Complete blue T-shaped five-square piece just below/right of red U.",
+      "bboxPixels": [
+        1140,
+        335,
+        1897,
+        969
+      ]
+    },
+    {
+      "id": "blue-N",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.596,
+        0.085,
+        0.849,
+        0.353
+      ],
+      "locator": "Complete blue five-square bent piece at upper-right, left of cropped blue piece at right edge.",
+      "bboxPixels": [
+        1904,
+        180,
+        2712,
+        748
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "top-to-bottom",
+      "operation": "photo-vertical-order",
+      "unit": "same physical object center",
+      "anchorRefs": [
+        "red-U",
+        "green-Z",
+        "green-X"
+      ],
+      "expected": {
+        "topToBottom": [
+          "red-U",
+          "green-Z",
+          "green-X"
+        ]
+      },
+      "condition": "Photo y-center order of red U, green zigzag and green cross; ignore cropped green piece at bottom.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Use y centers of the distinct matched raw observation bboxes for these exact units; no manual occupiedCells/owner/cardArea is inferred. Missing localization is unknown; contrary order for the same units is wrong."
+    },
+    {
+      "id": "left-to-right",
+      "operation": "photo-horizontal-order",
+      "unit": "same physical object center",
+      "anchorRefs": [
+        "green-X",
+        "blue-T",
+        "blue-N"
+      ],
+      "expected": {
+        "leftToRight": [
+          "green-X",
+          "blue-T",
+          "blue-N"
+        ]
+      },
+      "condition": "Photo x-center order of the specified three physical pieces.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Use x centers of the distinct matched raw observation bboxes for these exact units; no manual occupiedCells/owner/cardArea is inferred. Missing localization is unknown; contrary order for the same units is wrong."
+    },
+    {
+      "id": "two-complete-blue",
+      "operation": "exact-visible-set-count",
+      "unit": "distinct complete blue physical piece",
+      "anchorRefs": [
+        "blue-T",
+        "blue-N"
+      ],
+      "expected": {
+        "count": 2,
+        "members": [
+          "blue-T",
+          "blue-N"
+        ]
+      },
+      "condition": "The two complete blue pieces in the upper middle/right selection (x≈.35–.85,y≈.05–.46); cropped blue piece entering from far-right is excluded.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Map distinct raw observation refs/bboxes to these photo-local units. Require exactly these visible individual members; do not use a rules inventory total, hidden pieces or overlapping aliases. Missing localization/members=unknown; explicitly different count for this same bounded set=wrong."
+    }
+  ],
+  "values": [
+    {
+      "id": "red-U-shape",
+      "anchorRef": "red-U",
+      "property": "shape",
+      "unit": "polyomino footprint invariant under rotation/reflection",
+      "expected": "U pentomino,5 squares",
+      "expectedCells": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "accept": [
+        "U5",
+        "U pentomino",
+        "U-shaped five squares",
+        "5칸 U자",
+        "U자형5칸"
+      ],
+      "scoring": "Require shape meaning equivalent to the exact5-cell U footprint. A color or generic tile label is not a shape. Rotation is not separately graded in this value."
+    },
+    {
+      "id": "green-X-shape",
+      "anchorRef": "green-X",
+      "property": "shape",
+      "unit": "polyomino footprint invariant under rotation/reflection",
+      "expected": "X pentomino,5 squares",
+      "expectedCells": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "accept": [
+        "X5",
+        "X pentomino",
+        "cross five squares",
+        "5칸 십자",
+        "십자형5칸"
+      ],
+      "scoring": "Same exact physical piece; require five-square cross shape. Orientation does not distinguish this symmetric footprint."
+    },
+    {
+      "id": "green-Z-paint",
+      "anchorRef": "green-Z",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "green",
+      "accept": [
+        "green",
+        "Green",
+        "초록",
+        "초록색",
+        "녹색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    },
+    {
+      "id": "blue-T-paint",
+      "anchorRef": "blue-T",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "blue",
+      "accept": [
+        "blue",
+        "Blue",
+        "파랑",
+        "파란색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    },
+    {
+      "id": "blue-N-paint",
+      "anchorRef": "blue-N",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "blue",
+      "accept": [
+        "blue",
+        "Blue",
+        "파랑",
+        "파란색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    }
+  ],
+  "denominators": {
+    "structures": 3,
+    "values": 5
+  },
+  "observationContract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/blokus.ts",
+    "sha256": "94d0874848ecab88cc9c3b6420e546630db5b9c06709924fe7e84b1fd4662da3",
+    "scope": "pieces.shape and observedColor visible; occupiedCells/owner manual. Shape values are rotation/reflection invariant; structures are raw-object localization/count/order, not manual board-cell assignments."
+  },
+  "officialSources": [
+    {
+      "url": "https://service.mattel.com/instruction_sheets/BJV44-Eng.pdf",
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/blokus-rules.pdf",
+      "sha256": "d149cfb8582d8a894891403ef7d637a14835e7a61e208d6ffe0881c032da2a8f",
+      "use": "Official base component provenance only. Expected colors, shapes, counts, printed digits and original-photo order are read directly from the original photograph; no rule inventory total or hidden state is substituted."
+    }
+  ],
+  "freshness": {
+    "ledgerPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/freshness-a5b2e4f74ab1.json",
+    "ledgerSHA": "a5b2e4f74ab109e03b9349f6f3c65ae741f1d9c4f79b7b227c9187f680bf6a00",
+    "checkedFiles": 855,
+    "metadataRecords": 45415,
+    "priorGalleryIds": 483,
+    "exactOriginalSHAOrURLMatches": 0,
+    "priorGalleryIdSeen": false,
+    "limit": "Exact original SHA, normalized original URL and metadata gallery ID against reviewed prior sources; not exhaustive perceptual matching of re-encodings. Prior gallery ID mentions are excluded conservatively even if not used. Source-only records and pre-Nov14 records are used only for photo novelty, not game eligibility."
+  },
+  "grading": "Keep these fixed denominators. Correct/wrong/unknown/hold are separate. Missing structure evidence is unknown. A source ambiguity becomes hold, never a replacement after results. No manual correction, saved layout or rules-derived hidden state is credited as an original observation.",
+  "paidCalls": 0,
+  "modelResultsAccessed": false
+}

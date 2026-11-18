@@ -1,0 +1,333 @@
+{
+  "schema": "fresh-photo-truth-v1",
+  "id": "blokus-61429-20261119",
+  "status": "pre-call author seal; supervisor owns final freeze; no result access",
+  "authoredAtUTC": "2026-11-18T15:54:26.214056+00:00",
+  "gameId": "blokus",
+  "photo": {
+    "gameId": "blokus",
+    "galleryPhotoId": "61429",
+    "sourcePage": "https://boardgamegeek.com/image/61429/blokus",
+    "sourceURL": "https://cf.geekdo-images.com/CjaWa8WgaJZhe1A85N45Cg__original/img/7KD9tLjrik7MTvhnbX82VlMLC-w=/0x0/filters:format(jpeg)/pic61429.jpg",
+    "metadataURL": "https://api.geekdo.com/api/images/61429",
+    "metadataPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/blokus-61429.json",
+    "metadataSHA": "6cc618855d409845b483b3060a1224df503f79f81e02dcbeec7d11d1e3b28c4b",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/photos/blokus-61429.jpg",
+    "sha256": "a846995f9900a308fc9cd2e79a43384615c5b27c4ca97d77c65584c104a328de",
+    "dimensions": [
+      640,
+      435
+    ],
+    "caption": "",
+    "postedAt": "2004-12-16T12:49:06+00:00"
+  },
+  "primaryInput": "The exact full original bytes at photo.path; no crop/rotation/overlay replaces the original input.",
+  "directlyViewedOriginal": true,
+  "quality": "C: original640×435 complete physical board, lower resolution than closeup. Target paint and separate loose objects visible; fine small shape labels/global cell indexing are deliberately not targets.",
+  "edition": "Classic full square Blokus board; exact printing unknown. No inventory or legality claim.",
+  "anchors": [
+    {
+      "id": "loose-blue-1",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.117,
+        0.002,
+        0.172,
+        0.07
+      ],
+      "locator": "Leftmost fully visible loose blue piece on carpet at top-left, outside board.",
+      "bboxPixels": [
+        75,
+        1,
+        110,
+        30
+      ]
+    },
+    {
+      "id": "loose-blue-2",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.237,
+        0,
+        0.28,
+        0.047
+      ],
+      "locator": "Small separate single blue square on carpet near x.26 at top.",
+      "bboxPixels": [
+        152,
+        0,
+        179,
+        20
+      ]
+    },
+    {
+      "id": "loose-blue-3",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.269,
+        0.025,
+        0.342,
+        0.097
+      ],
+      "locator": "Loose blue L-shaped piece on carpet to right/below single square; excludes long strip cropped along top farther right.",
+      "bboxPixels": [
+        172,
+        11,
+        219,
+        42
+      ]
+    },
+    {
+      "id": "yellow-cross",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.38,
+        0.575,
+        0.49,
+        0.69
+      ],
+      "locator": "Yellow cross-like piece at lower middle where yellow meets green.",
+      "bboxPixels": [
+        243,
+        250,
+        314,
+        300
+      ]
+    },
+    {
+      "id": "red-right-U",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.798,
+        0.34,
+        0.98,
+        0.505
+      ],
+      "locator": "Far-right complete red U-like piece at board right edge.",
+      "bboxPixels": [
+        511,
+        148,
+        627,
+        220
+      ]
+    },
+    {
+      "id": "green-front",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.433,
+        0.76,
+        0.56,
+        0.966
+      ],
+      "locator": "Nearest green multi-square piece at bottom/front tip of board.",
+      "bboxPixels": [
+        277,
+        331,
+        358,
+        420
+      ]
+    },
+    {
+      "id": "blue-back",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.479,
+        0.002,
+        0.566,
+        0.105
+      ],
+      "locator": "Blue piece at far/back board corner, not the loose carpet pieces.",
+      "bboxPixels": [
+        307,
+        1,
+        362,
+        46
+      ]
+    },
+    {
+      "id": "green-middle",
+      "kind": "pieces",
+      "bboxNormalized": [
+        0.421,
+        0.425,
+        0.53,
+        0.59
+      ],
+      "locator": "Green zigzag/bent piece near board center, above/front of blue cluster.",
+      "bboxPixels": [
+        269,
+        185,
+        339,
+        257
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "horizontal-three",
+      "operation": "photo-horizontal-order",
+      "unit": "same physical object center",
+      "anchorRefs": [
+        "yellow-cross",
+        "green-front",
+        "red-right-U"
+      ],
+      "expected": {
+        "leftToRight": [
+          "yellow-cross",
+          "green-front",
+          "red-right-U"
+        ]
+      },
+      "condition": "Original-photo x centers of three specified on-board pieces.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Use x centers of the distinct matched raw observation bboxes for these exact units; no manual occupiedCells/owner/cardArea is inferred. Missing localization is unknown; contrary order for the same units is wrong."
+    },
+    {
+      "id": "depth-three",
+      "operation": "photo-vertical-order",
+      "unit": "same physical object center",
+      "anchorRefs": [
+        "blue-back",
+        "red-right-U",
+        "green-front"
+      ],
+      "expected": {
+        "topToBottom": [
+          "blue-back",
+          "red-right-U",
+          "green-front"
+        ]
+      },
+      "condition": "Original-photo y centers, far blue piece then right red piece then nearest green piece.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Use y centers of the distinct matched raw observation bboxes for these exact units; no manual occupiedCells/owner/cardArea is inferred. Missing localization is unknown; contrary order for the same units is wrong."
+    },
+    {
+      "id": "three-loose-blue",
+      "operation": "exact-visible-set-count",
+      "unit": "distinct fully in-frame loose blue physical piece",
+      "anchorRefs": [
+        "loose-blue-1",
+        "loose-blue-2",
+        "loose-blue-3"
+      ],
+      "expected": {
+        "count": 3,
+        "members": [
+          "loose-blue-1",
+          "loose-blue-2",
+          "loose-blue-3"
+        ]
+      },
+      "condition": "The three fully in-frame blue pieces in top-left carpet region x≈.10–.35,y≈0–.10. Exclude a fourth long strip cropped farther right along top edge, all on-board blue units and any off-frame stock.",
+      "requiresExplicitSemanticMembership": false,
+      "scoring": "Map distinct raw observation refs/bboxes to these photo-local units. Require exactly these visible individual members; do not use a rules inventory total, hidden pieces or overlapping aliases. Missing localization/members=unknown; explicitly different count for this same bounded set=wrong."
+    }
+  ],
+  "values": [
+    {
+      "id": "yellow-paint",
+      "anchorRef": "yellow-cross",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "yellow",
+      "accept": [
+        "yellow",
+        "Yellow",
+        "노랑",
+        "노란색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    },
+    {
+      "id": "red-paint",
+      "anchorRef": "red-right-U",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "red",
+      "accept": [
+        "red",
+        "Red",
+        "빨강",
+        "빨간색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    },
+    {
+      "id": "green-front-paint",
+      "anchorRef": "green-front",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "green",
+      "accept": [
+        "green",
+        "Green",
+        "초록",
+        "초록색",
+        "녹색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    },
+    {
+      "id": "blue-back-paint",
+      "anchorRef": "blue-back",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "blue",
+      "accept": [
+        "blue",
+        "Blue",
+        "파랑",
+        "파란색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    },
+    {
+      "id": "green-middle-paint",
+      "anchorRef": "green-middle",
+      "property": "observedColor",
+      "unit": "visible physical paint color",
+      "expected": "green",
+      "accept": [
+        "green",
+        "Green",
+        "초록",
+        "초록색",
+        "녹색"
+      ],
+      "scoring": "Same physical unit only. Require the visible observedColor value, not a similar color on another unit, printed card pattern, inferred owner or type-color rule. Missing=unknown; explicitly incompatible paint=wrong."
+    }
+  ],
+  "denominators": {
+    "structures": 3,
+    "values": 5
+  },
+  "observationContract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/blokus.ts",
+    "sha256": "94d0874848ecab88cc9c3b6420e546630db5b9c06709924fe7e84b1fd4662da3",
+    "scope": "Only pieces.observedColor and raw object refs/bboxes support these facts. occupiedCells and owner remain manual; no photo x/y is promoted to a canonical grid address."
+  },
+  "officialSources": [
+    {
+      "url": "https://service.mattel.com/instruction_sheets/BJV44-Eng.pdf",
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/sources/blokus-rules.pdf",
+      "sha256": "d149cfb8582d8a894891403ef7d637a14835e7a61e208d6ffe0881c032da2a8f",
+      "use": "Official base component provenance only. Expected colors, shapes, counts, printed digits and original-photo order are read directly from the original photograph; no rule inventory total or hidden state is substituted."
+    }
+  ],
+  "freshness": {
+    "ledgerPath": "/Users/jeonggyuju/KeepBoard-private/goal-third-20261119/inputs/freshness-a5b2e4f74ab1.json",
+    "ledgerSHA": "a5b2e4f74ab109e03b9349f6f3c65ae741f1d9c4f79b7b227c9187f680bf6a00",
+    "checkedFiles": 855,
+    "metadataRecords": 45415,
+    "priorGalleryIds": 483,
+    "exactOriginalSHAOrURLMatches": 0,
+    "priorGalleryIdSeen": false,
+    "limit": "Exact original SHA, normalized original URL and metadata gallery ID against reviewed prior sources; not exhaustive perceptual matching of re-encodings. Prior gallery ID mentions are excluded conservatively even if not used. Source-only records and pre-Nov14 records are used only for photo novelty, not game eligibility."
+  },
+  "grading": "Keep these fixed denominators. Correct/wrong/unknown/hold are separate. Missing structure evidence is unknown. A source ambiguity becomes hold, never a replacement after results. No manual correction, saved layout or rules-derived hidden state is credited as an original observation.",
+  "paidCalls": 0,
+  "modelResultsAccessed": false
+}
