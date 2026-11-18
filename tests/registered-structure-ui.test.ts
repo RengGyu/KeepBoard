@@ -25,7 +25,22 @@ test('registered parallel routes paint exact canonical segment polygons with ori
  assert.equal(shown.length,1);assert.equal(shown[0].cells.length,2,'unanswered segments do not become fabricated empties');assert.equal(shown[0].registered?.kind,'route-map');
  const selected:any[]=[],tree=GameBoardTemplateSurface({display:shown[0],pack:f.pack,busy:false,onSelect:r=>selected.push(r)}),cells=nodes(tree).filter(n=>n.props?.['data-registered-route']);assert.deepEqual(cells.map(c=>c.props['data-registered-route']),['78','79']);assert.notDeepEqual(cells[0].props.style,cells[1].props.style);
  for(const [i,c]of shown[0].cells.entries()){const address=c.registeredAddress!;assert.equal(address.kind,'route-segment');if(address.kind!=='route-segment')throw Error();const canonical=a.board.network!.routes.find(r=>String(r.id)===address.routeId)!.segments.find(s=>s.index===address.segmentIndex)!;assert.deepEqual(c.polygons,[canonical.polygon]);assert.equal(c.pieces.length,1);assert(c.label?.includes('노선'));assert(c.label?.includes('1번째 칸'));const face=RegisteredTemplateFace({cell:c,member:c.pieces[0],pack:f.pack}),polygon=nodes(face).find(n=>n.type==='polygon')!;assert.equal(polygon.props.points,canonical.polygon.map(p=>p.join(',')).join(' '));assert.equal(polygon.props.fill,i?'#3388dd':'#ee6055','original blue/red paint, never the orange printed track');assert.equal(face?.props['data-compact-category-value'],i?'blue':'red');}
- const buttons=nodes(tree).filter(n=>n.props?.['data-drawing-piece']);assert.equal(buttons.length,2);assert(buttons.every(b=>String(b.props.style.clipPath).startsWith('polygon(')));buttons.forEach(b=>b.props.onClick());assert.deepEqual(selected,shown[0].cells.map(c=>c.pieces[0].ref));assert.equal(new Set(selected.map(r=>JSON.stringify([r.assertionId,r.pieceId]))).size,2);assert.equal(JSON.stringify(x),before);
+ const originals = shown[0].cells.map(cell => cell.pieces[0].ref);
+ const onMap = cells.flatMap(cell => nodes(cell).filter(node => node.props?.['data-drawing-piece']));
+ const allControls = nodes(tree).filter(node => node.props?.['data-drawing-piece']);
+ const laneLabels = allControls.filter(node => node.props['data-route-lane-label']);
+ assert.equal(onMap.length, 2);
+ assert(onMap.every(button => String(button.props.style.clipPath).startsWith('polygon(')));
+ assert.deepEqual(laneLabels.map(button => button.props['data-route-lane-label']), ['78','79']);
+ assert.equal(allControls.length, onMap.length + laneLabels.length);
+ for (const controls of [onMap, laneLabels]) {
+  assert.deepEqual(controls.map(button => [button.props['data-assertion-id'], button.props['data-drawing-piece']]),
+   originals.map(ref => [ref.assertionId, ref.pieceId]));
+  controls.forEach(button => button.props.onClick());
+ }
+ assert.deepEqual(selected, [...originals, ...originals]);
+ assert.equal(new Set(selected.map(ref => JSON.stringify([ref.assertionId, ref.pieceId]))).size, 2);
+ assert.equal(JSON.stringify(x), before);
  assert.deepEqual(show(x,f,null),[]);assert.deepEqual(show(x,f,{...a,board:{...a.board,assetSHA:'0'.repeat(64)}}),[]);
  const projection=x.projection(),target=shown[0].cells[0].pieces[0],source=x.assertions.find(a=>a.id===target.ref.assertionId)!;target.piece.stateTemplatePlacement=manualStateTemplateSlot(projection.template!,'route-79-segment-2',projection.slots.find(s=>s.members.some(m=>m.pieceId===target.piece.id))!.instance!.ref);source.basis='user';const reopened=show(x,f,a);assert.equal(reopened[0].cells.length,2);assert(reopened[0].cells.find(c=>c.registeredAddress?.kind==='route-segment'&&c.registeredAddress.routeId==='79'&&c.registeredAddress.segmentIndex===2)?.pieces.some(p=>p.ref.pieceId===target.piece.id));assert(!reopened[0].cells.some(c=>c.registeredAddress?.kind==='route-segment'&&c.registeredAddress.routeId==='78'));
 });
