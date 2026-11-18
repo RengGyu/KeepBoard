@@ -35,7 +35,8 @@ function sameSource(a:RecordValue,b:RecordValue){
  return !!source && source===(b.evidenceId??b.evidenceIds?.[0]) && (a.kind??a.componentId)===(b.kind??b.componentId);
 }
 function matches(low:RecordValue,candidates:RecordValue[],lowPieces:RecordValue[],originalIds:Set<string>){
- if(originalIds.has(low.id))return candidates.find(p=>p.id===low.id);
+ const exact=candidates.find(p=>p.id===low.id);
+ if(exact||originalIds.has(low.id))return exact;
  const same=candidates.filter(p=>sameSource(low,p)),other=lowPieces.filter(p=>sameSource(low,p));
  const overlaps=(a:RecordValue,b:RecordValue)=>!!a.region&&!!b.region&&observationOverlap(a.region,b.region)>=.7;
  const possible=same.filter(p=>overlaps(low,p));
