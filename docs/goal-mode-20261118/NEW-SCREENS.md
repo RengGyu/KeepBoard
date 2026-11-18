@@ -57,3 +57,5 @@ Terra/high로 실제 판독한 3게임 4장의 최초 저장본 8개를 다시 �
 `p6-screen-replay/verification.json` SHA256 `8a59b9e2e513c7d7ba4fb7ff1b38b8268a3fe7739fe730092a15f14610e68367`.
 
 일부 초기 캡처에는 “그대로 꺼냈어요” 알림이 실물을 잠시 가렸다. 2.2초짜리 알림이 사라진 뒤 같은 16조건을 한 번 더 열었다. 고정 분모·노출 수, 글자 잘림·말줄임·단어 끊김 수는 앞선 결과와 같았다. 안정된 캡처 원본은 `p6-core-settled/raw/`, 16조건 모음은 `p6-core-settled/top16.jpg` SHA256 `342493556d74642884b84900fabfe84c848c48d93db7a5376310a988cf306f14`다.
+
+최종 제품 `bd1fb9b`에서 원래 8개 저장본을 두 엔진으로 다시 열었다. 알림이 사라진 16화면의 고정 분모와 노출, 모든 카운트, 첫 화면 내용, 빈 면적, 고정·스크롤 잘림, 색 지표가 위 결과와 같았다. private `shipped-screens/replay-cross-check.json` SHA256 `badd24a87c0c919a5a65459c0cb8341f85824a2daa63f42b8b81ae299169bf8a`.
