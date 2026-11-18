@@ -99,3 +99,15 @@ test('late progress discovery for job A is not accepted after job B was explicit
  const poller=createJobStatusPolling({read:async()=>{const job=await new Promise<AnalysisJob>(r=>{resolve=r;});pendingProgress=job.id;return job;},onJob:j=>{if(j?.id===pendingProgress)displayed.push(pendingProgress);},onCompleted:async()=>{},onError:()=>{},visible:()=>true,subscribeVisibility:()=>()=>{},schedule:(r,d)=>setTimeout(r,d),cancel:clearTimeout});
  poller.start();poller.accept(job('B','queued'));resolve(job('A','running'));for(let i=0;i<5;i++)await Promise.resolve();assert.deepEqual(displayed,[]);poller.stop();
 });
+
+test('a staged Save follows ongoing token progress until its final high record arrives, including after a tab returns',async()=>{
+ let reads=0,done=false;
+ const f=fixture(async()=>({...job('saved-photo',done?'completed':'running'),
+  photoStage:done?'high':'provisional',reader:{kind:'terra-high-game-observation-v1'},
+  createdAt:new Date(Date.now()-360000).toISOString(),updatedAt:String(++reads)} as AnalysisJob));
+ f.poller.start();await f.flush();await f.advance(900000);
+ assert(reads>140);assert(reads<230);assert.equal(f.errors,0);
+ f.hide(true);const previous=reads;await f.advance(900000);assert.equal(reads,previous);
+ done=true;f.hide(false);await f.flush();assert.equal(f.current?.photoStage,'high');assert.equal(f.completed,1);
+ await f.advance(60000);assert.equal(reads,previous+1);f.poller.stop();
+});

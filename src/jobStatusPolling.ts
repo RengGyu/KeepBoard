@@ -18,17 +18,18 @@ export function createJobStatusPolling(options: {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let unsubscribe: (() => void) | undefined;
   const completed = new Set<string>();
+  // A staged Save owns a durable server job. Reading status cannot start another provider call.
+  const waitingForPhotoStage = () => current?.photoStage==='reading'||current?.photoStage==='provisional';
+  const atLimit = () => !waitingForPhotoStage() && (autoChecks >= (isHostedReader(current?.reader)?140:MAX_AUTO_CHECKS) ||
+    !!current?.createdAt && Date.now()-Date.parse(current.createdAt)>300000);
   const clear = () => { if (timer !== undefined) options.cancel(timer); timer = undefined; };
   const schedule = () => {
     clear();
     if (!stopped && !failed && options.visible() && current && activeAnalysisJob(current)) {
-      if (autoChecks >= (isHostedReader(current?.reader)?140:MAX_AUTO_CHECKS)) { failed = true; options.onError('auto-limit'); return; }
-      if(current.createdAt&&Date.now()-Date.parse(current.createdAt)>300000){failed=true;options.onError('auto-limit');return;}
+      if (atLimit()) { failed = true; options.onError('auto-limit'); return; }
       const fast=isHostedReader(current.reader);
-      const limit=fast?140:MAX_AUTO_CHECKS;
-      if(autoChecks>=limit){failed=true;options.onError('auto-limit');return;}
       // Keep newly arriving results responsive; quiet jobs need fewer repeated reads.
-      const delay = fast?(unchangedChecks<5?1000:unchangedChecks<10?2000:5000):[10000, 20000, 30000][Math.min(autoChecks, 2)];
+      const delay = waitingForPhotoStage()&&autoChecks>=20?5000:fast?(unchangedChecks<5?1000:unchangedChecks<10?2000:5000):[10000, 20000, 30000][Math.min(autoChecks, 2)];
       timer = options.schedule(() => { timer = undefined; void check(); }, delay);
     }
   };
@@ -50,7 +51,7 @@ export function createJobStatusPolling(options: {
   async function check(manual = false) {
     if (stopped || inFlight || !options.visible()) return;
     if (!manual && current && activeAnalysisJob(current)) {
-      if (autoChecks >= (isHostedReader(current?.reader)?140:MAX_AUTO_CHECKS)) { failed = true; clear(); options.onError('auto-limit'); return; }
+      if (atLimit()) { failed = true; clear(); options.onError('auto-limit'); return; }
       autoChecks++;
     }
     clear();
