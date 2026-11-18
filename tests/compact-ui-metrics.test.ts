@@ -320,6 +320,9 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
   if (!endpoint) { context.skip('Requires supervisor-owned scratch Chrome page; export compactMetricsBrowserTest for direct evaluation.'); return; }
   const url = new URL(endpoint);
   assert.ok(['ws:', 'wss:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname));
+  const measurementSource = JSON.stringify(measureCompactUI.toString());
+  const fixtures = [compactMetricsBrowserTest, compactUsefulnessBrowserTest, generalPaintBrowserTest, categoryColorBrowserTest, registeredContourMetricsBrowserTest];
+  const evaluations = fixtures.map(fixture => `results.push(await (${fixture})(${measurementSource}));`).join('');
   const socket = new WebSocket(url);
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -327,7 +330,7 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
       timer = setTimeout(() => reject(new Error('Scratch Chrome test timed out')), 15000);
       socket.addEventListener('error', () => reject(new Error('Could not connect to scratch Chrome page')));
       socket.addEventListener('open', () => socket.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{
-        expression:`(async()=>{const results=[];results.push(await (${compactMetricsBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${compactUsefulnessBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${generalPaintBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));results.push(await (${categoryColorBrowserTest})(${JSON.stringify(measureCompactUI.toString())}));return {checks:results.flatMap(result=>result.checks)};})()`,
+        expression:`(async()=>{const results=[];${evaluations}return {checks:results.flatMap(result=>result.checks)};})()`,
         awaitPromise:true,returnByValue:true,
       }})));
       socket.addEventListener('message', event => {
@@ -337,6 +340,39 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
     });
     assert.equal(message.error, undefined);
     assert.equal(message.result?.exceptionDetails, undefined, JSON.stringify(message.result?.exceptionDetails));
-    assert.equal(message.result?.result?.value?.checks.length, 91);
+    assert.equal(message.result?.result?.value?.checks.length, 96);
   } finally { clearTimeout(timer); socket.close(); }
+});
+
+export const registeredContourMetricsBrowserTest = String.raw`async function(measureSource) {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'width:390px;height:844px;border:0';
+  frame.srcdoc = '<style>body{margin:0}.gb-template-surface{width:90px;height:90px}.gb-template-cell{width:90px;height:90px}svg{width:90px;height:90px}rect,polygon,path{fill:none;stroke:#142e55;stroke-width:2.5}</style><div class="gb-template-surface" data-registered-structure="relative-grid"><div class="gb-template-cell" data-template-cell="original" data-occupied-members="1"><svg class="gb-occupancy-outline" viewBox="0 0 9 9"><defs><clipPath id="hit"><path d="M0 0H1V1H0Z"/></clipPath></defs><rect x="0" y="0" width="1" height="1"/><polygon points="2,0 3,0 3,1 2,1"/><path data-observed-mask-contour data-boundary-edges="8" d="M 0 2 L 1 2 L 1 3 L 2 3 L 2 4 L 0 4 Z"/></svg></div></div>';
+  const loaded = new Promise(resolve => frame.onload = resolve);
+  document.body.append(frame);
+  try {
+    await loaded;
+    const run = frame.contentWindow.eval('(' + measureSource + ')');
+    const before = frame.contentDocument.body.innerHTML;
+    const result = await run({fetchSession:false});
+    const strokes = result.registeredBoardDisplay.boards[0].cells[0].strokes;
+    const checks = [];
+    function check(ok, description) {
+      if (!ok) throw Error(description);
+      checks.push(description);
+    }
+    check(strokes.every(s => s.renderedWidthPx === 2.5), 'rect/polygon stroke values preserved');
+    check(strokes.length === 3 && strokes.map(s => s.shape).join(',') === 'rect,polygon,path', 'painted contour collected and clip definitions excluded');
+    check(strokes[2].boundaryEdges === 8 && strokes[2].path.includes('L 2 3'), 'path geometry and boundary count retained');
+    check(before === frame.contentDocument.body.innerHTML, 'measurement leaves the displayed board intact');
+    return {checks};
+  } finally {
+    frame.remove();
+  }
+}`;
+test('registered contour metric fixture remains standalone and retains legacy geometry selectors', () => {
+  assert.equal(new Function(`return (${registeredContourMetricsBrowserTest})`)().constructor.name, 'AsyncFunction');
+  const source = measureCompactUI.toString();
+  assert(source.includes('.gb-occupancy-outline rect,.gb-occupancy-outline polygon,.gb-occupancy-outline path'));
+  assert(source.includes("!e.closest('defs')"));
 });

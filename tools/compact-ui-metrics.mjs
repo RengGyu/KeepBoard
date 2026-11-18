@@ -795,7 +795,7 @@ export async function measureCompactUI(options = {}) {
     const cells=[...surface.querySelectorAll('[data-template-cell]')].map(cell=>{
       const source=options.registeredCellMembers?.[cell.getAttribute('data-template-cell')],reported=cell.hasAttribute('data-occupied-members')?Number(cell.getAttribute('data-occupied-members')):null;
       const members=Array.isArray(source)?source.length:reported;
-      const strokes=[...cell.querySelectorAll('.gb-occupancy-outline rect,.gb-occupancy-outline polygon')].map(e=>({color:style(e).stroke,renderedWidthPx:round((parseFloat(style(e).strokeWidth)||0)*scale)}));
+      const strokes=[...cell.querySelectorAll('.gb-occupancy-outline rect,.gb-occupancy-outline polygon,.gb-occupancy-outline path')].filter(e=>!e.closest('defs')).map(e=>({shape:e.tagName.toLowerCase(),path:e.getAttribute('d'),boundaryEdges:e.hasAttribute('data-boundary-edges')?Number(e.getAttribute('data-boundary-edges')):null,color:style(e).stroke,renderedWidthPx:round((parseFloat(style(e).strokeWidth)||0)*scale)}));
       const outline=style(cell);if(parseFloat(outline.outlineWidth)>0&&outline.outlineStyle!=='none')strokes.push({color:outline.outlineColor,renderedWidthPx:round(parseFloat(outline.outlineWidth)*scale)});
       return {id:cell.getAttribute('data-template-cell'),state:cell.getAttribute('data-template-state'),sourceMemberCount:members,reportedMemberCount:reported,memberSource:Array.isArray(source)?'frozen-display-members':reported===null?'unavailable':'source-qualified-dom-count',occupied:members===null?null:members>0,strokes,rect:outputRect(rect(cell.getBoundingClientRect()))};
     });

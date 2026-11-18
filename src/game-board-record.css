@@ -204,7 +204,7 @@
 /* Printed geometry is context; only source-qualified members receive occupancy emphasis. */
 .gb-template-surface [data-registered-print]{opacity:.38;filter:saturate(.4)}
 .gb-occupancy-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
-.gb-occupancy-outline rect,.gb-occupancy-outline polygon{fill:none;stroke:#142e55;stroke-width:var(--gb-emphasis-width,2.5px);vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.gb-occupancy-outline rect,.gb-occupancy-outline polygon,.gb-occupancy-outline path{fill:none;stroke:#142e55;stroke-width:var(--gb-emphasis-width,2.5px);vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .gb-template-surface[data-registered-structure] .gb-template-piece.selected{outline:var(--gb-emphasis-width,2.5px) solid #ba4c00;outline-offset:calc(-1 * var(--gb-emphasis-width,2.5px));z-index:3}
 .gb-template-surface[data-registered-structure] .gb-template-cell.is-unobserved{background:#f4f5f633;border-color:#b7c2cf88}
 .gb-registered-landmarks{position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -227,7 +227,7 @@
 .gb-route-lane-legend button[aria-pressed=true]{outline:2px solid #ba4c00;outline-offset:-2px}
 .gb-template-cell.is-observed-footprint .piece-face-values{background:transparent;border:0;box-shadow:none}
 .gb-template-cell.is-observed-footprint .gb-template-piece.selected{outline:none}
-.gb-template-cell.is-observed-footprint[data-has-selected-member] .gb-occupancy-outline rect,.gb-template-cell.is-observed-footprint[data-has-selected-member] .gb-occupancy-outline polygon{stroke:#ba4c00}
+.gb-template-cell.is-observed-footprint[data-has-selected-member] .gb-occupancy-outline rect,.gb-template-cell.is-observed-footprint[data-has-selected-member] .gb-occupancy-outline polygon,.gb-template-cell.is-observed-footprint[data-has-selected-member] .gb-occupancy-outline path{stroke:#ba4c00}
 
 .gb-template-surface .gb-attachment-members{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;min-width:0}
 .gb-template-surface .gb-attachment-chip{flex:none;gap:0;padding:0;min-width:0;min-height:0}
@@ -236,3 +236,9 @@
 
 .gb-printed-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .gb-printed-grid path{fill:none;stroke:#a8b3be;stroke-width:1}
+
+/* This neutral fill identifies a complete observed mask, never an observed colour. */
+.gb-occupancy-outline path[data-observed-mask-contour]{fill:#dce5ee}
+.gb-template-cell.has-mask-contour{pointer-events:none}
+.gb-template-surface[data-relative-address] .gb-template-cell.has-mask-contour>.gb-template-piece{pointer-events:none;border:0;border-radius:0;background:transparent;padding:0}
+.gb-template-cell.has-mask-contour .gb-occupancy-outline path[data-observed-mask-contour]{pointer-events:visiblePainted;cursor:pointer}
