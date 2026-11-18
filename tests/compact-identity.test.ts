@@ -9,6 +9,7 @@ import {emptyGameReadout,setReadoutValue} from '../shared/readouts/registry';
 import {compactFaceContexts,compactFaceForPiece,compactFaceContent} from '../src/pieceFaceValues';
 import type {GenericPiece} from '../shared/genericRecord';
 import {mountWithHooks,nodes} from './helpers/current-board-record';
+import {withUndeclaredComponentPresentation} from './fixtures/undeclared-component-presentation';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
 const {GenericPieceArt}=await import('../src/GenericPieceArt');
 const {GameBoardTemplateSurface,TemplatePileChip}=await import('../src/GameBoardRecord');
@@ -35,7 +36,7 @@ test('legacy kind-equality filtering remains and an otherwise hidden known liter
 
 test('undeclared non-card literal chips return without promoting text to titles; color and numeric values stay separate',()=>{
  const a=sample('gloomhaven','map',{tileLabel:'L1a'}),content=compactFaceForPiece(a.pack,a.piece);assert.equal(content.identityText,undefined);assert.equal(content.identityChip?.rawText,'L1a');assert(!html(a,undefined,true,['tileLabel']).includes('data-compact-name'));assert(html(a,undefined,true,['tileLabel']).includes('data-compact-identity="tileLabel"'));assert.equal((a.piece.readout as ReturnType<typeof emptyGameReadout>).values.tileLabel,'L1a');assert.deepEqual(compactNames(html(a)),['이름 미확인'],'an explicitly requested declared non-card name remains honest');
- for(const value of ['사진에서 본 색·재질','unrecognized-color','blue']){const color=sample('sagrada','tokens',{observedColor:value});const selected=compactFaceForPiece(color.pack,color.piece);assert.equal(selected.title,undefined);assert.equal(selected.identityChip,undefined);assert(!html(color,undefined,true,['observedColor']).includes('data-compact-name'));}
+ for(const value of ['사진에서 본 색·재질','unrecognized-color','blue']){const color=sample('sagrada','tokens',{observedColor:value});withUndeclaredComponentPresentation(color.pack,'tokens',()=>{const selected=compactFaceForPiece(color.pack,color.piece);assert.equal(selected.identityState,'undeclared');assert.equal(selected.title,undefined);assert.equal(selected.identityChip,undefined);assert(!html(color,undefined,true,['observedColor']).includes('data-compact-name'));});assert.equal(compactFaceForPiece(color.pack,color.piece).identityState,'none','the real P7 declaration is restored after the explicit undeclared fixture');}
  const number=sample('seven-wonders','coins',{nominalValue:0,observedColor:'silver'}),selected=compactFaceForPiece(number.pack,number.piece);assert.equal(selected.title,undefined);assert.equal(selected.main?.text,'0');assert.match(html(number),/#b7c0ca/);assert(!html(number,undefined,true,['nominalValue','observedColor']).includes('이름 미확인'));const unknown=sample('dominion','cards',{});assert.equal(compactFaceForPiece(unknown.pack,unknown.piece).identityText,'이름 미확인');assert.equal(compactFaceForPiece(unknown.pack,unknown.piece).identityChip,undefined);assert(!html(unknown).includes('not identity'));
 });
 

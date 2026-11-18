@@ -68,7 +68,8 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  const kindEqual=(f:FaceRow)=>context?.componentNames.some(name=>[f.text,f.rawText].some(value=>value!==null&&identityKey(value)===identityKey(name)));
  const identityChip=noIdentity?undefined:declaredIdentity?(title?undefined:declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean)):visible.find(f=>!nameField(f)&&identifying(f)&&!kindEqual(f));
  const numbers=visible.filter(f=>f!==title&&!partIds.has(f.id)&&(f.type==='integer'||f.numeric||f.literalNumberText));
- const primary=numbers.find(f=>/^(number|dieValue|value|printedValue)$/i.test(f.id)||/숫자|눈 값/.test(f.label))??numbers[0];
+ // A declared numeric identity already occupies the primary role; other numbers remain distinct facts, even when equal.
+ const primary=declaredIdentity&&title&&(title.numeric||title.literalNumberText)?title:numbers.find(f=>/^(number|dieValue|value|printedValue)$/i.test(f.id)||/숫자|눈 값/.test(f.label))??numbers[0];
  const numericTitle=!!title&&(declaredIdentity?(title.numeric||title.literalNumberText||primary?.text===title.text):primary?.text===title.text),main=numericTitle?undefined:primary;
  const auxiliary=numbers.filter(f=>f!==primary).slice(0,1);
  // Retain an already-known literal when the legacy selector would show no known value.
