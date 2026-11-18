@@ -110,7 +110,7 @@ test('all120 production Save buttons send exactly one real analysis-job POST for
     if(jobs.length!==1||commits.length!==1){failures.push(`${pack.id}: commits=${commits.length}, jobs=${jobs.length}`);continue;}
     const job=jobs[0].body;assert.equal(job.scope,'public',pack.id);assert.equal(job.ownerId,undefined,pack.id);
     assert.equal(job.reader.kind,'terra-high-game-observation-v1',pack.id);assert.deepEqual(job.reader.readingTarget,publicSceneTarget(pack),pack.id);
-    assert.equal(job.reader.stateTemplate,['codenames','kingdomino'].includes(pack.id)?'registered-structures':undefined,pack.id);
+    assert.equal(job.reader.stateTemplate,['codenames','kingdomino','pandemic','seven-wonders','ticket-to-ride','wingspan'].includes(pack.id)?'registered-structures':undefined,pack.id);
     assert.equal(job.saveIntentId,`intent-${pack.id}`,pack.id);assert.deepEqual(job.evidenceIds,['source'],pack.id);
     assert.deepEqual(commits[0].body.reading.reader,job.reader,pack.id);
     const definition=photoDefinitionFor(pack)!;
