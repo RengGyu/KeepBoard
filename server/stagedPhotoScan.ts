@@ -1,3 +1,4 @@
+import {finalPhotoStage} from '../shared/saveIntent';
 import type {AnalysisJob} from '../shared/analysisJobs';
 import type {AnalysisResult} from '../shared/types';
 import {digest,taskTarget,type AnalysisTask} from './analysisTask';
@@ -85,9 +86,7 @@ export async function runStagedHostedScan(input:Parameters<typeof runHostedScan>
   // Otherwise high is shown immediately while the lower-priority raw response finishes archiving.
   if(publishing)await publishing;
   const done=await input.commit(chosen.task,chosen.results,{phase:'final',sources:chosen.sources});
-  const sources=new Set(chosen.sources.filter(s=>s!=='failed'));
-  const photoStage=sources.size>1?'mixed':sources.has('low')?'low':sources.has('high')?'high':'failed';
-  const final={...done,photoStage:photoStage as AnalysisJob['photoStage'],timings:{...images.metrics(),finalAt:Date.now()}};
+  const final={...done,photoStage:done.photoStage??finalPhotoStage(chosen.sources),timings:{...images.metrics(),finalAt:Date.now()}};
   await jobs.update(id,final);
   await both;await preview;
   return final;
@@ -112,6 +111,6 @@ export async function recoverStagedPhotoScan(task:AnalysisTask,job:AnalysisJob,j
  if(!selected.sources.some(s=>s!=='failed'))return {state:'interrupted',error:'interrupted'};
  try{
   const done=await commit(selected.task,selected.results,{phase:'final',sources:selected.sources});
-  return {...done,photoStage:selected.sources.includes('low')?(selected.sources.includes('high')?'mixed':'low'):'high'};
+  return {...done,photoStage:done.photoStage??finalPhotoStage(selected.sources)};
  }catch(error){if((error as {status?:number}).status===409)return {state:'stale',error:'stale'};throw error;}
 }

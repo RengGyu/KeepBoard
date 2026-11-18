@@ -1,3 +1,4 @@
+import {finalPhotoStage} from '../shared/saveIntent';
 import {emptyProvisionalRecord,originalProjectionSession,reconcileProvisionalValue,sameReadingField,withoutPreviewFields} from './provisionalReading';
 import {refreshRestorationState} from './restorationState';
 import {withRestoration} from '../gamepacks/catalog';
@@ -41,7 +42,10 @@ export async function taskTarget(store:Store,pins:PrivatePins,t:AnalysisTask){
 }
 export async function commitAnalysisTask(store:Store,pins:PrivatePins,t:AnalysisTask,job:AnalysisJob,results:AnalysisResult[],stage?:{phase:'provisional'|'final';sources:('high'|'low'|'failed')[]}){
  if(t.prepared.scanIntent&&!t.prepared.scanObservation)throw new AnalysisJobError('준비가 완료되지 않은 스캔입니다.',409);
- const existing=await store.getSession(job.sessionId);if(t.saveIntentId&&existing?.saveIntents?.some(i=>i.id===t.saveIntentId&&i.completionSnapshotId&&existing.snapshots.some(s=>s.id===i.completionSnapshotId&&s.analysisJobId===job.id)))return {state:'completed' as const,candidateCount:existing.assertions.filter(a=>a.analysisJobId===job.id).length,mode:'live' as const};const receipt=existing?.assertions.filter(a=>a.analysisJobId===job.id);if(!stage&&receipt?.length)return {state:'completed' as const,candidateCount:receipt.length,mode:'live' as const};
+ const existing=await store.getSession(job.sessionId);
+ const completed=t.saveIntentId&&existing?.saveIntents?.find(i=>i.id===t.saveIntentId&&i.completionSnapshotId&&existing.snapshots.some(s=>s.id===i.completionSnapshotId&&s.analysisJobId===job.id));
+ if(completed)return {state:'completed' as const,candidateCount:existing!.assertions.filter(a=>a.analysisJobId===job.id).length,mode:'live' as const,...(completed.staged?.final?{photoStage:finalPhotoStage(completed.staged.final.sources)}:{})};
+ const receipt=existing?.assertions.filter(a=>a.analysisJobId===job.id);if(!stage&&receipt?.length)return {state:'completed' as const,candidateCount:receipt.length,mode:'live' as const};
  const {current,pack}=await taskTarget(store,pins,t),evidence=t.prepared.evidence,ids=new Set((t.prepared.scanObservation?current.evidence.filter(e=>t.owner?e.ownerId===t.owner&&e.scope==='player':!e.ownerId&&e.scope==='public'):evidence).map(e=>e.id)),next:Assertion[]=[];
  const intent=t.saveIntentId?current.saveIntents?.find(i=>i.id===t.saveIntentId):undefined;
  const preview=intent?.staged?.provisional;

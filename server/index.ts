@@ -1,3 +1,4 @@
+import {finalPhotoStage} from '../shared/saveIntent';
 import type {AnalysisJob} from '../shared/analysisJobs';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
 import {isRestorationState} from '../shared/restorationScene';
@@ -487,7 +488,7 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   const analysisJobs:AnalysisJobs|CloudJobs=cloud?new CloudJobs(cloud.objects,cloud.dispatch):new AnalysisJobs(store.root,async j=>{const s=await store.getSession(j.sessionId);
    const staged=s?.saveIntents?.find(i=>i.id===j.saveIntentId)?.staged;
    if(staged){
-    if(staged.final)return {state:staged.final.sources.every(source=>source==='failed')?'failed':'completed',photoStage:staged.final.sources.every(s=>s==='failed')?'failed':staged.final.sources.includes('low')?(staged.final.sources.includes('high')?'mixed':'low'):'high',mode:'live'};
+    if(staged.final)return {state:staged.final.sources.every(source=>source==='failed')?'failed':'completed',photoStage:finalPhotoStage(staged.final.sources),mode:'live'};
     const saved=await analysisJobs.load(j.id).catch(error=>{if(error.code!=='ENOENT')throw error;});
     if(!saved)return;
     const {task}=saved;
