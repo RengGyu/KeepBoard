@@ -7,7 +7,7 @@
 전체 상세 표와 캡처·측정 파일 원장은 private `goal-extension-20261118/ui-comparisons/`에 있다.
 
 - `detailed-ui-gates.md` SHA256 `24e05f5a8c480a7e38e02d0f2d9085dca107b406013c0e19553d2c0e5e2a0737`
-- `historical-artifacts.json` SHA256 `2e7960a27221801789c29d32831bc24d62200b19dec65fe1b4958081c4c6a7f5` (41개 파일)
+- `historical-artifacts.json` SHA256 `fe001a75d73b693cfdff15b6f7a2d026d2fcbdd0dc3fb4c2be3676a0c86c79f8` (1,181개 파일)
 
 ## baseline → grid
 
