@@ -149,3 +149,60 @@ test('public scene selection alone permits empty destination fields; explicit ar
  }
  assert(emptyPublic>0,'regression includes fieldless public areas');
 });
+
+test('a single early Save uses the already requested reader capabilities for its original public photo', async () => {
+ const m = mocks();
+ const view = fixture('ark-nova');
+ view.session.evidence = [{id:'photo', kind:'photo', scope:'public', captureEpoch:'epoch'}];
+ let resolveReaders!: (value:any) => void;
+ let lookups = 0;
+ api.recognitionReaders = () => {
+  lookups++;
+  return new Promise(resolve => { resolveReaders = resolve; });
+ };
+ const committed:any[] = [];
+ api.commit = async (_id, _incomplete, reading) => {
+  committed.push(reading);
+  return {...view, saveIntentId:'read-photo'};
+ };
+ const ui = mount(ProductionWorkspace, props(view));
+ try {
+  await settle(ui);
+  const save = find(workspaceControls(ui.tree), n => n.props?.className === 'button primary quick-save-button');
+  save.props.onClick();
+  save.props.onClick();
+  await tick();
+  resolveReaders({readers:[{kind:'terra-high-game-observation-v1',available:true}]});
+  await settle(ui);
+  assert.equal(lookups, 1);
+  assert.equal(committed.length, 1);
+  assert.deepEqual(committed[0]?.evidenceIds, ['photo']);
+  assert.equal(committed[0]?.reader.kind, 'terra-high-game-observation-v1');
+  assert.equal(m.starts.length, 1);
+  assert.equal(m.starts[0].saveIntentId, 'read-photo');
+ } finally { ui.dispose(); m.restore(); }
+});
+
+test('a stalled capability lookup allows a photo-only save and a later response cannot start a job for it', async t => {
+ const m = mocks();
+ const view = fixture('ark-nova');
+ view.session.evidence = [{id:'photo', kind:'photo', scope:'public', captureEpoch:'epoch'}];
+ let resolveReaders!: (value:any) => void;
+ api.recognitionReaders = () => new Promise(resolve => { resolveReaders = resolve; });
+ const committed:any[] = [];
+ api.commit = async (_id, _incomplete, reading) => { committed.push(reading); return view; };
+ t.mock.timers.enable({apis:['setTimeout']});
+ const ui = mount(ProductionWorkspace, props(view));
+ try {
+  await settle(ui);
+  find(workspaceControls(ui.tree), n => n.props?.className === 'button primary quick-save-button').props.onClick();
+  await settle(ui);
+  assert.equal(committed.length, 0);
+  t.mock.timers.tick(5000);
+  await settle(ui);
+  assert.deepEqual(committed, [undefined]);
+  resolveReaders({readers:[{kind:'terra-high-game-observation-v1',available:true}]});
+  await settle(ui);
+  assert.equal(m.starts.length, 0);
+ } finally { ui.dispose(); m.restore(); }
+});

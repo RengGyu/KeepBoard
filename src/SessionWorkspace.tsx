@@ -48,6 +48,13 @@ const TEST_ONLY_CLIPBOARD_PHOTO_PASTE=typeof import.meta.env!=='undefined'&&impo
 
 type ReaderMode='existing'|'local'|'gemini'|'luna'|'terra';
 const isHostedMode=(mode:ReaderMode|undefined)=>mode==='gemini'||mode==='luna'||mode==='terra';
+// Keep a stalled capability lookup from holding a photo-only save indefinitely.
+async function capabilitiesForSave(pending:Promise<LocalReaderCapabilities|null>){
+  let timeout:ReturnType<typeof setTimeout>|undefined;
+  try{
+    return await Promise.race([pending,new Promise<null>(resolve=>{timeout=setTimeout(()=>resolve(null),5000);})]);
+  }finally{clearTimeout(timeout);}
+}
 interface RunningCapture { reader?:PhotoReaderSelection;readingMode:ReaderMode;batch: ScanBatch; captureTarget?:CaptureTarget; guidance?:string; staged?:Map<string,ScanUploadReady>; photoIds?:Map<PhotoInput,string>;tickets?:Map<string,ScanUploadTicket> }
 interface GalleryTransfer { run: RunningCapture; uploads: ReturnType<typeof createScanUploadQueue<PhotoInput, Evidence|ScanUploadReady>>; unread: File[]; snapshot: UploadSnapshot<Evidence|ScanUploadReady>; phase: 'reading' | 'sending' | 'failed' }
 interface BatchReadout { reader?:PhotoReaderSelection;readingMode?:ReaderMode;captureTarget?:CaptureTarget; context: ScanRunContext; evidenceIds: string[]; state: 'manual' | 'analyzing' | 'done' | 'failed'; error?: string; candidateCount?: number }
@@ -82,6 +89,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   useEffect(()=>{if(readingKey)setPhotoToolsOpen(false);},[readingKey]);
   useEffect(()=>{if(typeof window==='undefined'||typeof window.matchMedia!=='function')return;const query=window.matchMedia('(min-width:1101px)'),change=()=>setWide(query.matches);query.addEventListener?.('change',change);return()=>query.removeEventListener?.('change',change);},[]);
   const [readers,setReaders]=useState<LocalReaderCapabilities|null>(null);
+  const readerLookup=useRef<{sessionId:string; result:Promise<LocalReaderCapabilities|null>}|null>(null);
   const gemini=readers?.readers.find(r=>r.kind==='gemini-game-observation-v1'),geminiAvailable=!!gemini?.available;
   // Keep the production reader fixed unless the user explicitly changes the optional settings.
   const [readerMode,setReaderMode]=useState<ReaderMode>('terra');
@@ -106,7 +114,14 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const numberCapability=readers?.readers.find(r=>r.kind==='local-observation-v1')?.tasks?.find(t=>t.task==='catan-numerals-v1');
   const numericScope=view.pack.id==='catan-base'&&definition?.nativeBridge==='catan'&&definition.gameId==='catan'&&definition.gameId===view.pack.runtime?.source?.gameId&&!ownerId&&localArea?.id==='board'&&localArea.partition==='common_public';
   const canUseCatanFrame=readerMode==='local'&&view.pack.id==='catan-base'&&!ownerId&&localArea?.id==='board'&&localArea.partition==='common_public';
-  useEffect(()=>{if(!drawing)return;let active=true;api.recognitionReaders().then(r=>{if(active){setReaders(r);}},()=>{if(active){setReaders(null);}});return()=>{active=false;};},[session.id,drawing]);
+  useEffect(()=>{
+    if(!drawing)return;
+    let active=true;
+    const result=api.recognitionReaders().catch(()=>null);
+    readerLookup.current={sessionId:session.id,result};
+    result.then(capabilities=>{if(active)setReaders(capabilities);});
+    return()=>{active=false;};
+  },[session.id,drawing]);
   const [pendingRead,setPendingRead]=useState<Pick<BatchReadout,'context'|'evidenceIds'|'captureTarget'|'reader'|'readingMode'>|null>(null);
   const scopedPending=pendingRead?.context.sessionId===session.id&&pendingRead.context.ownerId===ownerId?pendingRead:null;
   useEffect(()=>{setPhotoToolsOpen(null);setCaptureAreaId('');setLocalCaptureAreaId('');setLocalTask(undefined);setLocalInputMode('original');setPendingRead(null);setFrame(null);setFramePhoto(null);setGapCorrection(undefined);},[session.id,ownerId]);
@@ -188,13 +203,17 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(()=>flush(PHOTO_INPUT_SAVE_OPTIONS)); return () => onReadyToLeave?.(null); });
   async function changeOwner(id?: string) { setWorking(true); try { await flush(PHOTO_INPUT_SAVE_OPTIONS);await setOwnerId(id); } finally { setWorking(false); } }
+  function sameSaveScope(){
+    const current=currentScreen.current;
+    return alive.current&&current.sessionId===session.id&&current.ownerId===ownerId&&current.captureEpoch===session.captureEpoch;
+  }
   async function saveBoard() {
     if(saveInFlight.current)return;saveInFlight.current=true;setWorking(true);
     try{
       await flush();const reading=await prepareSavedReading();let saved:SessionView|undefined;
       await mutate(async()=>{saved=await api.commit(session.id,true,reading&&isHostedReader(reading.reader)?{reader:reading.reader,evidenceIds:reading.evidenceIds}:undefined,ownerId);return saved;},'저장했어요');
       if(alive.current)setSaveFeedback(event=>event+1);
-      if(!reading||reading.reuseOnly||currentScreen.current.sessionId!==session.id||currentScreen.current.ownerId!==ownerId||currentScreen.current.captureEpoch!==session.captureEpoch)return;
+      if(!reading||reading.reuseOnly||!sameSaveScope())return;
       const intent=saved?.saveIntentId,key=intent??reading.key;
       if(saveReadClaims.current.has(key))return;
       saveReadClaims.current.add(key);saveReadClaims.current.add(reading.key);const run=newCaptureRun(ownerId,'capture',true,true);
@@ -265,12 +284,12 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   }
   // Save is the single automatic reading trigger. Durable uploads themselves never start a provider job.
   async function prepareSavedReading(){
-    if(!editable||privateLocked||!drawing)return;
+    if(!editable||privateLocked||!drawing||!readingPhotos.length)return;
     const discovered=await discoveredJobs.current;
     if(!discovered){onToast('사진은 저장해요. 작업 상태를 확인한 뒤 저장하면 판독을 이어갈 수 있어요.');return;}
-    if(currentScreen.current.sessionId!==session.id||currentScreen.current.ownerId!==ownerId||currentScreen.current.captureEpoch!==session.captureEpoch)return;
+    if(!sameSaveScope())return;
     await loadPhotoDefinitions(view.pack).catch(()=>undefined);
-    if(currentScreen.current.sessionId!==session.id||currentScreen.current.ownerId!==ownerId||currentScreen.current.captureEpoch!==session.captureEpoch)return;
+    if(!sameSaveScope())return;
     let reader=resolveReader(readerMode,true,false);
     const job=latestAnalysisJob.current??discovered.job,currentJob=job?.sessionId===session.id&&job.ownerId===ownerId&&job.captureEpoch===session.captureEpoch?job:null;
     if(currentJob&&activeAnalysisJob(currentJob)){
@@ -281,7 +300,16 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       if(intent&&sameTarget&&intent.scopeKey===(ownerId??'public')&&intent.captureEpoch===session.captureEpoch&&intent.packVersion===view.pack.version&&intent.sourceSHA===view.pack.runtime?.source.sha256&&saved?.saveIntentId===intent.id&&sameIds(currentJob.evidenceIds,intent.evidenceIds)&&sameIds(readingPhotos.map(p=>p.id),savedPhotos)&&intent.evidenceIds.every(id=>readingPhotos.some(p=>p.id===id)))return {reader:intent.reader,evidenceIds:[...intent.evidenceIds],key:intent.id,reuseOnly:true};
       return;
     }
-    if(scoped&&!localEnabled||!scoped&&!status?.configured){onToast('사진은 저장해요. 판독기가 준비되지 않아 판독은 시작하지 않아요.');return;}
+    let readerReady=localEnabled;
+    if(isHostedReader(reader)){
+      // The Save click can precede React's capability/definition render.
+      const kind=reader.kind;
+      const lookup=readerLookup.current;
+      const capabilities=lookup?.sessionId===session.id?await capabilitiesForSave(lookup.result):null;
+      if(!sameSaveScope())return;
+      readerReady=!!capabilities?.readers.some(option=>option.kind===kind&&option.available);
+    }
+    if(scoped&&!readerReady||!scoped&&!status?.configured){onToast('사진은 저장해요. 판독기가 준비되지 않아 판독은 시작하지 않아요.');return;}
     if(readerMode!=='existing'&&!reader)return;
     const receipts=session.assertions.filter(a=>a.ownerId===ownerId).flatMap(a=>a.observationReceipts??[]).filter(r=>r.request.scope.ownerId===(ownerId??null)&&r.request.scope.captureEpoch===session.captureEpoch&&(!reader||(r.request.definitionSHA===reader.definitionSHA&&JSON.stringify(r.request.readingTarget??null)===JSON.stringify(isHostedReader(reader)?reader.readingTarget??null:null)&&r.request.areaId===reader.areaId)));
     const ids=readingPhotos.filter(p=>!currentJob?.evidenceIds?.includes(p.id)&&!receipts.some(r=>r.request.images.some(image=>image.evidenceId===p.id))).slice(-SCAN_LIMIT).map(p=>p.id);
