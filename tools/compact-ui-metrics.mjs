@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.10';
+  const version = 'compact-ui-metrics/1.11';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -758,6 +758,37 @@ export async function measureCompactUI(options = {}) {
       'Displayed scope matches existing metrics: ordinary offscreen/scrollable content can count. This is computed CSS application coverage, not viewport exposure, raster occlusion or recognition accuracy.',
       'Expected colors and alias resolution are supplied externally from exact declarations/effective values; this tool performs no color or text alias inference.']};
 
+  // Full board extent is independent of the fitted/panning wrapper's own box.
+  const boardViewportSelector='[data-board-viewport],.gb-workbench,.restoration-scene-pan,.photo-layout-row-pan';
+  const horizontalClip = (element, includeSelf=false) => {
+    let left=0,right=innerWidth;const ancestors=[];
+    for(let current=includeSelf?element:element.parentElement;current;current=current.parentElement){
+      const css=style(current);if(!/^(hidden|clip|auto|scroll)$/.test(css.overflowX))continue;
+      const b=current.getBoundingClientRect(),sx=current.offsetWidth?b.width/current.offsetWidth:1;
+      const l=b.left+(current.clientLeft||0)*sx,r=l+(current.clientWidth||b.width/sx)*sx;
+      left=Math.max(left,l);right=Math.min(right,r);ancestors.push({...describe(current),left:round(l),right:round(r),overflowX:css.overflowX});
+    }
+    return {left,right:Math.max(left,right),ancestors};
+  };
+  const boardGeometryRect = element => {
+    if(element instanceof SVGGraphicsElement){try{const b=element.getBBox(),m=element.getScreenCTM();if(m&&b.width>0&&b.height>0){const ps=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(m));return rect({left:Math.min(...ps.map(p=>p.x)),right:Math.max(...ps.map(p=>p.x)),top:Math.min(...ps.map(p=>p.y)),bottom:Math.max(...ps.map(p=>p.y))});}}catch{}}
+    return rect(element.getBoundingClientRect());
+  };
+  const horizontalLoss=(b,clip)=>{const visible=Math.max(0,Math.min(b.right,clip.right)-Math.max(b.left,clip.left));return {leftClipPx:round(Math.min(b.width,Math.max(0,clip.left-b.left))),rightClipPx:round(Math.min(b.width,Math.max(0,b.right-clip.right))),hiddenWidthPx:round(Math.max(0,b.width-visible)),visibleWidthPx:round(visible),visibleWidthRatio:b.width?round(visible/b.width):null};};
+  const boardViewports=query(boardViewportSelector).filter(displayed).filter(e=>!e.parentElement?.closest(boardViewportSelector));
+  const boardHorizontalRows=boardViewports.map((element,index)=>{
+    const roots=[...element.querySelectorAll('[data-board-geometry],.gb-working-surface,.restoration-scene-canvas,.photo-layout-canvas')].filter(e=>!e.parentElement?.closest('[data-board-geometry],.gb-working-surface,.restoration-scene-canvas,.photo-layout-canvas'));
+    if(!roots.length)roots.push(element);
+    const candidates=[...new Set(roots.flatMap(root=>[root,...root.querySelectorAll('*')]))].filter(e=>displayed(e)&&!e.closest('[data-board-crop-background]'));
+    const geometry=candidates.map(e=>({element:e,bounds:boardGeometryRect(e)})).filter(r=>nonempty(r.bounds));
+    const full=geometry.length?rect({left:Math.min(...geometry.map(r=>r.bounds.left)),right:Math.max(...geometry.map(r=>r.bounds.right)),top:Math.min(...geometry.map(r=>r.bounds.top)),bottom:Math.max(...geometry.map(r=>r.bounds.bottom))}):rect(element.getBoundingClientRect());
+    const clip=horizontalClip(element,true),pane=rect(element.getBoundingClientRect()),wrap=element.closest('.gb-workbench-wrap')??element;
+    const controls=[...wrap.querySelectorAll('button,input,select,a,[role="button"]')].filter(displayed).map(e=>{const b=rect(e.getBoundingClientRect()),c=horizontalClip(e,true);return {...describe(e),label:e.getAttribute('aria-label')??visibleText(e),bounds:outputRect(b),...horizontalLoss(b,c)};});
+    const texts=[];for(const {element:e}of geometry){const nodes=[...e.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&clean(n.textContent));if(!nodes.length)continue;const ranges=nodes.flatMap(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].map(rect).filter(nonempty);});if(!ranges.length)continue;const b=rect({left:Math.min(...ranges.map(r=>r.left)),right:Math.max(...ranges.map(r=>r.right)),top:Math.min(...ranges.map(r=>r.top)),bottom:Math.max(...ranges.map(r=>r.bottom))}),c=horizontalClip(e,true),scale=e.offsetWidth?e.getBoundingClientRect().width/e.offsetWidth:1;const computed=parseFloat(style(e).fontSize)||0;texts.push({...describe(e),text:clean(nodes.map(n=>n.textContent).join('')),bounds:outputRect(b),computedFontPx:round(computed),renderedFontPx:round(computed*scale),...horizontalLoss(b,c)});}
+    return {index,id:element.id||null,...describe(element),pane:outputRect(pane),fullBounds:outputRect(full),clipBounds:{left:round(clip.left),right:round(clip.right)},overflowAncestors:clip.ancestors,...horizontalLoss(full,clip),inInitialViewport:nonempty(intersect(pane,viewportRect)),descendantGeometryCount:geometry.length,excludedCroppedBackgrounds:element.querySelectorAll('[data-board-crop-background]').length,geometry:geometry.map(r=>({...describe(r.element),bounds:outputRect(r.bounds)})),texts,controls};
+  });
+  const boardHorizontalClipping={version:'board-horizontal-bounds/1',boardCount:boardHorizontalRows.length,clippedBoards:boardHorizontalRows.filter(r=>r.hiddenWidthPx>tolerance).length,initiallyVisibleClippedBoards:boardHorizontalRows.filter(r=>r.inInitialViewport&&r.hiddenWidthPx>tolerance).length,hiddenWidthPx:round(boardHorizontalRows.reduce((n,r)=>n+r.hiddenWidthPx,0)),clippedTextNodes:boardHorizontalRows.flatMap(r=>r.texts).filter(r=>r.hiddenWidthPx>tolerance).length,clippedControls:boardHorizontalRows.flatMap(r=>r.controls).filter(r=>r.hiddenWidthPx>tolerance).length,smallestRenderedFontPx:Math.min(Infinity,...boardHorizontalRows.flatMap(r=>r.texts.map(t=>t.renderedFontPx)))===Infinity?null:Math.min(...boardHorizontalRows.flatMap(r=>r.texts.map(t=>t.renderedFontPx))),boards:boardHorizontalRows,limitations:['Full extent unions actual descendant DOM/SVG geometry before wrapper clipping; horizontal loss intersects the document viewport and every overflow ancestor. Vertical visibility is reported separately.','An explicitly marked data-board-crop-background is a canonical cropped backdrop, not additional board extent; its declared geometry root still contributes.','Static text inside an img/SVG resource is not DOM text; no OCR, occlusion, rounded-corner or raster readability claim.']};
+
   const documentHeight = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
   return {version, policy: {
     words: 'Non-whitespace spans across descendant text nodes; UTF-16 offsets.',
@@ -801,6 +832,6 @@ export async function measureCompactUI(options = {}) {
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
-  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication,
+  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication, boardHorizontalClipping,
   names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }
