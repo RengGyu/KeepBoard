@@ -39,6 +39,24 @@ export const APPROVED_READOUT_LOADER_REVISION={
   {file:'shared/readouts/identity.ts',sha256:'70205db73944b172a14722a64e68b5ec6cd101a2c966b1f631b1c875a9fda033'}
  ]
 };
+/** P4 changes only runtime face validation/editing. Definition generation consumes the
+ * reviewed pre-P4 registry contract, verified by exact runtime bytes and an exact
+ * byte-for-byte inverse delta; neither historical pin nor generated domain changes. */
+export const APPROVED_READOUT_FACE_RUNTIME_REVISION={
+ file:'shared/readouts/registry.ts',sha256:'6cb3475897194a66ec6edd52e82cd2619ed1f33d762403fe96281a832a00c8df',
+ generationSHA256:APPROVED_READOUT_LOADER_REVISION.registry.sha256,
+ reason:'Approved P4 declared-back-property runtime validation and editing only; exact inverse delta preserves the approved loader extraction input and every generated definition domain.'
+};
+export function registryGenerationInput(source:string){
+ const runtimeSHA256=sha(source);
+ if(runtimeSHA256!==APPROVED_READOUT_FACE_RUNTIME_REVISION.sha256)return {sha256:runtimeSHA256};
+ const projected=source
+  .replace("import {readoutFieldVisibleOnFace} from './faceConvention';\nexport {readoutFieldVisibleOnFace} from './faceConvention';\n",'')
+  .replace("if(!readoutFieldVisibleOnFace(pack,componentId,f,values.face))", "if(f.faceOnly&&values.face!=='front')")
+  .replace("if(f.faceOnly&&!readoutFieldVisibleOnFace(pack,next.kind,f,value))",'if(f.faceOnly)');
+ if(sha(projected)!==APPROVED_READOUT_FACE_RUNTIME_REVISION.generationSHA256)throw Error('Approved runtime registry projection changed.');
+ return {sha256:sha(projected),pinKind:'approved-runtime-projection' as const,runtimeSHA256,runtimeRevisionReason:APPROVED_READOUT_FACE_RUNTIME_REVISION.reason};
+}
 // Pin the only consumed Rummikub export independently of native rule implementation.
 export const RUMMIKUB_COLORS_PIN={file:'shared/rummikub.ts',exportName:'RUMMIKUB_COLORS',sha256:'148a65071894c0f255898e575be9ac8288b8285c3255b9f422f7a452d36206e8'};
 export function rummikubColorInput(source:string){
@@ -105,7 +123,8 @@ export function generateDefinitions(root:string){
 };
  const actualInputs=inputs.map((input:any)=>{
   if(input.file===RUMMIKUB_COLORS_PIN.file)return rummikubColorInput(readFileSync(resolve(root,input.file),'utf8'));
-  const actualSHA=sha(readFileSync(resolve(root,input.file))),r3=input.file==='shared/splendor.ts'&&input.sha256===approvedSplendorR3.contractSHA&&actualSHA===approvedSplendorR3.sha256;
+  const bytes=readFileSync(resolve(root,input.file)),registryInput=input.file===APPROVED_READOUT_LOADER_REVISION.registry.file?registryGenerationInput(bytes.toString()):undefined;
+  const actualSHA=registryInput?.sha256??sha(bytes),r3=input.file==='shared/splendor.ts'&&input.sha256===approvedSplendorR3.contractSHA&&actualSHA===approvedSplendorR3.sha256;
   const sceneNull=input.file==='shared/scene.ts'&&input.sha256===approvedSceneNullQuantity.contractSHA&&actualSHA===approvedSceneNullQuantity.sha256;
   const choices=approvedChoices[input.file]===actualSHA;
   const condition=approvedConditions[input.file],conditions=condition?.contractSHA===input.sha256&&condition.sha256===actualSHA;
@@ -115,7 +134,7 @@ export function generateDefinitions(root:string){
   const loader=input.file===APPROVED_READOUT_LOADER_REVISION.registry.file&&input.sha256===APPROVED_READOUT_LOADER_REVISION.registry.contractSHA&&actualSHA===APPROVED_READOUT_LOADER_REVISION.registry.sha256;
   if(actualSHA!==input.sha256&&!r3&&!sceneNull&&!conditions&&!readingCorrection&&!citationOrder&&!choices&&!loader)throw Error(`Pinned input changed: ${input.file}`);
   const reason=choices?'Approved 2026-11-09 visible-choice ranges from official sources; exact property deltas and previous input SHAs: docs/reading-fixes-20261108/followup-20261109/choice-revision.json.':citationOrder?'Approved 2026-11-09 canonical regeneration: same Catan inventory, values, pack versions and citations; native inventory citation now precedes spec citations as emitted by the generator. Previous exact input 9ea8249443b9129c151de89a4ac67613716db1169b3cde16c795566a8702ffd0 remains recorded in docs/recognition-conditions-20261102/handoff.json.':readingCorrection?'Approved 2026-11-03: opt-in literal numeric text and front-independent visible 3D feature description; two field contracts, no quantity/role inference or source identity change.':conditions?'Approved 2026-11-02: front-independent physical outline/visible side conditions, and source-backed Catan inventory metadata; domains and source identities unchanged.':r3?'Approved R3: retain observed card level with unknown kind; SPLENDOR_GEMS and generated definitions unchanged.':sceneNull?'Approved 2026-10-29 null quantity fix: preserve explicit unknown quantity; CATAN_NUMBERS, SCENE_VARIANTS and generated definitions unchanged.':null;
-  return {file:input.file,sha256:actualSHA,...(loader?{approvedContractSHA256:input.sha256,revisionReason:loaderRevisionReason}:reason?{approvedContractSHA256:input.sha256,revisionReason:reason}:{})};
+  return {file:input.file,sha256:actualSHA,...(registryInput&&'runtimeSHA256' in registryInput?registryInput:{}),...(loader?{approvedContractSHA256:input.sha256,revisionReason:loaderRevisionReason}:reason?{approvedContractSHA256:input.sha256,revisionReason:reason}:{})};
  });
  // New dependencies belong only to the exact approved registry revision. They have no historical per-file pin.
  if(actualInputs.some((input:any)=>input.file===APPROVED_READOUT_LOADER_REVISION.registry.file&&input.sha256===APPROVED_READOUT_LOADER_REVISION.registry.sha256)){
