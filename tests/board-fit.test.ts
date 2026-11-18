@@ -12,8 +12,8 @@ test('explicit fitting uses the measured viewport, exposes reversible zoom and d
  }finally{ui.dispose();globalThis.window=oldWindow;globalThis.ResizeObserver=oldObserver;}
 });
 
-test('registration kinds adopt common fitting without game IDs, including the forthcoming fixed-grid kind',()=>{
+test('positioned registered surfaces fit the viewport, including the printed habitat rows',()=>{
  const pack:any={id:'synthetic',runtime:{components:[]}},base:any={board:null,bounds:[-1,-1,4,3],areaIds:[],cells:[]};
- for(const kind of ['route-map','relative-grid','fixed-grid']){const tree=GameBoardTemplateSurface({display:{...base,registered:{kind,label:'source',sourcePointers:[]}},pack,busy:false,onSelect(){}});assert.equal(tree?.type,BoardWorkbench);assert.deepEqual(tree?.props.fit,{height:390});}
+ for(const kind of ['route-map','relative-grid','fixed-grid','habitat-mat','fixed-track']){const tree=GameBoardTemplateSurface({display:{...base,registered:{kind,label:'source',sourcePointers:[]}},pack,busy:false,onSelect(){}});assert.equal(tree?.type,BoardWorkbench);assert.deepEqual(tree?.props.fit,{height:390});}
  const historic=GameBoardTemplateSurface({display:base,pack,busy:false,onSelect(){}});assert.equal(historic?.props.fit,undefined);const container=GameBoardTemplateSurface({display:{...base,registered:{kind:'container',label:'source',sourcePointers:[]}},pack,busy:false,onSelect(){}});assert.notEqual(container?.type,BoardWorkbench);
 });
