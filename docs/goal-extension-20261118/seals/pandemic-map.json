@@ -1,0 +1,217 @@
+{
+  "id": "pandemic-map",
+  "status": "committed before both provider calls",
+  "createdAt": "2026-11-18T10:49:45.629322+00:00",
+  "gameId": "pandemic",
+  "edition": "2013-style core Pandemic world board; localized Spanish printing, exact localized SKU/year unknown",
+  "sourcePage": "https://boardgamegeek.com/image/9515827/pandemic",
+  "sourceImage": "https://cf.geekdo-images.com/74k0lEDd_2S5Pba6ME1NiA__original/img/M5G3xUc8NbjveKEExwYQBnMQIk0=/0x0/filters:format(jpeg)/pic9515827.jpg",
+  "metadataSource": "https://api.geekdo.com/api/images/9515827",
+  "localPath": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/pandemic-author/bgg-9515827.jpg",
+  "sha256": "101da74f0b0ad9f1854f8fab8622aebefaef4b6b1081fefda9f1047fd8900923",
+  "dimensions": [
+    3988,
+    3031
+  ],
+  "inputTransformation": "none; source original bytes. Inspection/crop/coordinate-guide files are never trial input.",
+  "trial": {
+    "A": "ordinary public scene",
+    "B": "registered fixed city world-map",
+    "modelEffort": "gpt-6.1-terra / high",
+    "automaticRetries": 0,
+    "denominators": {
+      "structure": 3,
+      "values": 5
+    }
+  },
+  "coordinateConvention": "Full original, top-left normalized; bbox [x,y,w,h] is only an object-location hint, never semantic city evidence.",
+  "manualRefs": [
+    {
+      "id": "D1",
+      "kind": "disease",
+      "description": "Single actual translucent blue cube on Washington printed node, immediately left of the readable WASHINGTON label; not the printed blue disease circle.",
+      "bboxHint": [
+        0.388,
+        0.397,
+        0.016,
+        0.023
+      ]
+    },
+    {
+      "id": "R1",
+      "kind": "pieces",
+      "description": "White/beige house-shaped research station over the Atlanta node; Atlanta label below. Nearby blue cubes are separate physical items.",
+      "bboxHint": [
+        0.336,
+        0.402,
+        0.021,
+        0.024
+      ]
+    },
+    {
+      "id": "R2",
+      "kind": "pieces",
+      "description": "White/beige house-shaped research station at Cairo, beside EL CAIRO label and distinct from the neighbouring black/yellow cubes.",
+      "bboxHint": [
+        0.575,
+        0.425,
+        0.017,
+        0.03
+      ]
+    },
+    {
+      "id": "P1",
+      "kind": "pieces",
+      "description": "Unique visible orange rounded role pawn near the west coast of India, below Karachi/Delhi in this image; its exact city is not scored. No named role/owner inferred.",
+      "bboxHint": [
+        0.649,
+        0.453,
+        0.017,
+        0.031
+      ]
+    }
+  ],
+  "structure": [
+    {
+      "id": "washington-blue-cube",
+      "anchor": "D1",
+      "expected": "Same visible world-map instance, city washington contains the physical D1 cube.",
+      "cityId": "washington",
+      "printedLabel": "WASHINGTON"
+    },
+    {
+      "id": "atlanta-station",
+      "anchor": "R1",
+      "expected": "Same visible world-map instance, city atlanta contains physical R1 research station.",
+      "cityId": "atlanta",
+      "printedLabel": "ATLANTA"
+    },
+    {
+      "id": "cairo-station",
+      "anchor": "R2",
+      "expected": "Same visible world-map instance, city cairo contains physical R2 research station.",
+      "cityId": "cairo",
+      "printedLabel": "EL CAIRO",
+      "labelAliasBasis": "Visible Spanish EL CAIRO is the same Cairo node between Algiers, Istanbul, Baghdad, Riyadh and Khartoum in the fixed official world graph; not a second city."
+    }
+  ],
+  "values": [
+    {
+      "id": "washington-disease-color",
+      "anchor": "D1",
+      "kind": "disease",
+      "property": "diseaseColor",
+      "expected": "blue",
+      "accept": [
+        "파랑",
+        "파란색",
+        "azul"
+      ],
+      "reason": "Actual blue translucent cube surfaces, independent of node colour."
+    },
+    {
+      "id": "washington-marker-type",
+      "anchor": "D1",
+      "kind": "disease",
+      "property": "markerType",
+      "expected": "cube",
+      "accept": [
+        "disease cube",
+        "infection cube",
+        "질병 큐브",
+        "감염 큐브"
+      ],
+      "reason": "Separate raised cubic physical object, not cure/outbreak/rate marker."
+    },
+    {
+      "id": "atlanta-piece-type",
+      "anchor": "R1",
+      "kind": "pieces",
+      "property": "pieceType",
+      "expected": "research station",
+      "accept": [
+        "research-station",
+        "station",
+        "연구소",
+        "연구 기지",
+        "centro de investigación"
+      ],
+      "reason": "Visible house-shaped station at this source location, not the blue cubes beside it."
+    },
+    {
+      "id": "orange-pawn-type",
+      "anchor": "P1",
+      "kind": "pieces",
+      "property": "pieceType",
+      "expected": "pawn",
+      "accept": [
+        "role pawn",
+        "player pawn",
+        "role-pawn",
+        "역할 말",
+        "플레이어 말",
+        "말"
+      ],
+      "reason": "Unique physical orange rounded pawn with spherical head/base. Does not certify medic or a person owner."
+    },
+    {
+      "id": "orange-pawn-color",
+      "anchor": "P1",
+      "kind": "pieces",
+      "property": "observedColor",
+      "expected": "orange",
+      "accept": [
+        "orange plastic",
+        "주황",
+        "주황색",
+        "naranja"
+      ],
+      "reason": "Actual orange pawn surface. No disease/native city colour or role-name substitution."
+    }
+  ],
+  "grading": {
+    "structureCorrect": "Each source-matched physical observationRef/item and explicit accepted stored relation to the named fixed city in the same world-map instance; equivalent ordinary relation gets same credit.",
+    "insufficient": "A source bbox alone, printed disease-circle colour, country label, bare city name with no physical item link, setup expectations, or a grader-generated coordinate-to-city mapping.",
+    "valueCorrect": "Exact sealed property on exact source object. Preserve raw item/literal/bbox/property ID and saved assertionId/scan-ID; no cross-property or other-object substitution.",
+    "unknown": "Missing/unreadable/occluded physical identity or missing semantic membership; deferred/hold remains in3/5 denominators.",
+    "wrong": "Wrong visible literal or wrong city/map/physical object link; do not replace by a nearby same-colour item.",
+    "separation": "D1 cube, R1/R2 stations and P1 pawn are distinct physical objects; station overlays and disease cubes do not merge.",
+    "timing": "Record upload→first result and upload→job completed; errors/retries unaltered. Adoption criterion belongs to supervisor frozen protocol, not changed after output.",
+    "exclusions": [
+      "No exact current disease counts or hidden deck contents",
+      "No pawn role/owner from colour",
+      "P1 city not scored because nearby label is obscured by pawn/cubes",
+      "No extra truth from caption or legal/setup state",
+      "No broad48-city recognition claim from three anchors"
+    ]
+  },
+  "compatibility": {
+    "evidence": "Public gallery belongs to base Pandemic thing30549; directly observed redesigned base world map, ordinary cube/station/pawn forms and familiar tracks match official ZM7101 reference layout. Selected labels WASHINGTON/ATLANTA/EL CAIRO and their node neighbourhoods are directly visible.",
+    "language": "Spanish city/track text; keep original literals. cairo↔EL CAIRO is an address alias, not translated observed card text.",
+    "fixedCityCountSource": "48 unique city IDs from existing official-backed board asset; all48 labels occur in official rules text. Do not fabricate unseen photographed city observations.",
+    "expansions": "No Legacy stickers/extra lab or purple disease cube layer visible. Exact print, unseen modules and play correctness not proved.",
+    "private": "Photo includes face-up player cards outside board. Public trial must use only declared world/status and exclude owner-private hands; selected anchors are board public pieces only.",
+    "tray": "Four white bowls are loose cube supply containers; not city locations or a fixed game board. No source bowl inventory count is scored.",
+    "limits": [
+      "One localized2013-style core map; not2008oldart/10thAnniversary/Legacy/HotZone/spin-off",
+      "Three cities scored, not93edge accuracy",
+      "Two research-station addresses+one disease-cube address; pawn type/paint only, no pawn city score",
+      "Visible station bases overlap neighbouring cubes; preserve separate source IDs",
+      "Exact localized SKU/year unknown; geometric compatibility limited to current base map/target addresses"
+    ]
+  },
+  "contract": {
+    "packVersion": "1.0.0-essentials-2.e4c3fb0ab675",
+    "sourceSHA": "e4c3fb0ab675614204791c7dd519d62831870f774d2ee1962d937c14efad38ef",
+    "definitionSHA": "90a1ba5a06d4898f875481b773b0fbd9a41fd18767116c888a2df543c9bab99b",
+    "readoutSchema": "pandemic-v1"
+  },
+  "references": {
+    "official": "official-sources.json",
+    "graph": "fixed-cities.json",
+    "contract": "contract-check.json",
+    "freshness": "selected-freshness.json",
+    "inspection": "selected-anchor-inspection.jpg",
+    "coordinateGuide": "selected-coordinate-guide.jpg"
+  }
+}
