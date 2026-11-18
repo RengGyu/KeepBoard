@@ -7,8 +7,9 @@ import path from 'node:path';
 import os from 'node:os';
 import type {SessionView} from '../shared/types.ts';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
-globalThis.window={addEventListener(){}} as unknown as Window&typeof globalThis;
+globalThis.window={addEventListener(){},removeEventListener(){}} as unknown as Window&typeof globalThis;
 const {GameEssentials}=await import('../src/GameEssentials.tsx');const {PreservationItem}=await import('../src/Packing.tsx');
+const {PhysicalPreservation}=await import('../src/PreservationControls.tsx');const {default:Workspace}=await import('../src/SessionWorkspace.tsx');
 const {api}=await import('../src/api.ts');const {setPrivateAccess,clearPrivateAccess}=await import('../src/privateAccess.ts');
 const project=process.cwd(),bootstrap=await mkdtemp(path.join(os.tmpdir(),'kb-preserve-bootstrap-'));process.chdir(bootstrap);
 const {createApp}=await import('../server/index.ts');const {Store}=await import('../server/store.ts');process.chdir(project);await rm(bootstrap,{recursive:true,force:true});
@@ -28,15 +29,15 @@ function mount(component:(props:any)=>any,initial:any){
 function nodes(tree:any):any[]{if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);return [tree,...nodes(tree.props?.children)];}
 const find=(tree:any,predicate:(node:any)=>boolean)=>{const node=nodes(tree).find(predicate);assert(node,'actual component control missing');return node;};
 
-async function fixture(){
+async function fixture(gamePackId='ticket-to-ride'){
  const directory=await mkdtemp(path.join(os.tmpdir(),'kb-preservation-draft-')),store=new Store(directory,path.join(project,'public'));
  const server=(await createApp({store})).listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));const address=server.address();assert(address&&typeof address!=='string');const base=`http://127.0.0.1:${address.port}`,originalFetch=globalThis.fetch;
  let failure=false;globalThis.fetch=(input,init)=>failure&&typeof input==='string'&&input.includes('/preservations/')?Promise.resolve(new Response(JSON.stringify({error:'synthetic location failure'}),{status:500,headers:{'Content-Type':'application/json'}})):originalFetch(typeof input==='string'&&input.startsWith('/api')?base+input:input,init);
- let view=await api.create({gamePackId:'ticket-to-ride',players:[{id:'p1',name:'하나',color:'red'},{id:'p2',name:'둘',color:'blue'}]}),flush:(()=>Promise<void>)|null=null;const messages:string[]=[];
+ let view=await api.create({gamePackId,players:[{id:'p1',name:'하나',color:'red'},{id:'p2',name:'둘',color:'blue'}]}),flush:(()=>Promise<void>)|null=null;const messages:string[]=[];
  const mutate=async(task:()=>Promise<SessionView>,message?:string)=>{view=await task();if(message)messages.push(message);};
  function parent(ownerId?:string){return mount(GameEssentials,{view,ownerId,busy:false,mutate,onEvidence(){},onReadyToSave:(save:(()=>Promise<void>)|null)=>{flush=save;}});}
  async function saveAll(){await flush?.();await mutate(()=>api.commit(view.session.id,true),'저장했어요');}
- return {store,parent,saveAll,messages,get view(){return view;},fail(value:boolean){failure=value;},async reload(){view=await api.session(view.session.id);return view;},async protect(owner:string){const response=await originalFetch(base+`/api/sessions/${view.session.id}/privacy/${owner}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:true,pin:'0007'})});assert.equal(response.status,200);view=await api.session(view.session.id);},async unlock(owner:string){if(!view.privacy?.protectedOwnerIds.includes(owner))await this.protect(owner);const unlocked=await originalFetch(base+`/api/sessions/${view.session.id}/privacy/${owner}/unlock`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:'0007'})});setPrivateAccess(view.session.id,owner,(await unlocked.json()).token);view=await api.session(view.session.id);},cleanup:async()=>{clearPrivateAccess();globalThis.fetch=originalFetch;server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));await rm(directory,{recursive:true,force:true});}};
+ return {store,parent,saveAll,mutate,messages,get view(){return view;},fail(value:boolean){failure=value;},async reload(){view=await api.session(view.session.id);return view;},async protect(owner:string){const response=await originalFetch(base+`/api/sessions/${view.session.id}/privacy/${owner}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:true,pin:'0007'})});assert.equal(response.status,200);view=await api.session(view.session.id);},async unlock(owner:string){if(!view.privacy?.protectedOwnerIds.includes(owner))await this.protect(owner);const unlocked=await originalFetch(base+`/api/sessions/${view.session.id}/privacy/${owner}/unlock`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:'0007'})});setPrivateAccess(view.session.id,owner,(await unlocked.json()).token);view=await api.session(view.session.id);},cleanup:async()=>{clearPrivateAccess();globalThis.fetch=originalFetch;server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));await rm(directory,{recursive:true,force:true});}};
 }
 function itemMount(parent:ReturnType<typeof mount>){const element=find(parent.tree,n=>n.type===PreservationItem);return {child:mount(PreservationItem,element.props),props:element.props};}
 function typeContainer(child:ReturnType<typeof mount>,value:string){find(child.tree,n=>n.type==='input').props.onChange({target:{value}});child.render();}
@@ -76,4 +77,39 @@ test('individual location save and packing/restoring buttons keep their existing
   child.render({...props,item:stored,restoring:true,onChange:change});find(child.tree,n=>n.props?.role==='checkbox').props.onClick();await flight;
   stored=(await f.store.getSession(f.view.session.id))!.preservations.find(p=>p.id===props.item.id)!;assert.equal(stored.restored,true);assert.equal(stored.container,'별도 위치 저장');
  }finally{child?.dispose();parent?.dispose();await f.cleanup();}
+});
+
+test('native Rummikub mounts shared optional packing controls and actual workspace save/reopen/resume flushes the location',async()=>{
+ const f=await fixture('rummikub');let ui:any,parent:any,child:any;
+ const props=()=>({view:f.view,busy:false,status:{configured:false,source:'none',cloudSupported:false}as any,mutate:f.mutate,onBack(){},setOwnerId:async()=>{},onToast(){}});
+ const settle=async(predicate:()=>boolean)=>{const deadline=Date.now()+30000;while(!predicate()&&Date.now()<deadline)await new Promise(r=>setTimeout(r,25));assert(predicate(),'actual UI mutation did not finish');};
+ try{
+  ui=mount(Workspace,props());const physical=find(ui.tree,n=>n.type===PhysicalPreservation);parent=mount(PhysicalPreservation,physical.props);({child}=itemMount(parent));typeContainer(child,'루미큐브 공용 파란 상자');
+  find(ui.tree,n=>n.type==='button'&&n.props.className==='button primary quick-save-button').props.onClick();await settle(()=>f.messages.includes('저장했어요'));
+  await f.reload();const id=find(child.tree,n=>n.type==='article').props.id.replace('preservation-',''),saved=f.view.session.snapshots.at(-1)!;
+  assert.equal(saved.preservations.find(p=>p.id===id)!.container,'루미큐브 공용 파란 상자');assert.equal(saved.preservations.find(p=>p.id===id)!.packed,false);
+  child.dispose();parent.dispose();ui.dispose();ui=mount(Workspace,props());parent=mount(PhysicalPreservation,find(ui.tree,n=>n.type===PhysicalPreservation).props);
+  const turn=f.view.session.turnInstanceId,before=JSON.stringify(f.view.session.snapshots);
+  find(parent.tree,n=>n.type==='button'&&n.props.children==='공개 저장 기록 복원').props.onClick();await settle(()=>f.messages.includes('선택한 범위의 저장 기록을 열었어요'));await f.reload();
+  assert.equal(f.view.session.stage,'restore');assert.equal(f.view.session.turnInstanceId,turn);assert.equal(JSON.stringify(f.view.session.snapshots),before);assert.equal(f.view.session.preservations.find(p=>p.id===id)!.container,'루미큐브 공용 파란 상자');
+ }finally{child?.dispose();parent?.dispose();ui?.dispose();await f.cleanup();}
+});
+
+test('native packing keeps locked owner controls hidden and shares draft failure propagation',async()=>{
+ const f=await fixture('rummikub');let parent:any,child:any,flush:(()=>Promise<void>)|null=null;try{
+  await f.protect('p1');parent=mount(PhysicalPreservation,{view:f.view,ownerId:'p1',busy:false,mutate:f.mutate,beforeRestore:async()=>{},onReadyToSave:(save:any)=>{flush=save;}});assert.equal(parent.tree,null);parent.dispose();
+  await f.unlock('p1');parent=mount(PhysicalPreservation,{view:f.view,ownerId:'p1',busy:false,mutate:f.mutate,beforeRestore:async()=>{},onReadyToSave:(save:any)=>{flush=save;}});({child}=itemMount(parent));typeContainer(child,'내 받침대 봉투');f.fail(true);
+  await assert.rejects(flush!(),/synthetic location failure/);assert.equal((await f.store.getSession(f.view.session.id))!.snapshots.length,0);assert.deepEqual(f.messages,[]);child.render();assert.equal(find(child.tree,n=>n.type==='input').props.value,'내 받침대 봉투');
+  f.fail(false);await flush!();const rows=(await f.store.getSession(f.view.session.id))!.preservations;assert.equal(rows.find(p=>p.ownerId==='p1')!.container,'내 받침대 봉투');assert(rows.filter(p=>p.ownerId!=='p1').every(p=>p.container===''));
+ }finally{child?.dispose();parent?.dispose();await f.cleanup();}
+});
+
+test('saved Catan discard gap renders as passive resume guidance outside folded editors',async()=>{
+ const f=await fixture('catan-base');let parent:any;try{
+  await f.mutate(()=>api.update(f.view.session.id,{answers:[{field:'turn.diceTotal',value:7},{field:'turn.phase',value:'seven_discard'}]}));await f.mutate(()=>api.commit(f.view.session.id,true));await f.mutate(()=>api.resume(f.view.session.id,'public'));parent=f.parent();
+  const guidance=find(parent.tree,n=>n.props?.['aria-label']==='이어갈 상태'),text=JSON.stringify(guidance.props.children);
+  assert.match(text,/자원 버리기 도중/);assert.match(text,/하나: 버리기 남은 수 미확인/);assert.match(text,/둘: 버리기 남은 수 미확인/);
+  assert.equal(nodes(guidance).some(n=>['button','input','select'].includes(n.type)),false);assert.equal(f.view.questions.length,0);assert.deepEqual(f.view.userQuestions,[]);
+  const organization=find(parent.tree,n=>n.props?.className==='restoration-record-organization');assert.equal(nodes(organization).includes(guidance),false);
+ }finally{parent?.dispose();await f.cleanup();}
 });

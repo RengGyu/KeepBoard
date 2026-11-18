@@ -58,6 +58,8 @@ export interface Question {
 export interface Preservation {
   id: string; templateId: string; label: string; description: string; ownerId?: string;
   conditions: string[]; container: string; packed: boolean; restored: boolean; restoreAfter: string[];
+  /** Distinct states retained when projecting legacy duplicate rows; the first row stays effective. */
+  legacyStates?: {container:string;packed:boolean;restored:boolean}[];
 }
 export interface Activity { id: string; at: string; type: string; message: string }
 export interface Snapshot {

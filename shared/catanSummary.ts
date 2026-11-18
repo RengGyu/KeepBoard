@@ -130,12 +130,22 @@ export function inspectTrade(session: Session, trade: TradeRecord, viewerOwner?:
   if(!facility.complete)messages.push('현재 확인된 항구 비율입니다. 미확인 해안·건물은 계산하지 않았습니다');
   return {validRatio,messages,ratio,harborIds:rate?.harborIds??[]};
 }
+export function catanDiscardCounts(session:Session){
+ if(factValue(session,'turn.phase')!=='seven_discard')return null;
+ return session.players.map(player=>({name:player.name,remaining:countValue(factValue(session,'player.discard.remainingCount',player.id))}));
+}
+/** Missing counts are restore gaps. They do not add mandatory questions. */
+export function catanDiscardResumeStatus(session:Session):string|null{
+ const counts=catanDiscardCounts(session);
+ if(!counts)return null;
+ return '자원 버리기 도중 · '+counts.map(({name,remaining})=>`${name}: ${remaining===null?'버리기 남은 수 미확인':remaining+'장 남음'}`).join(' · ');
+}
 export function catanNextProcedure(session: Session): string {
   const trade=objectValue(factValue(session,'turn.trade'));
   if(trade.kind){const remaining=tradeRemaining(trade as unknown as TradeRecord);if(remaining.length)return remaining.join(' · ');}
   const phase=factValue(session,'turn.phase'),cause=factValue(session,'robber.cause'),returnPhase=factValue(session,'turn.returnPhase');
   if(phase==='robber_move'||phase==='robber_steal')return `${cause==='knight'?'기사 효과 · 버리기 없음 · ':''}${phase==='robber_move'?'도둑을 기존 칸과 다른 육지 칸으로 옮기기':'피해자 없음 또는 실제 훔치기 완료 확인'}${returnPhase?` → ${returnPhase==='await_roll'?'주사위 굴리기':returnPhase}로 복귀`:''}`;
-  if(phase==='seven_discard')return session.players.map(p=>{const left=countValue(factValue(session,'player.discard.remainingCount',p.id));return `${p.name}: ${left===null?'버리기 남은 수 미확인':left+'장 남음'}`;}).join(' · ');
+  if(phase==='seven_discard')return catanDiscardResumeStatus(session)!;
   if(phase==='setup')return `초기 배치 ${factValue(session,'setup.round')??'?'}차 · ${factValue(session,'setup.step')??'다음 말 확인'} · 실제 좌석 순서와 시작 자원 지급 확인`;
   if(phase==='finished'||factValue(session,'game.status')==='finished')return '확인한 승자와 최종 상태 보존';
   if(phase==='build'&&factValue(session,'rulesProfile')==='base-2020'&&factValue(session,'tradeBuildMode')==='separate')return '건설을 계속합니다. 은행·항구 교역은 다음 자기 턴 거래 단계까지 기다리세요';

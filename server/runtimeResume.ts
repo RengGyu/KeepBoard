@@ -6,6 +6,7 @@ import type {GamePack,Session} from '../shared/types.ts';
 import {privateField} from '../shared/privacy.ts';
 import {latestSnapshot,inRoomScope,roomScopeKey} from '../shared/rooms.ts';
 import {isTurnField} from './engine.ts';
+import {normalizePreservations} from '../shared/preservations';
 
 /** Explicit restore changes one visibility partition; opening a session never calls this. */
 export function resumeSnapshot(session:Session,pack:GamePack,scope:'public'|'owner'='public',ownerId?:string,snapshotId?:string){
@@ -42,7 +43,7 @@ export function resumeSnapshot(session:Session,pack:GamePack,scope:'public'|'own
  const restoredRefs=new Set(saved.assertions.filter(assertion).flatMap(a=>a.evidenceIds));
  const sharedOriginals=saved.evidence.filter(e=>e.scope==='public'&&!e.ownerId&&restoredRefs.has(e.id));
  session.evidence=[...new Map([...currentPhotos,...structuredClone(restoredPhotos),...retainedOriginals,...structuredClone(sharedOriginals)].map(e=>[e.id,e])).values()];
- session.preservations=[...session.preservations.filter(p=>!preserve(p)),...structuredClone(saved.preservations.filter(preserve)).map(p=>({...p,restored:false}))];
+ session.preservations=[...normalizePreservations(session.preservations.filter(p=>!preserve(p))),...normalizePreservations(saved.preservations.filter(preserve)).map(p=>({...p,restored:false}))];
  if(scope==='owner'){
   if(saved.notes[ownerId!]===undefined)delete session.notes[ownerId!];else session.notes[ownerId!]=saved.notes[ownerId!];
  }else{

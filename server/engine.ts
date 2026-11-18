@@ -1,4 +1,5 @@
 import {sessionReadingInteractions,readingInteractionActions} from '../shared/sessionReadingInteraction';
+import {normalizePreservations} from '../shared/preservations';
 import {sceneQuestionSkipped,sceneContextActions} from '../shared/sceneWorkflow';
 import {recordingTurnField} from '../shared/currentRecording';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
@@ -6,7 +7,7 @@ import {linkedComponents} from '../shared/componentLinking.ts';
 import {latestSnapshot,fieldScope} from '../shared/rooms.ts';
 import { randomUUID } from 'node:crypto';
 import type { Assertion, Condition, FieldDefinition, GamePack, Preservation, Session, SessionView, Value } from '../shared/types.ts';
-import { RESOURCES, DEVELOPMENTS, catanNextProcedure, countSummary, countValue, objectValue } from '../shared/catanSummary.ts';
+import { RESOURCES, DEVELOPMENTS, catanDiscardCounts, catanNextProcedure, countSummary, countValue, objectValue } from '../shared/catanSummary.ts';
 import { planActions } from './actions.ts';
 import { compareStateValues } from './compare.ts';
 import { normalizeScene } from '../shared/scene.ts';
@@ -168,19 +169,20 @@ export function recompute(session: Session, pack: GamePack): SessionView {
   session.assertions = [...base, ...derived];
   const facts = currentFacts(session, pack, session.assertions);
   const simple = pack.id === 'catan-base' && session.recordingMode === 'simple';
-  const preservations: Preservation[] = simple ? session.preservations : [];
+  const previousPreservations=normalizePreservations(session.preservations),preservationById=new Map(previousPreservations.map(item=>[item.id,item]));
+  const preservationRows=new Map<string,Preservation>(simple?previousPreservations.map(item=>[item.id,item]):[]);
   for (const template of simple ? pack.preservationTemplates.filter(p=>p.id.startsWith('spec.')) : pack.preservationTemplates) {
     for (const ownerId of template.scope === 'player' ? session.players.map(player => player.id) : [undefined]) {
       if (!evaluateCondition(template.when, facts, ownerId)) continue;
       const id = `${ownerId ?? 'public'}:${template.id}`;
-      const previous = session.preservations.find(item => item.id === id);
-      preservations.push({ id, templateId: template.id, label: template.label, description: template.description, ownerId, conditions: template.conditions, container: previous?.container ?? '', packed: previous?.packed ?? false, restored: previous?.restored ?? false, restoreAfter: template.restoreAfter.map(dependency => {
+      const previous = preservationById.get(id);
+      preservationRows.set(id,{ ...previous, id, templateId: template.id, label: template.label, description: template.description, ownerId, conditions: template.conditions, container: previous?.container ?? '', packed: previous?.packed ?? false, restored: previous?.restored ?? false, restoreAfter: template.restoreAfter.map(dependency => {
         const scope = pack.preservationTemplates.find(item => item.id === dependency)?.scope;
         return `${scope === 'player' ? ownerId ?? 'public' : 'public'}:${dependency}`;
       }) });
     }
   }
-  session.preservations = preservations;
+  const preservations=[...preservationRows.values()];session.preservations = preservations;
   // A preserved physical bundle can satisfy a pack condition without digitizing its contents.
   for (const item of preservations.filter(item => item.packed)) {
     if (!facts.has(fieldId(item.templateId, item.ownerId)) && pack.fields.some(field => field.key === item.templateId && field.acquisition === 'preserve')) {
@@ -242,7 +244,8 @@ export function recompute(session: Session, pack: GamePack): SessionView {
   });
   if (pack.id === 'catan-base') { const next = catanNextProcedure(session); const entry=briefing.find(b=>b.field==='resume.nextProcedure'); if(entry)entry.text=next;else briefing.unshift({field:'resume.nextProcedure',text:next,ownerId:undefined,evidenceIds:[],basis:'rule'}); }
   const visibleQuestions=questions.filter(q=>!sceneQuestionSkipped(session,q)),candidates=[...planActions(session,visibleQuestions),...sceneContextActions(session)],automaticReviews=candidates.filter(a=>a.kind==='inspectEvidence'||a.kind==='requestView'),interaction=sessionReadingInteractions(session,pack,automaticReviews);
-  return {session,pack,questions:visibleQuestions,derived,briefing,ready:questions.length===0,progress:{resolved:required.size-questions.length,total:required.size},differences,...interaction,actions:[...candidates.filter(a=>a.kind!=='inspectEvidence'&&a.kind!=='requestView'),...readingInteractionActions(interaction,session)]};
+  const missingDiscardCount=simple&&catanDiscardCounts(session)?.some(player=>player.remaining===null);
+  return {session,pack,questions:visibleQuestions,derived,briefing,ready:questions.length===0&&!missingDiscardCount,progress:{resolved:required.size-questions.length,total:required.size},differences,...interaction,actions:[...candidates.filter(a=>a.kind!=='inspectEvidence'&&a.kind!=='requestView'),...readingInteractionActions(interaction,session)]};
 }
 
 export function nextTurn(session: Session, pack: GamePack, playerId?: string) {
