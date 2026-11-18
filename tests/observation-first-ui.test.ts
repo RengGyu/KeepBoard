@@ -36,6 +36,25 @@ test('explicit observation-first setting uses the real reader selection; off/leg
  const modes:any[]=[],reads:any[]=[],tree=LightweightReaderControls({mode:'terra',onMode(){},available:false,terraAvailable:true,busy:false,hasDefinition:true,hasPhotos:true,onRead:()=>reads.push(true),stateTemplateReading:true,onStateTemplateReading:v=>modes.push(v)}),select=nodes(tree).find(n=>n.props?.['aria-label']==='판 배치 읽기 기준')!;select.props.onChange({target:{value:'observation-first'}});assert.deepEqual(modes,['observation-first']);assert.deepEqual(reads,[]);assert.equal(select.props.value,'template');
 });
 
+test('only registered editions expose the optional physical board reading choice',async()=>{
+ const {catalogPacks}=await import('../gamepacks/catalog');
+ const {registeredStructureDeclaration}=await import('../shared/registeredStructureDeclaration');
+ const eligible=catalogPacks.filter(pack=>registeredStructureDeclaration(pack));
+ assert.deepEqual(eligible.map(pack=>pack.id).sort(),['kingdomino','ticket-to-ride','wingspan']);
+ const old=structuredClone(eligible[0]);old.version+='-old';assert.equal(registeredStructureDeclaration(old),undefined);
+ const modes:any[]=[];
+ const props={mode:'terra' as const,onMode(){},available:false,terraAvailable:true,busy:false,hasDefinition:true,hasPhotos:true,onRead(){},stateTemplateReading:true as const,onStateTemplateReading:(mode:unknown)=>modes.push(mode)};
+ for(const registeredStructuresAvailable of [false,true]){
+  const tree=LightweightReaderControls({...props,registeredStructuresAvailable});
+  const selector=nodes(tree).find(node=>node.props?.['aria-label']==='판 배치 읽기 기준');
+  assert.equal(nodes(selector).some(node=>node.type==='option'&&node.props.value==='registered-structures'),registeredStructuresAvailable);
+  selector.props.onChange({target:{value:'registered-structures'}});
+ }
+ assert.deepEqual(modes,[true,'registered-structures']);
+ assert.deepEqual(stateTemplateReadingSelection('registered-structures'),{stateTemplate:'registered-structures'});
+});
+
+
 test('five actual structures stay five workbenches, with original sequence, sparse grid and one button per physical ID',()=>{
  const f=observedFixture(),before=JSON.stringify(f.session),p=project(f),shown=display(f);assert.equal(p.observationFirst,true);assert.equal(shown.length,5,'four optional labels do not chunk five observed structures');assert.deepEqual(shown.map(d=>d.observed?.kind),['row','column','grid','cluster','pile']);assert(p.slots.every(v=>v.observationLabelOnly));
  const selected:any[]=[],bodies=shown.map(d=>GameBoardTemplateSurface({display:d,pack:f.pack,busy:false,onSelect:r=>selected.push(r)})),buttons=bodies.flatMap(b=>templateSurfaceNodes(b,true)).filter(n=>n.props?.['data-drawing-piece']);assert.equal(buttons.length,10);assert(bodies.every(b=>b?.type===BoardWorkbench));assert(!bodies.flatMap(nodes).some(n=>n.type==='img'),'an optional label does not invent a board');buttons.forEach(b=>b.props.onClick());assert.equal(new Set(selected.map(r=>JSON.stringify([r.assertionId,r.pieceId]))).size,10);

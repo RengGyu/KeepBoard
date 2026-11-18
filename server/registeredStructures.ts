@@ -1,4 +1,4 @@
-import source from '../gamepacks/structure-registrations/source.json';
+import {registeredStructureDeclaration} from '../shared/registeredStructureDeclaration';
 import {createHash} from 'node:crypto';
 import {sceneCanonical} from '../shared/restorationIdentity';
 import {buildRegisteredStructureTypes,registeredStructureDataSHA,registeredStructureTemplate,type RegisteredStructureData,type RegisteredStructureRecipe} from '../shared/registeredStructures';
@@ -9,8 +9,8 @@ import type {ObservationRequest,PhotoDefinition} from '../shared/lightweightReco
 
 const templates=new Map<string,StateTemplate>();
 export async function selectRegisteredStructureTemplate(pack:GamePack,request:ObservationRequest,definition:PhotoDefinition){
- const current=pack.restorationProfile?.stateTemplate,row=source.entries.find(row=>row.packId===pack.id&&row.packVersion===pack.version&&row.sourceSHA===request.sourceSHA&&row.editionId===request.editionId);
- if(!current||!row||row.assetSHA!==current.asset.sha256||row.baseTemplateSHA!==current.templateSHA)throw Error('이 판본에는 등록 구조 판독 선언이 없습니다.');
+ const current=pack.restorationProfile?.stateTemplate,row=registeredStructureDeclaration(pack);
+ if(!current||!row||row.sourceSHA!==request.sourceSHA||row.editionId!==request.editionId)throw Error('이 판본에는 등록 구조 판독 선언이 없습니다.');
  const key=createHash('sha256').update(sceneCanonical([current.templateSHA,row])).digest('hex');let registered=templates.get(key);
  if(!registered){
   const asset=(await import('./registeredStructureAssets')).registeredStructureAsset(row.assetPath);
