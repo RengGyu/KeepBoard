@@ -1,4 +1,3 @@
-import {publicSceneTarget} from '../shared/restoration';
 import {ClipboardPhotoPaste} from './testOnly/ClipboardPhotoPaste';
 import {drawingEnabled} from '../shared/releaseSupport';
 import {PhotoRecordPanel,PhotoPreservation,recordPhotos} from './PhotoRecordPanel';
@@ -9,7 +8,7 @@ import type {LocalReaderSelection,LocalReaderCapabilities,PhotoReaderSelection} 
 import {validatePhotoFrame,type ConfirmedPhotoFrame} from '../shared/photoGeometry';
 import {LightweightReaderControls,sceneReadingSelection,stateTemplateReadingSelection,type SceneReadingProtocol,type StateTemplateReadingMode} from './LightweightReaderControls';
 import {CatanPhotoFrame,CatanOverview,SceneWorkspace,RummikubWorkspace} from './nativeScreens';
-import {usePhotoDefinition,observablePhotoArea,loadPhotoDefinitions,photoDefinitionFor} from './photoDefinitions';
+import {usePhotoDefinition,selectPhotoReadingArea,loadPhotoDefinitions,photoDefinitionFor} from './photoDefinitions';
 import {PhotoCaptureGuide,captureGuideText} from './PhotoCaptureGuide';
 import {captureProfile,captureAreas,type CaptureTarget} from '../shared/photoCapture';
 import {analysisJobMessage} from './analysisJobMessage';
@@ -96,9 +95,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const [frame,setFrame]=useState<ConfirmedPhotoFrame|null>(null),[framePhoto,setFramePhoto]=useState<{photo:Evidence;sha:string}|null>(null);
   const {definition,loading:definitionLoading,error:definitionError}=usePhotoDefinition(view.pack,drawing&&scoped);
   const localAvailable=!!readers?.readers.find(r=>r.kind==='local-observation-v1')?.available;
-  const localAreas=definition?.areas.filter(a=>ownerId?a.partition==='owner_private':a.partition!=='owner_private')??[];
-  const localArea=localAreas.find(a=>a.id===localCaptureAreaId)||(!localCaptureAreaId?localAreas.find(a=>definition&&observablePhotoArea(definition,a))??localAreas[0]:undefined);
-  const supportedLocalArea=!!definition&&!!localArea&&observablePhotoArea(definition,localArea);
+  const localSelection=definition?selectPhotoReadingArea(view.pack,definition,{ownerId,areaId:localCaptureAreaId,publicScene:hostedMode}):undefined;
+  const localArea=localSelection?.area;
+  const supportedLocalArea=!!localSelection?.supported;
   const numberCapability=readers?.readers.find(r=>r.kind==='local-observation-v1')?.tasks?.find(t=>t.task==='catan-numerals-v1');
   const numericScope=view.pack.id==='catan-base'&&definition?.nativeBridge==='catan'&&definition.gameId==='catan'&&definition.gameId===view.pack.runtime?.source?.gameId&&!ownerId&&localArea?.id==='board'&&localArea.partition==='common_public';
   const canUseCatanFrame=readerMode==='local'&&view.pack.id==='catan-base'&&!ownerId&&localArea?.id==='board'&&localArea.partition==='common_public';
@@ -214,11 +213,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   function resolveReader(mode:ReaderMode,useFrame:boolean):PhotoReaderSelection|undefined{
     if(!drawing||mode==='existing')return undefined;
     const def=photoDefinitionFor(view.pack);if(!def)return undefined;
-    const areas=def.areas.filter(a=>ownerId?a.partition==='owner_private':a.partition!=='owner_private');
-    const area=areas.find(a=>a.id===localCaptureAreaId)||(!localCaptureAreaId?areas.find(a=>observablePhotoArea(def,a))??areas[0]:undefined);
-    if(!area||!observablePhotoArea(def,area))return undefined;
+    const {area,supported,readingTarget}=selectPhotoReadingArea(view.pack,def,{ownerId,areaId:localCaptureAreaId,publicScene:isHostedMode(mode)});
+    if(!area||!supported)return undefined;
     const framed=mode==='local'&&useFrame&&canUseCatanFrame&&currentFrame?{frame:currentFrame}:{};
-    const readingTarget=!ownerId&&!localCaptureAreaId?publicSceneTarget(view.pack):undefined;
     return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(mode==='terra'?stateTemplateReadingSelection(stateTemplateReading):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
   }
   const resolveReaderRef=useRef(resolveReader);resolveReaderRef.current=resolveReader;

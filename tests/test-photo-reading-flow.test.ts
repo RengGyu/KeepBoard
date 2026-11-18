@@ -10,7 +10,7 @@ const {default:Workspace}=await import('../src/SessionWorkspace');
 // A distinct URL compiles exactly the same component with Vite's DEV=false branch for non-exposure checks.
 const {default:ProductionWorkspace}=await import('../src/SessionWorkspace.tsx?test-dev=false' as string);
 const {ClipboardPhotoPaste}=await import('../src/testOnly/ClipboardPhotoPaste');const {LightweightReaderControls}=await import('../src/LightweightReaderControls');
-const {api}=await import('../src/api');const {loadPhotoDefinitions,photoDefinitionFor,observablePhotoArea}=await import('../src/photoDefinitions');await loadPhotoDefinitions();
+const {api}=await import('../src/api');const {loadPhotoDefinitions,photoDefinitionFor,observablePhotoArea,selectPhotoReadingArea}=await import('../src/photoDefinitions');await loadPhotoDefinitions();
 function mount(component:any,props:any){const internals=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,slots:any[]=[];let cursor=0,tree:any,pending:(()=>void)[]=[];
  const render=(next=props)=>{props=next;cursor=0;pending=[];const old=internals.H;internals.H={useMemo(fn:any){return fn();},useState(v:any){const i=cursor++;if(!(i in slots))slots[i]=typeof v==='function'?v():v;return[slots[i],(n:any)=>slots[i]=typeof n==='function'?n(slots[i]):n];},useRef(v:any){return slots[cursor++]??={current:v};},useEffect(fn:any,deps?:any[]){const i=cursor++,prior=slots[i];if(!prior||!deps||deps.some((d,j)=>!Object.is(d,prior.deps?.[j])))pending.push(()=>{prior?.cleanup?.();slots[i]={deps,cleanup:fn()};});}};try{tree=component(props);}finally{internals.H=old;}pending.forEach(f=>f());return tree;};render();return{render,get tree(){return tree;},dispose(){slots.forEach(s=>s?.cleanup?.());}};
 }
@@ -82,4 +82,69 @@ test('saving after remount reuses a current running job or a matching original r
   if(prior==='receipt')view.session.assertions=[{id:'read',ownerId:undefined,field:'__photo.public',observationReceipts:[{request:{definitionSHA:definition.definitionSHA,readingTarget:publicSceneTarget(view.pack),scope:{ownerId:null,captureEpoch:'epoch'},areaId,images:[{evidenceId:'source'}]},result:{observations:[]}}]}];
   api.commit=async()=>view;const ui=mount(Workspace,props(view));try{await settle(ui);find(workspaceControls(ui.tree),n=>n.type==='button'&&n.props.className==='button primary quick-save-button').props.onClick();await settle(ui);assert.equal(m.starts.length,0,prior);}finally{ui.dispose();}
  }}finally{m.restore();}
+});
+
+
+test('all120 production Save buttons send exactly one real analysis-job POST for the default public scene',async()=>{
+ const realStart=api.startAnalysisJob,realCommit=api.commit,m=mocks(),failures:string[]=[];
+ try{
+  api.startAnalysisJob=realStart;api.commit=realCommit;
+  assert.equal(catalogPacks.length,120);
+  for(const pack of catalogPacks){
+   const view=fixture(pack.id),posts:{path:string;body:any}[]=[];
+   view.session.id=`save-post-${pack.id}`;
+   view.session.evidence=[{id:'source',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/synthetic.png'}];
+   globalThis.fetch=async(input,options)=>{
+    const path=String(input);assert.equal(options?.method,'POST',`${pack.id}: unexpected network method`);
+    const body=JSON.parse(String(options?.body));posts.push({path,body});
+    if(path===`/api/sessions/${view.session.id}/commit`)return Response.json({...view,saveIntentId:`intent-${pack.id}`});
+    assert.equal(path,`/api/sessions/${view.session.id}/analysis-jobs`,`${pack.id}: unexpected request`);
+    return Response.json({job:{id:`job-${pack.id}`,sessionId:view.session.id,state:'completed',captureEpoch:'epoch',evidenceIds:['source']}});
+   };
+   const ui=mount(ProductionWorkspace,props(view));
+   try{
+    await settle(ui);
+    const button=find(workspaceControls(ui.tree),n=>n.type==='button'&&n.props.className==='button primary small-button cw-save-top');
+    assert.equal(button.props.disabled,false,pack.id);button.props.onClick();button.props.onClick();await settle(ui);
+    const jobs=posts.filter(p=>p.path.endsWith('/analysis-jobs')),commits=posts.filter(p=>p.path.endsWith('/commit'));
+    if(jobs.length!==1||commits.length!==1){failures.push(`${pack.id}: commits=${commits.length}, jobs=${jobs.length}`);continue;}
+    const job=jobs[0].body;assert.equal(job.scope,'public',pack.id);assert.equal(job.ownerId,undefined,pack.id);
+    assert.equal(job.reader.kind,'terra-high-game-observation-v1',pack.id);assert.deepEqual(job.reader.readingTarget,publicSceneTarget(pack),pack.id);
+    assert.equal(job.saveIntentId,`intent-${pack.id}`,pack.id);assert.deepEqual(job.evidenceIds,['source'],pack.id);
+    assert.deepEqual(commits[0].body.reading.reader,job.reader,pack.id);
+    const definition=photoDefinitionFor(pack)!;
+    const request=compileObservationTask({pack,definition,areaId:job.reader.areaId,readingTarget:job.reader.readingTarget,scope:{partition:'common_public',ownerId:null,captureEpoch:'epoch'},taskId:pack.id,images:[{evidenceId:'source',sha256:'a'.repeat(64),width:100,height:100,inputId:'source',transformId:null}]});
+    assert(request.allowedComponents.length>0,pack.id);
+    assert(request.readingTarget?.mode==='public-scene',pack.id);
+    assert(request.readingTarget.areaIds.every(id=>definition.areas.find(a=>a.id===id)?.partition!=='owner_private'),pack.id);
+    find(workspaceControls(ui.tree),n=>n.type==='button'&&n.props.className==='button primary small-button cw-save-top').props.onClick();await settle(ui);
+    assert.equal(posts.filter(p=>p.path.endsWith('/analysis-jobs')).length,1,`${pack.id}: later Save must not duplicate job`);
+   }finally{ui.dispose();}
+  }
+  assert.deepEqual(failures,[],'each actual production Save must carry one intent into one job POST');
+ }finally{m.restore();}
+});
+
+test('public scene selection alone permits empty destination fields; explicit areas and owners keep scoped guards',()=>{
+ let emptyPublic=0;
+ for(const pack of catalogPacks){
+  const definition=photoDefinitionFor(pack)!;
+  const scene=selectPhotoReadingArea(pack,definition,{areaId:'',publicScene:true});
+  assert(scene.supported&&scene.area,pack.id);assert.deepEqual(scene.readingTarget,publicSceneTarget(pack),pack.id);
+  const scoped=selectPhotoReadingArea(pack,definition,{areaId:'',publicScene:false});
+  assert.equal(scoped.readingTarget,undefined,pack.id);
+  if(scoped.supported)assert.equal(scene.area.id,scoped.area?.id,`${pack.id}: preserve existing receipt anchor`);
+  for(const area of definition.areas){
+   if(area.partition!=='owner_private'&&!area.fields.length)emptyPublic++;
+   for(const ownerId of [undefined,'owner']){
+    const selected=selectPhotoReadingArea(pack,definition,{ownerId,areaId:area.id,publicScene:true});
+    assert.equal(selected.readingTarget,undefined,pack.id);
+    assert.equal(selected.supported,(ownerId?area.partition==='owner_private':area.partition!=='owner_private')&&observablePhotoArea(definition,area),`${pack.id}/${area.id}/${ownerId??'public'}`);
+   }
+  }
+  const privateSelection=selectPhotoReadingArea(pack,definition,{ownerId:'owner',areaId:'',publicScene:true});
+  assert.equal(privateSelection.readingTarget,undefined,pack.id);
+  if(privateSelection.area)assert.equal(privateSelection.area.partition,'owner_private',pack.id);
+ }
+ assert(emptyPublic>0,'regression includes fieldless public areas');
 });
