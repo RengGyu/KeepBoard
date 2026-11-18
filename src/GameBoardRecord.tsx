@@ -338,6 +338,8 @@ export function TemplatePileChip({cell,pack,symbols,busy,selected,onSelect,compa
 export function GameBoardTemplateSurface({display,pack,selected,symbols,busy,onSelect,onInspect,compactDisplayContexts}:{compactDisplayContexts?:ReadonlyMap<string,CompactFaceContext>;display:BoardTemplateDisplay;pack:GamePack;selected?:import('../shared/restorationScene').LivePieceRef;symbols?:string[];busy:boolean;onSelect:(ref:import('../shared/restorationScene').LivePieceRef)=>void;onInspect?:(cellId:string)=>void}){
  const collection=display.registered?.kind==='container';
  const {board}=display,areas=board?.areas.filter(a=>display.areaIds.includes(a.id))??[],bounds=display.bounds??(board?publicBoardCrop(board,display.areaIds):undefined);if(!bounds)return null;const [vx,vy,vw,vh]=bounds;
+ const nodeMap=display.registered?.kind==='node-map';
+ const nodeNumbers=new Map(nodeMap?display.cells.filter(c=>c.registeredAddress?.kind==='map-node'&&c.pieces.length).map((c,i)=>[c.id,i+1]):[]);
  const trackOutline=display.registered?.kind==='fixed-track'?display.registered.outline:undefined;
  const faceContexts=compactDisplayContexts;
  const lineMinWidth=Math.max(60,...display.cells.flatMap(c=>c.pieces.map(m=>{const content=compactFaceForPiece(pack,m.piece,{requestedPropertyIds:m.requestedPropertyIds,effectiveValues:m.effectiveValues,context:faceContexts?.get(m.piece.componentId??'')});return Math.max(content.title&&!content.numericTitle&&content.title.text.length>=6?68:60,Math.max(content.main?.text.length??0,content.numericTitle?content.title?.text.length??0:0,...content.auxiliary.map(f=>f.text.length))*6+12);})));
@@ -349,6 +351,14 @@ export function GameBoardTemplateSurface({display,pack,selected,symbols,busy,onS
   const area=areas.find(a=>a.id===cell.areaId),slot=cell.slotId===null?null:area?.slots.find(s=>s.id===cell.slotId),rect=display.relative||display.observed||display.registered?cell.bounds:slot?[slot.x,slot.y,slot.w,slot.h]:cell.slotId===null&&area?.slots.length===0?area.bounds:null;if(!rect||!display.relative&&!display.observed&&!display.registered&&!area)return null;
   const [x,y,w,h]=rect,unobserved=!cell.pieces.length&&(cell.state==='unanswered'||cell.requested===false||cell.reason==='out-of-frame'),unknown=!unobserved&&cell.state==='unknown'&&(cell.reason==null||cell.reason==='unreadable'),status=unobserved?'읽기 전':cell.state==='empty'?'빈칸':unknown?'미확인':cell.state==='unknown'||!cell.pieces.length?'사진 참고':'읽은 값',label=(cell.label??area?.label??'상대 위치')+(slot?.label?' · '+slot.label:'')+' · '+status;
 
+  if(nodeMap&&cell.registeredAddress?.kind==='map-node'){
+   const bindingLabel=cell.registeredAddress.label+' · '+status;
+   return <div key={cell.id} className={'gb-map-node is-'+cell.state} data-template-cell={cell.id} data-map-node={cell.registeredAddress.nodeId}
+    style={{left:pct(x-vx,vw),top:pct(y-vy,vh),width:pct(w,vw),height:pct(h,vh)}} aria-label={bindingLabel}>
+    <span aria-hidden="true">{nodeNumbers.get(cell.id)}</span>
+    {onInspect&&<button type="button" disabled={busy} aria-label={bindingLabel} onClick={()=>onInspect(cell.id)}/>}
+   </div>;
+  }
   const renderMember=({ref,piece,requestedPropertyIds,effectiveValues}:BoardTemplateCellDisplay['pieces'][number],columnTail?:boolean)=>{
    const component=pack.runtime?.components.find(c=>c.id===piece.componentId),name=compactFaceForPiece(pack,piece,{requestedPropertyIds,effectiveValues,context:faceContexts?.get(piece.componentId??'')}).identityText??component?.name??'종류 미확인';
    const registered=!!cell.registeredParts?.length||cell.registeredAddress?.kind==='route-segment',face=registered?<RegisteredTemplateFace cell={cell} member={{ref,piece,requestedPropertyIds,effectiveValues}} pack={pack}/>:<GenericPieceArt pack={pack} piece={piece} displayContext={faceContexts?.get(piece.componentId??'')} symbols={symbols} size={collection?96:display.observed?88:52} requestedPropertyIds={requestedPropertyIds} effectiveValues={effectiveValues} compact/>;
@@ -360,8 +370,18 @@ export function GameBoardTemplateSurface({display,pack,selected,symbols,busy,onS
   return <div key={cell.id} className={'gb-template-cell'+(cell.registeredAddress?.kind==='container'||cell.slotId===null&&!cell.registeredAddress?' is-collection':'')+(cell.layout==='overlapping-column'?' is-rule-column':'')+' is-'+cell.state+(unobserved?' is-unobserved':'')} data-template-cell={cell.id} data-registered-route={cell.registeredAddress?.kind==='route-segment'?cell.registeredAddress.routeId:undefined} data-registered-segment={cell.registeredAddress?.kind==='route-segment'?cell.registeredAddress.segmentIndex:undefined} data-registered-habitat={cell.registeredAddress?.kind==='habitat-position'?cell.registeredAddress.habitatId:undefined} data-registered-container={cell.registeredAddress?.kind==='container'?cell.registeredAddress.containerId:undefined} data-template-state={cell.state} data-pile={cell.pile||undefined} data-template-layout={cell.layout} data-template-slot={cell.slotId??undefined} data-area-id={area?.id??cell.areaId} aria-label={label} style={collection?{position:'relative',width:'100%'}:{position:'absolute',left:pct(x-vx,vw),top:pct(y-vy,vh),width:pct(w,vw),height:pct(h,vh)}}>{display.relative&&(cell.footprint||cell.polygons)&&<svg className="gb-template-footprint" viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true">{cell.footprint?.map(([cx,cy,cw,ch],i)=><rect key={'r'+i} x={cx} y={cy} width={cw} height={ch}/>)}{cell.polygons?.map((points,i)=><polygon key={'p'+i} points={points.map(p=>p.join(',')).join(' ')}/>)}</svg>}{!cell.pieces.length&&onInspect?<button type="button" className="gb-template-inspect" disabled={busy} aria-label={label} onClick={()=>onInspect(cell.id)}>{unknown&&!display.registered?'미확인':null}</button>:unknown&&<span className="gb-template-unknown" aria-label="칸 상태 미확인">미확인</span>}{columns.length?<div className="gb-template-columns">{columns.map(column=><div key={column.id} className="gb-template-column" data-rule-column={column.id} aria-label="규칙으로 묶은 열">{column.pieces.map(renderColumnMember)}</div>)}{remaining.length>0&&<div className="gb-template-residual" aria-label="순서 미확인">{remaining.map(member=>renderMember(member))}</div>}</div>:cell.pile?<TemplatePileChip compactDisplayContexts={faceContexts} cell={cell} pack={pack} symbols={symbols} busy={busy} selected={selected} onSelect={onSelect}/>:cell.layout==='overlapping-column'?cell.pieces.map(renderColumnMember):cell.pieces.map(member=>renderMember(member))}</div>;
  })}</div>;
  // A registered container declares membership, not individual positions or printed slots.
- const width=display.observed?vw*100:board?readableBoardWidth({...board,viewBox:bounds},areas):Math.max(520,vw*96),fit=['route-map','relative-grid','fixed-grid','fixed-track'].includes(String(display.registered?.kind))?{height:width*vh/vw}:undefined;
- return collection?surface:<BoardWorkbench width={width} fit={fit} lineUnits={display.observed?.line?vw:undefined} lineMinWidth={lineMinWidth} areas={areas}>{surface}</BoardWorkbench>;
+ const width=display.observed?vw*100:board?readableBoardWidth({...board,viewBox:bounds},areas):Math.max(520,vw*96),fit=['route-map','relative-grid','fixed-grid','fixed-track','node-map'].includes(String(display.registered?.kind))?{height:width*vh/vw}:undefined;
+ const workbench=<BoardWorkbench width={width} fit={fit} lineUnits={display.observed?.line?vw:undefined} lineMinWidth={lineMinWidth} areas={areas}>{surface}</BoardWorkbench>;
+ if(nodeMap)return <>{workbench}<ul className="gb-map-members">{display.cells.flatMap(cell=>{
+  if(cell.registeredAddress?.kind!=='map-node'||!cell.pieces.length)return [];
+  return [<li key={cell.id}><strong>{nodeNumbers.get(cell.id)} · {cell.registeredAddress.label}</strong><div>{cell.pieces.map(member=>
+   <button type="button" key={JSON.stringify(member.ref)} data-drawing-piece={member.ref.pieceId} data-assertion-id={member.ref.assertionId}
+    aria-pressed={same(member.ref,selected)} disabled={busy} onClick={()=>onSelect(member.ref)}>
+    <GenericPieceArt pack={pack} piece={member.piece} displayContext={faceContexts?.get(member.piece.componentId??'')} symbols={symbols}
+     size={52} requestedPropertyIds={member.requestedPropertyIds} effectiveValues={member.effectiveValues} compact/>
+   </button>)}</div></li>];
+ })}</ul></>;
+ return collection?surface:workbench;
 }
 
 /** Existing original-piece editor: translating a declared footprint does not invent a missing shape. */
