@@ -9,7 +9,11 @@
         "kind": "route-network",
         "label": "북미 지도 노선",
         "areaId": "north-america-network",
-        "componentId": "trains"
+        "componentId": "trains",
+        "pieceRelationships": {
+          "version": "registered-piece-relationships-v1",
+          "parallelRoutes": "from-to-left-right"
+        }
       },
       "evidence": [
         {
@@ -83,7 +87,26 @@
         "label": "보이는 개인 서식지판",
         "matPointer": "mats",
         "feederAreaId": "birdfeeder",
-        "feederComponentId": "food"
+        "feederComponentId": "food",
+        "pieceRelationships": {
+          "version": "registered-piece-relationships-v1",
+          "attachments": [
+            {
+              "id": "egg-on-bird",
+              "kind": "on",
+              "label": "새 카드 위의 알",
+              "fromComponentIds": [
+                "eggs"
+              ],
+              "toComponentIds": [
+                "birds"
+              ],
+              "manualPropertyIds": [
+                "targetBird"
+              ]
+            }
+          ]
+        }
       },
       "evidence": [
         {
@@ -242,6 +265,45 @@
       "baseTemplateSHA": "b878cda134f760aad545e9e2db88606fb68eeed331f641b4e46f4e37e4b9853c",
       "assetContentSHA": "142961485d802da2d62bb53091884a740d4f6e366c49150e00914ae125e40d7c",
       "defaultEnabled": true
+    },
+    {
+      "packId": "patchwork",
+      "assetPath": "public/game-art/real-boards/patchwork/board.json",
+      "assetSHA": "0c60ee7958c9a3b894640b6ee292fb82136d14d79001e2c61742c92188ae09ee",
+      "recipe": {
+        "kind": "relative-grid",
+        "label": "보이는 퀼트 판",
+        "areaId": "quilt-p1",
+        "componentId": "patches",
+        "observedFootprint": {
+          "connectivity": "orthogonal",
+          "maxCells": 64,
+          "rotations": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "grid": {
+            "rows": 9,
+            "columns": 9,
+            "origin": "visible-top-left"
+          }
+        }
+      },
+      "evidence": [
+        {
+          "url": "https://www.lookout-spiele.de/upload/en_patchwork.html_Rules_Patchwork_EN.pdf",
+          "sha256": "045325d8717e566f2cdb85196c6ee2ced1c7d484a67e9fc109b042b853b98874",
+          "pages": "1: Place the Patch / 2: Components (base quilt board); no special-edition shapes"
+        }
+      ],
+      "packVersion": "1.0.0-essentials-2.0f0740d35e4e",
+      "sourceSHA": "0f0740d35e4eb49f10a33906bd0f2e97e93296d2c04a9cea55830de7d3265258",
+      "editionId": "base",
+      "baseTemplateSHA": "e3b4f031d83248ad7c468ca5c67fccf4caa808beb98ae4825f914f26719ca680",
+      "assetContentSHA": "9ad179f67345982c0a06c2ed9705a28ed5154e0a474ffb6ad4f5f35ce249550d",
+      "defaultEnabled": false
     }
   ]
 }

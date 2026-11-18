@@ -3,7 +3,7 @@ import type {StateTemplateMember} from './stateTemplateProjection';
 
 /** A declared relationship authorizes a claim, never supplies an observed member or count. */
 export interface RegisteredAttachmentDeclaration {
- id:string;kind:'on'|'attached-to';label:string;fromComponentIds:string[];toComponentIds:string[];
+ id:string;kind:'on'|'attached-to';label:string;fromComponentIds:string[];toComponentIds:string[];manualPropertyIds?:string[];
 }
 export interface RegisteredPieceRelationshipDeclaration {
  version:'registered-piece-relationships-v1';
@@ -22,4 +22,8 @@ export interface RegisteredPieceRelationView {
 export interface RegisteredObservedFootprint {
  connectivity:'orthogonal';maxCells:number;rotations:number[];
  grid?:{rows:number;columns:number;origin:'visible-top-left'};
+}
+
+export interface RegisteredParallelRouteEvidence {
+ instanceId:string;routeId:string;relativeToRouteId:string;side:'left'|'right';
 }

@@ -1,3 +1,4 @@
+import {projectRegisteredPieceRelations} from './registeredPieceRelationshipProjection';
 import {applyStateTemplateInteractions} from './stateTemplateInteraction';
 import type {ReadingInteractionItem,ReadingInteractionView} from './readingInteraction';
 import {normalizeObservedReferences} from './observedReferences';
@@ -62,7 +63,7 @@ function currentDeclaredPartition(pack:GamePack,receipt:ObservationReceipt,struc
  return declared.length?declared.length===1?declared[0]:undefined:partitions.length===1?partitions[0]:undefined;
 }
 /** Validate stored pins/source before deriving display addresses. Neither receipts nor original bindings are rewritten. */
-export function projectStateTemplate(input:Input):Partial<ReadingInteractionView>&{template:StateTemplate|null;slots:StateTemplateSlotView[];violations:StateTemplateViolation[];active:boolean;relativePlacements?:StateTemplateRelativeView[];observedStructures?:ObservedStateStructureView[];observationFirst?:boolean;observationIssues?:StateTemplateViolation[]}{
+export function projectStateTemplate(input:Input):Partial<ReadingInteractionView>&{pieceRelations?:import('./registeredPieceRelationships').RegisteredPieceRelationView[];template:StateTemplate|null;slots:StateTemplateSlotView[];violations:StateTemplateViolation[];active:boolean;relativePlacements?:StateTemplateRelativeView[];observedStructures?:ObservedStateStructureView[];observationFirst?:boolean;observationIssues?:StateTemplateViolation[]}{
  const linkedPublicSource=(a:Assertion,r:ObservationReceipt,p?:any)=>r.request.scope.ownerId===null&&!!a.ownerId&&pieceList(a).some(x=>(!p||p.id===x.id)&&x.linkOrigin&&x.linkOrigin.pieceId===x.id&&x.linkOrigin.ownerId===undefined&&r.componentRefs&&Object.values(r.componentRefs).includes(x.id)&&r.request.images.some(i=>i.evidenceId===x.evidenceId));
  const {pack}=input,key=input.scopeKey??'public',latest=new Map<string,Assertion>();for(const a of input.assertions)if(a.status==='accepted'&&a.basis!=='rule'&&(a.ownerId??'public')===key)latest.set(a.field,a);const assertions=[...latest.values()],current=pack.restorationProfile?.stateTemplate,records=new Map<string,ObservationReceipt[]>();
  for(const a of assertions)for(const r of a.observationReceipts??[]){const t=r?.request?.stateTemplate?.template;if(!t||!r.result?.stateTemplate||((r.request.scope.ownerId??'public')!==key&&!linkedPublicSource(a,r))||r.request.packId!==pack.id||r.request.sourceSHA!==(pack.runtime?.source.sha256??null)||!compatibleStateTemplate(pack,t)||!r.request.images.every(i=>input.evidence.some(e=>e.id===i.evidenceId&&e.captureEpoch===r.request.scope.captureEpoch&&(e.ownerId??null)===r.request.scope.ownerId)))continue;const id=sceneCanonical([r.request.taskId,r.request.definitionSHA,r.request.images,t.templateSHA]);records.set(id,[...(records.get(id)??[]),r]);}
@@ -135,7 +136,8 @@ export function projectStateTemplate(input:Input):Partial<ReadingInteractionView
   if(missing.length||deferred){const issue:StateTemplateViolation={kind:'address',slotIds:[v.slot.id],observationRefs:missing.map(m=>m.observationRef??m.pieceId),reason:mixedOrigins.has(v.slot.id)?'mixed-relative-origins':'relative-address-unconfirmed',status:'unknown'};v.issues.push(issue);liveViolations.push(issue);}
  }
  const slots=[...views.values()],violations=[...liveViolations,...slots.flatMap(v=>v.issues.filter(i=>i.kind==='value'))],interaction=applyStateTemplateInteractions({slots,structures:observedStructures,issues:[...violations,...observationIssues],receipts:contexts.flatMap(c=>c.rows),assertions,scopeKey:key});
- return {template,slots,observedStructures,observationIssues,observationFirst:contexts.some(c=>c.observationFirst),violations,active:contexts.length>0||manual.size>0,relativePlacements,...interaction};
+ const pieceRelations=projectRegisteredPieceRelations(contexts,assertions,protectedIds);
+ return {template,slots,observedStructures,observationIssues,observationFirst:contexts.some(c=>c.observationFirst),violations,active:contexts.length>0||manual.size>0,relativePlacements,...(pieceRelations.length?{pieceRelations}:{}),...interaction};
 }
 /** Automatic prompts come only from the common interaction policy, never raw issue counts. */
 export function stateTemplateActions(session:Session,pack:GamePack):PlannedAction[]{

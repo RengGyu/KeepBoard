@@ -36,8 +36,8 @@ function item(f:Fixture,componentId:string,values:Record<string,unknown>,areaId:
 }
 const instance=(typeId:string,instanceId:string)=>({instanceId,typeId,imageIndex:0,box_1000:{ymin:50,xmin:50,ymax:950,xmax:950},literalObservationRef:null});
 const occupied=(instanceId:string,slotId:string,...observationRefs:string[])=>({instanceId,slotId,state:'occupied',observationRefs,reason:null});
-function decode(f:Fixture,items:unknown[],instances:unknown[],slots:unknown[]=[],relativePlacements:unknown[]=[]){
- const request=f.plan.request,payload={v:3,items,stateTemplate:{version:'state-template-filling-v2',templateSHA:request.stateTemplate!.template.templateSHA,instances,slots,...(request.stateTemplate!.template.boardTypes?.some(t=>t.addressing?.kind==='relative-map')?{relativePlacements}:{})},...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})},native={model:TERRA_HIGH_IDENTITY.model,status:'completed',output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]},before=JSON.stringify(native);
+function decode(f:Fixture,items:unknown[],instances:unknown[],slots:unknown[]=[],relativePlacements:unknown[]=[],extra:Record<string,unknown>={}){
+ const request=f.plan.request,payload={v:3,items,stateTemplate:{version:'state-template-filling-v2',templateSHA:request.stateTemplate!.template.templateSHA,instances,slots,...extra,...(request.stateTemplate!.template.boardTypes?.some(t=>t.addressing?.kind==='relative-map')?{relativePlacements}:{})},...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})},native={model:TERRA_HIGH_IDENTITY.model,status:'completed',output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]},before=JSON.stringify(native);
  const decoded=decodeTerraGameObservation(native,request,f.plan.definition,[],LEAN_TERRA_PROFILE);assert.equal(JSON.stringify(native),before);assert.deepEqual(decoded.hostedWire.providerResponse,native);assert.deepEqual(validateObservationResult(decoded.raw,request,f.plan.definition),decoded.raw);
  const assembled=assembleObservations({request,result:decoded.raw,definition:f.plan.definition,pack:f.pack,turnInstanceId:'turn',reader:TERRA_HIGH_IDENTITY,transforms:[],sourceImageSHA:f.plan.sourceImageSHA,hostedWire:decoded.hostedWire}),assertions=assembled.assertions.map(a=>({...a,status:'accepted' as const}));
  const projection=()=>projectStateTemplate({pack:f.pack,assertions,evidence:[f.evidence]});
@@ -46,7 +46,7 @@ function decode(f:Fixture,items:unknown[],instances:unknown[],slots:unknown[]=[]
 
 test('original and new registered declarations reproduce solely from pinned assets with explicit reading choices',async()=>{
  const source=JSON.parse(await readFile('gamepacks/structure-registrations/source.json','utf8'));
- assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','pandemic','sagrada','seven-wonders','ticket-to-ride','wingspan']);
+ assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','pandemic','patchwork','sagrada','seven-wonders','ticket-to-ride','wingspan']);
  for(const row of source.entries){const bytes=await readFile(row.assetPath);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),row.assetSHA);assert.equal(createHash('sha256').update(sceneCanonical(JSON.parse(bytes.toString()))).digest('hex'),row.assetContentSHA);
   const off=await prepared(row.packId,null);assert.equal(off.plan.request.stateTemplate,undefined);
@@ -57,7 +57,7 @@ test('original and new registered declarations reproduce solely from pinned asse
 });
 
 test('route+segment addresses retain parallel identity and separate printed track paint from original train paint; manual edits win',async()=>{
- const f=await prepared('ticket-to-ride'),x=decode(f,[item(f,'trains',{trainColor:'red'},'map')],[instance('registered-route-map','map-A')],[occupied('map-A','route-78-segment-1','item-1')]);
+ const f=await prepared('ticket-to-ride'),x=decode(f,[item(f,'trains',{trainColor:'red'},'map')],[instance('registered-route-map','map-A')],[],[],{routeRuns:[{instanceId:'map-A',routeId:'78',parallelSide:'left',segmentRefs:['item-1',null]}]});
  let view=x.projection(),binding=registeredStructureBindings(view)[0],filled=binding.slots.find(s=>s.members.length)!;
  assert.equal(filled.address.kind,'route-segment');if(filled.address.kind!=='route-segment')throw Error('route address');assert.equal(filled.address.routeId,'78');assert.equal(filled.address.printedColor,'orange');assert.deepEqual(filled.address.parallelRouteIds,['79']);assert.equal(filled.address.fromCityId,'new-york');assert.equal(filled.address.toCityId,'washington');
  assert.equal(x.decoded.raw.observations[0].properties.trainColor.state,'observed');assert.deepEqual(x.decoded.raw.observations[0].properties.trainColor,{state:'observed',value:'red'});
@@ -163,7 +163,7 @@ test('compact route runs contain only directly observed, individually addressed 
  assert((body.text.format.schema as Schema).properties.stateTemplate.required.includes('routeRuns'));
  const items=[item(f,'trains',{trainColor:'red'},'map'),item(f,'trains',{trainColor:'blue'},'map',1)];
  const original={version:'state-template-filling-v2',templateSHA:t.templateSHA,instances:[instance('registered-route-map','board')],slots:[],
-  routeRuns:[{routeId:'78',instanceId:'board',segmentRefs:[null,'item-1']},{routeId:'79',instanceId:'board',segmentRefs:['item-2',null]},
+  routeRuns:[{routeId:'78',instanceId:'board',parallelSide:'left',segmentRefs:[null,'item-1']},{routeId:'79',instanceId:'board',parallelSide:'right',segmentRefs:['item-2',null]},
    {routeId:'78',instanceId:'board',segmentRefs:['item-1']}]};
  const payload={v:3,items,stateTemplate:original,...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})};
  const native={model:TERRA_HIGH_IDENTITY.model,status:'completed',output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]};
