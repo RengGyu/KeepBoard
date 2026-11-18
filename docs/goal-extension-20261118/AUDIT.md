@@ -161,3 +161,19 @@ private `gate/shipping/paired/` 원래·확장 입력의 SHA256은 각각 `1f058
 | partKnownNotDisplayedIds | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
 
 private `gate/delivery/paired/` 원래·확장 입력의 SHA256은 각각 `1f058e75981c1200646c7bba86227be97503da24a61e4a8857637f800a620afa`, `69439fe30175a1d3348ae12722ba741c498ba01a807bebc262090b3a72cb4aed`다.
+
+## release
+
+| 지표 | 기존 2,107 전→후 | 악화 사례/게임 | 개선 사례/게임 | 확장 2,109 전→후 | 악화 사례/게임 | 개선 사례/게임 |
+|---|---:|---:|---:|---:|---:|---:|
+| knownButNoDisplayedValue | 18→18 | 0/0 | 0/0 | 18→18 | 0/0 | 0/0 |
+| knownButEmpty | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+| nameUnknownOnly | 4→4 | 0/0 | 0/0 | 4→4 | 0/0 | 0/0 |
+| backAsUnknown | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+| declaredIdentityNotTitle | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+| nonApplicableUnknownIds | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+| categoryShownWithKnownIdentity | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+| declaredNoIdentityNameUnknown | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+| partKnownNotDisplayedIds | 0→0 | 0/0 | 0/0 | 0→0 | 0/0 | 0/0 |
+
+private `gate/release/paired/` 원래·확장 입력의 SHA256은 각각 `1f058e75981c1200646c7bba86227be97503da24a61e4a8857637f800a620afa`, `69439fe30175a1d3348ae12722ba741c498ba01a807bebc262090b3a72cb4aed`다.
