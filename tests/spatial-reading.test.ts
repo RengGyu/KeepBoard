@@ -11,19 +11,40 @@ const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('h
 // Keep the original113 hashes intact: no newly generated hash is used as its own expected value.
 const releaseFaceRule=' For an explicitly back-facing object omit front-only attributes instead of inventing unknowns for them. An unknown face does not establish a back face; applicable unread values remain unknown.';
 function preReleasePrompt(text:string){assert.equal(text.split(releaseFaceRule).length,2);return text.replace(releaseFaceRule,'');}
-test('spatial OFF preserves release-aware request/body bytes; original113 golden hashes retain only explicit release-layer differences',()=>{
+const p4FaceConvention={dominoes:{version:'declared-back-properties-v1' as const,frontLabel:'지형면',backLabel:'번호면',backPropertyIds:['tileNumber']}};
+const p4FacePrompt='Pinned physical side conventions '+JSON.stringify(p4FaceConvention)+': visibleOnFaces overrides the legacy frontOnly default for exactly those properties. Read them only on the declared visible side; omit on the opposite confirmed side. Unknown face remains unknown; never derive face or a number from terrain. Apply this exception to all front-only instructions above.';
+function replaceExactlyOnce(text:string,from:string,to:string){assert.equal(text.split(from).length,2,'the approved P4 body delta occurs exactly once');return text.replace(from,to);}
+function expectedP4Prompt(text:string,transport:'gemini'|'terra'){
+ const code=transport==='terra'?{p:5}:{},property={...code,id:'tileNumber',label:'인쇄 번호',type:'integer',min:0};
+ const changed=replaceExactlyOnce(text,JSON.stringify({...property,frontOnly:true}),JSON.stringify({...property,visibleOnFaces:['back']}));
+ return transport==='gemini'?changed+'\n'+p4FacePrompt:replaceExactlyOnce(changed,'\nEach item has exactly ','\n'+p4FacePrompt+'\nEach item has exactly ');
+}
+test('spatial OFF preserves113 historical request/body goldens; only2 Kingdomino requests add the exact approved P4 face delta',()=>{
  const before=process.env.KEEPBOARD_SPATIAL_READING;delete process.env.KEEPBOARD_SPATIAL_READING;
- let enumOptIns=0;
+ let enumOptIns=0,faceOptIns=0,unchangedFaceRequests=0;
+ assert.equal(legacy.rows.length,113);assert.equal(new Set(legacy.rows.map(row=>row.gameId)).size,31);
  try{for(const row of legacy.rows){
   const f=fixture(row.gameId,row.areaId),bytes=JSON.stringify(f.request),gemini=buildGeminiGameBody(f.request,f.definition,Buffer.from('synthetic'),'image/png'),terra=buildTerraGameBody(f.request,f.definition,Buffer.from('synthetic'),'image/png','literal-compact-visible-instance-v7',{},TERRA_HIGH_IDENTITY);
   const req=attachSpatialReading(f.request,f.pack,f.definition);
   assert.equal(req,f.request);assert.equal(JSON.stringify(req),bytes);assert.equal(req.spatial,undefined);
   assert.deepEqual(buildGeminiGameBody(req,f.definition,Buffer.from('synthetic'),'image/png'),gemini);
   assert.deepEqual(buildTerraGameBody(req,f.definition,Buffer.from('synthetic'),'image/png','literal-compact-visible-instance-v7',{},TERRA_HIGH_IDENTITY),terra);
-  // Recover the actual pre-release fixture contract: no area filter, applicability, or later opt-in enum metadata.
+  // Recover every pre-release golden without dropping a changed game: remove only
+  // explicit release metadata, later enum opt-in and the separately verified P4 pin.
   const pack={...f.pack};delete pack.photoReadingPolicy;
   const compiled=compileObservationTask({pack,definition:f.definition,areaId:row.areaId,taskId:f.request.taskId,scope:f.request.scope,images:f.request.images});
-  const {propertyApplicability:_releaseMetadata,propertyValueEnums:_laterOptInEnums,...originalRequest}=compiled;
+  const {propertyApplicability:_releaseMetadata,propertyValueEnums:_laterOptInEnums,...preP4Request}=compiled;
+  const {faceConventions:_p4FaceConvention,...originalRequest}=preP4Request;
+  if(_p4FaceConvention){
+   faceOptIns++;assert.equal(row.gameId,'kingdomino');assert(['kingdom','draft'].includes(row.areaId));assert.deepEqual(_p4FaceConvention,p4FaceConvention);
+   assert.equal(JSON.stringify(preP4Request),replaceExactlyOnce(JSON.stringify(originalRequest),',\"componentLabels\":',',\"faceConventions\":'+JSON.stringify(p4FaceConvention)+',\"componentLabels\":'),'P4 request bytes add only the exact side pin at its canonical position');
+   // Check new P4 bodies independently against an exact metadata+prompt delta.
+   // All other body fields, wire schemas and release instructions remain byte-identical.
+   const beforeGemini=buildGeminiGameBody(originalRequest,f.definition,Buffer.from('synthetic'),'image/png'),afterGemini=buildGeminiGameBody(preP4Request,f.definition,Buffer.from('synthetic'),'image/png'),expectedGemini=structuredClone(beforeGemini);
+   expectedGemini.contents[0].parts[0].text=expectedP4Prompt(beforeGemini.contents[0].parts[0].text!,'gemini');assert.deepEqual(afterGemini,expectedGemini);
+   const beforeTerra=buildTerraGameBody(originalRequest,f.definition,Buffer.from('synthetic'),'image/png','literal-compact-visible-instance-v7',{},TERRA_HIGH_IDENTITY),afterTerra=buildTerraGameBody(preP4Request,f.definition,Buffer.from('synthetic'),'image/png','literal-compact-visible-instance-v7',{},TERRA_HIGH_IDENTITY),expectedTerra=structuredClone(beforeTerra);
+   expectedTerra.input[0].content[0].text=expectedP4Prompt(beforeTerra.input[0].content[0].text!,'terra');assert.deepEqual(afterTerra,expectedTerra);
+  }else{unchangedFaceRequests++;assert.equal(row.gameId==='kingdomino',false);assert.equal(JSON.stringify(preP4Request),JSON.stringify(originalRequest));}
   if(_laterOptInEnums){enumOptIns++;assert.equal(row.gameId,'kingdomino','only the explicitly opted-in current pack differs from these historical requests');}
   assert.equal(hash(originalRequest),row.requestSHA);
   const originalGemini=buildGeminiGameBody(originalRequest,f.definition,Buffer.from('synthetic'),'image/png');
@@ -32,7 +53,7 @@ test('spatial OFF preserves release-aware request/body bytes; original113 golden
   const originalTerra=buildTerraGameBody(originalRequest,f.definition,Buffer.from('synthetic'),'image/png','literal-compact-visible-instance-v7',{},TERRA_HIGH_IDENTITY);
   originalTerra.input[0].content[0].text=preReleasePrompt(originalTerra.input[0].content[0].text!);
   assert.equal(hash(originalTerra),row.terraSHA);
- }assert.equal(enumOptIns,2,'the two fresh Kingdomino areas intentionally opt in; all other111 historical requests do not');}finally{if(before!==undefined)process.env.KEEPBOARD_SPATIAL_READING=before;}
+ }assert.equal(enumOptIns,2,'the two fresh Kingdomino areas intentionally opt in; all other111 historical requests do not');assert.equal(faceOptIns,2,'P4 adds a pin to exactly two Kingdomino area requests, not two games');assert.equal(unchangedFaceRequests,111,'the remaining111 area requests have no P4 byte delta');}finally{if(before!==undefined)process.env.KEEPBOARD_SPATIAL_READING=before;}
 });
 test('all31 frozen sidecars preserve canonical masked/signed/named addresses and hidden exclusions',()=>{
  assert.equal(data.definitions.length,31);assert.equal(data.definitions.filter(d=>d.status==='excluded').length,2);
