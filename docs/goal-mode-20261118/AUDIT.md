@@ -108,3 +108,9 @@ P4에서 새로 정의한 번호면과 P7의 새 식별 사례는 기존 2,107�
 `p7/paired-shipped/original-comparison.json` (2107사례), SHA256 `aa880173e7ed8d5e642c47731d2c55de9f338d1ab9715771e2a1ac45f1d1e934`.
 
 `p7/paired-shipped/current-comparison.json` (2109사례), SHA256 `b7d29614203ce0189124159752ee94b27d531e00c998cc280c7e25752d5a1c0b`.
+
+숫자 식별값이 있을 때 별도 벌점을 보존한 최종 제품 `bd1fb9b`도 P6 단계와 다시 비교했다. 기존 2,107개·확장 2,109개 각각에서 위 9지표 모두 악화 0/0, 개선 0/0이다. 젝스님트 합성 두 사례에 벌점이 다시 보이는 변화는 ‘확인값이 하나라도 있는가’ 등의 9지표 수치를 바꾸지 않는다.
+
+`p7-final/paired-shipped/original-comparison.json` SHA256 `aa880173e7ed8d5e642c47731d2c55de9f338d1ab9715771e2a1ac45f1d1e934`.
+
+`p7-final/paired-shipped/current-comparison.json` SHA256 `b7d29614203ce0189124159752ee94b27d531e00c998cc280c7e25752d5a1c0b`.
