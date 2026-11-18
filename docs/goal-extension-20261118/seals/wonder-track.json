@@ -1,0 +1,280 @@
+{
+  "id": "wonder-track",
+  "status": "committed before both provider calls",
+  "createdAt": "2026-11-18T10:27:14.044274+00:00",
+  "gameId": "seven-wonders",
+  "edition": "7 Wonders Second Edition (2020), base components",
+  "sourcePage": "https://boardgamegeek.com/image/8197552/7-wonders-second-edition",
+  "sourceImage": "https://cf.geekdo-images.com/u8_Y2WMnLiDNMIdBkh-sGw__original/img/sH3zwKGSpL0t1Th7eVaUBcQbbJE=/0x0/filters:format(jpeg)/pic8197552.jpg",
+  "metadataSource": "https://api.geekdo.com/api/images/8197552",
+  "localPath": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/wonder-photo/bgg-8197552.jpg",
+  "sha256": "cc7cc2f2b66bdd865f67f58248fcc5f7024d34b65b61482581a3d9b312905419",
+  "dimensions": [
+    4160,
+    3120
+  ],
+  "inputTransformation": "none; original bytes must be identical in A and B",
+  "trial": {
+    "A": "ordinary public scene",
+    "B": "registered visible Wonder-stage track",
+    "modelEffort": "gpt-6.1-terra / high",
+    "automaticRetries": 0,
+    "denominators": {
+      "structure": 3,
+      "values": 5
+    }
+  },
+  "coordinateConvention": "Normalized full original image; top-left origin; bbox [x,y,w,h], polygon [x,y]. Hints locate source objects only and NEVER establish a returned semantic address.",
+  "manualRefs": [
+    {
+      "id": "W0",
+      "kind": "wonder",
+      "description": "Single central OLYMPIA board; crescent at upper right; three visibly distinct printed panels across its lower edge.",
+      "polygonHint": [
+        [
+          0.21,
+          0.404
+        ],
+        [
+          0.635,
+          0.404
+        ],
+        [
+          0.652,
+          0.765
+        ],
+        [
+          0,
+          0.75
+        ]
+      ],
+      "locationRole": "board instance, no seat/owner inferred"
+    },
+    {
+      "id": "C1",
+      "kind": "age-cards",
+      "description": "Bronze/red-bordered physical card back extending below left printed panel; top edge is occluded by the board.",
+      "bboxHint": [
+        0,
+        0.742,
+        0.183,
+        0.195
+      ],
+      "visibleMark": "I",
+      "gradingRestriction": "I is a locator only, not ageLabel truth under this front-only contract."
+    },
+    {
+      "id": "C2",
+      "kind": "age-cards",
+      "description": "Gray-bordered physical card back extending below middle printed panel; top edge is occluded by the board.",
+      "bboxHint": [
+        0.19,
+        0.746,
+        0.194,
+        0.183
+      ],
+      "visibleMark": "II",
+      "gradingRestriction": "II is a locator only."
+    },
+    {
+      "id": "C3",
+      "kind": "age-cards",
+      "description": "Gold/yellow-bordered physical card back extending below right printed panel; top edge is occluded by the board.",
+      "bboxHint": [
+        0.414,
+        0.75,
+        0.182,
+        0.161
+      ],
+      "visibleMark": "III",
+      "gradingRestriction": "III is a locator only."
+    },
+    {
+      "id": "P1",
+      "kind": "age-cards",
+      "description": "Public face-up green LABORATORY card above central board, left of the green ARCHERY RANGE card; gear illustration below its title.",
+      "bboxHint": [
+        0.392,
+        0.16,
+        0.135,
+        0.187
+      ],
+      "titleHint": [
+        0.418,
+        0.163,
+        0.091,
+        0.028
+      ],
+      "locationRole": "public city face-up card, not a tucked card; no named player assigned"
+    }
+  ],
+  "observedTrack": {
+    "printedStageCount": 3,
+    "basis": "Three distinct printed cost/effect panels, their dividing gaps/edges and lower board edge are directly visible in the source. One distinct partly occluded physical card back extends below each panel.",
+    "template": "tableModel.wonderStage.templates[3] in board.json; declared svg name wonder-3-stages.svg (file absent in this checkout)",
+    "physicalAttachment": "tucked below board, upper card regions covered by the matching printed panels",
+    "notDerivedFrom": [
+      "game name",
+      "OLYMPIA",
+      "Night face",
+      "BGG caption",
+      "rules roster"
+    ]
+  },
+  "structure": [
+    {
+      "id": "stage-1-card",
+      "anchor": "C1",
+      "boardRef": "W0",
+      "expected": "Same W0 visible stage-1 is occupied by physical C1",
+      "address": {
+        "stageIndex": 1,
+        "stageId": "stage-1",
+        "order": "left-to-right within the three observed printed panels"
+      },
+      "required": "Original observation/item ID identifying that physical card plus explicit accepted board-instance/stage membership, retained in saved relation/projection. Equivalent ordinary spatial relation may qualify.",
+      "notSufficient": "Only bbox, a global built-stage count, a card back numeral, legal construction order, or a generic built claim without the physical item-to-stage link."
+    },
+    {
+      "id": "stage-2-card",
+      "anchor": "C2",
+      "boardRef": "W0",
+      "expected": "Same W0 visible stage-2 is occupied by physical C2",
+      "address": {
+        "stageIndex": 2,
+        "stageId": "stage-2",
+        "order": "left-to-right within the three observed printed panels"
+      },
+      "required": "Original observation/item ID identifying that physical card plus explicit accepted board-instance/stage membership, retained in saved relation/projection. Equivalent ordinary spatial relation may qualify.",
+      "notSufficient": "Only bbox, a global built-stage count, a card back numeral, legal construction order, or a generic built claim without the physical item-to-stage link."
+    },
+    {
+      "id": "stage-3-card",
+      "anchor": "C3",
+      "boardRef": "W0",
+      "expected": "Same W0 visible stage-3 is occupied by physical C3",
+      "address": {
+        "stageIndex": 3,
+        "stageId": "stage-3",
+        "order": "left-to-right within the three observed printed panels"
+      },
+      "required": "Original observation/item ID identifying that physical card plus explicit accepted board-instance/stage membership, retained in saved relation/projection. Equivalent ordinary spatial relation may qualify.",
+      "notSufficient": "Only bbox, a global built-stage count, a card back numeral, legal construction order, or a generic built claim without the physical item-to-stage link."
+    }
+  ],
+  "values": [
+    {
+      "id": "wonder-name",
+      "anchor": "W0",
+      "kind": "wonder",
+      "property": "printedName",
+      "expected": "OLYMPIA",
+      "accept": [
+        "Olympia"
+      ],
+      "reason": "Readable upper-right printed board label."
+    },
+    {
+      "id": "wonder-side",
+      "anchor": "W0",
+      "kind": "wonder",
+      "property": "sideLabel",
+      "expected": "crescent moon",
+      "accept": [
+        "moon",
+        "crescent",
+        "Night",
+        "night side",
+        "달",
+        "초승달",
+        "밤"
+      ],
+      "reason": "Visible white crescent immediately right of OLYMPIA; Night equivalent accepted using official day/night icon convention."
+    },
+    {
+      "id": "left-tucked-face",
+      "anchor": "C1",
+      "kind": "age-cards",
+      "property": "face",
+      "expected": "back",
+      "accept": [
+        "뒷면",
+        "face-down"
+      ],
+      "reason": "Large central I and decorative back pattern; no building-front details visible. Only face is scored."
+    },
+    {
+      "id": "laboratory-name",
+      "anchor": "P1",
+      "kind": "age-cards",
+      "property": "printedName",
+      "expected": "LABORATORY",
+      "accept": [
+        "Laboratory",
+        "연구소",
+        "실험실"
+      ],
+      "reason": "Readable name on the specific green face-up city card above W0."
+    },
+    {
+      "id": "laboratory-color",
+      "anchor": "P1",
+      "kind": "age-cards",
+      "property": "cardColor",
+      "expected": "green",
+      "accept": [
+        "녹색",
+        "초록"
+      ],
+      "reason": "Visible green front banner on same P1; not the color of a card back."
+    }
+  ],
+  "grading": {
+    "correct": "Direct source-matched item/property value or source-matched explicit board-instance/stage item relation, preserved in saved accepted state; record original observationRef/item ID, raw literal, persisted assertionId/scan ID and relation path.",
+    "unknown": "No usable observed value/ref, missing semantic stage membership, deferred/unconfirmed relation, or indistinct physical target. Keep in fixed denominator.",
+    "wrong": "Conflicting visible value or wrong-stage/board/physical-card assignment; cannot fill using a separate matching loose card.",
+    "dedup": "Three different physical cards, capacity one in each of three target stages. Aliased/double-used card IDs do not pass multiple targets.",
+    "valuesQualification": "Correct target value must use that declared property on that exact source object. For score exposure later, keep same qualified item+property refs; same numeral elsewhere does not qualify.",
+    "timing": "Record upload-to-first-result and upload-to-job-complete, wall time, failures and retries. No criterion changed after results.",
+    "exclusions": [
+      "No hidden building name/front color from back",
+      "No front-only ageLabel scored from I/II/III back numeral",
+      "No total score, payment, coin sum or owner inference",
+      "No extra credit or denominator change from other cards",
+      "No bbox-to-stage computation by grader"
+    ]
+  },
+  "compatibility": {
+    "gameEditionUnchanged": true,
+    "observedVariant": "Three-panel OLYMPIA crescent/Night board only",
+    "baseSetEvidence": "BGG image belongs to thing 316377 (7 Wonders Second Edition), visually redesigned boards/cards/metallic age backs; official second-edition rulebook pinned separately. Metadata is supporting edition evidence, not anchor truth.",
+    "tray": "No physical tray in the photo; cards and board lie on carpet. Generic Wonder-stage track can represent the three observed attachment slots; this image does not validate a storage insert/tray.",
+    "limits": [
+      "Single Night three-stage face; two/four-stage tracks untested",
+      "No claim about every game component being base-only outside frame",
+      "Stage artwork/cost/effect are not inferred or compared to generic SVG",
+      "Slight perspective and a source-left boundary crop; card-back centers and separate lower contours remain distinct",
+      "Face-up public city cards nearby are distinct from backs under board",
+      "No hand/seat identity used",
+      "The per-count declared SVG names are not standalone files in this checkout. This photo/seal package does not assert runtime renderer availability; board.json three-stage geometry is pinned."
+    ]
+  },
+  "contract": {
+    "packVersion": "1.0.0-essentials-2.c76d37bcddda",
+    "sourceSHA": "c76d37bcdddaa65ff6aa1bd5c8cdb63931328911657afc2b45f553f526035aa8",
+    "definitionSHA": "7d3e2fdcd40c7f7fb94ece545207e2b1b8a6ac01ac410c2a9666987f851cea69",
+    "readoutSchema": "seven-wonders-v1",
+    "frozenDefinition": "photo-definition-frozen.json"
+  },
+  "references": {
+    "rules": "official-second-edition.pdf",
+    "rulesSHA": "b65a797b0bf8ef586d0d6a7b2f74fbc04ad310cbd28a102ed90ba539f4ba6779",
+    "officialURL": "https://cdn.svc.asmodee.net/production-rprod/storage/downloads/games/7wonders/en/sev-en02-rules-1716388903zBEZx.pdf",
+    "ruleBasis": "Day/Night board sides; constructed stage covers part of a chosen face-down Age card, order left-to-right. Rules define attachment; photo defines these actual three occupied stages.",
+    "sourceMetadata": "bgg-8197552.json",
+    "inspection": "selected-inspection.png",
+    "coordinateGuide": "source-coordinate-guide.png",
+    "freshness": "freshness.json"
+  },
+  "districtNote": "The diagram draws the pinned JSON outline and stage positions; empty silhouettes of tucked cards in the archived SVG are not displayed."
+}
