@@ -53,3 +53,20 @@ export function occupiedCellBounds(cells:readonly {x:number;y:number}[]):[number
  const x=Math.min(...cells.map(p=>p.x)),y=Math.min(...cells.map(p=>p.y));
  return [x,y,Math.max(...cells.map(p=>p.x+1))-x,Math.max(...cells.map(p=>p.y+1))-y];
 }
+
+/** Rotate the visible mask about its box, keeping the anchor on its original physical square. */
+export function rotatedObservedFootprint(
+ view:Pick<import('../shared/observableAddress').RelativePosition,'x'|'y'|'rotationDegrees'|'occupiedCells'|'anchorObservationRef'>,
+ shape:import('../shared/registeredPieceRelationships').RegisteredObservedFootprint|undefined,
+){
+ const cells=view.occupiedCells;
+ if(!shape||!cells?.length||!shape.rotations.includes(90))return;
+ const [left,top,width,height]=occupiedCellBounds(cells)!;
+ const grid=shape.grid;
+ if(grid&&(height>grid.columns||width>grid.rows))return;
+ const x=grid?Math.min(left,grid.columns-height):left,y=grid?Math.min(top,grid.rows-width):top;
+ const turn=(p:{x:number;y:number})=>({x:x+height-1-(p.y-top),y:y+p.x-left});
+ const angle=view.rotationDegrees===null?null:(view.rotationDegrees+90)%360;
+ if(angle!==null&&!shape.rotations.includes(angle))return;
+ return {...turn(view),anchorObservationRef:view.anchorObservationRef,occupiedCells:cells.map(turn),rotationDegrees:angle};
+}
