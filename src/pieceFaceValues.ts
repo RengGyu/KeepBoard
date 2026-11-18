@@ -75,6 +75,12 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  // This does not promote a component kind to a title or activate undeclared category rules.
  const preservedName=declaredIdentity&&!title?visible.find(f=>nameField(f)&&!identityIds.includes(f.id)&&f!==primary):!declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip?visible.find(f=>!partIds.has(f.id)&&(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric):undefined;
  if(!auxiliary.length&&preservedName)auxiliary.push(preservedName);
+ if(declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip){
+  // Keep a visible literal under its own attribute when the declared name is unreadable.
+  const secondary=visible.find(row=>!partIds.has(row.id)&&identifying(row));
+  if(secondary)auxiliary.push(secondary);
+ }
+
  const unknowns=rows.filter(f=>f.unknown),needsName=!noIdentity&&(declaredIdentity||card||rows.some(nameField)),missingIdentityLabel=declaredIdentity?rows.find(row=>row.id===identityIds[0])?.label:undefined;
  const missingCategoryLabel=noIdentity?rows.find(row=>row.id===declaration?.categoryPropertyIds[0])?.label:undefined;
  return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,parts:back?[]:parts,identityState,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!partIds.has(f.id)&&!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))&&!(missingCategoryLabel&&!title&&declaration?.categoryPropertyIds[0]===f.id)),back,identityText:back?'뒷면':declaredBack?`${declaration!.facePresentation!.backLabel}(뒷면)`:title?compactCategoryText(title):(needsName?(missingIdentityLabel??'이름')+' 미확인':missingCategoryLabel?missingCategoryLabel+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
