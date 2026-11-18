@@ -45,7 +45,7 @@ test('parts remain authored groups with manual unknown and declared numbered-bac
  assert(content.parts[0].numbers[0].unknown);assert(!content.unknownBadges.some(r=>r.id==='firstCrowns'),'part presents its own honest unknown');
  assert.equal(JSON.stringify(f.piece),before);
  const back={...f.piece,readout:setReadoutValue(f.pack,readout,'face','back')},backContent=compactFaceForPiece(f.pack,back);
- assert.equal(backContent.identityText,'번호면');assert.deepEqual(backContent.parts,[]);assert.deepEqual(backContent.unknownBadges,[]);
+ assert.equal(backContent.identityText,'번호면(뒷면)');assert.deepEqual(backContent.parts,[]);assert.deepEqual(backContent.unknownBadges,[]);
  const noParts=compactFaceContent([row('firstLabel','a'),row('secondLabel','b')],false,undefined,null,{...none,categoryPropertyIds:['firstLabel','secondLabel']});
  assert.deepEqual(noParts.parts,[],'property ID prefixes alone never create parts');assert.equal(noParts.title?.id,'firstLabel');
 });

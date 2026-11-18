@@ -33,7 +33,7 @@ test('positive or zero contradictory numbers, manual numbers and manual null rem
 test('numbered back exposes the known number with its authored side label without changing stored side or manual values',()=>{
  for(const manual of [false,true]){
   const p=piece('back',47,manual),before=JSON.stringify(p),content=compactFaceForPiece(pack,p,{requestedPropertyIds:requested}),markup=render(p);
-  assert.equal(content.back,false);assert.equal(content.identityText,'번호면');assert.equal(content.main?.id,'tileNumber');assert.equal(content.main?.text,'47');assert.deepEqual(content.parts,[]);assert(!content.unknownBadges.length);assert.match(markup,/>번호면</);assert.match(markup,/data-compact-property="tileNumber"[^>]*>47</);assert.equal(JSON.stringify(p),before);
+  assert.equal(content.back,false);assert.equal(content.identityText,'번호면(뒷면)');assert.equal(content.main?.id,'tileNumber');assert.equal(content.main?.text,'47');assert.deepEqual(content.parts,[]);assert(!content.unknownBadges.length);assert.match(markup,/>번호면</);assert.match(markup,/data-compact-property="tileNumber"[^>]*>47</);assert.equal(JSON.stringify(p),before);
  }
  const manualNull=piece('back',null,true);assert(compactFaceForPiece(pack,manualNull,{requestedPropertyIds:requested}).unknownBadges.some(r=>r.id==='tileNumber'));
  const contradiction=piece('back',12);contradiction.readout!.values.firstTerrain='forest';contradiction.readout!.sources.firstTerrain='user';const original=JSON.stringify(contradiction),content=compactFaceForPiece(pack,contradiction,{requestedPropertyIds:requested});assert(content.rows.some(r=>r.id==='firstTerrain'&&!r.unknown));assert.equal(JSON.stringify(contradiction),original);
