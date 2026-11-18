@@ -44,9 +44,9 @@ function decode(f:Fixture,items:unknown[],instances:unknown[],slots:unknown[]=[]
  return {decoded,assertions,projection,native};
 }
 
-test('three exact registered declarations reproduce solely from pinned assets and stay opt-in',async()=>{
+test('original and new registered declarations reproduce solely from pinned assets with explicit reading choices',async()=>{
  const source=JSON.parse(await readFile('gamepacks/structure-registrations/source.json','utf8'));
- assert.equal(source.entries.length,3);
+ assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','sagrada','ticket-to-ride','wingspan']);
  for(const row of source.entries){const bytes=await readFile(row.assetPath);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),row.assetSHA);assert.equal(createHash('sha256').update(sceneCanonical(JSON.parse(bytes.toString()))).digest('hex'),row.assetContentSHA);
   const off=await prepared(row.packId,null);assert.equal(off.plan.request.stateTemplate,undefined);
@@ -100,4 +100,24 @@ test('invalid optional source/footprints/members lose their binding while origin
  }
  const unconfirmed=decode(f,[item(f,'dominoes',{firstTerrain:'forest'},'kingdom'),item(f,'markers',{markerType:'king'},'kingdom',1)],[instance('registered-relative-grid','K')],[],[base]);assert.equal(unconfirmed.decoded.raw.stateTemplate!.relativePlacements!.length,0);assert(unconfirmed.decoded.raw.stateTemplate!.deferred.some(d=>d.reason==='unconfirmed-relative-origin'));assert.equal(unconfirmed.decoded.raw.observations.length,2);
  const w=await prepared('wingspan'),x=decode(w,[item(w,'birds',{printedName:'Original'},'habitats')],[instance('registered-habitat-mat','A'),instance('registered-habitat-mat','B'),instance('registered-feeder','F')],[occupied('A','forest-1','item-1'),occupied('B','forest-1','item-1'),occupied('F','members','item-1')]);assert.equal(x.decoded.raw.observations.length,1);assert.equal(x.decoded.raw.stateTemplate!.slots.length,0);assert(x.decoded.raw.stateTemplate!.deferred.some(d=>d.reason==='registered-component-not-allowed'));assert(x.decoded.raw.stateTemplate!.deferred.some(d=>d.reason==='registered-member-in-multiple-slots'));
+});
+
+
+test('registered fixed grids keep visible occupancy independent of printed paint and camera-local player identity',async()=>{
+ for(const [id,rows,columns,component,property,value] of [
+  ['azul',5,5,'tiles','tileColor','red'],
+  ['sagrada',4,5,'dice','dieValue',5],
+  ['codenames',5,5,'words','word','MODEL'],
+ ] as const){
+  const f=await prepared(id),type=f.plan.request.stateTemplate!.template.boardTypes![0];
+  assert.deepEqual(type.registration?.grid,{rows,columns});assert.equal(type.slots.length,rows*columns);
+  assert.equal(new Set(type.slots.map(s=>s.id)).size,rows*columns);
+  assert(type.slots.every(s=>s.playerLabel===null&&!s.fixedValues));
+  const last=type.slots.find(s=>s.id===`r${rows}c${columns}`)!;
+  assert.deepEqual(last.registeredAddress,{kind:'grid-cell',row:rows,column:columns});
+  const x=decode(f,[item(f,component,{[property]:value},last.captureAreaIds[0])],[instance(type.id,'visible')],[occupied('visible',last.id,'item-1')]);
+  assert.deepEqual(x.decoded.raw.observations[0].properties[property],{state:'observed',value});
+  const placed=registeredStructureBindings(x.projection())[0].slots.find(s=>s.members.length);
+  assert.deepEqual(placed?.address,last.registeredAddress);
+ }
 });

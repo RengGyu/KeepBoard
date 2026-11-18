@@ -4,9 +4,9 @@ export type StateTemplateReadingMode=boolean|'observation-first'|'registered-str
 /** Set to false to restore the previously measured public-photo default. */
 export const REGISTERED_BOARD_DEFAULT: StateTemplateReadingMode = 'registered-structures';
 
-export function selectedTemplateMode(selected: StateTemplateReadingMode | undefined, available: boolean, fullPhoto = true): StateTemplateReadingMode {
+export function selectedTemplateMode(selected: StateTemplateReadingMode | undefined, available: boolean, fullPhoto = true, defaultEnabled = true): StateTemplateReadingMode {
   if (selected === 'registered-structures' && !available) return false;
-  return selected ?? (available && fullPhoto ? REGISTERED_BOARD_DEFAULT : false);
+  return selected ?? (available && fullPhoto && defaultEnabled ? REGISTERED_BOARD_DEFAULT : false);
 }
 
 export const stateTemplateReadingSelection=(mode:StateTemplateReadingMode)=>mode?{stateTemplate:mode}:{};

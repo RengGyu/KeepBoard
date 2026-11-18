@@ -49,8 +49,12 @@ test('registered-board default follows the scope and keeps an explicit reader ch
 test('only registered editions expose the optional physical board reading choice',async()=>{
  const {catalogPacks}=await import('../gamepacks/catalog');
  const {registeredStructureDeclaration}=await import('../shared/registeredStructureDeclaration');
+ const {selectedTemplateMode}=await import('../src/LightweightReaderControls');
  const eligible=catalogPacks.filter(pack=>registeredStructureDeclaration(pack));
- assert.deepEqual(eligible.map(pack=>pack.id).sort(),['kingdomino','ticket-to-ride','wingspan']);
+ assert.deepEqual(eligible.map(pack=>pack.id).sort(),['azul','codenames','kingdomino','sagrada','ticket-to-ride','wingspan']);
+ assert.deepEqual(eligible.filter(pack=>registeredStructureDeclaration(pack)?.defaultEnabled).map(pack=>pack.id).sort(),['kingdomino','ticket-to-ride','wingspan']);
+ assert.equal(selectedTemplateMode(undefined,true,true,false),false);
+ assert.equal(selectedTemplateMode('registered-structures',true,true,false),'registered-structures');
  const old=structuredClone(eligible[0]);old.version+='-old';assert.equal(registeredStructureDeclaration(old),undefined);
  const modes:any[]=[];
  const props={mode:'terra' as const,onMode(){},available:false,terraAvailable:true,busy:false,hasDefinition:true,hasPhotos:true,onRead(){},stateTemplateReading:true as const,onStateTemplateReading:(mode:unknown)=>modes.push(mode)};

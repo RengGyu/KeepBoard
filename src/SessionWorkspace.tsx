@@ -86,8 +86,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   // Keep the production reader fixed unless the user explicitly changes the optional settings.
   const [readerMode,setReaderMode]=useState<ReaderMode>('terra');
   const [selectedTemplateReading,setStateTemplateReading]=useState<StateTemplateReadingMode>();
-  const registeredStructuresAvailable=!ownerId&&!localCaptureAreaId&&!!registeredStructureDeclaration(view.pack);
-  const stateTemplateReading=selectedTemplateMode(selectedTemplateReading, registeredStructuresAvailable);
+  const registration=!ownerId&&!localCaptureAreaId?registeredStructureDeclaration(view.pack):undefined;
+  const registeredStructuresAvailable=!!registration;
+  const stateTemplateReading=selectedTemplateMode(selectedTemplateReading, registeredStructuresAvailable,true,registration?.defaultEnabled);
   const [sceneReading,setSceneReading]=useState(false),[sceneProtocol,setSceneProtocol]=useState<SceneReadingProtocol>('scene-reading-v1');
   const [gapCorrection,setGapCorrection]=useState<ReadingCorrectionTarget>();
   const luna=readers?.readers.find(r=>r.kind==='luna-game-observation-v1'),lunaAvailable=!!luna?.available,terra=readers?.readers.find(r=>r.kind==='terra-high-game-observation-v1'),terraAvailable=!!terra?.available;
@@ -220,7 +221,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     const {area,supported,readingTarget}=selectPhotoReadingArea(view.pack,def,{ownerId,areaId:localCaptureAreaId,publicScene:isHostedMode(mode)});
     if(!area||!supported)return undefined;
     const framed=mode==='local'&&useFrame&&canUseCatanFrame&&currentFrame?{frame:currentFrame}:{};
-    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(mode==='terra'?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
+    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(mode==='terra'?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto,registration?.defaultEnabled)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
   }
   const resolveReaderRef=useRef(resolveReader);resolveReaderRef.current=resolveReader;
   function newCaptureRun(capturedOwner: string | undefined, purpose: 'capture' | 'restore' = 'capture', useFrame=false,explicitRead=false,fullPhoto=true): RunningCapture {

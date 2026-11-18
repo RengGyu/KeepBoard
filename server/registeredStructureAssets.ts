@@ -3,7 +3,13 @@
 import routeMap from '../public/game-art/real-boards/ticket-to-ride/board.json';
 import kingdomGrid from '../public/game-art/real-boards/kingdomino/board.json';
 import habitatMat from '../public/game-art/real-boards/wingspan/board.json';
+import wall from '../public/game-art/real-boards/azul/board.json';
+import window from '../public/game-art/real-boards/sagrada/board.json';
+import words from '../public/game-art/real-boards/codenames/board.json';
 const assets:Record<string,unknown>={
+ 'public/game-art/real-boards/azul/board.json':wall,
+ 'public/game-art/real-boards/sagrada/board.json':window,
+ 'public/game-art/real-boards/codenames/board.json':words,
  'public/game-art/real-boards/ticket-to-ride/board.json':routeMap,
  'public/game-art/real-boards/kingdomino/board.json':kingdomGrid,
  'public/game-art/real-boards/wingspan/board.json':habitatMat,
