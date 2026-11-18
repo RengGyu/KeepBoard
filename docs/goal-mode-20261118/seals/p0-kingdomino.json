@@ -1,0 +1,72 @@
+{
+  "id": "p0-kingdomino",
+  "gameId": "kingdomino",
+  "purpose": "P0 new high schema acceptance; photo selected before any paid result",
+  "sourcePage": "https://boardgamereview.co.uk/game-reviews/kingdomino-review/",
+  "sourceImage": "https://boardgamereview.co.uk/wp-content/uploads/2022/11/Kingdomino-early-game.png",
+  "localPath": "/Users/jeonggyuju/KeepBoard-private/goal-mode-20261118/photos/p0-kingdomino.png",
+  "sha256": "95a5d9d6dc8c3f2f1dd823f787577b4195f1696d8bf01b76d4167da0cd3b2925",
+  "dimensions": [
+    1500,
+    914
+  ],
+  "freshness": "Different gallery and scene from both 20261117 king-clean and king-oblique. Foreground blue castle with only two exposed dominoes; excluded images were developed kingdoms. Not a new crop of either old scene.",
+  "licenseNote": "Public gallery; redistribution rights unconfirmed. Private local research only; original bytes excluded from Git.",
+  "orientation": "Use displayed photo orientation; foreground is bottom. Do not infer a completed 5x5 kingdom.",
+  "interpretationSources": [
+    "shared/readouts/contracts/kingdomino.ts",
+    "shared/readouts/component-presentation.generated.json#kingdomino/dominoes/categoryColors",
+    "https://kingdomino.blueorangegames.eu/"
+  ],
+  "structure": [
+    {
+      "id": "foreground-castle-count",
+      "anchor": "foreground blue castle on start square at image left, excluding distant drafting pieces",
+      "expected": 1
+    },
+    {
+      "id": "foreground-exposed-domino-count",
+      "anchor": "two horizontal dominoes directly to right of blue castle; upper has cabin/grass, lower forest/grass",
+      "expected": 2
+    },
+    {
+      "id": "domino-half-relation",
+      "anchor": "lower foreground domino, forest half and grass half",
+      "expected": "forest is left of grasslands; both halves belong to the same horizontal domino"
+    }
+  ],
+  "values": [
+    {
+      "id": "upper-left-terrain",
+      "anchor": "upper foreground domino left half with cabin and one crown (approx center 835,500)",
+      "property": "terrain",
+      "expected": "forest"
+    },
+    {
+      "id": "upper-right-terrain",
+      "anchor": "upper foreground domino right half with pale green grass and sheep (approx 1155,525)",
+      "property": "terrain",
+      "expected": "grasslands"
+    },
+    {
+      "id": "lower-left-terrain",
+      "anchor": "lower foreground domino dark trees (approx 810,690)",
+      "property": "terrain",
+      "expected": "forest"
+    },
+    {
+      "id": "upper-left-crowns",
+      "anchor": "same upper-left cabin half, crown printed near top left",
+      "property": "crowns",
+      "expected": 1
+    },
+    {
+      "id": "lower-left-crowns",
+      "anchor": "same lower-left dark trees half, entire face visible",
+      "property": "crowns",
+      "expected": 0
+    }
+  ],
+  "sealedAt": "2026-11-18T03:24:34.787609+00:00",
+  "paidResultsViewed": false
+}
