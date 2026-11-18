@@ -9,7 +9,7 @@ export interface StagedPhotoSave {
 }
 export interface SaveIntent {staged?:StagedPhotoSave;version:'save-intent-v1';id:string;requestId:string;scopeKey:string;captureEpoch:string;packVersion:string;sourceSHA:string;definitionSHA:string;reader:HostedReaderSelection;evidenceIds:string[];signature:string;createdAt:string;jobId?:string;completionSnapshotId?:string}
 
-export function finalPhotoStage(sources:NonNullable<StagedPhotoSave['final']>['sources']){
+export function finalPhotoStage(sources:NonNullable<StagedPhotoSave['final']>['sources']):'high'|'low'|'mixed'|'failed'{
  const high=sources.includes('high'), low=sources.includes('low');
  return high&&low?'mixed':high?'high':low?'low':'failed';
 }
