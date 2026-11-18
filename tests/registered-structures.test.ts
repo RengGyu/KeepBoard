@@ -154,3 +154,23 @@ test('map nodes keep co-located pieces with their original properties and leave 
  assert.deepEqual(x.decoded.raw.observations[0].properties.diseaseColor,{state:'observed',value:'red'});
  assert.equal(group.instance.ref.ownerId,null);
 });
+
+test('compact route runs contain only directly observed, individually addressed members and preserve native provider data',async()=>{
+ const f=await prepared('ticket-to-ride'),request=f.plan.request,t=request.stateTemplate!.template;
+ const body=buildTerraGameBody(request,f.plan.definition,image,'image/png',LEAN_TERRA_PROFILE,{},TERRA_HIGH_IDENTITY);
+ assert.match(body.input[0].content[0].text!,/routeTable/);
+ type Schema={properties:{stateTemplate:{required:string[];properties:Record<string,unknown>}}};
+ assert((body.text.format.schema as Schema).properties.stateTemplate.required.includes('routeRuns'));
+ const items=[item(f,'trains',{trainColor:'red'},'map'),item(f,'trains',{trainColor:'blue'},'map',1)];
+ const original={version:'state-template-filling-v2',templateSHA:t.templateSHA,instances:[instance('registered-route-map','board')],slots:[],
+  routeRuns:[{routeId:'78',instanceId:'board',segmentRefs:[null,'item-1']},{routeId:'79',instanceId:'board',segmentRefs:['item-2',null]},
+   {routeId:'78',instanceId:'board',segmentRefs:['item-1']}]};
+ const payload={v:3,items,stateTemplate:original,...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})};
+ const native={model:TERRA_HIGH_IDENTITY.model,status:'completed',output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]};
+ const decoded=decodeTerraGameObservation(native,request,f.plan.definition,[],LEAN_TERRA_PROFILE);
+ assert.deepEqual(decoded.hostedWire.providerResponse,native);
+ assert.deepEqual(decoded.raw.stateTemplate!.slots.map(s=>[s.slotId,s.observationRefs]),[['route-78-segment-2',['item-1']],['route-79-segment-1',['item-2']]]);
+ assert(decoded.raw.stateTemplate!.deferred.some(d=>d.reason==='invalid-registered-route-run'));
+ const other=await prepared('kingdomino'),ordinary=buildTerraGameBody(other.plan.request,other.plan.definition,image,'image/png',LEAN_TERRA_PROFILE,{},TERRA_HIGH_IDENTITY);
+ assert(!Object.hasOwn((ordinary.text.format.schema as Schema).properties.stateTemplate.properties,'routeRuns'));
+});
