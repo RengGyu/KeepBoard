@@ -98,3 +98,13 @@
 P4에서 새로 정의한 번호면과 P7의 새 식별 사례는 기존 2,107개와 별도 집합에서도 양쪽 코드에 동일하게 공급했다. 직접 생성한 사례의 인쇄면 제약을 고친 뒤에도 고정한 기존 입력은 보존했다.
 
 초기 P4 시도는 반대 면 표시 1건이 악화돼 번호면에 “뒷면”을 표시했다. P7 첫 선언 시도는 이름을 못 읽을 때 다른 속성까지 감춘 3건(확장 6건)이 악화돼 보조 속성을 복구했다. 상세 기록은 [항목별 로그](LOG.md)에 있다.
+
+최종 제품에서 P6 등록 구조·기본 촬영·용기 표시까지와 P7의 27종 선언을 단계별로 다시 대조했다. 양단에 같은 합성 입력을 썼으며 아래 원장은 위 P6·P7 표와 9지표의 악화·개선 사례 및 게임 수가 모두 같다.
+
+`p6/paired-shipped/original-comparison.json` (2107사례), SHA256 `aa880173e7ed8d5e642c47731d2c55de9f338d1ab9715771e2a1ac45f1d1e934`.
+
+`p6/paired-shipped/current-comparison.json` (2109사례), SHA256 `c3a261aad7b5e6b028c0eb3df0bcbe23faa08db862ff9eb05c59e3efc39c7ae1`.
+
+`p7/paired-shipped/original-comparison.json` (2107사례), SHA256 `aa880173e7ed8d5e642c47731d2c55de9f338d1ab9715771e2a1ac45f1d1e934`.
+
+`p7/paired-shipped/current-comparison.json` (2109사례), SHA256 `b7d29614203ce0189124159752ee94b27d531e00c998cc280c7e25752d5a1c0b`.
