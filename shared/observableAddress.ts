@@ -2,7 +2,7 @@ import type {StateTemplate,StateTemplateSlot} from './stateTemplate';
 import type {StateTemplateBoardType} from './stateTemplateInstances';
 import type {GamePack} from './types';import type {ObservationResult,ObservationRequest} from './lightweightRecognition';
 import {sceneDigest,sceneCanonical} from './restorationIdentity';
-export interface ObservableAddressing {objectFootprints?:Record<string,{parts:{propertyIds:string[]}[];orthogonal?:boolean;rotationFromFirstToSecond?:boolean}>;referencePropertyValues?:Record<string,Record<string,string[]>>;kind:'anonymous-instance'|'relative-map';unit:'ordered-position'|'square-cell'|'hex-axial'|'local-position';referenceCues?:string[];referenceComponentIds?:string[];sourcePointer?:string}
+export interface ObservableAddressing {observedFootprints?:Record<string,import('./registeredPieceRelationships').RegisteredObservedFootprint>;objectFootprints?:Record<string,{parts:{propertyIds:string[]}[];orthogonal?:boolean;rotationFromFirstToSecond?:boolean}>;referencePropertyValues?:Record<string,Record<string,string[]>>;kind:'anonymous-instance'|'relative-map';unit:'ordered-position'|'square-cell'|'hex-axial'|'local-position';referenceCues?:string[];referenceComponentIds?:string[];sourcePointer?:string}
 export interface RelativePosition {anchorObservationRef:string|null;x:number;y:number;occupiedCells:{x:number;y:number}[]|null;rotationDegrees:number|null}
 export interface StateTemplateRelativePlacement extends RelativePosition {instanceId:string;observationRef:string}
 const box=(a:any)=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)&&a[2]>0&&a[3]>0;

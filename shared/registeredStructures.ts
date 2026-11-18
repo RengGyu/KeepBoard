@@ -7,14 +7,14 @@ import type {StateTemplateBoardType} from './stateTemplateInstances';
 import type {ObservationBox} from './lightweightRecognition';
 
 export type RegisteredSlotAddress=
- |{kind:'route-segment';routeId:string;fromCityId:string;toCityId:string;printedColor:string;routeLength:number;segmentIndex:number;parallelRouteIds:string[]}
+ |{kind:'route-segment';routeId:string;fromCityId:string;toCityId:string;printedColor:string;routeLength:number;segmentIndex:number;parallelRouteIds:string[];parallelLane?:{relativeToRouteId:string;side:'left'|'right'}}
  |{kind:'habitat-position';habitatId:string;column:number}
  |{kind:'map-node';nodeId:string;label:string}
  |{kind:'track-stage';stageIndex:number;stageCount:number}
  |{kind:'grid-cell';row:number;column:number}
  |{kind:'container';containerId:string};
-export interface RegisteredBoardStructure {kind:'route-map'|'relative-grid'|'habitat-mat'|'fixed-grid'|'fixed-track'|'node-map'|'container';label:string;outline?:ObservationBox;sourcePointers:string[];grid?:{rows:number;columns:number;anchorIsCenter?:false}}
-export interface RegisteredStructureRecipe {kind:'route-network'|'relative-grid'|'habitat-mats'|'fixed-grid'|'fixed-track'|'node-map';nodeMap?:{modelKey:string;orientation:string};track?:{modelKey:string;orientation:string};grid?:{rows:number;columns:number;orientation:string};label:string;areaId?:string;componentId?:string;referenceComponentIds?:string[];referencePropertyValues?:Record<string,Record<string,string[]>>;parts?:{propertyIds:string[]}[];matPointer?:string;feederAreaId?:string;feederComponentId?:string}
+export interface RegisteredBoardStructure {pieceRelationships?:import('./registeredPieceRelationships').RegisteredPieceRelationshipDeclaration;kind:'route-map'|'relative-grid'|'habitat-mat'|'fixed-grid'|'fixed-track'|'node-map'|'container';label:string;outline?:ObservationBox;sourcePointers:string[];grid?:{rows:number;columns:number;anchorIsCenter?:false}}
+export interface RegisteredStructureRecipe {pieceRelationships?:import('./registeredPieceRelationships').RegisteredPieceRelationshipDeclaration;observedFootprint?:import('./registeredPieceRelationships').RegisteredObservedFootprint;kind:'route-network'|'relative-grid'|'habitat-mats'|'fixed-grid'|'fixed-track'|'node-map';nodeMap?:{modelKey:string;orientation:string};track?:{modelKey:string;orientation:string};grid?:{rows:number;columns:number;orientation:string};label:string;areaId?:string;componentId?:string;referenceComponentIds?:string[];referencePropertyValues?:Record<string,Record<string,string[]>>;parts?:{propertyIds:string[]}[];matPointer?:string;feederAreaId?:string;feederComponentId?:string}
 export interface RegisteredStructureData {version:'registered-structures-v1';packId:string;packVersion:string;sourceSHA:string;editionId:string;assetSHA:string;baseTemplateSHA:string;declarationSHA:string;evidence:{url:string;sha256:string;pages:string}[];boardTypes:StateTemplateBoardType[]}
 export const registeredStructureDataSHA=(data:RegisteredStructureData)=>sceneDigest({...data,declarationSHA:''});
 const bounds=(boxes:ObservationBox[]):ObservationBox=>{const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y));return {x,y,width:Math.max(...boxes.map(b=>b.x+b.width))-x,height:Math.max(...boxes.map(b=>b.y+b.height))-y};};
