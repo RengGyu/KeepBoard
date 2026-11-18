@@ -1,20 +1,7 @@
 import type {GamePack} from '../shared/types';
-import type {StateTemplateSlot} from '../shared/stateTemplate';
 import type {BoardTemplateCellDisplay} from './GameBoardRecord';
-import type {RealBoard} from './realBoards';
 import {compactFaceForPiece} from './pieceFaceValues';
 import {compactFaceParts} from './CompactFaceParts';
-import {readoutColor} from './pieceReadoutArt';
-
-/** Track paint describes the printed board, independently of an observed train. */
-export function registeredSlotLabel(slot: Pick<StateTemplateSlot, 'name' | 'registeredAddress'>, board?: RealBoard | null) {
-  const address = slot.registeredAddress;
-  if (address?.kind !== 'route-segment') return slot.name;
-
-  const cityName = (id: string) => board?.network?.cities.find(city => city.id === id)?.label ?? id;
-  const color = readoutColor(address.printedColor)?.label ?? address.printedColor;
-  return `${cityName(address.fromCityId)}–${cityName(address.toCityId)} · ${color} 노선 · ${address.segmentIndex}번째 칸`;
-}
 
 type RegisteredTemplateFaceProps = {
   cell: BoardTemplateCellDisplay;

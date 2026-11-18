@@ -3,12 +3,22 @@ import type {GenericRecord} from '../shared/genericRecord';
 import type {StateTemplateMember,StateTemplateRelativeView,projectStateTemplate} from '../shared/stateTemplateProjection';
 import type {BoardTemplateDisplay} from './GameBoardRecord';
 import type {ObservedStateStructureView} from '../shared/observedStructure';
-import type {RealAssets} from './realBoards';
+import type {RealAssets,RealBoard} from './realBoards';
 import {compatibleStateTemplate,validateStoredStateTemplateFilling,type StateTemplateSlot} from '../shared/stateTemplate';
 import {expandStateTemplateInstances,type StateTemplateInstanceView} from '../shared/stateTemplateInstances';
 import {sceneCanonical} from '../shared/restorationIdentity';
 import {requestedFaceProperties} from './pieceFaceValues';
-import {registeredSlotLabel} from './RegisteredTemplateFace';
+import {readoutColor} from './pieceReadoutArt';
+
+/** Track paint describes the printed board, independently of an observed train. */
+export function registeredSlotLabel(slot: Pick<StateTemplateSlot, 'name' | 'registeredAddress'>, board?: RealBoard | null) {
+  const address = slot.registeredAddress;
+  if (address?.kind !== 'route-segment') return slot.name;
+
+  const cityName = (id: string) => board?.network?.cities.find(city => city.id === id)?.label ?? id;
+  const color = readoutColor(address.printedColor)?.label ?? address.printedColor;
+  return `${cityName(address.fromCityId)}–${cityName(address.toCityId)} · ${color} 노선 · ${address.segmentIndex}번째 칸`;
+}
 
 export function hasStateTemplateReading(assertions:readonly Assertion[]){return assertions.some(a=>a.observationReceipts?.some(r=>!!r.request?.stateTemplate||!!r.result?.stateTemplate)||(a.value as unknown as GenericRecord)?.pieces?.some(p=>!!p.stateTemplatePlacement));}
 /** Resolve only live, authorized originals; display geometry never supplies an editable value. */
