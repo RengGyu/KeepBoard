@@ -10,6 +10,8 @@ import {VISIBLE_INSTANCE_CONTRACT} from './visibleUnitContract';
 export const COMPACT_TERRA_PROFILE='literal-compact-unit-original-v3' as const;
 export const LEAN_TERRA_PROFILE='literal-compact-visible-instance-v7' as const;
 type CompactProfile=typeof COMPACT_TERRA_PROFILE|typeof LEAN_TERRA_PROFILE;
+/** Stable optional metadata keys; the annotation does not add wire fields. */
+type CompactProperty=Pick<PhotoDefinition['components'][number]['properties'][number],'id'|'label'|'type'|'min'|'max'>&{p:number;options?:readonly (string|number)[];frontOnly?:boolean;visibleOnFaces?:readonly string[]};
 // Asked once and copied back after decoding: the item's own f/q fields, and a free colour note beside a game colour field.
 const derivedFrom=(c:{properties:{id:string}[]},id:string):string|null=>id==='face'?'f':id==='quantity'?'q':id==='observedColor'?c.properties.find(p=>p.id!==id&&/color/i.test(p.id))?.id??null:null;
 const reasons={u:'unreadable',o:'occluded',f:'out-of-frame',n:'not-present-unconfirmed',w:'wrong-face',a:'ambiguous',s:'unsupported'} as const satisfies Record<string,ObservationUnknownReason>;
@@ -27,7 +29,7 @@ export function compactTerraKinds(request:ObservationRequest,definition:PhotoDef
   const component=definition.components.find(c=>c.id===id);if(!component)return invalid();
   const allowed=request.allowedPropertyIds[id]??[];
   if(new Set(allowed).size!==allowed.length||new Set(component.properties.map(p=>p.id)).size!==component.properties.length)return invalid();
-  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id)&&!observationPropertyValueEnum(request,id,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index)=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(pinnedBackProperty(request,id,p.id)?{visibleOnFaces:['back']}:p.faceOnly?{frontOnly:true}:{})};});
+  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id)&&!observationPropertyValueEnum(request,id,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index):CompactProperty=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(pinnedBackProperty(request,id,p.id)?{visibleOnFaces:['back']}:p.faceOnly?{frontOnly:true}:{})};});
   return {k,id,...(request.componentLabels?.[id]??{}),properties};
  });
 }
