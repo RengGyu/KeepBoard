@@ -23,3 +23,7 @@
 제품 `37a583e`→`58ee8d5`. 감독 원장은 private `goal-extension-20261118/save-readiness/`에 있다.
 - `supervisor-before/results.json` SHA256 `b74452d18abf4272f223cb7f8804eb89b0caf632bb807ca2549922322f961f0f`.
 - `supervisor-after/results.json` SHA256 `a8eb39cad765b28ffb5ae2733f8a60c0ac07fb93ad2aeb4e7b1303a11cf6f8e8`.
+
+## 최종 120종 검사
+
+제품 `58ee8d5`에서 새 격리 저장소의 실제 Chrome 저장 버튼으로 다시 확인했다. 120/120종 모두 공개 사진 1장, 성공한 저장 1회, 같은 저장 의도의 판독 요청 1회였다. 페이지 오류와 유료 호출은 각각 0이었다. 자동 등록 판독은 코드네임·킹도미노 2종이다. 각 저장의 준비 조회·클릭·commit·작업 요청 시각은 private `goal-extension-20261118/gate/handoff/save-120/results.json`에 있고 SHA256은 `8f5198bb9aa49756c94747042a0e612bba5394efb042c6984f7a0ec9439ae283`다.
