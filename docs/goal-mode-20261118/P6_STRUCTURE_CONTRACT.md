@@ -1,6 +1,6 @@
 # P6 registered structure contract
 
-Shared/server contract only. No UI, provider execution or default-mode change is included. The supervisor integrates and commits this contract before connecting controls.
+The shared/server contract was frozen in `f7c3d7c` before its consumers. After the four sealed photo comparisons, the capture screen began selecting this contract for matching new whole-public photos (`a2a5285`). The user can change the selection. Stored requests keep their original selection and pins. [Trial and adoption decision](P6-RESULTS.md)
 
 ## Optional request
 
