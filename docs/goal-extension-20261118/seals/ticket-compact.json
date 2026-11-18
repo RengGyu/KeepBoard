@@ -1,0 +1,409 @@
+{
+  "schema": "ticket-compact-photo-seal-draft-v1",
+  "id": "ticket-compact",
+  "status": "committed before both provider calls",
+  "frozenAtUTC": "2026-11-18T10:42:52.189941+00:00",
+  "paidCallsForThisPhoto": 0,
+  "gameId": "ticket-to-ride",
+  "sourcePage": "https://boardgamejourney.com/ticket-to-ride-review-is-this-the-best-board-game-for-beginners/",
+  "sourceImage": "https://boardgamejourney.com/wp-content/uploads/2025/11/ticket-to-ride-board-game-gameplay-layout.webp",
+  "galleryPhotoId": "ticket-to-ride-board-game-gameplay-layout.webp",
+  "localPath": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/ticket-compact-author/photos/journey.webp",
+  "sha256": "d13e9eb71190f618d3e19c52b222d33c276386cb575a1abe7ee9f4f26686e14c",
+  "dimensions": [
+    1200,
+    900
+  ],
+  "bytes": 1549402,
+  "mimeType": "image/webp",
+  "primaryInput": "Original complete published bytes, unchanged, no inspection crop substituted.",
+  "directlyViewed": true,
+  "quality": "B: clear1200x900 oblique physical photograph, board outer edges cropped; selected3 entire routes, all4endpoint circles/labels, and6 plastic trains are within the image and unoccluded. Other cropped/overlapping routes are not targets.",
+  "edition": {
+    "inference": "Classic North America base-board artwork, not2025 refresh: ornate city labels/old map and80-point border style. Photo alone does not prove the ticket deck edition.",
+    "evidence": "Visible Dallas/Oklahoma City/Little Rock/Saint Louis and classic map art; official classic PDFp2 North America component/color illustration. Official2025 PDFp2 separately confirms selected3 endpoint/length/parallel relations used by current declared asset; no whole-rules interchangeability claim.",
+    "scope": "Only these selected routes and physical train paint are compared. Player count, rules legality, card counts, scores, turn and owner are not inferred."
+  },
+  "anchors": [
+    {
+      "id": "dallas",
+      "kind": "city",
+      "bboxNormalized": [
+        0.201,
+        0.51,
+        0.233,
+        0.545
+      ],
+      "description": "Dallas city circle and immediately adjacent DALLAS label."
+    },
+    {
+      "id": "oklahoma-city",
+      "kind": "city",
+      "bboxNormalized": [
+        0.305,
+        0.456,
+        0.335,
+        0.482
+      ],
+      "description": "Oklahoma City circle/label at upper-right end of selected red pair."
+    },
+    {
+      "id": "little-rock",
+      "kind": "city",
+      "bboxNormalized": [
+        0.355,
+        0.54,
+        0.385,
+        0.568
+      ],
+      "description": "Little Rock circle/label, junction of selected blue and yellow pair."
+    },
+    {
+      "id": "saint-louis",
+      "kind": "city",
+      "bboxNormalized": [
+        0.485,
+        0.525,
+        0.515,
+        0.556
+      ],
+      "description": "Saint Louis circle/label at right end of selected yellow pair."
+    },
+    {
+      "id": "red-dallas",
+      "kind": "trains",
+      "bboxNormalized": [
+        0.218,
+        0.488,
+        0.274,
+        0.523
+      ],
+      "description": "Two-car red pair: physical car nearest Dallas, on upper-left/western branch of Dallas–Oklahoma City gray double route."
+    },
+    {
+      "id": "red-okc",
+      "kind": "trains",
+      "bboxNormalized": [
+        0.269,
+        0.46,
+        0.317,
+        0.5
+      ],
+      "description": "Same red pair, physical car nearest Oklahoma City."
+    },
+    {
+      "id": "blue-dallas",
+      "kind": "trains",
+      "bboxNormalized": [
+        0.249,
+        0.509,
+        0.305,
+        0.546
+      ],
+      "description": "Blue car directly right/down from Dallas, nearer Dallas on Dallas–Little Rock route; not the separate blue line continuing to New Orleans."
+    },
+    {
+      "id": "blue-little-rock",
+      "kind": "trains",
+      "bboxNormalized": [
+        0.299,
+        0.516,
+        0.354,
+        0.553
+      ],
+      "description": "Second blue car, nearer Little Rock on Dallas–Little Rock route."
+    },
+    {
+      "id": "yellow-little-rock",
+      "kind": "trains",
+      "bboxNormalized": [
+        0.385,
+        0.522,
+        0.439,
+        0.563
+      ],
+      "description": "Yellow pair between Little Rock and Saint Louis: car nearer Little Rock."
+    },
+    {
+      "id": "yellow-st-louis",
+      "kind": "trains",
+      "bboxNormalized": [
+        0.435,
+        0.517,
+        0.49,
+        0.556
+      ],
+      "description": "Same yellow pair: car nearer Saint Louis."
+    }
+  ],
+  "structure": [
+    {
+      "id": "dallas-okc-west",
+      "anchorRefs": [
+        "dallas",
+        "oklahoma-city",
+        "red-dallas",
+        "red-okc"
+      ],
+      "expected": {
+        "endpoints": [
+          "Dallas",
+          "Oklahoma City"
+        ],
+        "physicalMembers": [
+          "red-dallas",
+          "red-okc"
+        ],
+        "occupiedSegments": 2,
+        "parallel": "Western branch, toward El Paso side of map; photograph upper-left lane of the two gray routes. Other gray lane is separately visible lower-right.",
+        "declaredRouteId": 41,
+        "segmentsByDeclaredFromTo": {
+          "1": "red-dallas",
+          "2": "red-okc"
+        }
+      },
+      "grade": "Require these actual2 train references bound to this endpoint-qualified western branch, or an equivalent explicit same-board route relation. Both endpoints and physical members are directly visible. Endpoints alone without distinguishing the gray parallel pair is unknown."
+    },
+    {
+      "id": "dallas-little-rock",
+      "anchorRefs": [
+        "dallas",
+        "little-rock",
+        "blue-dallas",
+        "blue-little-rock"
+      ],
+      "expected": {
+        "endpoints": [
+          "Dallas",
+          "Little Rock"
+        ],
+        "physicalMembers": [
+          "blue-dallas",
+          "blue-little-rock"
+        ],
+        "occupiedSegments": 2,
+        "parallel": false,
+        "declaredRouteId": 43,
+        "segmentsByDeclaredFromTo": {
+          "1": "blue-dallas",
+          "2": "blue-little-rock"
+        }
+      },
+      "grade": "Require both actual blue-car refs connected to this one fully visible endpoint-qualified route. Bbox location identifies the physical cars but cannot supply missing saved route membership."
+    },
+    {
+      "id": "little-rock-saint-louis",
+      "anchorRefs": [
+        "little-rock",
+        "saint-louis",
+        "yellow-little-rock",
+        "yellow-st-louis"
+      ],
+      "expected": {
+        "endpoints": [
+          "Little Rock",
+          "Saint Louis"
+        ],
+        "physicalMembers": [
+          "yellow-little-rock",
+          "yellow-st-louis"
+        ],
+        "occupiedSegments": 2,
+        "parallel": false,
+        "declaredRouteId": 63,
+        "segmentsByDeclaredFromTo": {
+          "1": "yellow-st-louis",
+          "2": "yellow-little-rock"
+        }
+      },
+      "grade": "Require both actual yellow cars on this route. Current declared route direction is Saint Louis→Little Rock, so canonical segment1 is near Saint Louis; symmetric endpoint wording is accepted, reversed segment-to-physical mapping is not."
+    }
+  ],
+  "values": [
+    {
+      "id": "red-dallas-paint",
+      "anchorRef": "red-dallas",
+      "property": "observedColor",
+      "equivalentVisibleProperty": "trainColor only when same physical car and same raw paint value; never a value elsewhere",
+      "expected": "red",
+      "accept": [
+        "Red",
+        "빨강",
+        "빨간색"
+      ],
+      "evidence": "Direct plastic-car paint. Printed gray route paint is not an alternative answer."
+    },
+    {
+      "id": "red-okc-paint",
+      "anchorRef": "red-okc",
+      "property": "observedColor",
+      "equivalentVisibleProperty": "trainColor only when same physical car and same raw paint value; never a value elsewhere",
+      "expected": "red",
+      "accept": [
+        "Red",
+        "빨강",
+        "빨간색"
+      ],
+      "evidence": "Direct plastic-car paint. Printed gray route paint is not an alternative answer."
+    },
+    {
+      "id": "blue-dallas-paint",
+      "anchorRef": "blue-dallas",
+      "property": "observedColor",
+      "equivalentVisibleProperty": "trainColor only when same physical car and same raw paint value; never a value elsewhere",
+      "expected": "blue",
+      "accept": [
+        "Blue",
+        "파랑",
+        "파란색",
+        "청색"
+      ],
+      "evidence": "Direct plastic-car paint. Printed gray route paint is not an alternative answer."
+    },
+    {
+      "id": "blue-little-rock-paint",
+      "anchorRef": "blue-little-rock",
+      "property": "observedColor",
+      "equivalentVisibleProperty": "trainColor only when same physical car and same raw paint value; never a value elsewhere",
+      "expected": "blue",
+      "accept": [
+        "Blue",
+        "파랑",
+        "파란색",
+        "청색"
+      ],
+      "evidence": "Direct plastic-car paint. Printed gray route paint is not an alternative answer."
+    },
+    {
+      "id": "yellow-little-rock-paint",
+      "anchorRef": "yellow-little-rock",
+      "property": "observedColor",
+      "equivalentVisibleProperty": "trainColor only when same physical car and same raw paint value; never a value elsewhere",
+      "expected": "yellow",
+      "accept": [
+        "Yellow",
+        "노랑",
+        "노란색"
+      ],
+      "evidence": "Direct plastic-car paint. Printed gray route paint is not an alternative answer."
+    }
+  ],
+  "denominators": {
+    "structures": 3,
+    "values": 5
+  },
+  "applicability": {
+    "visibleContract": [
+      "trains.observedColor",
+      "trains.trainColor"
+    ],
+    "manualContract": [
+      "trains.owner",
+      "trains.route",
+      "trains.segment"
+    ],
+    "structureChannel": "Existing declared registered-route/explicit spatial bindings may represent relation. Manual-only route/segment values must not be forged as observed. No structure score from a grader-derived photograph coordinate assignment.",
+    "observationContractPath": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/ticket-to-ride.ts",
+    "observationContractSHA": "2e47d9b17c29361cbb78ec00a44ce35a570613ffdbe01ced1118d0741bba02fd",
+    "assetPath": "/Users/jeonggyuju/Project_folder/KeepBoard/public/game-art/real-boards/ticket-to-ride/board.json",
+    "assetSHA": "8efe5ddacc34338af6a2ace1a15d620150e4cdd23075e9bbcd5c721e4a27b9aa",
+    "selectedDeclaredRoutes": [
+      {
+        "id": 41,
+        "from": "dallas",
+        "to": "oklahoma-city",
+        "length": 2,
+        "color": "gray",
+        "path": {
+          "x1": 351.4642,
+          "y1": 431.6535,
+          "x2": 342.4644,
+          "y2": 394.7431
+        }
+      },
+      {
+        "id": 42,
+        "from": "dallas",
+        "to": "oklahoma-city",
+        "length": 2,
+        "color": "gray",
+        "path": {
+          "x1": 363.1226,
+          "y1": 428.8109,
+          "x2": 354.1228,
+          "y2": 391.9005
+        }
+      },
+      {
+        "id": 43,
+        "from": "dallas",
+        "to": "little-rock",
+        "length": 2,
+        "color": "gray",
+        "path": {
+          "x1": 365.9758,
+          "y1": 430.797,
+          "x2": 393.8762,
+          "y2": 396.287
+        }
+      },
+      {
+        "id": 63,
+        "from": "saint-louis",
+        "to": "little-rock",
+        "length": 2,
+        "color": "gray",
+        "path": {
+          "x1": 421.5653,
+          "y1": 338.1232,
+          "x2": 404.4647,
+          "y2": 378.6348
+        }
+      }
+    ],
+    "parallelIdentityBasis": "Route41 path lies west/lower-x of42 in declared north-up source map, nearer El Paso; photo occupied branch is the El Paso-facing side. This is a current asset route ID, not a number printed on the physical board; do not derive branch from arbitrary screen-left order alone."
+  },
+  "officialSources": [
+    {
+      "url": "https://cdn.svc.asmodee.net/production-daysofwonder/uploads/2025/07/old_rules_TTR_USA.zip (member7201-T2R-Rules-EN-20240423_LOWRES.pdf)",
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/ticket-compact-author/sources/ttr-classic-en.pdf",
+      "sha256": "05b9ef696c91e2115cc9e92b4509e0535cbe63b6714c406e909a1de35dba1961",
+      "viewedPages": [
+        2
+      ]
+    },
+    {
+      "url": "https://cdn.svc.asmodee.net/production-daysofwonder/uploads/2025/07/7201N_TICKET2RIDEV2_RULES_EN_20250425_WEB.pdf",
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/ticket-compact-author/sources/ttr-refresh-en.pdf",
+      "sha256": "e8235f01f356049645a194ac2c1bf05ea0650ba665f3e3512eef960116051c53",
+      "viewedPages": [
+        2
+      ]
+    }
+  ],
+  "sourcePageSHA": "1f5f0ab85ea86ed500478da3ef6ad60837b12cc5fcf5986d033c7115f6e948bf",
+  "freshness": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/ticket-compact-author/freshness.json",
+    "sha256": "fbc834241a802722c538e955b5c09951a21454028168146bf4f0131bb077ef91",
+    "reviewedPriorMetadataFiles": 792,
+    "metadataRecords": 42092,
+    "exactImageURLMatches": 0,
+    "exactOriginalSHAMatches": 0,
+    "recentVisualComparison": "Different physical scene from directly viewed20261117 ttr-clean/ttr-occluded. Classic style differs from20261118 P6 MeepleMountain USA-refresh and GoodGames refresh setup; source gallery also distinct.",
+    "limit": "Nov2 originals are unavailable at old temporary paths; no pixel proof against every historic image or re-encoded repost. Metadata URL/SHA/gallery filename unmatched."
+  },
+  "selectionProcedure": "First usable physical gameplay image among two downloaded new candidates; Tuni candidate is box-only and rejected. Target3 routes selected solely for complete visible endpoints, separate physical cars and unambiguous pair branch before any read of this image. No score/result-driven answer changes.",
+  "grading": "Correct requires same photo-local object and explicit stated value/relation. Wrong means matched object/relation explicitly differs. Missing/unlocalized/membership absent is unknown. Ambiguous source/manual answer is hold and remains denominator. No inventory count, printed route paint, similar colored train elsewhere or bbox-derived semantic membership substitution. Never re-seal after new results.",
+  "inspectionOnlyCrops": [
+    {
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/ticket-compact-author/photos/journey-inspection.png",
+      "sha256": "9876ade611e0b515e8aaf0f024fbafe4c499ac61adbc3a2f81b0bda4e873542b",
+      "notPaidInput": true
+    },
+    {
+      "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/ticket-compact-author/photos/selected-routes-inspection.png",
+      "sha256": "108a5cf57d7b6455544e45889a081faab8628aafdafbeb6df0b5008d542d3446",
+      "notPaidInput": true
+    }
+  ]
+}
