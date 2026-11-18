@@ -1,6 +1,6 @@
 import {observationOverlap} from '../shared/scanObservation';
 import type {Assertion, Session, Value} from '../shared/types';
-import type {StagedPhotoSave} from '../shared/saveIntent';
+import type {SaveIntent,StagedPhotoSave} from '../shared/saveIntent';
 
 type Field = Pick<Assertion, 'field'|'ownerId'|'value'>;
 type RecordValue = Record<string, any>;
@@ -14,6 +14,24 @@ export function withoutPreviewFields(session:Session,fields:Field[]):Session {
 export function originalProjectionSession(current:Session,original:Session,preview:StagedPhotoSave['provisional']):Session {
  if(!preview)return current;
  return {...current,assertions:[...withoutPreviewFields(current,preview.fields).assertions,...original.assertions.filter(a=>preview.fields.some(f=>sameReadingField(f,a)))]};
+}
+
+// When a new Save supersedes a pending high result, its input may contain only the last
+// durable board plus explicit user corrections. The superseded low ledger remains intact.
+export function supersedeProvisionalBoard(session:Session,intent:SaveIntent){
+ const fields=intent.staged?.provisional?.fields;
+ if(!fields)return;
+ const seed=session.snapshots.find(s=>s.saveIntentId===intent.id&&!s.analysisJobId);
+ const preserved=session.assertions.filter(a=>!fields.some(f=>sameReadingField(f,a)));
+ for(const field of fields){
+  const original=seed?.assertions.filter(a=>sameReadingField(a,field))??[];
+  const accepted=original.filter(a=>a.status==='accepted').at(-1);
+  const edited=session.assertions.filter(a=>a.status==='accepted'&&sameReadingField(a,field)).at(-1);
+  if(!edited||equal(field.value,edited.value)){preserved.push(...original);continue;}
+  const value=reconcileProvisionalValue(field.value,edited.value,accepted?.value??emptyProvisionalRecord(field.value),accepted?.value);
+  preserved.push(...original.filter(a=>a!==accepted),{...edited,value});
+ }
+ session.assertions=preserved;
 }
 
 /** Only the difference from the visible low value is user input. Unedited low properties never take precedence over high. */

@@ -41,7 +41,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 
 type AnswerEdit = {answers:ObservationReviewAnswer[];sceneCommands?:import('../shared/restorationScene').SceneCommand[]};
 export async function editVisibleBoard(session:SessionView['session'],body:AnswerEdit):Promise<SessionView> {
- const previews=(session.saveIntents??[]).filter(i=>i.captureEpoch===session.captureEpoch&&i.staged?.provisional&&!i.staged.final);
+ const previews=(session.saveIntents??[]).filter(i=>i.captureEpoch===session.captureEpoch&&i.staged?.provisional&&!i.staged.final&&session.snapshots.slice().reverse().find(s=>s.savedScope?(s.savedScope.scope==='owner'?s.savedScope.ownerId:'public')===i.scopeKey:!session.room)?.saveIntentId===i.id);
  const answers=body.answers.map(a=>{
   const preview=[...previews].reverse().find(i=>i.staged!.provisional!.fields.some(f=>f.field===a.field&&f.ownerId===a.ownerId));
   return preview?{...a,provisionalJobId:preview.staged!.provisional!.jobId}:a;

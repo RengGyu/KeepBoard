@@ -23,3 +23,14 @@ test('unresolved correspondence keeps the edited original independently of both 
  edit.pieces[0].quantity=4;
  assert.deepEqual(reconcileProvisionalValue(low,edit,high),{pieces:[...high.pieces,edit.pieces[0]]});
 });
+test('a new photograph starts with the durable board and only the explicitly edited provisional piece',async()=>{
+ const {supersedeProvisionalBoard}=await import('../server/provisionalReading');
+ const low={pieces:[piece('unconfirmed',2,'red'),piece('corrected',1,'blue')]};
+ const manual=structuredClone(low);manual.pieces[1].quantity=6;
+ const original=piece('original',3,'yellow');
+ const intent={id:'old',staged:{provisional:{fields:[{field:'board',value:low}]}}};
+ const session={assertions:[{id:'edit',status:'accepted',field:'board',value:manual}],snapshots:[{saveIntentId:'old',assertions:[{id:'original',status:'accepted',field:'board',value:{pieces:[original]}}]}]};
+ supersedeProvisionalBoard(session as any,intent as any);
+ assert.deepEqual(session.assertions[0].value.pieces,[original,manual.pieces[1]]);
+ assert.deepEqual(session.snapshots[0].assertions[0].value.pieces,[original]);
+});

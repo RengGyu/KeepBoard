@@ -3,7 +3,7 @@ import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
 import {isRestorationState} from '../shared/restorationScene';
 import {refreshRestorationState,applySceneCommands,snapshotRestoration,resumeRestoration,sceneCommandsAlreadyApplied,SceneCommandError} from './restorationState';
 import {receiptProgress} from './jobProgress';
-import {reconcileProvisionalValue,sameReadingField,emptyProvisionalRecord} from './provisionalReading';
+import {reconcileProvisionalValue,sameReadingField,emptyProvisionalRecord,supersedeProvisionalBoard} from './provisionalReading';
 import {intentForCommit,analysisSaveIntent,snapshotForIntent,latestScopeSnapshot} from './saveIntent';
 import {readingAreas} from '../shared/restoration';
 import {drawingEnabled} from '../shared/releaseSupport';
@@ -710,15 +710,10 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       const previewing=(session.saveIntents??[]).filter(i=>i.captureEpoch===session.captureEpoch&&i.staged?.provisional&&!i.staged.final&&latestScopeSnapshot(session,i.scopeKey)?.saveIntentId===i.id);
       if(previewing.some(i=>i.id===intent?.id||!intent&&(!key||key===i.scopeKey)))return;
       // A newly saved photograph may supersede a preview before its accurate reading arrives.
-      const snapshotAssertions=previewing.reduce((records,i)=>{
-        const fields=i.staged!.provisional!.fields;
-        const belongs=(a:Session['assertions'][number])=>fields.some(f=>sameReadingField(f,a));
-        const original=session.snapshots.find(s=>s.saveIntentId===i.id&&!s.analysisJobId);
-        return [...records.filter(a=>!belongs(a)),...(original?.assertions.filter(belongs)??[])];
-      },session.assertions);
+      for(const previous of previewing)if(intent?.scopeKey===previous.scopeKey)supersedeProvisionalBoard(session,previous);
       refreshRestorationState(session,pack);
       const refs=new Set(session.assertions.filter(assertion).flatMap(a=>a.evidenceIds));
-      session.snapshots.push({...(intent?{saveIntentId:intent.id}:{}), id: randomUUID(), createdAt: new Date().toISOString(), captureEpoch: session.captureEpoch, turnInstanceId: session.turnInstanceId, gamePackVersion: session.gamePackVersion, ...(key?{savedScope:key==='public'?{scope:'public' as const}:{scope:'owner' as const,ownerId:key}}:{}), assertions: structuredClone(snapshotAssertions.filter(assertion)), evidence: structuredClone(session.evidence.filter(e=>!key||(e.ownerId??'public')===key||!e.ownerId&&e.scope==='public'&&refs.has(e.id))), preservations: structuredClone(session.preservations.filter(p=>!key||(p.ownerId??'public')===key)), notes: key?Object.fromEntries(Object.entries(session.notes).filter(([k])=>k===key)):structuredClone(session.notes) });
+      session.snapshots.push({...(intent?{saveIntentId:intent.id}:{}), id: randomUUID(), createdAt: new Date().toISOString(), captureEpoch: session.captureEpoch, turnInstanceId: session.turnInstanceId, gamePackVersion: session.gamePackVersion, ...(key?{savedScope:key==='public'?{scope:'public' as const}:{scope:'owner' as const,ownerId:key}}:{}), assertions: structuredClone(session.assertions.filter(assertion)), evidence: structuredClone(session.evidence.filter(e=>!key||(e.ownerId??'public')===key||!e.ownerId&&e.scope==='public'&&refs.has(e.id))), preservations: structuredClone(session.preservations.filter(p=>!key||(p.ownerId??'public')===key)), notes: key?Object.fromEntries(Object.entries(session.notes).filter(([k])=>k===key)):structuredClone(session.notes) });
       const saved=session.snapshots.at(-1)!;saved.restoration=snapshotRestoration(session,saved.assertions,saved.evidence);
       if(!key||key==='public')session.stage = 'saved';
       activity(session, 'commit', view.ready ? '게임 상태와 보존 정보를 저장했습니다.' : photoRecord ? '사진과 현재 기록을 저장했습니다. 실물 보존·숨은 상태 완료는 승인하지 않았습니다.' : '미완료 항목을 포함해 명시적으로 저장했습니다.');
