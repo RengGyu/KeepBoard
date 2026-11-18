@@ -29,3 +29,37 @@ test('a known face attribute remains visible under its own label when the declar
   assert.equal(JSON.stringify(piece), raw);
  }
 });
+
+test('the three P5 titles retain all eleven component identity decisions and their independent categories', () => {
+ const cases = [
+  ['patchwork', 'buttons', [], []],
+  ['patchwork', 'markers', [], ['markerType']],
+  ['patchwork', 'patches', undefined, []],
+  ['small-world', 'map', ['mapLabel'], ['regionType']],
+  ['small-world', 'races', ['raceType'], []],
+  ['small-world', 'coins', [], []],
+  ['small-world', 'powers', undefined, ['itemType']],
+  ['stone-age', 'workers', [], []],
+  ['stone-age', 'goods', [], ['goodsType']],
+  ['stone-age', 'dice', [], []],
+  ['stone-age', 'cards', undefined, []],
+ ] as const;
+ for (const [game, kind, identity, category] of cases) {
+  const pack = catalogPacks.find(entry => entry.id === game)!;
+  const display = componentPresentation(pack, kind)!;
+  assert.deepEqual(display.identityPropertyIds, identity);
+  assert.deepEqual(display.categoryPropertyIds, category);
+  assert.equal(display.propertyApplicability, undefined);
+ }
+});
+
+test('a known Small World region type cannot stand in for the printed map identity', () => {
+ const pack = catalogPacks.find(entry => entry.id === 'small-world')!;
+ const readout = setReadoutValue(pack, emptyGameReadout(pack, 'map'), 'regionType', 'forest');
+ const piece = {id:'region', componentId:'map', variant:null, quantity:1, label:'', anchor:'', evidenceId:null, region:null, readout};
+ const original = JSON.stringify(piece);
+ assert.equal(compactFaceForPiece(pack, piece).title, undefined);
+ const printed = {...piece, readout:setReadoutValue(pack, readout, 'mapLabel', '4')};
+ assert.equal(compactFaceForPiece(pack, printed).title?.rawText, '4');
+ assert.equal(JSON.stringify(piece), original);
+});
