@@ -19,18 +19,26 @@ class MockReader extends GeminiGameReader{
 const imageFor=(e:Evidence)=>Buffer.concat([bytes,Buffer.from(e.id)]);
 const prepare=(s:Session,reader:MockReader,extra={})=>prepareScanObservation({session:s,pack,evidence:s.evidence,selection:{kind:'gemini-game-observation-v1',definitionSHA:definition.definitionSHA,areaId:'board',...extra},taskId:'scan',reader,cloud:false,readImage:async(e:Evidence)=>({data:imageFor(e),mimeType:'image/png'})});
 const run=(s:Session,reader:MockReader,scan:Awaited<ReturnType<typeof prepare>>)=>analyzeScan({scan,pack,session:s,evidence:s.evidence,reader,readImage:async(e:Evidence)=>({data:imageFor(e),mimeType:'image/png'})});
-test('parallel scan keeps pinned source order when a later photo finishes first',async()=>{
+test('parallel scan keeps pinned source order when a later photo finishes first',{timeout:10000},async()=>{
  const finished:string[]=[];let active=0,peak=0;
+ let finishSecond!:()=>void;
+ const secondFinished=new Promise<void>(resolve=>{finishSecond=resolve;});
+ async function completeInOrder<T>(taskId:string,read:()=>Promise<T>){
+  active++;peak=Math.max(peak,active);
+  try{
+   if(taskId.endsWith('unit-0'))await secondFinished;
+   return await read();
+  }finally{
+   active--;finished.push(taskId);
+   if(taskId.endsWith('unit-1'))finishSecond();
+  }
+ }
  class ReorderedReader extends MockReader{
   async readCatanScene(...args:Parameters<MockReader['readCatanScene']>){
-   active++;peak=Math.max(peak,active);
-   try{await new Promise(r=>setTimeout(r,35));return await super.readCatanScene(...args);}
-   finally{active--;finished.push(args[0].taskId);}
+   return completeInOrder(args[0].taskId,()=>super.readCatanScene(...args));
   }
-  async read(request:any,def:any,image:Buffer,mime:string,transforms:any[]=[]){
-   active++;peak=Math.max(peak,active);
-   try{await new Promise(r=>setTimeout(r,request.taskId.endsWith('unit-0')?35:2));return await super.read(request,def,image,mime,transforms);}
-   finally{active--;finished.push(request.taskId);}
+  async read(...args:Parameters<MockReader['read']>){
+   return completeInOrder(args[0].taskId,()=>super.read(...args));
   }
  }
  const reader=new ReorderedReader(),s=state(['a','b','c','d'].map(id=>evidence(id))),scan=await prepare(s,reader);
