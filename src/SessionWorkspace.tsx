@@ -17,6 +17,7 @@ import {createJobStatusPolling} from './jobStatusPolling';
 import {numericJobMessage} from './numericReaderStatus';
 import {activeAnalysisJob,type AnalysisJob} from '../shared/analysisJobs';
 import { useEffect, useRef, useState } from 'react';
+import {useSavedReadingReveal} from './useSavedReadingReveal';
 import { ArrowLeft, Camera, Check, Hexagon, ImagePlus, LockKeyhole, MoreHorizontal, NotebookPen, Plus, Save, Users } from 'lucide-react';
 import type { AIStatus, Assertion, Evidence, SessionView, Value } from '../shared/types';
 import { confirmed } from '../shared/catanSummary';
@@ -214,6 +215,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const currentScreen = useRef({ sessionId: session.id, ownerId, captureEpoch:session.captureEpoch });
   currentScreen.current = { sessionId: session.id, ownerId, captureEpoch:session.captureEpoch };
   const snapshot = latestSnapshot(session,ownerId??'public');
+  const visibleIntentId=visibleJob?.saveIntentId??snapshot?.saveIntentId;
+  const visibleIntent=session.saveIntents?.find(i=>i.id===visibleIntentId&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch);
+  const {workspace,waitForSavedReading}=useSavedReadingReveal(visibleIntent,session.assertions);
   const locked = busy || working || uploading || !!gallery&&gallery.phase!=='failed';
   async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(()=>flush(PHOTO_INPUT_SAVE_OPTIONS)); return () => onReadyToLeave?.(null); });
@@ -224,6 +228,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   }
   async function saveBoard() {
     if(saveInFlight.current)return;saveInFlight.current=true;setWorking(true);
+    const follow=waitForSavedReading();
     try{
       await flush();const reading=await prepareSavedReading();let saved:SessionView|undefined;
       await mutate(async()=>{saved=await api.commit(session.id,true,reading&&isHostedReader(reading.reader)?{reader:reading.reader,evidenceIds:reading.evidenceIds,...(reading.reader.kind==='terra-high-game-observation-v1'&&(!reading.reuseOnly||session.saveIntents?.find(i=>i.id===reading.key)?.staged)?{stages:'terra-low-high-v1' as const}:{})}:undefined,ownerId);return saved;},'저장했어요');
@@ -232,7 +237,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       const intent=saved?.saveIntentId,key=intent??reading.key;
       if(saveReadClaims.current.has(key))return;
       saveReadClaims.current.add(key);saveReadClaims.current.add(reading.key);const run=newCaptureRun(ownerId,'capture',true,true);
-      if(intent)run.batch.context.id=intent;
+      if(intent){run.batch.context.id=intent;follow(intent);}
       await analyzeBatch({reader:reading.reader,readingMode:readerMode,captureTarget:run.captureTarget,context:run.batch.context,evidenceIds:reading.evidenceIds},true,intent);
     }finally{saveInFlight.current=false;setWorking(false);}
   }
@@ -475,7 +480,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     if (opened) requestAnimationFrame(() => opened?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   // Photo tools and their status lines travel together: above the board on phones, at the top of the side column on wide screens.
-  const stagedSave=[...(session.saveIntents??[])].reverse().find(i=>i.id===(visibleJob?.saveIntentId??snapshot?.saveIntentId)&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch)?.staged;
+  const stagedSave=visibleIntent?.staged;
   const finalSources=stagedSave?.final?.sources;
   const stagedLabel=finalSources?.includes('low')
     ? finalSources.includes('high')?'최종 · 일부 사진은 빠른 판독으로 저장':'최종 · 정확 판독 실패, 빠른 판독으로 저장'
@@ -500,7 +505,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   </> : null;
   const organizationExtras=<>{photoTools}<section className="cw-context"><QuickContext onStartTurn={id=>fire(startTurn(id))} key={ownerId||'public'} view={view} ownerId={ownerId} busy={busy||working} mutate={mutate} onReadyToSave={save=>{contextSave.current=save;}}/></section>{TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}</>;
   const genericBoard=<>{view.pack.id !== 'rummikub' ? <GameEssentials correctionTarget={gapCorrection} onContext={()=>{setContextOpen(true);requestAnimationFrame(()=>{const target=ownerTabs.current?.closest('.correction-workspace')?.querySelector('.cw-context');for(let p=target?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true;target?.scrollIntoView({block:'nearest',behavior:'smooth'});});}} key={`essentials:${ownerId??'public'}`} organization={organizeRecordTools?organizationExtras:undefined} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save=>{essentialsSave.current=save;}} onEvidence={(evidence,region)=>setPhoto({evidence,region})} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined}/> : drawing&&<PhysicalPreservation key={`preservation:${ownerId??'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeRestore={flush} onReadyToSave={save=>{preservationSave.current=save;}}/>}</>;
-  return <div className={`correction-workspace${view.pack.id === 'rummikub' ? ' rummikub-session' : generic ? ' board-record-session' : ''}${ownerId ? ' is-private' : ' is-public'}`}>
+  return <div ref={workspace} className={`correction-workspace${view.pack.id === 'rummikub' ? ' rummikub-session' : generic ? ' board-record-session' : ''}${ownerId ? ' is-private' : ' is-public'}`}>
     <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p><span>{view.pack.title}</span><span>{drawing?'그림 복원':'사진 기록'}</span><span>{session.players.length}명</span><span className="cw-saved">{savedLabel}</span></p></div>
       <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" aria-label="플레이어 이름과 색" disabled={locked} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); fire(flush().then(() => setEditingPlayers(true))); }}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard && view.pack.id !== 'rummikub' && !generic && <button className="button text small-button cw-new-board" aria-label="새 보드 만들기" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details>{!readonlyPublic&&<button className="button primary small-button cw-save-top" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button>}</div>
     </header>
