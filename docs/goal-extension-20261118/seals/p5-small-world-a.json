@@ -1,0 +1,226 @@
+{
+  "schema": "p5-manual-seal-v1",
+  "id": "p5-small-world-a",
+  "gameId": "small-world",
+  "frozenAtUTC": "2026-11-18T09:57:31.049726+00:00",
+  "noModelResultsSeen": true,
+  "paidCallsAtFreeze": 0,
+  "mode": "existing default general photograph; no observation-first/scene/spatial choice",
+  "image": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/photos/small-world-gamegoods.webp",
+    "sha256": "960c32cf2c063371f5cff2c13bc2f430bb5361aa851e22dc29b9335a82883e4e",
+    "bytes": 337042,
+    "width": 1080,
+    "height": 1080,
+    "mimeType": "image/webp",
+    "sourcePage": "https://thegamegoods.com/en/small-world/",
+    "sourceURL": "https://thegamegoods.com/_astro/small-world.CXg9eSI-_1roGeS.webp",
+    "galleryPhotoId": "small-world.CXg9eSI-_1roGeS.webp",
+    "freshness": "exact SHA and normalized original-image URL unmatched in reviewed former ledger; see freshness.json",
+    "originalBytesUnmodified": true
+  },
+  "edition": "Original base game component art; Patchwork original2014 style, Small World base German/English banners, Stone Age base2008 style. No expansion-specific rule used.",
+  "directlyViewedBy": "photos worker, original local source image",
+  "quality": "A/B: 1080 square, sharp German banner labels, oblique setup; topmost race and left-edge power partially cropped; ignore those.",
+  "officialSource": {
+    "url": "https://cdn.svc.asmodee.net/production-daysofwonder/uploads/2024/07/7901-SW-rules-EN-2018_lowres.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/sources/small-world-base-en.pdf",
+    "sha256": "601ab13477536df7bbb682b1dda5c3dbc4779ff6148cccdb45191c046e7d5f39"
+  },
+  "contract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/small-world.ts",
+    "sha256": "f7030e96f93732895d212a9cbcefab15aefefbccd28a241f57d15097e399e765",
+    "observationLimit": "Only visible fields are value answers. Manual fields remain manual. Raw bbox/refs may prove visible geometry but do not manufacture semantic ownership/pairing."
+  },
+  "anchors": [
+    {
+      "id": "giants",
+      "kind": "races",
+      "bboxNormalized": [
+        0.001,
+        0.49,
+        0.209,
+        0.633
+      ],
+      "description": "Race banner RIESEN with giant portrait and orange6 at lower-left offer row."
+    },
+    {
+      "id": "halflings",
+      "kind": "races",
+      "bboxNormalized": [
+        0.044,
+        0.535,
+        0.302,
+        0.679
+      ],
+      "description": "HALBLINGE race banner with halfling portrait and orange6."
+    },
+    {
+      "id": "elves",
+      "kind": "races",
+      "bboxNormalized": [
+        0.135,
+        0.58,
+        0.382,
+        0.734
+      ],
+      "description": "ELFEN race banner, elf portrait and orange6."
+    },
+    {
+      "id": "dwarves",
+      "kind": "races",
+      "bboxNormalized": [
+        0.259,
+        0.629,
+        0.597,
+        0.817
+      ],
+      "description": "ZWERGE race banner with dwarf portrait and orange3."
+    },
+    {
+      "id": "diplomat",
+      "kind": "powers",
+      "bboxNormalized": [
+        0.243,
+        0.767,
+        0.508,
+        0.947
+      ],
+      "description": "DIPLOMAT power badge at bottom with crossed red swords and orange5."
+    }
+  ],
+  "structures": [
+    {
+      "id": "S1",
+      "type": "visible-object-count",
+      "anchors": [
+        "giants",
+        "halflings",
+        "elves",
+        "dwarves"
+      ],
+      "expected": 4,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Four selected race banners with visible names/portraits; excludes cropped topmost race and all power badges."
+    },
+    {
+      "id": "S2",
+      "type": "diagonal-order",
+      "anchors": [
+        "giants",
+        "halflings",
+        "elves",
+        "dwarves"
+      ],
+      "expected": [
+        "giants",
+        "halflings",
+        "elves",
+        "dwarves"
+      ],
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Selected race centers increase in image x+y along the offer diagonal."
+    },
+    {
+      "id": "S3",
+      "type": "below",
+      "anchors": [
+        "diplomat",
+        "dwarves"
+      ],
+      "expected": true,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "DIPLOMAT badge center is below ZWERGE race-banner center; geometric anchors, no pairedRace claim."
+    }
+  ],
+  "values": [
+    {
+      "id": "V1",
+      "anchor": "giants",
+      "field": "raceType",
+      "expected": "RIESEN",
+      "acceptedAliases": [
+        "Giants",
+        "Giant",
+        "거인"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V2",
+      "anchor": "halflings",
+      "field": "raceType",
+      "expected": "HALBLINGE",
+      "acceptedAliases": [
+        "Halflings",
+        "Halfling",
+        "하플링"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V3",
+      "anchor": "elves",
+      "field": "raceType",
+      "expected": "ELFEN",
+      "acceptedAliases": [
+        "Elves",
+        "Elf",
+        "엘프"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V4",
+      "anchor": "dwarves",
+      "field": "raceType",
+      "expected": "ZWERGE",
+      "acceptedAliases": [
+        "Dwarves",
+        "Dwarf",
+        "드워프",
+        "난쟁이"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V5",
+      "anchor": "giants",
+      "field": "shownSide",
+      "expected": "active",
+      "acceptedAliases": [
+        "Active",
+        "colored",
+        "활성",
+        "활동 중"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Colored fantasy race banner, matching official base PDFp1 distinction from gray In Decline side; not inferred ownership.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    }
+  ],
+  "explicitMembershipDiagnostic": {
+    "fact": "DIPLOMAT power is physically joined to ZWERGE race in offer row.",
+    "requires": "Explicit named pair/ref relation; powers.pairedRace is manual in current contract and must not be filled from a bbox-only guess.",
+    "absentExplicitRelation": "unknown; diagnostic outside18."
+  },
+  "gradingCommon": {
+    "correct": "Same physical object/anchor and same field or directly bbox/refs-provable geometric fact. Explicit ID/ref membership only when the output actually declares it. Raw geometric facts are reconstructed only from returned original observations, not screen layout.",
+    "wrong": "Matched physical object/field or relation explicitly disagrees with frozen answer.",
+    "unknown": "Missing object, missing value, unlocalized value, inadequate bbox/refs, or unsupported/absent explicit relation. No credit for inventory defaults or a same value on another object.",
+    "hold": "Original image or frozen manual answer itself cannot be judged. Keep in fixed denominator; do not replace photo or answer after results.",
+    "countScope": "Only selected visible physical objects in stated scope. Printed illustrations, hidden stack depth and cropped edge pieces are not counted.",
+    "aliases": "Case-insensitive, trim whitespace, exact numeric equivalence; listed semantic aliases only. Do not substitute button purchase cost for time cost."
+  }
+}

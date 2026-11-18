@@ -1,0 +1,240 @@
+{
+  "schema": "p5-manual-seal-v1",
+  "id": "p5-stone-age-b",
+  "gameId": "stone-age",
+  "frozenAtUTC": "2026-11-18T09:57:31.049726+00:00",
+  "noModelResultsSeen": true,
+  "paidCallsAtFreeze": 0,
+  "mode": "existing default general photograph; no observation-first/scene/spatial choice",
+  "image": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/photos/stone-age-nerdly-3.jpg",
+    "sha256": "b2b4edf248a17df13e1997f01c9a7aa02549552054c014bb6694b1cf1d4d8f4d",
+    "bytes": 84401,
+    "width": 560,
+    "height": 420,
+    "mimeType": "image/jpeg",
+    "sourcePage": "https://www.nerdly.co.uk/2018/08/17/stone-age-board-game-review/",
+    "sourceURL": "https://www.nerdly.co.uk/wp-content/uploads/2018/08/stone-age-3.jpg",
+    "galleryPhotoId": "stone-age-3.jpg",
+    "freshness": "exact SHA and normalized original-image URL unmatched in reviewed former ledger; see freshness.json",
+    "originalBytesUnmodified": true
+  },
+  "edition": "Original base game component art; Patchwork original2014 style, Small World base German/English banners, Stone Age base2008 style. No expansion-specific rule used.",
+  "directlyViewedBy": "photos worker, original local source image",
+  "quality": "B: 560x420 closeup, figures are clear but some overlap; no exact resource stock count or action/owner inferred.",
+  "officialSource": {
+    "url": "https://cdn.svc.asmodee.net/production-zman/uploads/2024/10/zm7260_stone_age_rules.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/sources/stone-age-base-en.pdf",
+    "sha256": "52b745af7e502b5d9d99b34a4b0472669790d4a62312db9fcc8cdbd8802c7ca8"
+  },
+  "contract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/stone-age.ts",
+    "sha256": "c2e1db931230409830c224508155c7cc6103e8b9c102ad2c2984ce55f4e68a1b",
+    "observationLimit": "Only visible fields are value answers. Manual fields remain manual. Raw bbox/refs may prove visible geometry but do not manufacture semantic ownership/pairing."
+  },
+  "anchors": [
+    {
+      "id": "yellow-left",
+      "kind": "workers",
+      "bboxNormalized": [
+        0.18,
+        0.317,
+        0.271,
+        0.467
+      ],
+      "description": "Left yellow worker, separate silhouette."
+    },
+    {
+      "id": "yellow-right",
+      "kind": "workers",
+      "bboxNormalized": [
+        0.26,
+        0.369,
+        0.355,
+        0.519
+      ],
+      "description": "Second yellow worker slightly lower/right."
+    },
+    {
+      "id": "red-left",
+      "kind": "workers",
+      "bboxNormalized": [
+        0.6,
+        0.245,
+        0.675,
+        0.39
+      ],
+      "description": "Left of three red workers under stone stock."
+    },
+    {
+      "id": "red-middle",
+      "kind": "workers",
+      "bboxNormalized": [
+        0.668,
+        0.255,
+        0.736,
+        0.398
+      ],
+      "description": "Middle red worker."
+    },
+    {
+      "id": "red-right",
+      "kind": "workers",
+      "bboxNormalized": [
+        0.714,
+        0.305,
+        0.791,
+        0.464
+      ],
+      "description": "Right/lower red worker."
+    },
+    {
+      "id": "stone",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.575,
+        0.063,
+        0.798,
+        0.27
+      ],
+      "description": "Actual gray resource stones near image top center."
+    },
+    {
+      "id": "gold",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.259,
+        0.481,
+        0.661,
+        0.805
+      ],
+      "description": "Actual yellow rectangular gold bars in foreground, distinct from person-shaped workers."
+    }
+  ],
+  "structures": [
+    {
+      "id": "S1",
+      "type": "visible-object-count",
+      "anchors": [
+        "yellow-left",
+        "yellow-right"
+      ],
+      "expected": 2,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Two fully visible yellow person-shaped workers in selected left group; gold bars are not workers."
+    },
+    {
+      "id": "S2",
+      "type": "visible-object-count",
+      "anchors": [
+        "red-left",
+        "red-middle",
+        "red-right"
+      ],
+      "expected": 3,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Three visible red worker silhouettes in selected right group; no hidden workers inferred."
+    },
+    {
+      "id": "S3",
+      "type": "left-of-groups",
+      "anchors": [
+        "yellow-left",
+        "yellow-right",
+        "red-left",
+        "red-middle",
+        "red-right"
+      ],
+      "expected": true,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Mean center x of two yellow workers is less than mean center x of three red workers. No shared-owner/group-membership assertion required."
+    }
+  ],
+  "values": [
+    {
+      "id": "V1",
+      "anchor": "yellow-left",
+      "field": "observedColor",
+      "expected": "yellow",
+      "acceptedAliases": [
+        "Yellow",
+        "노랑",
+        "노란색"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V2",
+      "anchor": "yellow-right",
+      "field": "observedColor",
+      "expected": "yellow",
+      "acceptedAliases": [
+        "Yellow",
+        "노랑",
+        "노란색"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V3",
+      "anchor": "red-left",
+      "field": "observedColor",
+      "expected": "red",
+      "acceptedAliases": [
+        "Red",
+        "빨강",
+        "빨간색"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V4",
+      "anchor": "gold",
+      "field": "goodsType",
+      "expected": "gold",
+      "acceptedAliases": [
+        "Gold",
+        "금"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V5",
+      "anchor": "stone",
+      "field": "goodsType",
+      "expected": "stone",
+      "acceptedAliases": [
+        "Stone",
+        "돌",
+        "석재"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    }
+  ],
+  "explicitMembershipDiagnostic": {
+    "fact": "Three red workers occupy the quarry action region.",
+    "requires": "Explicit relation to quarry/action area; workers.actionSlot and workerZone are manual, not to be inferred/auto-filled.",
+    "absentExplicitRelation": "unknown; diagnostic outside18."
+  },
+  "gradingCommon": {
+    "correct": "Same physical object/anchor and same field or directly bbox/refs-provable geometric fact. Explicit ID/ref membership only when the output actually declares it. Raw geometric facts are reconstructed only from returned original observations, not screen layout.",
+    "wrong": "Matched physical object/field or relation explicitly disagrees with frozen answer.",
+    "unknown": "Missing object, missing value, unlocalized value, inadequate bbox/refs, or unsupported/absent explicit relation. No credit for inventory defaults or a same value on another object.",
+    "hold": "Original image or frozen manual answer itself cannot be judged. Keep in fixed denominator; do not replace photo or answer after results.",
+    "countScope": "Only selected visible physical objects in stated scope. Printed illustrations, hidden stack depth and cropped edge pieces are not counted.",
+    "aliases": "Case-insensitive, trim whitespace, exact numeric equivalence; listed semantic aliases only. Do not substitute button purchase cost for time cost."
+  }
+}

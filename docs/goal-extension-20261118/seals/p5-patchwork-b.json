@@ -1,0 +1,186 @@
+{
+  "schema": "p5-manual-seal-v1",
+  "id": "p5-patchwork-b",
+  "gameId": "patchwork",
+  "frozenAtUTC": "2026-11-18T09:57:31.049726+00:00",
+  "noModelResultsSeen": true,
+  "paidCallsAtFreeze": 0,
+  "mode": "existing default general photograph; no observation-first/scene/spatial choice",
+  "image": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/photos/patchwork-crafty-2.jpg",
+    "sha256": "5c3161eba7a699e8b0659fb2364da9d2e05841c851117e2b6836d56163802374",
+    "bytes": 194699,
+    "width": 800,
+    "height": 600,
+    "mimeType": "image/jpeg",
+    "sourcePage": "https://thecraftynerd.com/2018/10/22/game-review-patchwork/",
+    "sourceURL": "https://thecraftynerd.com/wp-content/uploads/2018/10/patchwork3.jpg",
+    "galleryPhotoId": "patchwork3.jpg",
+    "freshness": "exact SHA and normalized original-image URL unmatched in reviewed former ledger; see freshness.json",
+    "originalBytesUnmodified": true
+  },
+  "edition": "Original base game component art; Patchwork original2014 style, Small World base German/English banners, Stone Age base2008 style. No expansion-specific rule used.",
+  "directlyViewedBy": "photos worker, original local source image",
+  "quality": "A/B: 800x600 closeup, clear central pieces, edge fragments cropped; diagonal tags but legible.",
+  "officialSource": {
+    "url": "https://www.lookout-spiele.de/upload/en_patchwork.html_Rules_Patchwork_EN.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/sources/patchwork-base-en.pdf",
+    "sha256": "045325d8717e566f2cdb85196c6ee2ced1c7d484a67e9fc109b042b853b98874"
+  },
+  "contract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/patchwork.ts",
+    "sha256": "ad7b979a64078e50b7310fd83d58e23ace88ed53b16365e34c0a493e84971535",
+    "observationLimit": "Only visible fields are value answers. Manual fields remain manual. Raw bbox/refs may prove visible geometry but do not manufacture semantic ownership/pairing."
+  },
+  "anchors": [
+    {
+      "id": "pink",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.195,
+        0.232,
+        0.439,
+        0.74
+      ],
+      "description": "Complete pink polkadot zigzag patch near center-left; hourglass2."
+    },
+    {
+      "id": "beige",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.446,
+        0.283,
+        0.669,
+        0.805
+      ],
+      "description": "Complete beige star-pattern L in middle; three blue buttons; hourglass5."
+    },
+    {
+      "id": "green",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.719,
+        0.552,
+        0.826,
+        0.805
+      ],
+      "description": "Complete green two-cell straight rectangle near right; hourglass1."
+    }
+  ],
+  "structures": [
+    {
+      "id": "S1",
+      "type": "visible-object-count",
+      "anchors": [
+        "pink",
+        "beige",
+        "green"
+      ],
+      "expected": 3,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Three complete central patches, exclude all cropped edge fragments."
+    },
+    {
+      "id": "S2",
+      "type": "horizontal-order",
+      "anchors": [
+        "pink",
+        "beige",
+        "green"
+      ],
+      "expected": [
+        "pink",
+        "beige",
+        "green"
+      ],
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Three center x coordinates increase in this order."
+    },
+    {
+      "id": "S3",
+      "type": "taller-than-wide",
+      "anchors": [
+        "green"
+      ],
+      "expected": true,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Visible green patch bounding footprint height exceeds width; image orientation only, no inferred canonical rotation or reflection."
+    }
+  ],
+  "values": [
+    {
+      "id": "V1",
+      "anchor": "pink",
+      "field": "timeCost",
+      "expected": 2,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V2",
+      "anchor": "beige",
+      "field": "timeCost",
+      "expected": 5,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V3",
+      "anchor": "beige",
+      "field": "buttonIncome",
+      "expected": 3,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Count three blue button income symbols on fabric; official rules PDFp2 Button Income distinguishes them from purchase cost label10.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V4",
+      "anchor": "green",
+      "field": "timeCost",
+      "expected": 1,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V5",
+      "anchor": "green",
+      "field": "shape",
+      "expected": "1x2 straight rectangle",
+      "acceptedAliases": [
+        "two-cell straight rectangle",
+        "domino",
+        "1×2",
+        "2x1",
+        "2×1",
+        "두 칸 직선",
+        "1x2 직사각형"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    }
+  ],
+  "explicitMembershipDiagnostic": {
+    "fact": "Three selected loose patches occupy a common supply/off-board area.",
+    "requires": "Explicit common area membership; being on the same cloth does not prove output membership.",
+    "absentExplicitRelation": "unknown; diagnostic outside18."
+  },
+  "gradingCommon": {
+    "correct": "Same physical object/anchor and same field or directly bbox/refs-provable geometric fact. Explicit ID/ref membership only when the output actually declares it. Raw geometric facts are reconstructed only from returned original observations, not screen layout.",
+    "wrong": "Matched physical object/field or relation explicitly disagrees with frozen answer.",
+    "unknown": "Missing object, missing value, unlocalized value, inadequate bbox/refs, or unsupported/absent explicit relation. No credit for inventory defaults or a same value on another object.",
+    "hold": "Original image or frozen manual answer itself cannot be judged. Keep in fixed denominator; do not replace photo or answer after results.",
+    "countScope": "Only selected visible physical objects in stated scope. Printed illustrations, hidden stack depth and cropped edge pieces are not counted.",
+    "aliases": "Case-insensitive, trim whitespace, exact numeric equivalence; listed semantic aliases only. Do not substitute button purchase cost for time cost."
+  }
+}

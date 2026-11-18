@@ -1,0 +1,214 @@
+{
+  "schema": "p5-manual-seal-v1",
+  "id": "p5-patchwork-a",
+  "gameId": "patchwork",
+  "frozenAtUTC": "2026-11-18T09:57:31.049726+00:00",
+  "noModelResultsSeen": true,
+  "paidCallsAtFreeze": 0,
+  "mode": "existing default general photograph; no observation-first/scene/spatial choice",
+  "image": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/photos/patchwork-crafty-3.jpg",
+    "sha256": "4632b0dcd103863a97746ee471cfe7671786f7b266a3f0e4017c65bcef47f3c0",
+    "bytes": 154888,
+    "width": 800,
+    "height": 600,
+    "mimeType": "image/jpeg",
+    "sourcePage": "https://thecraftynerd.com/2018/10/22/game-review-patchwork/",
+    "sourceURL": "https://thecraftynerd.com/wp-content/uploads/2018/10/patchwork4.jpg",
+    "galleryPhotoId": "patchwork4.jpg",
+    "freshness": "exact SHA and normalized original-image URL unmatched in reviewed former ledger; see freshness.json",
+    "originalBytesUnmodified": true
+  },
+  "edition": "Original base game component art; Patchwork original2014 style, Small World base German/English banners, Stone Age base2008 style. No expansion-specific rule used.",
+  "directlyViewedBy": "photos worker, original local source image",
+  "quality": "B: 800x600 oblique board; five placed patches are clear, tag orientation differs; off-board edge fragments excluded.",
+  "officialSource": {
+    "url": "https://www.lookout-spiele.de/upload/en_patchwork.html_Rules_Patchwork_EN.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/sources/patchwork-base-en.pdf",
+    "sha256": "045325d8717e566f2cdb85196c6ee2ced1c7d484a67e9fc109b042b853b98874"
+  },
+  "contract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/patchwork.ts",
+    "sha256": "ad7b979a64078e50b7310fd83d58e23ace88ed53b16365e34c0a493e84971535",
+    "observationLimit": "Only visible fields are value answers. Manual fields remain manual. Raw bbox/refs may prove visible geometry but do not manufacture semantic ownership/pairing."
+  },
+  "anchors": [
+    {
+      "id": "board",
+      "kind": "board",
+      "bboxNormalized": [
+        0.05,
+        0.09,
+        0.91,
+        0.98
+      ],
+      "description": "Single quilt board on red cloth; scope only inside this board."
+    },
+    {
+      "id": "top",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.398,
+        0.18,
+        0.671,
+        0.274
+      ],
+      "description": "Long horizontal dark green patch at top of occupied area; hourglass3."
+    },
+    {
+      "id": "lime",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.388,
+        0.258,
+        0.606,
+        0.507
+      ],
+      "description": "Lime patterned L under top patch; two blue income symbols; hourglass5."
+    },
+    {
+      "id": "pink",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.38,
+        0.33,
+        0.538,
+        0.608
+      ],
+      "description": "Pink floral L at left of placed cluster; hourglass2."
+    },
+    {
+      "id": "black",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.533,
+        0.268,
+        0.689,
+        0.607
+      ],
+      "description": "Black/gray floral irregular patch at center-right; hourglass3."
+    },
+    {
+      "id": "cross",
+      "kind": "patches",
+      "bboxNormalized": [
+        0.53,
+        0.44,
+        0.786,
+        0.829
+      ],
+      "description": "Gray/blue cross-shaped patch extends down-right; tag hourglass3."
+    }
+  ],
+  "structures": [
+    {
+      "id": "S1",
+      "type": "visible-object-count",
+      "anchors": [
+        "top",
+        "lime",
+        "pink",
+        "black",
+        "cross"
+      ],
+      "expected": 5,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Match five different patches whose footprint is within selected board scope; exclude off-board fragments; not expected inventory."
+    },
+    {
+      "id": "S2",
+      "type": "above",
+      "anchors": [
+        "top",
+        "cross"
+      ],
+      "expected": true,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Returned object centers must put top patch above cross."
+    },
+    {
+      "id": "S3",
+      "type": "horizontal-order",
+      "anchors": [
+        "pink",
+        "black",
+        "cross"
+      ],
+      "expected": [
+        "pink",
+        "black",
+        "cross"
+      ],
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Order centers from smaller to larger image x; board grid registration is not required."
+    }
+  ],
+  "values": [
+    {
+      "id": "V1",
+      "anchor": "top",
+      "field": "timeCost",
+      "expected": 3,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V2",
+      "anchor": "lime",
+      "field": "timeCost",
+      "expected": 5,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V3",
+      "anchor": "pink",
+      "field": "timeCost",
+      "expected": 2,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V4",
+      "anchor": "black",
+      "field": "timeCost",
+      "expected": 3,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V5",
+      "anchor": "cross",
+      "field": "timeCost",
+      "expected": 3,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    }
+  ],
+  "explicitMembershipDiagnostic": {
+    "fact": "All five selected patches are placed on this one quilt board.",
+    "requires": "An actual board/containment relation with those IDs. Bbox containment alone supports geometry, not encoded semantic membership.",
+    "absentExplicitRelation": "unknown; separate diagnostic, not part of 18 scored geometry facts."
+  },
+  "gradingCommon": {
+    "correct": "Same physical object/anchor and same field or directly bbox/refs-provable geometric fact. Explicit ID/ref membership only when the output actually declares it. Raw geometric facts are reconstructed only from returned original observations, not screen layout.",
+    "wrong": "Matched physical object/field or relation explicitly disagrees with frozen answer.",
+    "unknown": "Missing object, missing value, unlocalized value, inadequate bbox/refs, or unsupported/absent explicit relation. No credit for inventory defaults or a same value on another object.",
+    "hold": "Original image or frozen manual answer itself cannot be judged. Keep in fixed denominator; do not replace photo or answer after results.",
+    "countScope": "Only selected visible physical objects in stated scope. Printed illustrations, hidden stack depth and cropped edge pieces are not counted.",
+    "aliases": "Case-insensitive, trim whitespace, exact numeric equivalence; listed semantic aliases only. Do not substitute button purchase cost for time cost."
+  }
+}

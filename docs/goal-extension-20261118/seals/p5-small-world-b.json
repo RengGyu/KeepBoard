@@ -1,0 +1,245 @@
+{
+  "schema": "p5-manual-seal-v1",
+  "id": "p5-small-world-b",
+  "gameId": "small-world",
+  "frozenAtUTC": "2026-11-18T09:57:31.049726+00:00",
+  "noModelResultsSeen": true,
+  "paidCallsAtFreeze": 0,
+  "mode": "existing default general photograph; no observation-first/scene/spatial choice",
+  "image": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/photos/small-world-islay-89942.jpg",
+    "sha256": "588ac37e9ab77ba7d77fa803922db980467dd28810e92ad4b532ca17597239ed",
+    "bytes": 252874,
+    "width": 1067,
+    "height": 1600,
+    "mimeType": "image/jpeg",
+    "sourcePage": "https://islaythedragon.com/game-reviews/its-a-small-world-after-all-a-review-of-small-world/",
+    "sourceURL": "https://i0.wp.com/boardgamedragons.com/wp-content/uploads/2012/02/IMG_89942.jpg",
+    "galleryPhotoId": "IMG_89942.jpg",
+    "freshness": "exact SHA and normalized original-image URL unmatched in reviewed former ledger; see freshness.json",
+    "originalBytesUnmodified": true
+  },
+  "edition": "Original base game component art; Patchwork original2014 style, Small World base German/English banners, Stone Age base2008 style. No expansion-specific rule used.",
+  "directlyViewedBy": "photos worker, original local source image",
+  "quality": "B/C: 1067x1600 shallow focus; top row blurred, bottom stack/cropping; five selected race names readable, no stack-depth claims.",
+  "officialSource": {
+    "url": "https://cdn.svc.asmodee.net/production-daysofwonder/uploads/2024/07/7901-SW-rules-EN-2018_lowres.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/sources/small-world-base-en.pdf",
+    "sha256": "601ab13477536df7bbb682b1dda5c3dbc4779ff6148cccdb45191c046e7d5f39"
+  },
+  "contract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/small-world.ts",
+    "sha256": "f7030e96f93732895d212a9cbcefab15aefefbccd28a241f57d15097e399e765",
+    "observationLimit": "Only visible fields are value answers. Manual fields remain manual. Raw bbox/refs may prove visible geometry but do not manufacture semantic ownership/pairing."
+  },
+  "anchors": [
+    {
+      "id": "top",
+      "kind": "races",
+      "bboxNormalized": [
+        0.414,
+        0.132,
+        0.792,
+        0.218
+      ],
+      "description": "Top visible race-banner face, blurred Humans row; only geometry, not a scored name."
+    },
+    {
+      "id": "giants",
+      "kind": "races",
+      "bboxNormalized": [
+        0.416,
+        0.208,
+        0.836,
+        0.316
+      ],
+      "description": "GIANTS race banner in second visible row."
+    },
+    {
+      "id": "trolls",
+      "kind": "races",
+      "bboxNormalized": [
+        0.435,
+        0.311,
+        0.89,
+        0.421
+      ],
+      "description": "TROLLS race banner in third row."
+    },
+    {
+      "id": "amazons",
+      "kind": "races",
+      "bboxNormalized": [
+        0.447,
+        0.42,
+        0.936,
+        0.548
+      ],
+      "description": "AMAZONS race banner in fourth row."
+    },
+    {
+      "id": "ghouls",
+      "kind": "races",
+      "bboxNormalized": [
+        0.46,
+        0.539,
+        0.995,
+        0.658
+      ],
+      "description": "GHOULS banner in fifth visible row."
+    },
+    {
+      "id": "orcs",
+      "kind": "races",
+      "bboxNormalized": [
+        0.471,
+        0.641,
+        1,
+        0.818
+      ],
+      "description": "ORCS banner atop bottom race stack; bottom portrait partly cut."
+    },
+    {
+      "id": "flying",
+      "kind": "powers",
+      "bboxNormalized": [
+        0.208,
+        0.313,
+        0.473,
+        0.42
+      ],
+      "description": "FLYING power badge immediately left of TROLLS row."
+    }
+  ],
+  "structures": [
+    {
+      "id": "S1",
+      "type": "visible-object-count",
+      "anchors": [
+        "top",
+        "giants",
+        "trolls",
+        "amazons",
+        "ghouls",
+        "orcs"
+      ],
+      "expected": 6,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Six visible top-facing race banners, one per offer row; hidden layers of bottom stack excluded."
+    },
+    {
+      "id": "S2",
+      "type": "vertical-order",
+      "anchors": [
+        "giants",
+        "trolls",
+        "amazons",
+        "ghouls",
+        "orcs"
+      ],
+      "expected": [
+        "giants",
+        "trolls",
+        "amazons",
+        "ghouls",
+        "orcs"
+      ],
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Center y increases top-to-bottom in this order."
+    },
+    {
+      "id": "S3",
+      "type": "left-of",
+      "anchors": [
+        "flying",
+        "trolls"
+      ],
+      "expected": true,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "FLYING badge center is left of TROLLS race center; visual geometry only."
+    }
+  ],
+  "values": [
+    {
+      "id": "V1",
+      "anchor": "giants",
+      "field": "raceType",
+      "expected": "Giants",
+      "acceptedAliases": [
+        "GIANTS",
+        "거인"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V2",
+      "anchor": "trolls",
+      "field": "raceType",
+      "expected": "Trolls",
+      "acceptedAliases": [
+        "TROLLS",
+        "트롤"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V3",
+      "anchor": "amazons",
+      "field": "raceType",
+      "expected": "Amazons",
+      "acceptedAliases": [
+        "AMAZONS",
+        "아마존"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V4",
+      "anchor": "ghouls",
+      "field": "raceType",
+      "expected": "Ghouls",
+      "acceptedAliases": [
+        "GHOULS",
+        "구울"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V5",
+      "anchor": "orcs",
+      "field": "raceType",
+      "expected": "Orcs",
+      "acceptedAliases": [
+        "ORCS",
+        "오크"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    }
+  ],
+  "explicitMembershipDiagnostic": {
+    "fact": "FLYING power is physically joined to TROLLS race in one row.",
+    "requires": "Explicit pair/ref relation; manual pairedRace cannot be automatically asserted as observed.",
+    "absentExplicitRelation": "unknown; diagnostic outside18."
+  },
+  "gradingCommon": {
+    "correct": "Same physical object/anchor and same field or directly bbox/refs-provable geometric fact. Explicit ID/ref membership only when the output actually declares it. Raw geometric facts are reconstructed only from returned original observations, not screen layout.",
+    "wrong": "Matched physical object/field or relation explicitly disagrees with frozen answer.",
+    "unknown": "Missing object, missing value, unlocalized value, inadequate bbox/refs, or unsupported/absent explicit relation. No credit for inventory defaults or a same value on another object.",
+    "hold": "Original image or frozen manual answer itself cannot be judged. Keep in fixed denominator; do not replace photo or answer after results.",
+    "countScope": "Only selected visible physical objects in stated scope. Printed illustrations, hidden stack depth and cropped edge pieces are not counted.",
+    "aliases": "Case-insensitive, trim whitespace, exact numeric equivalence; listed semantic aliases only. Do not substitute button purchase cost for time cost."
+  }
+}

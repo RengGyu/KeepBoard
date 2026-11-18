@@ -1,0 +1,224 @@
+{
+  "schema": "p5-manual-seal-v1",
+  "id": "p5-stone-age-a",
+  "gameId": "stone-age",
+  "frozenAtUTC": "2026-11-18T09:57:31.049726+00:00",
+  "noModelResultsSeen": true,
+  "paidCallsAtFreeze": 0,
+  "mode": "existing default general photograph; no observation-first/scene/spatial choice",
+  "image": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/photos/stone-age-boardgames-3.jpg",
+    "sha256": "fced2e7a341b6df254ae713297b7487742cf2de22bf47aa7a2431eb0756a0c50",
+    "bytes": 510398,
+    "width": 1920,
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "sourcePage": "https://board-games.com/stone-age-review/",
+    "sourceURL": "https://board-games.com/wp-content/uploads/2022/08/DSCI0096.jpg",
+    "galleryPhotoId": "DSCI0096.jpg",
+    "freshness": "exact SHA and normalized original-image URL unmatched in reviewed former ledger; see freshness.json",
+    "originalBytesUnmodified": true
+  },
+  "edition": "Original base game component art; Patchwork original2014 style, Small World base German/English banners, Stone Age base2008 style. No expansion-specific rule used.",
+  "directlyViewedBy": "photos worker, original local source image",
+  "quality": "A/B: 1920x1080 overhead wide setup, tool digits clear, resources pile overlap; printed card/resource illustrations excluded.",
+  "officialSource": {
+    "url": "https://cdn.svc.asmodee.net/production-zman/uploads/2024/10/zm7260_stone_age_rules.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-extension-20261118/p5-author/sources/stone-age-base-en.pdf",
+    "sha256": "52b745af7e502b5d9d99b34a4b0472669790d4a62312db9fcc8cdbd8802c7ca8"
+  },
+  "contract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/stone-age.ts",
+    "sha256": "c2e1db931230409830c224508155c7cc6103e8b9c102ad2c2984ce55f4e68a1b",
+    "observationLimit": "Only visible fields are value answers. Manual fields remain manual. Raw bbox/refs may prove visible geometry but do not manufacture semantic ownership/pairing."
+  },
+  "anchors": [
+    {
+      "id": "tool1",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.435,
+        0.545,
+        0.48,
+        0.62
+      ],
+      "description": "Actual tool tile1 on left of two central tool stacks; only top visible face."
+    },
+    {
+      "id": "tool3",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.504,
+        0.55,
+        0.549,
+        0.622
+      ],
+      "description": "Actual tool tile3 to right; not civilization-card illustration4 below."
+    },
+    {
+      "id": "wood",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.307,
+        0.139,
+        0.45,
+        0.269
+      ],
+      "description": "Actual brown wooden logs pile near upper left-center."
+    },
+    {
+      "id": "clay",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.491,
+        0.123,
+        0.562,
+        0.257
+      ],
+      "description": "Actual red clay bricks pile near top center."
+    },
+    {
+      "id": "stone",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.675,
+        0.146,
+        0.759,
+        0.24
+      ],
+      "description": "Actual gray stone stock upper right."
+    },
+    {
+      "id": "gold",
+      "kind": "goods",
+      "bboxNormalized": [
+        0.709,
+        0.4,
+        0.786,
+        0.536
+      ],
+      "description": "Actual yellow gold bars in right-side river stock."
+    }
+  ],
+  "structures": [
+    {
+      "id": "S1",
+      "type": "visible-object-count",
+      "anchors": [
+        "tool1",
+        "tool3"
+      ],
+      "expected": 2,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Two actual top-facing tool tiles in village tool area; do not count printed card illustrations or hidden tool stack layers."
+    },
+    {
+      "id": "S2",
+      "type": "left-of",
+      "anchors": [
+        "tool1",
+        "tool3"
+      ],
+      "expected": true,
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Tool1 center is left of tool3 center."
+    },
+    {
+      "id": "S3",
+      "type": "horizontal-order",
+      "anchors": [
+        "wood",
+        "clay",
+        "stone"
+      ],
+      "expected": [
+        "wood",
+        "clay",
+        "stone"
+      ],
+      "evidenceGrade": "A-direct-visible-geometry",
+      "evidenceChannel": "raw observations with object IDs/refs and bbox; no inferred game state",
+      "grading": "Actual resource stock centers increase in image x."
+    }
+  ],
+  "values": [
+    {
+      "id": "V1",
+      "anchor": "tool1",
+      "field": "toolValue",
+      "expected": 1,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Printed top tool-tile value1; no claim about hidden stack depth.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V2",
+      "anchor": "tool3",
+      "field": "toolValue",
+      "expected": 3,
+      "acceptedAliases": [],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V3",
+      "anchor": "wood",
+      "field": "goodsType",
+      "expected": "wood",
+      "acceptedAliases": [
+        "Wood",
+        "timber",
+        "나무",
+        "목재"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V4",
+      "anchor": "clay",
+      "field": "goodsType",
+      "expected": "clay",
+      "acceptedAliases": [
+        "Clay",
+        "brick",
+        "점토",
+        "진흙"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    },
+    {
+      "id": "V5",
+      "anchor": "gold",
+      "field": "goodsType",
+      "expected": "gold",
+      "acceptedAliases": [
+        "Gold",
+        "금"
+      ],
+      "evidenceGrade": "A-direct-visible",
+      "interpretation": "Directly visible on selected physical object.",
+      "contractApplicability": "visible; no owner/action/history inference"
+    }
+  ],
+  "explicitMembershipDiagnostic": {
+    "fact": "Actual gold stock is located in printed river resource area.",
+    "requires": "Explicit area or membership relation if claimed as game structure. Bbox coordinates alone establish image placement, not saved actionSlot/owner.",
+    "absentExplicitRelation": "unknown; diagnostic outside18."
+  },
+  "gradingCommon": {
+    "correct": "Same physical object/anchor and same field or directly bbox/refs-provable geometric fact. Explicit ID/ref membership only when the output actually declares it. Raw geometric facts are reconstructed only from returned original observations, not screen layout.",
+    "wrong": "Matched physical object/field or relation explicitly disagrees with frozen answer.",
+    "unknown": "Missing object, missing value, unlocalized value, inadequate bbox/refs, or unsupported/absent explicit relation. No credit for inventory defaults or a same value on another object.",
+    "hold": "Original image or frozen manual answer itself cannot be judged. Keep in fixed denominator; do not replace photo or answer after results.",
+    "countScope": "Only selected visible physical objects in stated scope. Printed illustrations, hidden stack depth and cropped edge pieces are not counted.",
+    "aliases": "Case-insensitive, trim whitespace, exact numeric equivalence; listed semantic aliases only. Do not substitute button purchase cost for time cost."
+  }
+}
