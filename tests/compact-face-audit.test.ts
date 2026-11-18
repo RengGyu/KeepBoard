@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {auditCatalog,makeAuditCase,typedAuditValue,auditOne,summarize,type AuditResult,AUDIT_DEFINITION} from '../tools/compact-face-audit';
 import {validateGameReadout} from '../shared/readouts/registry';
-import type {PropertySpec} from '../shared/readouts/types';
+import type {GameReadout,PropertySpec} from '../shared/readouts/types';
 import {pieceFaceValues,compactFaceForPiece,compactFaceContexts} from '../src/pieceFaceValues';
 import {effectiveRuleValues} from '../shared/ruleValues';
 const field=(type:PropertySpec['type'],extra:Partial<PropertySpec>={}):PropertySpec=>({id:'test',label:'검사 라벨',type,acquisition:'visible',sourceText:'synthetic contract fixture',...extra});
@@ -42,8 +42,21 @@ test('declared known identity becomes the actual title with no category chip',as
 });
 
 test('declaration audit synthesizes each exact nonapplicable discriminator without judgment changes',()=>{
- const c=auditCatalog(),rows=c.cases.filter(row=>row.nonApplicableFixture);assert(rows.length>0);
- for(const row of rows){const fixture=row.nonApplicableFixture!;assert.equal((row.piece.readout as any).values[fixture.propertyId],fixture.value);for(const id of fixture.propertyIds)assert.equal((row.piece.readout as any).values[id],null);assert(row.requested.includes('activationNumber'));}
+ const rows=auditCatalog().cases.filter(row=>row.nonApplicableFixture);
+ for(const row of rows){
+  const fixture=row.nonApplicableFixture!,readout=row.piece.readout as GameReadout;
+  assert.equal(readout.values[fixture.propertyId],fixture.value);
+  for(const id of fixture.propertyIds){
+   assert(row.requested.includes(id),`${row.id} did not request ${id}`);
+   assert.equal(readout.values[id],null);
+  }
+ }
+ const casesFor=(gameId:string,componentId:string)=>rows.filter(r=>r.gameId===gameId&&r.componentId===componentId).map(r=>r.nonApplicableFixture);
+ assert.deepEqual(casesFor('machi-koro','cards'),['landmark','랜드마크'].map(value=>({propertyId:'cardType',value,propertyIds:['activationNumber']})));
+ const sides=casesFor('kingdomino','dominoes');
+ assert.deepEqual(sides.map(row=>[row!.value,row!.propertyIds]),[
+  ['front',['tileNumber']],['back',['firstTerrain','firstCrowns','secondTerrain','secondCrowns']]
+ ]);
 });
 
 test('paired comparisons expose both worsening and improvement games instead of hiding them in a net total',async()=>{
