@@ -353,10 +353,13 @@ export function GameBoardTemplateSurface({display,pack,selected,symbols,busy,onS
 
   if(nodeMap&&cell.registeredAddress?.kind==='map-node'){
    const bindingLabel=cell.registeredAddress.label+' · '+status;
+   const member=cell.pieces.length===1?cell.pieces[0]:undefined;
    return <div key={cell.id} className={'gb-map-node is-'+cell.state} data-template-cell={cell.id} data-map-node={cell.registeredAddress.nodeId}
     style={{left:pct(x-vx,vw),top:pct(y-vy,vh),width:pct(w,vw),height:pct(h,vh)}} aria-label={bindingLabel}>
     <span aria-hidden="true">{nodeNumbers.get(cell.id)}</span>
-    {onInspect&&<button type="button" disabled={busy} aria-label={bindingLabel} onClick={()=>onInspect(cell.id)}/>}
+    {(member||onInspect)&&<button type="button" disabled={busy} aria-label={bindingLabel}
+     data-drawing-piece={member?.ref.pieceId} data-assertion-id={member?.ref.assertionId} aria-pressed={member?same(member.ref,selected):undefined}
+     onClick={()=>member?onSelect(member.ref):onInspect?.(cell.id)}/>}
    </div>;
   }
   const renderMember=({ref,piece,requestedPropertyIds,effectiveValues}:BoardTemplateCellDisplay['pieces'][number],columnTail?:boolean)=>{
