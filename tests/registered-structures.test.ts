@@ -46,7 +46,7 @@ function decode(f:Fixture,items:unknown[],instances:unknown[],slots:unknown[]=[]
 
 test('original and new registered declarations reproduce solely from pinned assets with explicit reading choices',async()=>{
  const source=JSON.parse(await readFile('gamepacks/structure-registrations/source.json','utf8'));
- assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','sagrada','ticket-to-ride','wingspan']);
+ assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','sagrada','seven-wonders','ticket-to-ride','wingspan']);
  for(const row of source.entries){const bytes=await readFile(row.assetPath);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),row.assetSHA);assert.equal(createHash('sha256').update(sceneCanonical(JSON.parse(bytes.toString()))).digest('hex'),row.assetContentSHA);
   const off=await prepared(row.packId,null);assert.equal(off.plan.request.stateTemplate,undefined);
@@ -119,5 +119,23 @@ test('registered fixed grids keep visible occupancy independent of printed paint
   assert.deepEqual(x.decoded.raw.observations[0].properties[property],{state:'observed',value});
   const placed=registeredStructureBindings(x.projection())[0].slots.find(s=>s.members.length);
   assert.deepEqual(placed?.address,last.registeredAddress);
+ }
+});
+
+test('a visible stage attachment has one address on its own track without revealing a hidden card face',async()=>{
+ const f=await prepared('seven-wonders'),types=f.plan.request.stateTemplate!.template.boardTypes!;
+ assert.deepEqual(types.map(t=>t.slots.length),[2,3,4]);
+ for(const type of types){
+  const count=type.slots.length,last=type.slots[count-1];
+  assert.deepEqual(last.registeredAddress,{kind:'track-stage',stageIndex:count,stageCount:count});
+  assert.equal(type.registration?.kind,'fixed-track');
+  assert.deepEqual(last.allowedComponentIds,['age-cards']);
+  assert.equal(last.playerLabel,null);
+  assert.equal(last.fixedValues,undefined);
+  const x=decode(f,[item(f,'age-cards',{},last.captureAreaIds[0])],[instance(type.id,'visible')],[occupied('visible',last.id,'item-1')]);
+  const group=registeredStructureBindings(x.projection())[0];
+  assert.equal(group.instance.ref.ownerId,null);
+  assert.deepEqual(group.slots.filter(slot=>slot.members.length).map(slot=>[slot.address,slot.members[0].observationRef]),[[last.registeredAddress,'item-1']]);
+  assert(group.slots.filter(slot=>!slot.members.length).every(slot=>slot.state==='unanswered'));
  }
 });

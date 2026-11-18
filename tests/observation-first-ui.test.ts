@@ -51,7 +51,7 @@ test('only registered editions expose the optional physical board reading choice
  const {registeredStructureDeclaration}=await import('../shared/registeredStructureDeclaration');
  const {selectedTemplateMode}=await import('../src/LightweightReaderControls');
  const eligible=catalogPacks.filter(pack=>registeredStructureDeclaration(pack));
- assert.deepEqual(eligible.map(pack=>pack.id).sort(),['azul','codenames','kingdomino','sagrada','ticket-to-ride','wingspan']);
+ assert.deepEqual(eligible.map(pack=>pack.id).sort(),['azul','codenames','kingdomino','sagrada','seven-wonders','ticket-to-ride','wingspan']);
  assert.deepEqual(eligible.filter(pack=>registeredStructureDeclaration(pack)?.defaultEnabled).map(pack=>pack.id).sort(),['codenames','kingdomino','ticket-to-ride','wingspan']);
  assert.equal(selectedTemplateMode(undefined,true,true,false),false);
  assert.equal(selectedTemplateMode('registered-structures',true,true,false),'registered-structures');

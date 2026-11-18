@@ -1,3 +1,4 @@
+import {registeredFixedTracks} from './registeredFixedTrack';
 import {registeredFixedGrid} from './registeredFixedGrid';
 import {sceneDigest} from './restorationIdentity';
 import {stateTemplateSHA,type StateTemplate,type StateTemplateSlot} from './stateTemplate';
@@ -7,10 +8,11 @@ import type {ObservationBox} from './lightweightRecognition';
 export type RegisteredSlotAddress=
  |{kind:'route-segment';routeId:string;fromCityId:string;toCityId:string;printedColor:string;routeLength:number;segmentIndex:number;parallelRouteIds:string[]}
  |{kind:'habitat-position';habitatId:string;column:number}
+ |{kind:'track-stage';stageIndex:number;stageCount:number}
  |{kind:'grid-cell';row:number;column:number}
  |{kind:'container';containerId:string};
-export interface RegisteredBoardStructure {kind:'route-map'|'relative-grid'|'habitat-mat'|'fixed-grid'|'container';label:string;sourcePointers:string[];grid?:{rows:number;columns:number;anchorIsCenter?:false}}
-export interface RegisteredStructureRecipe {kind:'route-network'|'relative-grid'|'habitat-mats'|'fixed-grid';grid?:{rows:number;columns:number;orientation:string};label:string;areaId?:string;componentId?:string;referenceComponentIds?:string[];referencePropertyValues?:Record<string,Record<string,string[]>>;parts?:{propertyIds:string[]}[];matPointer?:string;feederAreaId?:string;feederComponentId?:string}
+export interface RegisteredBoardStructure {kind:'route-map'|'relative-grid'|'habitat-mat'|'fixed-grid'|'fixed-track'|'container';label:string;outline?:ObservationBox;sourcePointers:string[];grid?:{rows:number;columns:number;anchorIsCenter?:false}}
+export interface RegisteredStructureRecipe {kind:'route-network'|'relative-grid'|'habitat-mats'|'fixed-grid'|'fixed-track';track?:{modelKey:string;orientation:string};grid?:{rows:number;columns:number;orientation:string};label:string;areaId?:string;componentId?:string;referenceComponentIds?:string[];referencePropertyValues?:Record<string,Record<string,string[]>>;parts?:{propertyIds:string[]}[];matPointer?:string;feederAreaId?:string;feederComponentId?:string}
 export interface RegisteredStructureData {version:'registered-structures-v1';packId:string;packVersion:string;sourceSHA:string;editionId:string;assetSHA:string;baseTemplateSHA:string;declarationSHA:string;evidence:{url:string;sha256:string;pages:string}[];boardTypes:StateTemplateBoardType[]}
 export const registeredStructureDataSHA=(data:RegisteredStructureData)=>sceneDigest({...data,declarationSHA:''});
 const bounds=(boxes:ObservationBox[]):ObservationBox=>{const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y));return {x,y,width:Math.max(...boxes.map(b=>b.x+b.width))-x,height:Math.max(...boxes.map(b=>b.y+b.height))-y};};
@@ -19,6 +21,7 @@ const fail=():never=>{throw Error('등록 구조와 공식 자산의 연결을 �
 
 /** Authoring compiler only: every coordinate comes from the pinned asset, never a photograph. */
 export function buildRegisteredStructureTypes(t:StateTemplate,asset:any,recipe:RegisteredStructureRecipe):StateTemplateBoardType[]{
+ if(recipe.kind==='fixed-track')return registeredFixedTracks(t,asset.tableModel?.[recipe.track?.modelKey??'']?.templates,recipe);
  if(recipe.kind==='fixed-grid')return [registeredFixedGrid(t,asset.areas,recipe)];
  const slots=t.slots,area=(id:string)=>asset.areas.find((a:any)=>a.id===id)??fail(),base=(id:string)=>slots.find(s=>s.areaId===id)??fail();
  const structure=(id:string,name:string,ss:StateTemplateSlot[],registration:RegisteredBoardStructure,addressing?:StateTemplateBoardType['addressing']):StateTemplateBoardType=>({id,name,slots:ss,assetBounds:bounds(ss.map(s=>s.box)),registration,...(addressing?{addressing}:{})});
