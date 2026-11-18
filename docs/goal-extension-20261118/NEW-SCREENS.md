@@ -156,3 +156,15 @@
 원시 사각형·캡처·원본 ID·메모 정정은 private `fresh-ui/supervisor-p5-color/`에 있다. 원장 SHA256 `da7a57808b8da19cd9c104b1853366c4ac34124d5beee04c1c4af842b7aa1ec8`.
 
 티켓 최종 독립 검산 원장에 실물 핀 설명을 완성한 후 다시 추출했다. 최초 화면 계측에 사용된 6개의 원본·같은 실물·속성별 맞은 값 목록과 최종 추출 결과가 정확히 같았다. private `fresh-ui/final-graded-inputs/same-qualified-facts.json`에 두 시점의 원본·분모 해시를 함께 보존했다.
+
+## 첫 화면을 보고 되놓을 때
+
+킹도미노에서는 가운데 성과 지형·왕관 수를 읽을 수 있다. 같은 화면에 왕관 수가 물음표인 칸이 두 개 있으며, 붙은 두 반쪽의 경계와 다른 도미노 사이의 경계도 축소하면 구분하기 어렵다. 티켓 지도는 전체 지도가 한 화면에 들어오지만 첫 화면의 노란 도시 점에는 이름이 보이지 않는다. 두 도시 이름을 알고 있어도 어느 점에서 시작할지 그림만으로 고르기 어렵다. 윙스팬에서는 개별 카드 이름 일부가 말줄임되고 서식지 줄 끝의 알 표시를 특정 새에 대응시킬 수 없다. 이 관찰은 동일 저장본의 화면 재생이며 사진 정답 채점을 바꾸지 않았다.
+
+다음 파일은 private `goal-extension-20261118/fresh-ui/` 아래에 있다.
+
+- `supervisor-existing-six/after/captures/existing-kingdomino-B-Chrome-390-reopened-top0-screen1.png` SHA256 `ecef7701e199a18a4af3cd7e0d8723043a240fc2c6392b676fb4342110b0c0d5`
+
+- `supervisor-new-six/after/captures/ticket-compact-B-Chrome-390-reopened-top0-screen1.png` SHA256 `4e2f8696d17845de07a24648f9c5cac203dde55fec6ef0fccf133d7cebbe9543`
+
+- `supervisor-habitat-six/after/captures/existing-wingspan-B-WebKit-390-reopened-top0-screen1.png` SHA256 `95343174c9b3e22ab5d3961fd829a8a037119180a2d4d7a7514eb3726abf4a53`
