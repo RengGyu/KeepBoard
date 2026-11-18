@@ -8,6 +8,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {catalogPacks} from '../gamepacks/catalog';
 import {GAME_READOUTS} from '../shared/readouts/catalog';
+import {readoutFieldVisibleOnFace} from '../shared/readouts/faceConvention';
 import {readoutDefinition,validateGameReadout} from '../shared/readouts/registry';
 import type {ComponentSpec,DetailValue,GameReadout,GameReadoutDefinition,PropertySpec} from '../shared/readouts/types';
 import type {GamePack} from '../shared/types';
@@ -59,6 +60,10 @@ export function auditCatalog(){
    c.nonApplicableFixture={propertyId:rule.propertyId,value,propertyIds:rule.propertyIds};
    readout.values[rule.propertyId]=value;readout.sources[rule.propertyId]='observation';
    for(const id of rule.propertyIds){readout.values[id]=null;readout.sources[id]=null;}
+   // Changing the fixture's side also changes which other synthetic fields can be observed.
+   for(const field of component.fields)if(!readoutFieldVisibleOnFace(pack,component.id,field,readout.values.face)){
+    readout.values[field.id]=null;readout.sources[field.id]=null;
+   }
    validateGameReadout(readout,pack,component.id,'audit-evidence',{playerIds:['audit-player']});cases.push(c);
   }
  }
