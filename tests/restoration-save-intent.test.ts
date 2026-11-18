@@ -1,16 +1,16 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
-import {createApp} from '../server/index';import {Store} from '../server/store';import {catalogPacks} from '../gamepacks/catalog';import {photoDefinition} from '../server/photoDefinitions';import {publicSceneTarget} from '../shared/restoration';import {TERRA_HIGH_IDENTITY,buildTerraGameBody,decodeTerraGameObservation} from '../server/ai/terraGameReader';import {LEAN_TERRA_PROFILE,compactTerraKinds} from '../server/ai/terraCompact';import {commitAnalysisTask} from '../server/analysisTask';import {PrivatePins} from '../server/privatePin';
+import {createApp} from '../server/index';import {Store} from '../server/store';import {catalogPacks} from '../gamepacks/catalog';import {photoDefinition} from '../server/photoDefinitions';import {publicSceneTarget} from '../shared/restoration';import {TERRA_HIGH_IDENTITY,TERRA_QUICK_IDENTITY,buildTerraGameBody,decodeTerraGameObservation} from '../server/ai/terraGameReader';import {LEAN_TERRA_PROFILE,compactTerraKinds} from '../server/ai/terraCompact';import {commitAnalysisTask} from '../server/analysisTask';import {PrivatePins} from '../server/privatePin';
 import type {HostedObservationReader} from '../server/ai/hostedReader';import type {ObservationRequest,PhotoDefinition} from '../shared/lightweightRecognition';
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9H8AAAAASUVORK5CYII=';
 class Reader implements HostedObservationReader{
- identity=TERRA_HIGH_IDENTITY;calls=0;started=()=>{};gate:Promise<void>=Promise.resolve();
+ identity=TERRA_HIGH_IDENTITY;value=0;fails=false;calls=0;started=()=>{};gate:Promise<void>=Promise.resolve();
  async status(){return {kind:this.identity.kind,available:true,cloudSupported:true as const,identity:this.identity};}
  async readCatanScene():Promise<any>{throw Error('not Catan');}
- async read(request:ObservationRequest,d:PhotoDefinition,bytes:Buffer,mime:string,transforms:any[]=[]){this.calls++;this.started();await this.gate;const body=buildTerraGameBody(request,d,bytes,mime,LEAN_TERRA_PROFILE,{},this.identity);assert.equal(body.max_output_tokens,32768);assert.equal(request.readingTarget?.mode,'public-scene');const kind=compactTerraKinds(request,d,LEAN_TERRA_PROFILE).find(k=>k.id==='dice')!,p=kind.properties.find(p=>p.id==='dieValue')!;
- const payload={v:3,items:[{k:kind.k,b:[100,100,200,200],f:'f',q:null,u:'s',a:[{p:p.p,v:'0'}],x:kind.properties.filter(f=>f.p!==p.p).map(f=>f.p),ar:'window'}],...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})};const native={status:'completed',model:this.identity.model,output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]};return {...decodeTerraGameObservation(native,request,d,transforms,LEAN_TERRA_PROFILE),timings:{readerMs:1}};
+ async read(request:ObservationRequest,d:PhotoDefinition,bytes:Buffer,mime:string,transforms:any[]=[]){this.calls++;this.started();await this.gate;if(this.fails)throw Error('offline failure');const body=buildTerraGameBody(request,d,bytes,mime,LEAN_TERRA_PROFILE,{},this.identity);assert.equal(body.max_output_tokens,32768);assert.equal(request.readingTarget?.mode,'public-scene');const kind=compactTerraKinds(request,d,LEAN_TERRA_PROFILE).find(k=>k.id==='dice')!,p=kind.properties.find(p=>p.id==='dieValue')!;
+ const payload={v:3,items:[{k:kind.k,b:[100,100,200,200],f:'f',q:null,u:'s',a:[{p:p.p,v:String(this.value)}],x:kind.properties.filter(f=>f.p!==p.p).map(f=>f.p),ar:'window'}],...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})};const native={status:'completed',model:this.identity.model,output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]};return {...decodeTerraGameObservation(native,request,d,transforms,LEAN_TERRA_PROFILE),timings:{readerMs:1}};
  }
 }
-async function setup(){const root=await mkdtemp(path.join(os.tmpdir(),'kb-intent-')),store=new Store(root),reader=new Reader(),app=await createApp({store,terraHighReader:reader}),server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));const base=`http://127.0.0.1:${(server.address()as any).port}/api`;
+async function setup(quick?:Reader){const root=await mkdtemp(path.join(os.tmpdir(),'kb-intent-')),store=new Store(root),reader=new Reader(),app=await createApp({store,terraHighReader:reader,terraQuickReader:quick}),server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));const base=`http://127.0.0.1:${(server.address()as any).port}/api`;
  const call=async(p:string,body?:any,method=body?'POST':'GET')=>{const r=await fetch(base+p,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}),v=await r.json();return {status:r.status,...v};};const v=await call('/sessions',{gamePackId:'sagrada',recordingMode:'simple'}),p='/sessions/'+v.session.id,pack=catalogPacks.find(p=>p.id==='sagrada')!,d=photoDefinition(pack),target=publicSceneTarget(pack)!;const photo=await call(p+'/evidence',{scope:'public',dataUrl:image}),readerSelection={kind:reader.identity.kind,definitionSHA:d.definitionSHA,areaId:target.mode==='public-scene'?target.areaIds[0]:'',readingTarget:target},reading={reader:readerSelection,evidenceIds:[photo.createdEvidenceId]},body={reader:readerSelection,evidenceIds:reading.evidenceIds,expectedCaptureEpoch:photo.session.captureEpoch};
  const wait=async(id:string)=>{for(let n=0;n<200;n++){const j=(await call(p+'/analysis-jobs')).jobs.find((j:any)=>j.id===id);if(j&&!['queued','running'].includes(j.state))return j;await new Promise(r=>setTimeout(r,5));}throw Error('offline job wait');};return {root,store,reader,call,p,photo,reading,body,wait,close:async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));await rm(root,{recursive:true,force:true});}};
 }
@@ -37,3 +37,75 @@ test('completed scope snapshots and private intent metadata survive cloud CAS wi
  const objects=new MemoryObjects(),left=new BlobStore(objects),right=new BlobStore(objects);await left.saveSession(s);const reopened=(await right.getSession(s.id))!;assert.equal(reopened.saveIntents!.length,2);resumeSnapshot(reopened,pack,'public');assert.equal(reopened.notes.public,'PUBLIC');assert.equal(reopened.notes[owner],'PRIVATE');const visible=redactSession(reopened,pack,new Set([owner]),new Set());assert.deepEqual(visible.saveIntents!.map(i=>i.id),[publicIntent.id]);assert(!JSON.stringify(visible).includes('private-photo'));assert.equal(visible.snapshots.filter(s=>s.analysisJobId==='public-job').length,1);const legacy={...structuredClone(b),id:'legacy-owner'};delete legacy.savedScope;reopened.snapshots.push(legacy);resumeSnapshot(reopened,pack,'owner',owner,'legacy-owner');assert.equal(reopened.notes[owner],'PRIVATE');assert.equal(reopened.notes.public,'PUBLIC');
  }finally{await f.close();}
 });
+
+for(const scenario of ['edit','late-edit','fallback','high-first','both-fail'] as const){
+ test('paired Save preserves independent raw responses and authoritative resume: '+scenario,async()=>{
+  const quick=new Reader();quick.identity=TERRA_QUICK_IDENTITY;quick.value=2;
+  const f=await setup(quick);f.reader.value=5;
+  let lateAnswer:any;
+  let releaseQuick=()=>{},releaseHigh=()=>{};
+  const started=Promise.all([new Promise<void>(r=>quick.started=r),new Promise<void>(r=>f.reader.started=r)]);
+  quick.gate=new Promise(r=>releaseQuick=r);f.reader.gate=new Promise(r=>releaseHigh=r);
+  try{
+   const reading={...f.reading,stages:'terra-low-high-v1'},saved=await f.call(f.p+'/commit',{reading});
+   const input={...f.body,saveIntentId:saved.saveIntentId,requestId:'paired-save'};
+   const {job}=await f.call(f.p+'/analysis-jobs',input);assert(job);await started;
+   assert.equal(quick.calls,1);assert.equal(f.reader.calls,1);
+   const field=(view:any)=>view.session.assertions.find((a:any)=>a.status==='accepted'&&a.value?.pieces?.some((p:any)=>p.readout?.values?.dieValue!=null));
+   const waitUntil=async<T>(fn:()=>Promise<T|undefined>)=>{for(let i=0;i<180;i++){const v=await fn();if(v)return v;await new Promise(r=>setTimeout(r,10));}throw Error('stage deadline '+scenario);};
+   if(scenario==='both-fail'){quick.fails=true;f.reader.fails=true;}
+   if(scenario==='high-first'){
+    releaseHigh();const high=await f.wait(job.id);assert.equal(high.photoStage,'high');
+    assert.equal(field(await f.call(f.p)).value.pieces[0].readout.values.dieValue,5);releaseQuick();
+   }else{
+    releaseQuick();
+    if(scenario!=='both-fail'){
+     const temporary=await waitUntil(async()=>{const v=await f.call(f.p);return v.session.saveIntents?.[0]?.staged?.provisional?v:undefined;});
+     const a=field(temporary);assert.equal(a.value.pieces[0].readout.values.dieValue,2);
+     assert.deepEqual(temporary.session.snapshots,saved.session.snapshots);
+     if(scenario==='edit'){
+      const copy=structuredClone(a.value);
+      copy.pieces[0].readout.values.dieValue=6;copy.pieces[0].readout.sources.dieValue='user';
+      const changed=await f.call(f.p,{answers:[{field:a.field,value:copy}]},'PATCH');assert.equal(changed.status,200,JSON.stringify(changed).slice(0,300));
+      assert.equal((await f.call(f.p+'/commit',{reading})).session.snapshots.length,saved.session.snapshots.length);
+     }else if(scenario==='late-edit'){
+      assert.equal((await f.call(f.p+'/commit',{allowIncomplete:true})).session.snapshots.length,saved.session.snapshots.length);
+      const copy=structuredClone(a.value);
+      copy.pieces[0].readout.values.dieValue=6;copy.pieces[0].readout.sources.dieValue='user';
+      lateAnswer={field:a.field,value:copy,provisionalJobId:job.id};
+     }else f.reader.fails=true;
+    }
+    releaseHigh();
+   }
+   const terminal=await f.wait(job.id);
+   assert.equal(terminal.state,scenario==='both-fail'?'failed':'completed');
+   if(scenario!=='both-fail'){
+    assert.equal(terminal.photoStage,scenario==='fallback'?'low':'high');
+    const v=await f.call(f.p),i=v.session.saveIntents.find((x:any)=>x.id===saved.saveIntentId);
+    const finish=v.session.snapshots.find((x:any)=>x.id===i.completionSnapshotId);
+    assert.equal(v.session.snapshots.filter((x:any)=>x.analysisJobId===job.id).length,1);
+    const val=scenario==='edit'?6:scenario==='fallback'?2:5;
+    assert.equal(field(v).value.pieces[0].readout.values.dieValue,val);
+    assert.equal(field({session:finish}).value.pieces[0].readout.values.dieValue,val);
+   }
+   if(scenario==='late-edit'){
+    const before=await f.call(f.p),response=await f.call(f.p,{answers:[lateAnswer]},'PATCH');
+    assert.equal(response.status,200,JSON.stringify(response).slice(0,300));
+    const after=await f.call(f.p);
+    assert.deepEqual(after.session.snapshots.slice(0,-1),before.session.snapshots);
+    assert.equal(field(after).value.pieces[0].readout.values.dieValue,6);
+    assert.equal(field({session:after.session.snapshots.at(-1)}).value.pieces[0].readout.values.dieValue,6);
+    const resumed=await f.call(f.p+'/resume',{scope:'public'});
+    assert.equal(field(resumed).value.pieces[0].readout.values.dieValue,6);
+   }
+   const history=await waitUntil(async()=>{const h=await f.call(f.p+'/analysis-jobs/'+job.id+'/stages');return h.units?.[0]?.low?.state!=='started'&&h.units?.[0]?.low&&h.units?.[0]?.high?h.units[0]:undefined;});
+   for(const [stage,value] of [['low',2],['high',5]] as const){
+    if((stage==='high'&&scenario==='fallback')||scenario==='both-fail'){assert.equal(history[stage].state,'failed');continue;}
+    const receipt=history[stage].receipts[0];assert.equal(receipt.reader.reasoningEffort,stage);
+    assert.equal(receipt.result.observations[0].properties.dieValue.value,value);assert(receipt.hostedWire);
+   }
+   if(scenario!=='late-edit')assert.equal((await f.call(f.p+'/analysis-jobs',input)).job.id,job.id);
+   assert.deepEqual([quick.calls,f.reader.calls],[1,1]);
+  }finally{releaseQuick();releaseHigh();await f.close();}
+ });
+}

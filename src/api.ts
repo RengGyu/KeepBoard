@@ -33,11 +33,28 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   const data = await response.json().catch(() => null);
   const stage = path.endsWith('/analyze') ? 'analysis-roundtrip' : path.endsWith('/evidence') && method === 'POST' ? 'photo-upload' : null;
   if (stage) recordScanTiming({ stage, ms: performance.now() - started, server: parseServerTiming(response.headers.get('Server-Timing')), ...(stage === 'photo-upload' ? { photos: 1, bytes: typeof (body as { dataUrl?: string })?.dataUrl === 'string' ? Math.ceil((body as { dataUrl: string }).dataUrl.length * .75) : undefined } : { photos: (body as { evidenceIds?: string[] })?.evidenceIds?.length }) });
-  if (!response.ok) throw new Error(data?.error || `요청을 처리하지 못했습니다 (${response.status}).`);
+  if (!response.ok) throw new (response.status===409?ApiConflict:Error)(data?.error || `요청을 처리하지 못했습니다 (${response.status}).`);
   if(data?.session?.storageRevision)revisions.set(data.session.id,data.session.storageRevision);
   if(data?.session&&data?.pack){if(generation!==privateGeneration())throw new Error('개인 영역을 닫았어요.');await privatePhotos(data,generation);rememberRoom(data,method!=='GET');}
   return data as T;
 }
+
+type AnswerEdit = {answers:ObservationReviewAnswer[];sceneCommands?:import('../shared/restorationScene').SceneCommand[]};
+export async function editVisibleBoard(session:SessionView['session'],body:AnswerEdit):Promise<SessionView> {
+ const previews=(session.saveIntents??[]).filter(i=>i.captureEpoch===session.captureEpoch&&i.staged?.provisional&&!i.staged.final);
+ const answers=body.answers.map(a=>{
+  const preview=[...previews].reverse().find(i=>i.staged!.provisional!.fields.some(f=>f.field===a.field&&f.ownerId===a.ownerId));
+  return preview?{...a,provisionalJobId:preview.staged!.provisional!.jobId}:a;
+ });
+ const write=()=>api.update(session.id,{...body,answers});
+ try{return await write();}catch(error){
+  if(!(error instanceof ApiConflict)||body.sceneCommands?.length||!answers.length||!answers.every(a=>a.provisionalJobId))throw error;
+  const latest=await api.session(session.id);
+  if(!answers.every(a=>latest.session.saveIntents?.some(i=>i.captureEpoch===session.captureEpoch&&i.staged?.final?.jobId===a.provisionalJobId)))throw error;
+  return write();
+ }
+}
+class ApiConflict extends Error {}
 
 export const api = {
   scanUploadTickets:(id:string,runId:string,expectedCaptureEpoch:string,items:Record<string,unknown>[])=>request<{items:ScanUploadTicket[]}>(`/sessions/${id}/upload-batch`,'POST',{runId,expectedCaptureEpoch,items}),
@@ -89,7 +106,7 @@ export const api = {
   analyze: (id: string, body: { purpose?: 'capture' | 'restore'; instruction?: string; sameStaticState?:boolean; evidenceIds?: string[]; expectedCaptureEpoch?: string }) => request<SessionView>(`/sessions/${id}/analyze`, 'POST', body),
   accept: (id: string, assertionId: string) => request<SessionView>(`/sessions/${id}/assertions/${assertionId}/accept`, 'POST', {}),
   preservation: (id: string, itemId: string, body: { container?: string; packed?: boolean; restored?: boolean }) => request<SessionView>(`/sessions/${id}/preservations/${itemId}`, 'PATCH', body),
-  commit: (id: string, allowIncomplete: boolean,reading?:{reader:HostedReaderSelection;evidenceIds:string[]},ownerId?:string) => request<SessionView>(`/sessions/${id}/commit`, 'POST', { allowIncomplete, recordingMode: 'simple',...(reading?{reading}:{}),...(ownerId?{ownerId}:{}) }),
+  commit: (id: string, allowIncomplete: boolean,reading?:{reader:HostedReaderSelection;evidenceIds:string[];stages?:import('../shared/saveIntent').ReadingStages},ownerId?:string) => request<SessionView>(`/sessions/${id}/commit`, 'POST', { allowIncomplete, recordingMode: 'simple',...(reading?{reading}:{}),...(ownerId?{ownerId}:{}) }),
   resume: (id:string,scope:'public'|'owner'='public',ownerId?:string)=>request<SessionView>(`/sessions/${id}/resume`,'POST',{scope,ownerId}),
   nextTurn: (id: string, playerId?: string) => request<SessionView>(`/sessions/${id}/next-turn`, 'POST', { playerId }),
   importSession: async(body:unknown)=>{const storage=await cloudStorage();if(!storage.directPrivateUpload)return request<SessionView>('/sessions/import','POST',body);

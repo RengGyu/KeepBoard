@@ -7,14 +7,14 @@ import {photoDefinition} from './photoDefinitions';
 import {taskTarget,type AnalysisTask,digest} from './analysisTask';
 import type {HostedObservationReader} from './ai/hostedReader';
 import type {Store} from './store';import type {PrivatePins} from './privatePin';
-export interface ScanIntent {version:'scan-intent-v1';taskId:string;selection:HostedReaderSelection&{target?:ScanTarget};evidenceIds:string[];reader:HostedReaderIdentity}
+export interface ScanIntent {version:'scan-intent-v1';taskId:string;selection:HostedReaderSelection&{target?:ScanTarget};evidenceIds:string[];reader:HostedReaderIdentity;quickReader?:HostedReaderIdentity}
 export interface ScanExecutionJobs {
  updateUnitProgress?(id:string,index:number,update:import('../shared/analysisJobs').ScanUnitProgressUpdate):Promise<void>;
  progress?(id:string):Promise<{job:import('../shared/analysisJobs').AnalysisJob}|undefined>;
  savePrepared(id:string,task:AnalysisTask):Promise<AnalysisTask>;
- batchResult(id:string,index:number):Promise<{state:string;startedAt?:string;result?:AnalysisResult}|undefined>;
- claimBatch(id:string,index:number):Promise<string|null>;
- finishBatch(id:string,index:number,claim:string,result:AnalysisResult,timings?:Record<string,number>):Promise<void>;
+ batchResult(id:string,index:number,stage?:'low'):Promise<{state:string;startedAt?:string;result?:AnalysisResult}|undefined>;
+ claimBatch(id:string,index:number,stage?:'low'):Promise<string|null>;
+ finishBatch(id:string,index:number,claim:string,result:AnalysisResult,timings?:Record<string,number>,stage?:'low'):Promise<void>;
  update(id:string,changes:Partial<import('../shared/analysisJobs').AnalysisJob>):Promise<unknown>;
 }
 export function cachedScanImages(read:(e:Evidence)=>Promise<{data:Buffer;mimeType:string}>){
@@ -22,10 +22,10 @@ export function cachedScanImages(read:(e:Evidence)=>Promise<{data:Buffer;mimeTyp
  return {read(e:Evidence){const key=digest([e.id,e.url,e.kind,e.scope,e.ownerId,e.captureEpoch,e.sourceEvidenceId,e.sourceRegion]);let pending=cache.get(key);if(!pending){pending=Promise.resolve().then(()=>read(e)).then(image=>{bytes+=image.data.length;return image;});cache.set(key,pending);}return pending;},metrics:()=>({uniqueReads:cache.size,imageBytes:bytes}),clear:()=>cache.clear()};
 }
 /** One execution shares preparation/image bytes, while every possibly billed unit has an independent durable claim. */
-export async function runHostedScan(input:{id:string;task:AnalysisTask;jobs:ScanExecutionJobs;store:Store;pins:PrivatePins;reader:HostedObservationReader}){
+export async function runHostedScan(input:{id:string;task:AnalysisTask;jobs:ScanExecutionJobs;store:Store;pins:PrivatePins;reader:HostedObservationReader;readImage?:(e:Evidence)=>Promise<{data:Buffer;mimeType:string}>}){
  let task=structuredClone(input.task);const intent=task.prepared.scanIntent;
  if(!intent)throw Error('Hosted scan intent required');
- const images=cachedScanImages(e=>input.store.readEvidence(e)),start=performance.now();
+ const images=cachedScanImages(input.readImage??(e=>input.store.readEvidence(e))),start=performance.now();
  try{
   await taskTarget(input.store,input.pins,task);
   if(digest(input.reader.identity)!==digest(intent.reader))throw Error('Pinned reader identity changed');

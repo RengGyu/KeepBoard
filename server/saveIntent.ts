@@ -8,16 +8,17 @@ import {readingAreas} from '../shared/restoration';
 import {isHostedReader,type HostedReaderSelection} from '../shared/lightweightRecognition';
 const sha=(v:unknown)=>createHash('sha256').update(canonicalJSON(v)).digest('hex');
 export function intentForCommit(session:Session,pack:GamePack,raw:unknown,scopeKey='public'):SaveIntent{
- const r=raw as {reader:HostedReaderSelection;evidenceIds:string[]};
- if(!r||!isHostedReader(r.reader)||Object.keys(r).some(k=>!['reader','evidenceIds'].includes(k))||Object.keys(r.reader).some(k=>!['kind','areaId','definitionSHA','frame','readingTarget','target','readMode','scene','stateTemplate'].includes(k))||!Array.isArray(r.evidenceIds)||!r.evidenceIds.length||r.evidenceIds.length>6||new Set(r.evidenceIds).size!==r.evidenceIds.length)throw Error('저장할 판독 대상과 사진을 확인하세요.');
+ const r=raw as {reader:HostedReaderSelection;evidenceIds:string[];stages?:import('../shared/saveIntent').ReadingStages};
+ if(!r||!isHostedReader(r.reader)||Object.keys(r).some(k=>!['reader','evidenceIds','stages'].includes(k))||Object.keys(r.reader).some(k=>!['kind','areaId','definitionSHA','frame','readingTarget','target','readMode','scene','stateTemplate'].includes(k))||!Array.isArray(r.evidenceIds)||!r.evidenceIds.length||r.evidenceIds.length>6||new Set(r.evidenceIds).size!==r.evidenceIds.length)throw Error('저장할 판독 대상과 사진을 확인하세요.');
+ if(r.stages!==undefined&&(r.stages!=='terra-low-high-v1'||r.reader.kind!=='terra-high-game-observation-v1'))throw Error('두 단계 판독 설정을 확인하세요.');
  if(r.reader.stateTemplate!==undefined&&r.reader.stateTemplate!==true&&r.reader.stateTemplate!=='observation-first'&&r.reader.stateTemplate!=='registered-structures')throw Error('상태 틀 선택을 확인하세요.');
  if(r.reader.readMode!==undefined&&!['values','cells','boxes'].includes(r.reader.readMode))throw Error('판독 모드를 확인하세요.');
  const d=photoDefinition(pack,r.reader.definitionSHA),areas=readingAreas(pack,d,r.reader.areaId,r.reader.readingTarget),owner=scopeKey==='public'?undefined:scopeKey;
  if(areas.some(a=>owner?a.partition!=='owner_private':a.partition==='owner_private'))throw Error('저장 의도의 공개·본인 범위를 확인하세요.');
  for(const id of r.evidenceIds){const e=session.evidence.find(e=>e.id===id);if(!e||e.kind!=='photo'||e.captureEpoch!==session.captureEpoch||e.ownerId!==owner||e.scope!==(owner?'player':'public'))throw Error('현재 범위의 원사진만 저장 판독할 수 있습니다.');}
- const evidenceIds=[...r.evidenceIds].sort(),signature=sha([session.id,scopeKey,session.captureEpoch,pack.id,pack.version,pack.runtime?.source.sha256,evidenceIds,r.reader]);
+ const evidenceIds=[...r.evidenceIds].sort(),signature=sha([session.id,scopeKey,session.captureEpoch,pack.id,pack.version,pack.runtime?.source.sha256,evidenceIds,r.reader,...(r.stages?[r.stages]:[])]);
  const prior=session.saveIntents?.find(i=>i.signature===signature);if(prior)return prior;
- const id='save-'+signature.slice(0,40),intent:SaveIntent={version:'save-intent-v1',id,requestId:id,scopeKey,captureEpoch:session.captureEpoch,packVersion:pack.version,sourceSHA:d.sourceSHA,definitionSHA:d.definitionSHA,reader:structuredClone(r.reader),evidenceIds,signature,createdAt:new Date().toISOString()};
+ const id='save-'+signature.slice(0,40),intent:SaveIntent={version:'save-intent-v1',...(r.stages?{staged:{strategy:r.stages}}:{}),id,requestId:id,scopeKey,captureEpoch:session.captureEpoch,packVersion:pack.version,sourceSHA:d.sourceSHA,definitionSHA:d.definitionSHA,reader:structuredClone(r.reader),evidenceIds,signature,createdAt:new Date().toISOString()};
  (session.saveIntents??=[]).push(intent);return intent;
 }
 export function analysisSaveIntent(session:Session,pack:GamePack,body:any,owner?:string):SaveIntent|undefined{

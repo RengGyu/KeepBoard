@@ -1,3 +1,4 @@
+import {editVisibleBoard} from './api';
 import {ScanUnresolvedGroups} from './ScanObservationResults';
 import {numericReceiptSummary} from './numericReaderStatus';
 import {LocalCatanReview} from './LocalCatanReview';
@@ -61,9 +62,9 @@ export function SceneWorkspace({ view, ownerId, busy, mutate, onEvidence, onRead
         if (!pinned || pinned.sourceId !== localSource.id || !view.session.assertions.some(item => item.id === localSource.id) || (boardBaseline?.id ?? null) !== pinned.baselineId) throw Error('사진 후보나 보드 기록이 바뀌었어요. 현재 정정 초안은 유지됩니다.');
         if (scene.components.filter(component => component.kind === 'robber' && component.quantity !== 0).length > 1) throw Error('도둑이 여러 개예요. 중복을 직접 정리한 뒤 저장해 주세요.');
         const observationReview: NativeObservationReview = { version: 'native-observation-review-v1', sourceAssertionId: localSource.id, expectedBaselineAssertionId: pinned.baselineId };
-        return mutate(() => api.update(view.session.id, { answers: sceneAnswers('board.layout', scene, undefined, view.pack.fields).map(answer => answer.field === 'board.layout' ? { ...answer, observationReview } : answer) }));
+        return mutate(() => editVisibleBoard(view.session, { answers: sceneAnswers('board.layout', scene, undefined, view.pack.fields).map(answer => answer.field === 'board.layout' ? { ...answer, observationReview } : answer) }));
       }
-      return mutate(() => api.update(view.session.id, { answers: sceneAnswers(recording.fieldKey, scene, ownerId, view.pack.fields) }));
+      return mutate(() => editVisibleBoard(view.session, { answers: sceneAnswers(recording.fieldKey, scene, ownerId, view.pack.fields) }));
     }}/></div>
     <ScanUnresolvedGroups view={view} ownerId={ownerId} assertion={assertion} onEvidence={onEvidence}/>
     {localCandidates.length>0&&<div className="lightweight-reader" aria-label="사진 판독 후보"><p>사진 후보 {localCandidates.length}건 · 그림에서 바로 고칠 수 있어요.</p>{localCandidates.map(a=><button className="button secondary" key={a.id} disabled={busy} onClick={()=>setReviewSource(a)}>{numericReceiptSummary(a.observationReceipts).numeric?'숫자 후보 자세히 보기':'사진 후보 자세히 보기'}</button>)}</div>}

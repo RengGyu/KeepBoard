@@ -1,17 +1,20 @@
+import type {AnalysisJob} from '../shared/analysisJobs';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
 import {isRestorationState} from '../shared/restorationScene';
 import {refreshRestorationState,applySceneCommands,snapshotRestoration,resumeRestoration,sceneCommandsAlreadyApplied,SceneCommandError} from './restorationState';
 import {receiptProgress} from './jobProgress';
-import {intentForCommit,analysisSaveIntent} from './saveIntent';
+import {reconcileProvisionalValue,sameReadingField,emptyProvisionalRecord} from './provisionalReading';
+import {intentForCommit,analysisSaveIntent,snapshotForIntent,latestScopeSnapshot} from './saveIntent';
 import {readingAreas} from '../shared/restoration';
 import {drawingEnabled} from '../shared/releaseSupport';
 import {isHostedReader} from '../shared/lightweightRecognition';
 import {sessionSummary,hasPhotoRecord} from '../shared/sessionSummary';
-import {LunaGameReader,TERRA_HIGH_IDENTITY} from './ai/terraGameReader';
+import {LunaGameReader,TERRA_HIGH_IDENTITY,TERRA_QUICK_IDENTITY} from './ai/terraGameReader';
 import type {HostedObservationReader} from './ai/hostedReader';
 import {ScanUploadBatches} from './scanUploadBatch';
 import {analysisBatches} from './analysisTask';
 import {photoDefinition} from './photoDefinitions';
+import {runStagedHostedScan,recoverStagedPhotoScan} from './stagedPhotoScan';
 import {runHostedScan,type ScanIntent} from './scanExecution';
 import {prepareScanObservation,analyzeScan,scanSourceEvidence} from './scanObservation';
 import {componentLinkTargets,componentRecord,componentTargetKey,latestComponentAssertion,type ComponentLinkOptions} from '../shared/componentLinking.ts';
@@ -104,7 +107,7 @@ function activity(session: Session, type: string, message: string) {
   session.activity.push({ id: randomUUID(), at: new Date().toISOString(), type, message });
 }
 
-export async function createApp({ store = new Store(), ui = false, runtimePacks, analyzer = analyzeEvidence, cloud,localReader,geminiReader=new GeminiGameReader(),terraReader=new LunaGameReader(),terraHighReader=new LunaGameReader({identity:TERRA_HIGH_IDENTITY}),uiHmr=true }: { store?: Store; ui?: boolean; runtimePacks?:GamePack[]; analyzer?:typeof analyzeEvidence;cloud?:{objects:Objects;dispatch:(id:string)=>Promise<void>};localReader?:LocalReader;geminiReader?:GeminiGameReader;terraReader?:HostedObservationReader; terraHighReader?:HostedObservationReader;uiHmr?:boolean } = {}) {
+export async function createApp({ store = new Store(), ui = false, runtimePacks, analyzer = analyzeEvidence, cloud,localReader,geminiReader=new GeminiGameReader(),terraReader=new LunaGameReader(),terraHighReader=new LunaGameReader({identity:TERRA_HIGH_IDENTITY}),terraQuickReader=new LunaGameReader({identity:TERRA_QUICK_IDENTITY}),uiHmr=true }: { store?: Store; ui?: boolean; runtimePacks?:GamePack[]; analyzer?:typeof analyzeEvidence;cloud?:{objects:Objects;dispatch:(id:string)=>Promise<void>};localReader?:LocalReader;geminiReader?:GeminiGameReader;terraReader?:HostedObservationReader; terraHighReader?:HostedObservationReader;terraQuickReader?:HostedObservationReader;uiHmr?:boolean } = {}) {
   await store.prepareUploadReferences();
   if(cloud){const run=analyzer;analyzer=input=>run({...input,readImage:async e=>{const b=await store.readEvidence(e);return {mimeType:b.mimeType,data:b.data.toString('base64')};}});}
   const app = express();
@@ -344,7 +347,25 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       if (body.answers !== undefined && !Array.isArray(body.answers)) throw new HttpError('답변 배열이 필요합니다.');
       const updateKeys=(Array.isArray(body.assertions)?body.assertions:[]).map((u:any)=>{const old=session.assertions.find(a=>a.id===u.id);return JSON.stringify([u.ownerId??old?.ownerId??null,u.field??old?.field]);});
       const answerKeys=(body.answers??[]).map((a:any)=>JSON.stringify([a.ownerId??null,a.field]));if(new Set([...answerKeys,...updateKeys]).size!==answerKeys.length+updateKeys.length)throw new HttpError('같은 필드의 충돌하는 답변을 함께 저장할 수 없습니다.');
-      for (const answer of body.answers ?? []) answerField(session, pack, answer.field, answer.value, answer.ownerId,answer.observationReview);
+      const corrected = new Set<import('../shared/saveIntent').SaveIntent>();
+      for (const answer of body.answers ?? []) {
+        let value = answer.value;
+        if (answer.provisionalJobId) {
+          const intent=session.saveIntents?.find(i=>i.staged?.provisional?.jobId===answer.provisionalJobId);
+          const low=intent?.staged?.provisional?.fields.find(f=>sameReadingField(f,answer));
+          if(!intent||!low||intent.captureEpoch!==session.captureEpoch||latestScopeSnapshot(session,intent.scopeKey)?.saveIntentId!==intent.id)
+            throw new HttpError('정정하던 사진의 저장 기록이 바뀌었어요.',409);
+          if(intent.staged?.final) {
+            const live=[...session.assertions].reverse().find(a=>a.status==='accepted'&&sameReadingField(a,answer));
+            const original=session.snapshots.find(s=>s.saveIntentId===intent.id&&!s.analysisJobId)?.assertions.find(a=>a.status==='accepted'&&sameReadingField(a,answer));
+            const empty=emptyProvisionalRecord(low.value);
+            value=reconcileProvisionalValue(low.value,value,live?.value??original?.value??empty,original?.value);
+            if(JSON.stringify(live?.value)===JSON.stringify(value))continue;
+            corrected.add(intent);
+          }
+        }
+        answerField(session,pack,answer.field,value,answer.ownerId,answer.observationReview);
+      }
       if (body.assertions !== undefined && !Array.isArray(body.assertions)) throw new HttpError('사실 배열이 필요합니다.');
       for (const update of body.assertions ?? []) {
         const existing = session.assertions.find(assertion => assertion.id === update.id);
@@ -357,6 +378,10 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       for(const previous of beforeAnswers){const next=session.assertions.find(a=>a.status==='accepted'&&a.field===previous.field&&a.ownerId===previous.ownerId);if(next&&next.id!==previous.id)session.assertions=rebaseEstimatedReferences(session.assertions,previous,next.id,next.value,session.evidence);}
       if(body.sceneCommands!==undefined)applySceneCommands(session,pack,body.sceneCommands,!!body.answers?.length||!!body.assertions?.length,sceneBaseline,body);
       else if(session.restoration&&((body.answers?.length??0)||(body.assertions?.length??0))){refreshRestorationState(session,pack);if(session.restoration.version==='restoration-state-v1')for(const p of Object.values((session.restoration as import('../shared/restorationScene').RestorationStateV1).partitions))delete p.lastCommand;}
+      for(const intent of corrected){
+        const snapshot=snapshotForIntent(session,pack,intent,intent.staged!.final!.jobId);
+        session.snapshots.push(snapshot);intent.completionSnapshotId=snapshot.id;
+      }
       activity(session, 'edit', '입력한 상태에서 요구사항과 도출 사실을 다시 계산했습니다.');
     }));
   });
@@ -459,7 +484,16 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       activity(session, 'evidence-delete', '현재 기록에서 사진을 제외했습니다. 저장본의 원본은 유지합니다.');
     }));
   });
-  const analysisJobs=cloud?new CloudJobs(cloud.objects,cloud.dispatch):new AnalysisJobs(store.root,async j=>{const s=await store.getSession(j.sessionId),receipt=s?.assertions.filter(a=>a.analysisJobId===j.id);return receipt?.length?{state:'completed',candidateCount:receipt.length,mode:'live'}:undefined;});
+  const analysisJobs:AnalysisJobs|CloudJobs=cloud?new CloudJobs(cloud.objects,cloud.dispatch):new AnalysisJobs(store.root,async j=>{const s=await store.getSession(j.sessionId);
+   const staged=s?.saveIntents?.find(i=>i.id===j.saveIntentId)?.staged;
+   if(staged){
+    if(staged.final)return {state:staged.final.sources.every(source=>source==='failed')?'failed':'completed',photoStage:staged.final.sources.every(s=>s==='failed')?'failed':staged.final.sources.includes('low')?(staged.final.sources.includes('high')?'mixed':'low'):'high',mode:'live'};
+    const saved=await analysisJobs.load(j.id).catch(error=>{if(error.code!=='ENOENT')throw error;});
+    if(!saved)return;
+    const {task}=saved;
+    return recoverStagedPhotoScan(task,j,analysisJobs,(p,r,stage)=>queued(j.sessionId,()=>commitAnalysisTask(store,pins,p,j,r,stage)));
+   }
+   const receipt=s?.assertions.filter(a=>a.analysisJobId===j.id);return receipt?.length?{state:'completed',candidateCount:receipt.length,mode:'live'}:undefined;});
   function analyzeRequest(req:Request,body:any):Request{const copy=Object.create(req);Object.defineProperty(copy,'path',{value:`/api/sessions/${req.params.id}/analyze`});copy.body=body;return copy;}
 
   async function jobScope(req:Request,s:Pick<Session,'id'|'room'>&{players:{id:string}[]},owner?:string){
@@ -467,14 +501,27 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
     if(s.room){const a=rooms.actor(req,s);if(owner&&owner!==a.playerId)throw new rooms.RoomError('내 사진 읽기 작업만 볼 수 있어요.');}
     await pins.require(s.id,owner,credential(req));
   }
-  app.get('/api/sessions/:id/analysis-jobs',async(req,res)=>{const {session}=await sessionFor(req.params.id),owner=req.query.ownerId;if(owner!==undefined&&typeof owner!=='string')throw new HttpError('개인 영역을 확인하세요.');await jobScope(req,session,owner);const jobs=await analysisJobs.list(session.id,owner);for(const job of jobs)if(['queued','running'].includes(job.state)&&isHostedReader(job.reader)&&Date.now()-Date.parse(job.updatedAt)>300000){const {task}=await analysisJobs.load(job.id),scan=task.prepared.scanObservation;const rows=await Promise.all(analysisBatches(task).map((_,i)=>analysisJobs.batchResult(job.id,i)));const patch={state:'interrupted' as const,error:'interrupted' as const,observationReceipts:rows.flatMap(r=>r?.result?.observationReceipts??[]),...(scan?{scanBundle:{plan:scan.plan,units:scan.units.map((u,i)=>rows[i]?.result?.scanBundle?.units[0]??{unitId:u.id,state:'interrupted' as const,observationCount:0}),links:[]}}:{})};await analysisJobs.update(job.id,patch);Object.assign(job,patch);}res.json({jobs});});
+  async function finishInterruptedJob(job:AnalysisJob){
+    const {task}=await analysisJobs.load(job.id);
+    const recover=task.prepared.scanIntent?.quickReader&&await recoverStagedPhotoScan(task,job,analysisJobs,(p,r,stage)=>queued(job.sessionId,()=>commitAnalysisTask(store,pins,p,job,r,stage)));
+    const scan=task.prepared.scanObservation;
+    const rows=await Promise.all(analysisBatches(task).map((_,i)=>analysisJobs.batchResult(job.id,i)));
+    const patch=recover??{state:'interrupted' as const,error:'interrupted' as const,observationReceipts:rows.flatMap(r=>r?.result?.observationReceipts??[]),...(scan?{scanBundle:{plan:scan.plan,units:scan.units.map((u,i)=>rows[i]?.result?.scanBundle?.units[0]??{unitId:u.id,state:'interrupted' as const,observationCount:0}),links:[]}}:{})};
+    await analysisJobs.update(job.id,patch);Object.assign(job,patch);
+  }
+  const hostedJobExpired=(job:AnalysisJob)=>['queued','running'].includes(job.state)&&isHostedReader(job.reader)&&Date.now()-Date.parse(job.updatedAt)>300000;
+  app.get('/api/sessions/:id/analysis-jobs',async(req,res)=>{
+    const {session}=await sessionFor(req.params.id),owner=req.query.ownerId;if(owner!==undefined&&typeof owner!=='string')throw new HttpError('개인 영역을 확인하세요.');
+    await jobScope(req,session,owner);const jobs=await analysisJobs.list(session.id,owner);
+    for(const job of jobs)if(hostedJobExpired(job))await finishInterruptedJob(job);
+    res.json({jobs});
+  });
   app.get('/api/sessions/:id/analysis-jobs/:jobId/progress',async(req,res)=>{
     if(req.query.thin==='1'){
       const session=(res.locals.sessionAccess as Awaited<ReturnType<Store['getSessionAccess']>>)??await store.getSessionAccess(req.params.id),owner=req.query.ownerId;if(!session)throw new HttpError('세션을 찾을 수 없습니다.',404);if(owner!==undefined&&typeof owner!=='string')throw new HttpError('개인 영역을 확인하세요.');await jobScope(req,session,owner);
       let progress=await analysisJobs.progress(req.params.jobId);if(!progress||progress.job.sessionId!==session.id||progress.job.ownerId!==owner||progress.job.captureEpoch!==session.captureEpoch)throw new HttpError('현재 스캔 작업을 찾을 수 없습니다.',409);
-      if(['queued','running'].includes(progress.job.state)&&isHostedReader(progress.job.reader)&&Date.now()-Date.parse(progress.job.updatedAt)>300000){
-        const {task}=await analysisJobs.load(progress.job.id),scan=task.prepared.scanObservation,rows=await Promise.all(analysisBatches(task).map((_,i)=>analysisJobs.batchResult(progress!.job.id,i)));
-        await analysisJobs.update(progress.job.id,{state:'interrupted',error:'interrupted',observationReceipts:rows.flatMap(r=>r?.result?.observationReceipts??[]),...(scan?{scanBundle:{plan:scan.plan,units:scan.units.map((u,i)=>rows[i]?.result?.scanBundle?.units[0]??{unitId:u.id,state:'interrupted' as const,observationCount:0}),links:[]}}:{})});progress=(await analysisJobs.progress(progress.job.id))!;
+      if(hostedJobExpired(progress.job)){
+        await finishInterruptedJob(progress.job);progress=(await analysisJobs.progress(progress.job.id))!;
       }
       const seen=new Set(typeof req.query.seen==='string'?req.query.seen.split(',').filter(x=>/^\d+$/.test(x)).map(Number):[]);
       const units=await Promise.all(progress.units.map(async unit=>{if(seen.has(unit.index)||!['completed','failed','interrupted'].includes(unit.state))return unit;const saved=await analysisJobs.batchResult(progress!.job.id,unit.index);return {...unit,...(saved?.result?{receipts:receiptProgress(saved.result)}:{})};}));
@@ -485,6 +532,20 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
     const {task}=await analysisJobs.load(job.id),count=analysisBatches(task).length,seen=new Set(typeof req.query.seen==='string'?req.query.seen.split(',').map(Number):[]);
     const units=await Promise.all(Array.from({length:count},async(_,index)=>{const saved=await analysisJobs.batchResult(job.id,index),status=saved?.result?.scanBundle?.units[0]?.state;return {index,state:status??(saved?'running':'pending'),...(!seen.has(index)&&saved?.result?{receipts:(saved.result.observationReceipts??[]).map(({hostedWire:_h,nativeWire:_n,scanBundle:_b,...r})=>r)}:{})};}));
     res.json({job,jobId:job.id,captureEpoch:job.captureEpoch,ownerId:job.ownerId,total:count,units});
+  });
+  app.get('/api/sessions/:id/analysis-jobs/:jobId/stages',async(req,res)=>{
+    const {session}=await sessionFor(req.params.id),owner=req.query.ownerId;
+    if(owner!==undefined&&typeof owner!=='string')throw new HttpError('개인 영역을 확인하세요.');
+    await jobScope(req,session,owner);
+    const job=(await analysisJobs.list(session.id,owner)).find(j=>j.id===req.params.jobId);
+    if(!job||!session.saveIntents?.some(i=>i.id===job.saveIntentId&&i.staged&&i.scopeKey===(owner??'public')))throw new HttpError('두 단계 판독 기록을 찾을 수 없습니다.',404);
+    const {task}=await analysisJobs.load(job.id);
+    const units=await Promise.all(analysisBatches(task).map(async(_,index)=>{
+      const [low,high]=await Promise.all([analysisJobs.batchResult(job.id,index,'low'),analysisJobs.batchResult(job.id,index)]);
+      const raw=(r:typeof low)=>r?{state:r.result?.scanBundle?.units[0]?.state??r.state,receipts:r.result?.observationReceipts??[]}:null;
+      return {index,low:raw(low),high:raw(high)};
+    }));
+    res.json({jobId:job.id,units});
   });
   app.post('/api/sessions/:id/analysis-jobs',async(req,res)=>{
     const body=req.body??{};if(typeof body.requestId!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(body.requestId)||!Array.isArray(body.evidenceIds)||body.evidenceIds.length<1||body.evidenceIds.length>6||body.evidenceIds.some((id:unknown)=>typeof id!=='string')||new Set(body.evidenceIds).size!==body.evidenceIds.length||!['capture','restore'].includes(body.purpose??'capture')||body.instruction!==undefined&&(typeof body.instruction!=='string'||body.instruction.length>2000))throw new HttpError('사진 읽기 작업과 원본을 확인하세요.');
@@ -505,7 +566,7 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       const taskId=digest([session.id,owner??null,requestId,session.captureEpoch]),readImage=(e:Evidence)=>store.readEvidence(e);
       const hostedScan=isHostedReader(body.reader),selectedReader=body.reader?.kind==='terra-high-game-observation-v1'?terraHighReader:(body.reader?.kind==='luna-game-observation-v1'||body.reader?.kind==='terra-game-observation-v1')?terraReader:geminiReader;
       if(hostedScan){if(Object.keys(body.reader).some(k=>!['kind','definitionSHA','areaId','frame','target','readingTarget','readMode','scene','stateTemplate'].includes(k)))throw new HttpError('판독 선택을 확인하세요.');const d=photoDefinition(pack,body.reader.definitionSHA),areas=readingAreas(pack,d,body.reader.areaId,body.reader.readingTarget);if(!areas.length||areas.some(area=>owner?area.partition!=='owner_private':area.partition==='owner_private')||evidence.some(e=>e.captureEpoch!==session.captureEpoch))throw new HttpError('현재 사진 영역을 확인하세요.',409);if(!(await selectedReader.status()).available)throw new HttpError('사진 판독기를 사용할 수 없습니다.',503);}
-      const scanIntent:ScanIntent|undefined=hostedScan?{version:'scan-intent-v1',taskId,selection:structuredClone(body.reader),evidenceIds:[...body.evidenceIds],reader:structuredClone(selectedReader.identity)}:undefined;
+      const scanIntent:ScanIntent|undefined=hostedScan?{version:'scan-intent-v1',taskId,selection:structuredClone(body.reader),evidenceIds:[...body.evidenceIds],reader:structuredClone(selectedReader.identity),...(saveIntent?.staged?{quickReader:structuredClone(terraQuickReader.identity)}:{})}:undefined;
       const scanObservation=body.reader&&!hostedScan?await prepareScanObservation({session:input,pack,evidence,selection:body.reader,taskId,reader:selectedReader,localReader,cloud:!!cloud,readImage}):undefined;
       const localObservation=!scanObservation&&body.reader?.kind==='local-observation-v1'?await prepareLocalObservation({pack,evidence,captureEpoch:session.captureEpoch,selection:body.reader,taskId,reader:localReader,cloud:!!cloud,readImage}):undefined;
       const hostedObservation=!scanIntent&&!scanObservation&&isHostedReader(body.reader)?await prepareHostedObservation({pack,playerCount:session.players.length,evidence,captureEpoch:session.captureEpoch,selection:body.reader,taskId,reader:selectedReader,readImage}):undefined;
@@ -515,7 +576,8 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       const epoch=session.captureEpoch,version=readingScopeVersion(session,pack,owner),source=digest(session.evidence.filter(e=>sourceEvidence.some(x=>x.id===e.id))),pin=await pins.configurationStamp(session.id,owner),signature=saveIntent?.signature??digest([owner??null,epoch,body.evidenceIds,body.purpose??'capture',body.instruction??'',body.sameStaticState===true,captureTarget??null,[pack.id,pack.version,pack.runtime?.source.sha256],scanIntent??scanObservation??observationPlan??null]);
       const prepared={session:structuredClone(input),pack:structuredClone(pack),evidence:structuredClone(taskEvidence),purpose:body.purpose??'capture',instruction:body.instruction,sameStaticState:body.sameStaticState===true,...(localObservation?{localObservation}:{}),...(hostedObservation?{hostedObservation}:{}),...(scanObservation?{scanObservation}:{}),...(scanIntent?{scanIntent}:{})};
       const task:AnalysisTask={...(saveIntent?{saveIntentId:saveIntent.id}:{}),versionPolicy:'photo-input-v2',prepared,epoch,version,source,pin,owner,actorHash:rooms.deviceHash(req),roomRevisions:body.expectedRevisions};
-      return analysisJobs.start({sessionId:session.id,...(owner?{ownerId:owner}:{}),evidenceIds:[...body.evidenceIds],captureEpoch:epoch,...(saveIntent?{saveIntentId:saveIntent.id}:{}),requestId,signature,revision:version,timings:{prepareMs:performance.now()-prepareAt},...(scanIntent?{reader:scanIntent.reader,definitionSHA:scanIntent.selection.definitionSHA}:{}),...(observationPlan?{reader:observationPlan.reader,definitionSHA:observationPlan.request.definitionSHA,inputSHA:observationPlan.request.images[0].sha256,...(observationPlan.taskProfile?{taskProfile:observationPlan.taskProfile}:{})}:{})},async job=>{
+      return analysisJobs.start({sessionId:session.id,...(owner?{ownerId:owner}:{}),evidenceIds:[...body.evidenceIds],captureEpoch:epoch,...(saveIntent?{saveIntentId:saveIntent.id}:{}),requestId,signature,revision:version,...(scanIntent?.quickReader?{photoStage:'reading' as const}:{}),timings:{prepareMs:performance.now()-prepareAt},...(scanIntent?{reader:scanIntent.reader,definitionSHA:scanIntent.selection.definitionSHA}:{}),...(observationPlan?{reader:observationPlan.reader,definitionSHA:observationPlan.request.definitionSHA,inputSHA:observationPlan.request.images[0].sha256,...(observationPlan.taskProfile?{taskProfile:observationPlan.taskProfile}:{})}:{})},async job=>{
+        if(scanIntent?.quickReader)return runStagedHostedScan({id:job.id,task,jobs:analysisJobs,store,pins,reader:selectedReader,quickReader:terraQuickReader,commit:(p,r,stage)=>queued(session.id,()=>commitAnalysisTask(store,pins,p,job,r,stage))});
         if(scanIntent){
          const run=await runHostedScan({id:job.id,task,jobs:analysisJobs,store,pins,reader:selectedReader});if(!run.results)return {};
          try{return {...await queued(session.id,()=>commitAnalysisTask(store,pins,run.task,job,run.results)),timings:{...run.metrics,totalMs:Date.now()-Date.parse(job.createdAt)}};}
@@ -644,9 +706,19 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       if (!view.ready && !photoRecord && req.body?.allowIncomplete !== true) throw new HttpError('남은 질문을 확인하거나 미완료 저장을 명시적으로 선택하세요.', 409);
       const assertion=(a:Session['assertions'][number])=>!key||(!session.room&&key==='public'?!privateField(pack,a.field):fieldScope(pack,a.field,a.ownerId)===key);
       const intent=req.body?.reading?intentForCommit(session,pack,req.body.reading,key??req.body?.ownerId??'public'):undefined;saveIntentId=intent?.id;
+      // The normal editor has already saved its manual changes. A provisional board never becomes a resume snapshot.
+      const previewing=(session.saveIntents??[]).filter(i=>i.captureEpoch===session.captureEpoch&&i.staged?.provisional&&!i.staged.final&&latestScopeSnapshot(session,i.scopeKey)?.saveIntentId===i.id);
+      if(previewing.some(i=>i.id===intent?.id||!intent&&(!key||key===i.scopeKey)))return;
+      // A newly saved photograph may supersede a preview before its accurate reading arrives.
+      const snapshotAssertions=previewing.reduce((records,i)=>{
+        const fields=i.staged!.provisional!.fields;
+        const belongs=(a:Session['assertions'][number])=>fields.some(f=>sameReadingField(f,a));
+        const original=session.snapshots.find(s=>s.saveIntentId===i.id&&!s.analysisJobId);
+        return [...records.filter(a=>!belongs(a)),...(original?.assertions.filter(belongs)??[])];
+      },session.assertions);
       refreshRestorationState(session,pack);
       const refs=new Set(session.assertions.filter(assertion).flatMap(a=>a.evidenceIds));
-      session.snapshots.push({...(intent?{saveIntentId:intent.id}:{}), id: randomUUID(), createdAt: new Date().toISOString(), captureEpoch: session.captureEpoch, turnInstanceId: session.turnInstanceId, gamePackVersion: session.gamePackVersion, ...(key?{savedScope:key==='public'?{scope:'public' as const}:{scope:'owner' as const,ownerId:key}}:{}), assertions: structuredClone(session.assertions.filter(assertion)), evidence: structuredClone(session.evidence.filter(e=>!key||(e.ownerId??'public')===key||!e.ownerId&&e.scope==='public'&&refs.has(e.id))), preservations: structuredClone(session.preservations.filter(p=>!key||(p.ownerId??'public')===key)), notes: key?Object.fromEntries(Object.entries(session.notes).filter(([k])=>k===key)):structuredClone(session.notes) });
+      session.snapshots.push({...(intent?{saveIntentId:intent.id}:{}), id: randomUUID(), createdAt: new Date().toISOString(), captureEpoch: session.captureEpoch, turnInstanceId: session.turnInstanceId, gamePackVersion: session.gamePackVersion, ...(key?{savedScope:key==='public'?{scope:'public' as const}:{scope:'owner' as const,ownerId:key}}:{}), assertions: structuredClone(snapshotAssertions.filter(assertion)), evidence: structuredClone(session.evidence.filter(e=>!key||(e.ownerId??'public')===key||!e.ownerId&&e.scope==='public'&&refs.has(e.id))), preservations: structuredClone(session.preservations.filter(p=>!key||(p.ownerId??'public')===key)), notes: key?Object.fromEntries(Object.entries(session.notes).filter(([k])=>k===key)):structuredClone(session.notes) });
       const saved=session.snapshots.at(-1)!;saved.restoration=snapshotRestoration(session,saved.assertions,saved.evidence);
       if(!key||key==='public')session.stage = 'saved';
       activity(session, 'commit', view.ready ? '게임 상태와 보존 정보를 저장했습니다.' : photoRecord ? '사진과 현재 기록을 저장했습니다. 실물 보존·숨은 상태 완료는 승인하지 않았습니다.' : '미완료 항목을 포함해 명시적으로 저장했습니다.');

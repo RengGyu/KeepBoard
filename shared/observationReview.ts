@@ -6,6 +6,7 @@ export interface NativeObservationReview {
  expectedBaselineAssertionId:string|null;
 }
 export interface ObservationReviewAnswer {
+ provisionalJobId?:string;
  field:string;
  value:Value;
  ownerId?:string;

@@ -37,7 +37,7 @@ export interface GeminiReaderIdentity {kind:'gemini-game-observation-v1';model:'
 export interface TerraReaderIdentity {kind:'terra-game-observation-v1';model:'gpt-6.1-terra';api:'responses';reasoningEffort:'low';imageDetail:'high';maxOutputTokens:32768;adapterVersion:'literal-named-fill-original-v1'|'literal-named-fill-unit-original-v2'|'literal-compact-unit-original-v3'|'literal-named-detail-unit-original-v4'|'literal-named-fill-unit-marks-v5'|'literal-compact-visible-instance-v7';automaticRetries:0;timeoutMs:240000}
 /** Terra remains a readable historical receipt identity; new service scans use Luna/high. */
 export interface LunaReaderIdentity extends Omit<TerraReaderIdentity,'kind'|'model'|'reasoningEffort'|'automaticRetries'> {kind:'luna-game-observation-v1';model:'gpt-6-luna';reasoningEffort:'high';automaticRetries:0|1}
-export interface TerraHighReaderIdentity extends Omit<LunaReaderIdentity,'kind'|'model'|'timeoutMs'> {kind:'terra-high-game-observation-v1';model:'gpt-6.1-terra';timeoutMs:285000}
+export interface TerraHighReaderIdentity extends Omit<LunaReaderIdentity,'kind'|'model'|'timeoutMs'|'reasoningEffort'> {reasoningEffort:'high'|'low';kind:'terra-high-game-observation-v1';model:'gpt-6.1-terra';timeoutMs:285000}
 export type HostedReaderIdentity=GeminiReaderIdentity|TerraReaderIdentity|LunaReaderIdentity|TerraHighReaderIdentity;
 export const isHostedReader=(value:unknown):value is {kind:HostedReaderIdentity['kind']}=>!!value&&typeof value==='object'&&'kind' in value&&['gemini-game-observation-v1','terra-game-observation-v1','luna-game-observation-v1','terra-high-game-observation-v1'].includes(String(value.kind));
 export type ObservationReaderIdentity=ReaderIdentity|HostedReaderIdentity;

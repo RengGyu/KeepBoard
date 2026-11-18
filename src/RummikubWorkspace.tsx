@@ -1,3 +1,4 @@
+import {editVisibleBoard} from './api';
 import {projectRummikubDrawing,photoDrawingReference} from '../shared/drawingProjection';
 import {photoDrawingItems,photoLayoutEvidence,PhotoLayoutLocation} from './PhotoLayoutBoard';
 import type {NativeObservationReview,ObservationReviewAnswer} from '../shared/observationReview';
@@ -79,7 +80,7 @@ export function RummikubWorkspace({view,ownerId,busy,mutate,onEvidence,onReadyTo
   if(!incoming.recognized)throw new Error('기존 타일 기록 형식을 확인해 주세요.');
   }catch(reason){setError(reason instanceof Error?reason.message:'정정 초안을 저장하지 못했어요.');throw reason;}
   setSaving(true);setError('');
-  const task=(async()=>{try{await mutate(()=>api.update(view.session.id,{answers}));setState(current=>({...current,base:keyOf(snapshot)}));setReview(null);setSaved(true);}catch(reason){setError(reason instanceof Error?reason.message:'타일을 기록하지 못했어요. 다시 저장해 주세요.');throw reason;}finally{setSaving(false);inFlight.current=null;}})();
+  const task=(async()=>{try{await mutate(()=>editVisibleBoard(view.session,{answers}));setState(current=>({...current,base:keyOf(snapshot)}));setReview(null);setSaved(true);}catch(reason){setError(reason instanceof Error?reason.message:'타일을 기록하지 못했어요. 다시 저장해 주세요.');throw reason;}finally{setSaving(false);inFlight.current=null;}})();
   inFlight.current=task;return task;
  }
  useEffect(()=>{onReadyToSave?.(!privacyLocked&&(dirty||forceSave||contextDirty)?flush:null);return()=>onReadyToSave?.(null);});

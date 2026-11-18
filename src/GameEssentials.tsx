@@ -1,3 +1,4 @@
+import {editVisibleBoard} from './api';
 import {PhotoReference} from './PhotoReference';
 import {usePhotoDefinition} from './photoDefinitions';
 import {GameDetailFields} from './readouts/GameDetailFields';
@@ -64,7 +65,7 @@ export function GameEssentials({organization,view,ownerId,busy,mutate,onEvidence
  const sceneEvidence=[...new Map([...session.snapshots.flatMap(s=>s.evidence),...session.evidence].map(e=>[e.id,e])).values()];
  async function selectScenePiece(ref:LivePieceRef){if(ref.ownerId!==(ownerId??null))return;try{for(const save of [...saves.current.values()])await save();setBoardKey(ref.field);setSceneSelection({...ref,request:crypto.randomUUID()});setDetailOpen(true);setBoardError('');}catch(e){setBoardError(e instanceof Error?e.message:'수정 중인 값을 저장하지 못했어요.');}}
  async function openSceneQuestion(field:string){try{for(const save of [...saves.current.values()])await save();if(runtimeBinding(pack,field)?.editor==='component-catalog'){setBoardKey(field);setDetailOpen(true);if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(()=>recordRoot.current?.querySelector('.restoration-field-details')?.scrollIntoView({block:'start',behavior:'smooth'}));}else{const target=typeof document==='undefined'?null:document.getElementById(`field-essential-${ownerId??'public'}-${field}`);if(target){for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true;target.scrollIntoView({block:'center',behavior:'smooth'});target.focus();}else onContext?.();}setBoardError('');}catch(error){setBoardError(error instanceof Error?error.message:'수정 중인 기록을 저장하지 못했어요.');}}
- async function dispatchScene(command:SceneCommand){const pending=[...sceneDrafts.current.values()];await mutate(()=>api.update(session.id,{sceneCommands:[command],...(pending.length?{answers:pending.map(d=>d.answer)}:{})}),undefined,{localError:true});pending.forEach(d=>d.onSaved());}
+ async function dispatchScene(command:SceneCommand){const pending=[...sceneDrafts.current.values()];await mutate(()=>editVisibleBoard(session,{sceneCommands:[command],answers:pending.map(d=>d.answer)}),undefined,{localError:true});pending.forEach(d=>d.onSaved());}
  useEffect(()=>{const target=correctionTarget,a=target&&session.assertions.find(a=>a.id===target.assertionId&&a.status==='accepted'&&(a.ownerId??null)===(ownerId??null));if(a&&componentRecord(a)?.pieces.some(p=>p.id===target!.pieceId))void selectScenePiece({assertionId:a.id,pieceId:target!.pieceId,field:a.field,ownerId:a.ownerId??null});},[correctionTarget?.request]);
  const locked=ownerId&&view.privacy?.protectedOwnerIds.includes(ownerId)&&!view.privacy?.unlockedOwnerIds.includes(ownerId);if(locked)return null;
  const fields=pack.fields.filter(f=>f.scope===(ownerId?'player':'public')&&runtimeBinding(pack,f.key)&&!['native','opaque-preserve','physical-only'].includes(runtimeBinding(pack,f.key)!.editor));
@@ -83,7 +84,7 @@ export function GameEssentials({organization,view,ownerId,busy,mutate,onEvidence
  const first=new Set([...questions.map(q=>q.field),...runtime.resume.pendingActionFields,...fields.filter(f=>f.key==='turn'||runtimeBinding(pack,f.key)?.editor==='component-catalog').map(f=>f.key)]);
  const render=(field:FieldDefinition,subject=ownerId)=>{
   const accepted=session.assertions.filter(a=>a.field===field.key&&a.ownerId===subject&&a.status==='accepted').at(-1);
-  const save=(value:Value)=>mutate(()=>api.update(session.id,{answers:[{field:field.key,ownerId:subject,value}]}));
+  const save=(value:Value)=>mutate(()=>editVisibleBoard(session,{answers:[{field:field.key,ownerId:subject,value}]}));
   const ready=(fn:(()=>Promise<void>)|null)=>{if(fn)saves.current.set(`${subject??'public'}:${field.key}`,fn);else saves.current.delete(`${subject??'public'}:${field.key}`);};
   if(runtimeBinding(pack,field.key)?.editor==='component-catalog'){
    const selector=!subject&&realBoardAssets?.variantSelector?.boardField===field.key?realBoardAssets.variantSelector:undefined;

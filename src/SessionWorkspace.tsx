@@ -135,10 +135,22 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const visibleJob=serverJob?.sessionId===session.id&&serverJob.ownerId===ownerId?serverJob:null;
   const [jobConnectionLost,setJobConnectionLost]=useState(false);
   const [jobAutoPaused,setJobAutoPaused]=useState(false);
-  const jobRefresh=useRef({mutate});jobRefresh.current={mutate};
+  async function flushVisiblePreview(job:AnalysisJob){
+    if(!session.saveIntents?.some(i=>i.staged?.provisional?.jobId===job.id&&!i.staged.final))return;
+    await editorSave.current?.(PHOTO_INPUT_SAVE_OPTIONS);
+    await essentialsSave.current?.();
+  }
+  const jobRefresh=useRef({mutate,flushVisiblePreview});jobRefresh.current={mutate,flushVisiblePreview};
   const refreshedJobs=useRef(new Set<string>());
   const jobPolling=useRef<ReturnType<typeof createJobStatusPolling>|null>(null);
-  useEffect(()=>{let active=true;const received=new Set<number>();let partial:import('../shared/analysisJobs').ScanProgress|null=null;let pendingProgress:import('../shared/analysisJobs').ScanProgress|null=null;let requestedJob:AnalysisJob|null=null;const capturedEpoch=session.captureEpoch;setScanProgress(null);setServerJob(null);latestAnalysisJob.current=null;setJobConnectionLost(false);setJobAutoPaused(false);if(privateLocked)return;
+  useEffect(()=>{let active=true;const received=new Set<number>();let partial:import('../shared/analysisJobs').ScanProgress|null=null;let pendingProgress:import('../shared/analysisJobs').ScanProgress|null=null;let requestedJob:AnalysisJob|null=null;const capturedEpoch=session.captureEpoch;
+    let refreshedPreview:string|undefined;
+    let refreshing:Promise<unknown>=Promise.resolve();
+    const refreshBoard=()=>refreshing=refreshing.catch(()=>{}).then(()=>jobRefresh.current.mutate(async()=>{
+      if(!active)throw Error('지난 화면');const v=await api.session(session.id);
+      if(!active||v.session.captureEpoch!==capturedEpoch)throw Error('촬영 단계 변경');return v;
+    }));
+    setScanProgress(null);setServerJob(null);latestAnalysisJob.current=null;setJobConnectionLost(false);setJobAutoPaused(false);if(privateLocked)return;
     const poller=createJobStatusPolling({
       read:async()=>{if(isHostedReader(requestedJob?.reader)&&activeAnalysisJob(requestedJob)){pendingProgress=await api.scanProgress(session.id,requestedJob.id,ownerId,partial?.jobId===requestedJob.id?[...received]:[]);return pendingProgress.job??requestedJob;}const lookup=api.analysisJobs(session.id,ownerId);discoveredJobs.current=lookup.then(r=>({job:r.jobs[0]??null}),()=>null);const response=await lookup,job=response.jobs[0]??null;
         if(isHostedReader(job?.reader)&&activeAnalysisJob(job)&&job.captureEpoch===capturedEpoch){
@@ -151,8 +163,11 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
           const p=pendingProgress;if(partial?.jobId!==job.id){partial=null;received.clear();}
           p.units=p.units.map(u=>({...u,receipts:u.receipts??partial?.units.find(old=>old.index===u.index)?.receipts}));for(const u of p.units)if(u.receipts)received.add(u.index);partial=p;setScanProgress(p);
         }else if(partial?.jobId!==job.id){setScanProgress(null);partial=null;received.clear();}
-        setServerJob(job);setJobConnectionLost(false);setJobAutoPaused(false);},
-      onCompleted:async job=>{if(refreshedJobs.current.has(job.id))return;refreshedJobs.current.add(job.id);try{await jobRefresh.current.mutate(async()=>{if(!active)throw Error('지난 화면');const v=await api.session(session.id);if(!active||v.session.captureEpoch!==capturedEpoch)throw Error('촬영 단계 변경');return v;});}catch(error){refreshedJobs.current.delete(job.id);throw error;}},
+        setServerJob(job);setJobConnectionLost(false);setJobAutoPaused(false);
+        if(job?.photoStage==='provisional'&&activeAnalysisJob(job)&&refreshedPreview!==job.id){
+          refreshedPreview=job.id;void refreshBoard().catch(()=>{refreshedPreview=undefined;});
+        }},
+      onCompleted:async job=>{if(refreshedJobs.current.has(job.id))return;refreshedJobs.current.add(job.id);try{await refreshing;await jobRefresh.current.flushVisiblePreview(job);await refreshBoard();}catch(error){refreshedJobs.current.delete(job.id);throw error;}},
       onError:reason=>{setJobAutoPaused(reason==='auto-limit');setJobConnectionLost(true);},
       visible:()=>typeof document==='undefined'||!document.hidden,
       subscribeVisibility:change=>{if(typeof document==='undefined')return()=>{};document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change);},
@@ -211,7 +226,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     if(saveInFlight.current)return;saveInFlight.current=true;setWorking(true);
     try{
       await flush();const reading=await prepareSavedReading();let saved:SessionView|undefined;
-      await mutate(async()=>{saved=await api.commit(session.id,true,reading&&isHostedReader(reading.reader)?{reader:reading.reader,evidenceIds:reading.evidenceIds}:undefined,ownerId);return saved;},'저장했어요');
+      await mutate(async()=>{saved=await api.commit(session.id,true,reading&&isHostedReader(reading.reader)?{reader:reading.reader,evidenceIds:reading.evidenceIds,...(reading.reader.kind==='terra-high-game-observation-v1'&&(!reading.reuseOnly||session.saveIntents?.find(i=>i.id===reading.key)?.staged)?{stages:'terra-low-high-v1' as const}:{})}:undefined,ownerId);return saved;},'저장했어요');
       if(alive.current)setSaveFeedback(event=>event+1);
       if(!reading||reading.reuseOnly||!sameSaveScope())return;
       const intent=saved?.saveIntentId,key=intent??reading.key;
@@ -460,6 +475,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     if (opened) requestAnimationFrame(() => opened?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   // Photo tools and their status lines travel together: above the board on phones, at the top of the side column on wide screens.
+  const stagedSave=[...(session.saveIntents??[])].reverse().find(i=>i.id===(visibleJob?.saveIntentId??snapshot?.saveIntentId)&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch)?.staged;
+  const stagedLabel=stagedSave?.final?(stagedSave.final.sources.includes('low')?(stagedSave.final.sources.includes('high')?'최종 · 일부 사진은 정확 판독에 실패해 빠른 판독 결과를 보관했어요.':'최종 · 정확 판독에 실패해 빠른 판독 결과를 보관했어요.'):stagedSave.final.sources.includes('high')?'최종 · 정확 판독':''):stagedSave?.provisional?'임시 · 빠른 판독. 정확 판독 중이며 정정한 값은 유지돼요.':visibleJob?.photoStage==='reading'?'빠른 판독과 정확 판독 중':'';
   const nativeBoard=<>{view.pack.id === 'rummikub' ? <RummikubWorkspace correctionTarget={gapCorrection} key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })} hasPhotos={hasPhotos} captureLabel={captureLabel} onCapture={gallery || cameraRun ? undefined : () => fire(flush(PHOTO_INPUT_SAVE_OPTIONS).then(() => openCamera()))} onOpenPublic={() => fire(changeOwner(undefined))} onReread={drawing&&(scoped?localEnabled:status?.configured) && currentPhotos.length > 0 && !(visibleJob&&activeAnalysisJob(visibleJob)) ? () => fire(readStoredPhotos()) : undefined}/>
           : !generic && <SceneWorkspace correctionTarget={gapCorrection} key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>}</>;
 
@@ -494,7 +511,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
 
         {drawing&&view.pack.id !== 'rummikub' && !generic && !hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label="첫 사진 찍기"><Camera className="capture-start-mark" size={22} aria-hidden="true"/><div><h2>{personalRummikub ? '내 받침대를 한 장 찍어 두세요' : personalCatan ? '내 카드를 한 장 찍어 두세요' : '판을 위에서 한 장 찍어 주세요'}</h2><p>{personalRummikub ? '숫자와 색이 보이게 찍어 주세요.' : personalCatan ? '손패와 개인 카드가 보이게 찍어 주세요.' : generic?'사진을 남기고 상태는 직접 기록해요.':'판 전체가 들어오게 찍으면 그림으로 바꿔 고칠 수 있어요.'}</p></div></section>}
         {drawing&&personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
-        {scanProgress&&visibleJob&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
+        {stagedLabel&&<p className="scan-readout" role="status" data-photo-stage={stagedSave?.final?'final':stagedSave?.provisional?'provisional':'reading'}>{stagedLabel}</p>}
+        {scanProgress&&visibleJob&&!visibleJob.photoStage&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
         {drawing&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
         {drawing?genericBoard:hasExistingRecord&&<details className="photo-legacy-records"><summary>기존 상세 기록</summary>{genericBoard}</details>}
