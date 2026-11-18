@@ -34,3 +34,20 @@ test('a new photograph starts with the durable board and only the explicitly edi
  assert.deepEqual(session.assertions[0].value.pieces,[original,manual.pieces[1]]);
  assert.deepEqual(session.snapshots[0].assertions[0].value.pieces,[original]);
 });
+test('multi-photo recovery chooses the stored high or low independently for each original photograph',async()=>{
+ const {selectStageResults,quickStageTask,recoverStagedPhotoScan}=await import('../server/stagedPhotoScan');
+ const {TERRA_HIGH_IDENTITY,TERRA_QUICK_IDENTITY}=await import('../server/ai/terraGameReader');
+ const ids=['first','second'],units=ids.map(id=>({id,hosted:{reader:TERRA_HIGH_IDENTITY}}));
+ const task={prepared:{scanIntent:{reader:TERRA_HIGH_IDENTITY,quickReader:TERRA_QUICK_IDENTITY},scanObservation:{plan:{id:'plan',units:ids.map(id=>({id}))},units}}} as any;
+ const quick=quickStageTask(task,TERRA_QUICK_IDENTITY);
+ const results=(t:any,states:string[])=>states.map((state,i)=>({mode:'live',assertions:[],scanBundle:{plan:t.prepared.scanObservation.plan,units:[{unitId:ids[i],state,observationCount:0}],links:[]}})) as any;
+ const high=results(task,['completed','failed']),low=results(quick,['completed','completed']),raw=JSON.stringify([high,low]);
+ const choice=selectStageResults(task,quick,high,low);
+ assert.deepEqual(choice.sources,['high','low']);
+ assert.deepEqual(choice.task.prepared.scanObservation!.units.map(u=>u.hosted!.reader),[TERRA_HIGH_IDENTITY,TERRA_QUICK_IDENTITY]);
+ let commits=0;
+ const recovered=await recoverStagedPhotoScan(task,{id:'original-job'} as any,{batchResult:async(_id,i,lane)=>({state:'completed',result:(lane?low:high)[i]})},async(_t,_rows,stage)=>{
+   assert.equal(stage.phase,'final');assert.deepEqual(stage.sources,['high','low']);commits++;return {state:'completed'};
+ });
+ assert.equal(recovered?.photoStage,'mixed');assert.equal(commits,1);assert.equal(JSON.stringify([high,low]),raw);
+});
