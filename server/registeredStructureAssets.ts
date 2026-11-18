@@ -1,0 +1,14 @@
+// Supported static imports keep the canonical JSON assets in local/cloud bundles without a CWD dependency.
+// This module is loaded only for the explicit registered-structures mode.
+import routeMap from '../public/game-art/real-boards/ticket-to-ride/board.json';
+import kingdomGrid from '../public/game-art/real-boards/kingdomino/board.json';
+import habitatMat from '../public/game-art/real-boards/wingspan/board.json';
+const assets:Record<string,unknown>={
+ 'public/game-art/real-boards/ticket-to-ride/board.json':routeMap,
+ 'public/game-art/real-boards/kingdomino/board.json':kingdomGrid,
+ 'public/game-art/real-boards/wingspan/board.json':habitatMat,
+};
+export function registeredStructureAsset(path:string):unknown{
+ if(!Object.hasOwn(assets,path))throw Error('등록 구조의 정식 자산을 찾을 수 없습니다.');
+ return assets[path];
+}

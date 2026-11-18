@@ -10,7 +10,7 @@ const sha=(v:unknown)=>createHash('sha256').update(canonicalJSON(v)).digest('hex
 export function intentForCommit(session:Session,pack:GamePack,raw:unknown,scopeKey='public'):SaveIntent{
  const r=raw as {reader:HostedReaderSelection;evidenceIds:string[]};
  if(!r||!isHostedReader(r.reader)||Object.keys(r).some(k=>!['reader','evidenceIds'].includes(k))||Object.keys(r.reader).some(k=>!['kind','areaId','definitionSHA','frame','readingTarget','target','readMode','scene','stateTemplate'].includes(k))||!Array.isArray(r.evidenceIds)||!r.evidenceIds.length||r.evidenceIds.length>6||new Set(r.evidenceIds).size!==r.evidenceIds.length)throw Error('저장할 판독 대상과 사진을 확인하세요.');
- if(r.reader.stateTemplate!==undefined&&r.reader.stateTemplate!==true&&r.reader.stateTemplate!=='observation-first')throw Error('상태 틀 선택을 확인하세요.');
+ if(r.reader.stateTemplate!==undefined&&r.reader.stateTemplate!==true&&r.reader.stateTemplate!=='observation-first'&&r.reader.stateTemplate!=='registered-structures')throw Error('상태 틀 선택을 확인하세요.');
  if(r.reader.readMode!==undefined&&!['values','cells','boxes'].includes(r.reader.readMode))throw Error('판독 모드를 확인하세요.');
  const d=photoDefinition(pack,r.reader.definitionSHA),areas=readingAreas(pack,d,r.reader.areaId,r.reader.readingTarget),owner=scopeKey==='public'?undefined:scopeKey;
  if(areas.some(a=>owner?a.partition!=='owner_private':a.partition==='owner_private'))throw Error('저장 의도의 공개·본인 범위를 확인하세요.');
