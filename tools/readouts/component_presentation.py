@@ -1,4 +1,4 @@
-"""Display-only declarations derived from existing catalogs and authored field semantics.
+"""Additive component declarations derived from existing catalogs and authored field semantics.
 Never writes a readout, pack, profile, photo definition or judgment contract.
 """
 from pathlib import Path
@@ -94,9 +94,9 @@ def generate_presentation(root:Path,output:Path,report:Path):
                 ev=[evidence('exact-component-contract-v1',[], 'Existing exact component and property domains; no new judgment semantics.',path,base),evidence('pinned-component-material-v1',[], 'Existing source component description and official source_refs, not a photo or saved output.',target_path,'/'+str(ti)+'/components/'+str(target_ci))]
                 if identity:ev.extend([evidence(identity_rule['id'],identity,identity_rule['reason'],author_path,'/draftRules/identity'),evidence(identity_rule['id'],identity,'Authored visible profile fields; order follows the existing profile.',profile_path,line=profile[0])])
                 if category:ev.extend([evidence(category_rule['id'],category,category_rule['reason'],author_path,'/draftRules/category'),evidence(category_rule['id'],category,'Authored visible profile fields; text alone is not a classification rule.',profile_path,line=profile[0])])
-                override=overrides.get((gid,c['id']));applicability=None;parts=None;colors=None;allowed=None;aliases=None
+                override=overrides.get((gid,c['id']));applicability=None;parts=None;colors=None;allowed=None;aliases=None;faces=None
                 if override:
-                    oi,o=override;identity=o.get('identityPropertyIds');category=o['categoryPropertyIds'];applicability=o.get('propertyApplicability');parts=o.get('parts');colors=o.get('categoryColors');allowed=o.get('allowedValues');aliases=o.get('categoryColorAliases')
+                    oi,o=override;identity=o.get('identityPropertyIds');category=o['categoryPropertyIds'];applicability=o.get('propertyApplicability');parts=o.get('parts');colors=o.get('categoryColors');allowed=o.get('allowedValues');aliases=o.get('categoryColorAliases');faces=o.get('facePresentation')
                     if 'identityPropertyIds' in o and not isinstance(identity,list):raise ValueError('Invalid identity declaration '+ident)
                 elif not identity:identity=None
                 for ids in [identity or [],category]:
@@ -106,11 +106,18 @@ def generate_presentation(root:Path,output:Path,report:Path):
                 validate_parts(parts,visible,identity,category,ident)
                 validate_category_colors(colors,visible,category,o.get('categoryColorEvidence') if override else None,ident)
                 validate_allowed_values(allowed,aliases,colors,visible,o.get('categoryColorAliasEvidence') if override else None,ident)
+                if faces is not None:
+                    field=visible.get('face')
+                    proof=o.get('facePresentationEvidence',{})
+                    if not isinstance(faces,dict) or set(faces)!={'frontLabel','backLabel','showBackValues','backPropertyIds'} or faces.get('showBackValues') is not True or any(not isinstance(faces.get(k),str) or not faces[k].strip() for k in ['frontLabel','backLabel']) or not field or field['type']!='enum' or set(v['value'] for v in field['options'])!={'front','back'}:raise ValueError('Invalid face presentation '+ident)
+                    if not isinstance(faces.get('backPropertyIds'),list) or not faces['backPropertyIds'] or len(set(faces['backPropertyIds']))!=len(faces['backPropertyIds']) or any(k not in visible or not visible[k].get('faceOnly') for k in faces['backPropertyIds']):raise ValueError('Invalid back display properties '+ident)
+                    if proof.get('basis')!='official-material-and-explicit-side-convention' or not str(proof.get('url','')).startswith('https://') or not re.fullmatch(r'[0-9a-f]{64}',str(proof.get('sha256',''))) or not proof.get('page') or not proof.get('section') or not proof.get('frontMeans') or not proof.get('backMeans'):raise ValueError('Missing face presentation evidence '+ident)
                 if override:
                     # Explicit authoring replaces the draft, including its evidence and priority.
                     ids=list(dict.fromkeys((identity or [])+category+[k for part in (parts or []) for k in part['categoryPropertyIds']+part['numericPropertyIds']]))
                     ev=ev[:2]+[evidence('explicit-user-invariant-20261117',ids,o['provenance']['reason'],author_path,'/components/'+str(oi))]
                 for rule in (applicability or {}).get('nonApplicableWhen',[]):
+                    if 'unconfirmedOnly' in rule and rule['unconfirmedOnly'] is not True:raise ValueError('Invalid unconfirmed display applicability '+ident)
                     f=visible.get(rule['propertyId'])
                     if not f or not rule['values'] or not rule['propertyIds'] or any(k not in visible for k in rule['propertyIds']):raise ValueError('Invalid display applicability '+ident)
                     for v in rule['values']:
@@ -120,7 +127,7 @@ def generate_presentation(root:Path,output:Path,report:Path):
                 if identity is None:reasons.append('identity: generic base printedName is not an authored identity declaration; no supported explicit profile identifier.' if 'printedName' in visible and 'printedName' not in authored else 'identity: no authored visible name/identifier mapping; color, quantity, category and general text are not identity evidence.')
                 if not category:reasons.append('category: no authored visible Type-field declaration; no category inferred from generic text or component name.')
                 if not applicability:reasons.append('subtype: no exact discriminator-literal exclusion declaration; fields remain applicable/unknown.')
-                row={'componentId':c['id'],**({'identityPropertyIds':identity} if identity is not None else {}),'categoryPropertyIds':category,**({'parts':parts} if parts else {}),**({'categoryColors':colors} if colors is not None else {}),**({'allowedValues':allowed} if allowed is not None else {}),**({'categoryColorAliases':aliases} if aliases is not None else {}),**({'propertyApplicability':applicability} if applicability else {}),'status':'explicit' if override else 'draft' if identity or category else 'undeclared','evidence':ev,'undeclaredReasons':reasons}
+                row={'componentId':c['id'],**({'identityPropertyIds':identity} if identity is not None else {}),'categoryPropertyIds':category,**({'parts':parts} if parts else {}),**({'categoryColors':colors} if colors is not None else {}),**({'allowedValues':allowed} if allowed is not None else {}),**({'categoryColorAliases':aliases} if aliases is not None else {}),**({'facePresentation':faces} if faces is not None else {}),**({'propertyApplicability':applicability} if applicability else {}),'status':'explicit' if override else 'draft' if identity or category else 'undeclared','evidence':ev,'undeclaredReasons':reasons}
                 components.append(row);rows.append({'gameId':gid,**{k:v for k,v in row.items() if k!='evidence'},'ruleIds':list(dict.fromkeys(e['ruleId'] for e in ev))})
             games.append({'version':'component-presentation-v1','packId':d['runtimePackId'],'packVersion':d['packVersion'],'gameId':gid,'editionId':d['editionId'],'sourceSHA':d['sourceSHA'],'schema':d['schema'],'components':components})
     if len(seen)!=117 or len(rows)!=421:raise ValueError('Expected exact117 games/421 common components')

@@ -1,3 +1,4 @@
+import {pinnedBackProperty} from './observationFaces';
 import {fixedTemplateProperties} from './ruleValues';
 import type {Assertion} from './types.ts';
 import type {ObservationUnknownReason,ObservationRequest,LiteralObservation,PhotoDefinition} from './lightweightRecognition.ts';
@@ -10,7 +11,7 @@ export interface ObservationGap {property:string|null;reason:ObservationUnknownR
 /** Whether a requested value is needed for the observed area and face. Unknown area/face never proves inapplicability.
  * New receipts carry front-only IDs. A caller may pass the exact pinned definition for older receipts.
  */
-export function observationPropertyApplicable(request:Pick<ObservationRequest,'allowedPropertyIds'|'propertyApplicability'>&Partial<Pick<ObservationRequest,'definitionSHA'|'readingTarget'>>,observation:Pick<LiteralObservation,'componentId'|'face'|'properties'>&Partial<Pick<LiteralObservation,'sourceAreaId'>>,property:string,definition?:PhotoDefinition):boolean{
+export function observationPropertyApplicable(request:Pick<ObservationRequest,'allowedPropertyIds'|'propertyApplicability'>&Partial<Pick<ObservationRequest,'definitionSHA'|'readingTarget'|'faceConventions'>>,observation:Pick<LiteralObservation,'componentId'|'face'|'properties'>&Partial<Pick<LiteralObservation,'sourceAreaId'>>,property:string,definition?:PhotoDefinition):boolean{
  const component=observation.componentId,asked=component?request.allowedPropertyIds?.[component]:undefined;
  if(request.allowedPropertyIds&&(!asked||!asked.includes(property)))return false;
  const sourceAreaId=observation.sourceAreaId,target=request.readingTarget;
@@ -19,6 +20,7 @@ export function observationPropertyApplicable(request:Pick<ObservationRequest,'a
  if(areaFields&&!areaFields.includes(property))return false;
  const pinnedDefinition=definition&&request.definitionSHA===definition.definitionSHA?definition:undefined;
  const frontOnly=component&&(request.propertyApplicability?.frontOnlyPropertyIds[component]?.includes(property)||pinnedDefinition?.components.find(c=>c.id===component)?.properties.find(p=>p.id===property)?.faceOnly);
+ if(component&&pinnedBackProperty(request,component,property))return observation.face!=='front';
  const value=observation.properties[property];
  // Historical wrong-face diagnostics explicitly encode the same applicability without changing the old receipt.
  return !(observation.face==='back'&&(frontOnly||value?.state==='unknown'&&value.reason==='wrong-face'));

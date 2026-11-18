@@ -1,3 +1,5 @@
+import {readoutFieldVisibleOnFace} from './faceConvention';
+export {readoutFieldVisibleOnFace} from './faceConvention';
 import type {GamePack} from '../types.ts';
 import {readoutDefinitionFor} from './dataSource.ts';
 import type {ComponentSpec,DetailValue,GameReadout,GameReadoutDefinition,PropertySpec,ReadoutContext} from './types.ts';
@@ -46,7 +48,7 @@ export function validateGameReadout(value:unknown,pack:GamePack,componentId:stri
   if(basis!=='observation'&&basis!=='user')return fail('관측 또는 직접 확인 근거가 필요합니다.');
   if(basis==='observation'&&(f.acquisition!=='visible'||!evidenceId))return fail('사진으로 알 수 없는 값이거나 원본 근거가 없습니다.');
   if(context.mode==='ai'&&(f.acquisition!=='visible'||basis!=='observation'))return fail('사진 판독으로 수동 입력을 확정하지 않습니다.');
-  if(f.faceOnly&&values.face!=='front')return fail('앞면을 확인하지 않은 구성물의 앞면 정보를 넣을 수 없습니다.');
+  if(!readoutFieldVisibleOnFace(pack,componentId,f,values.face))return fail('앞면을 확인하지 않은 구성물의 앞면 정보를 넣을 수 없습니다.');
  }
  return structuredClone(v) as unknown as GameReadout;
 }
@@ -69,7 +71,7 @@ export function setReadoutValue(pack:GamePack,readout:GameReadout,key:string,val
  const f=componentDefinition(pack,readout.kind)?.fields.find(f=>f.id===key);if(!f)return fail('수정 필드를 확인하세요.');
  const next=structuredClone(readout);next.values[key]=validateDetailValue(value,f,context);next.sources[key]=value===null?null:'user';
  // Hiding a face is explicit, but cannot leave front identity in the typed payload.
- if(key==='face'&&value!=='front')for(const f of componentDefinition(pack,next.kind)?.fields??[])if(f.faceOnly){next.values[f.id]=null;next.sources[f.id]=null;}
+ if(key==='face'&&value!=='front')for(const f of componentDefinition(pack,next.kind)?.fields??[])if(f.faceOnly&&!readoutFieldVisibleOnFace(pack,next.kind,f,value)){next.values[f.id]=null;next.sources[f.id]=null;}
  return next;
 }
 

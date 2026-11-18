@@ -1,7 +1,7 @@
 import type {GamePack} from '../shared/types';
 import type {GenericPiece} from '../shared/genericRecord';
 import type {PropertySpec} from '../shared/readouts/types';
-import {componentDefinition,emptyGameReadout,gameReadoutView,readoutForGameComponent,setReadoutValue} from '../shared/readouts/registry';
+import {componentDefinition,emptyGameReadout,gameReadoutView,readoutForGameComponent,setReadoutValue,readoutFieldVisibleOnFace} from '../shared/readouts/registry';
 
 export type QuickValue=string|number|boolean;
 export interface QuickOption {value:QuickValue;label:string}
@@ -31,7 +31,7 @@ function kindOptions(pack:GamePack,ids:readonly string[]):QuickOption[]{
 export function quickChoice(pack:GamePack,piece:GenericPiece,componentIds:readonly string[]):QuickChoice|null{
  if(piece.componentId===null){const options=kindOptions(pack,componentIds);return options.length&&options.length<=MAX_OPTIONS?{fieldId:null,label:'종류',options,current:null}:null;}
  const readout=readoutOf(pack,piece);if(!readout)return null;
- const fields=componentDefinition(pack,piece.componentId)!.fields.filter(f=>{const options=fieldOptions(f),value=readout.values[f.id];return options&&!(f.correctionChoices&&value!==null&&value!==undefined&&!options.some(o=>o.value===value))&&!(f.faceOnly&&readout.values.face!=='front'&&readout.values.face!==undefined);});
+ const fields=componentDefinition(pack,piece.componentId)!.fields.filter(f=>{const options=fieldOptions(f),value=readout.values[f.id];return options&&!(f.correctionChoices&&value!==null&&value!==undefined&&!options.some(o=>o.value===value))&&!(!readoutFieldVisibleOnFace(pack,piece.componentId,f,readout.values.face)&&readout.values.face!==undefined);});
  const unread=(f:PropertySpec)=>readout.values[f.id]===null||readout.values[f.id]===undefined;
  const field=fields.find(f=>f.id!=='face'&&unread(f))??fields.find(f=>f.id!=='face')??fields.find(f=>f.id==='face');if(!field)return null;
  const current=readout.values[field.id];

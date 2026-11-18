@@ -14,14 +14,16 @@ export interface ComponentPresentation {
  allowedValues?:Record<string,string[]>;
  /** Exact one-hop legacy display aliases. Stored values are never rewritten. */
  categoryColorAliases?:Record<string,Record<string,string>>;
- propertyApplicability?:{nonApplicableWhen:{propertyId:string;values:(string|number|boolean)[];propertyIds:string[]}[]};
+ /** Authored physical side labels; opt-in back content never changes stored face values. */
+ facePresentation?:{frontLabel:string;backLabel:string;showBackValues:true;backPropertyIds:string[]};
+ propertyApplicability?:{nonApplicableWhen:{propertyId:string;values:(string|number|boolean)[];propertyIds:string[];unconfirmedOnly?:true}[]};
  status:'explicit'|'draft'|'undeclared';evidence:PresentationEvidence[];undeclaredReasons:string[];
 }
 export interface GamePresentationDefinition {
  version:'component-presentation-v1';packId:string;packVersion:string;gameId:string;editionId:string;sourceSHA:string;schema:string;
  components:ComponentPresentation[];
 }
-/** Display metadata is additive. It never changes the readout's fields, schema or validator. */
+/** Exact pins select additive component metadata; stored readout fields and schema stay unchanged. */
 export function matchesGamePresentation(d:GamePresentationDefinition|undefined|null,pack:GamePack,readout:GameReadoutDefinition|undefined|null):d is GamePresentationDefinition{
  const s=pack.runtime?.source;
  return !!d&&!!s&&!!readout&&d.version==='component-presentation-v1'&&d.packId===pack.id&&d.packVersion===pack.version&&d.gameId===s.gameId&&d.editionId===s.editionId&&d.sourceSHA===s.sha256&&d.schema===readout.schema&&readout.runtimePackId===pack.id&&readout.packVersion===pack.version&&readout.gameId===s.gameId&&readout.editionId===s.editionId&&readout.sourceSHA===s.sha256&&Array.isArray(d.components);

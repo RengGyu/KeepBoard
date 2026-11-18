@@ -1,7 +1,8 @@
+import {componentPresentation} from '../../shared/readouts/componentPresentation';
 import React from 'react';
 import type {GamePack,Player} from '../../shared/types';
 import type {GenericPiece,GenericRecord} from '../../shared/genericRecord';
-import {componentDefinition,emptyGameReadout,gameReadoutView,setReadoutValue} from '../../shared/readouts/registry';
+import {componentDefinition,emptyGameReadout,gameReadoutView,setReadoutValue,readoutFieldVisibleOnFace} from '../../shared/readouts/registry';
 import {inputNumber} from '../../shared/readouts/presentation';
 import type {DetailValue,GameReadout,LocalFeature,PieceReference,PropertySpec,SymbolValue} from '../../shared/readouts/types';
 import './game-detail-readout.css';
@@ -12,16 +13,16 @@ export function GameDetailFields({pack,piece,record,players,disabled,onPatch,gap
  const definition=componentDefinition(pack,piece.componentId);if(!definition)return null;
  const view=gameReadoutView(pack,piece);
  if(view.status==='invalid')return <section className="gdr-fields" aria-label={definition.name+' 상세 수정'}><p role="alert">지원하지 않는 상세 양식이에요. 기존 상세값은 유지하며 덮어쓰지 않아요. 원본을 확인하거나 이 양식을 지원하는 버전으로 열어 주세요.</p></section>;
- const r:GameReadout=view.readout??emptyGameReadout(pack,piece.componentId);
+ const r:GameReadout=view.readout??emptyGameReadout(pack,piece.componentId),facePresentation=componentPresentation(pack,piece.componentId)?.facePresentation;
  const set=(f:PropertySpec,v:DetailValue)=>onPatch({readout:setReadoutValue(pack,r,f.id,v,{playerIds:players.map(p=>p.id)})});
  return <section className="gdr-fields" aria-label={definition.name+' 상세 수정'}>
   <h4>{definition.name} 상세</h4>
-  {definition.fields.map(f=>{const value=r.values[f.id],locked=disabled||!!f.faceOnly&&r.values.face!=='front';
+  {definition.fields.map(f=>{const value=r.values[f.id],locked=disabled||!readoutFieldVisibleOnFace(pack,piece.componentId,f,r.values.face);
    if(f.type==='marks')return <MarksField key={f.id} field={f} value={value as SymbolValue[]|null} disabled={locked} onChange={v=>set(f,v)}/>;
    if(f.type==='features')return <FeaturesField key={f.id} field={f} value={value as LocalFeature[]|null} disabled={locked} onChange={v=>set(f,v)}/>;
    if(f.type==='reference')return <ReferenceField key={f.id} field={f} value={value as PieceReference|null} piece={piece} record={record} disabled={locked} onChange={v=>set(f,v)}/>;
    const gap=gaps[f.id]&&value===null?<small className="gdr-gap">{gaps[f.id]}</small>:null;
-   if(f.type==='enum'&&f.options&&f.options.length<=10)return <div key={f.id} className={'gdr-pick'+(gap?' is-gap':'')}><ChipPick label={f.label} disabled={locked} value={value as string|number|null} options={f.options.map(o=>({value:o.value as string|number,label:o.label}))} onChange={v=>set(f,v as DetailValue)}/>{gap}</div>;
+   if(f.type==='enum'&&f.options&&f.options.length<=10)return <div key={f.id} className={'gdr-pick'+(gap?' is-gap':'')}><ChipPick label={f.label} disabled={locked} value={value as string|number|null} options={f.options.map(o=>({value:o.value as string|number,label:f.id==='face'&&facePresentation?(o.value==='front'?facePresentation.frontLabel:o.value==='back'?facePresentation.backLabel:o.label):o.label}))} onChange={v=>set(f,v as DetailValue)}/>{gap}</div>;
    if(f.type==='boolean')return <div key={f.id} className={'gdr-pick'+(gap?' is-gap':'')}><ChipPick label={f.label} disabled={locked} value={value as boolean|null} options={[{value:true,label:'있음'},{value:false,label:'없음'}]} onChange={v=>set(f,v)}/>{gap}</div>;
    if(f.type==='player')return <div key={f.id} className={'gdr-pick'+(gap?' is-gap':'')}><ChipPick label={f.label} disabled={locked} value={value as string|null} options={players.map(p=>({value:p.id,label:p.name}))} onChange={v=>set(f,v)}/>{gap}</div>;
    // A small fixed range (a die face, a level) is one tap; open-ended counts keep the stepper.

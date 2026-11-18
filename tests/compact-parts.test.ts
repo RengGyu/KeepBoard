@@ -31,7 +31,7 @@ test('authored two-part face exposes both terrain and crown values including zer
  const f=domino({printedName:null,tileNumber:null,firstTerrain:'water',firstCrowns:0,secondTerrain:'forest',secondCrowns:2}),before=JSON.stringify(f.piece),content=compactFaceForPiece(f.pack,f.piece,{requestedPropertyIds:['printedName','tileNumber','firstTerrain','firstCrowns','secondTerrain','secondCrowns']});
  assert.equal(content.identityState,'none');assert.deepEqual(content.parts.map(p=>[p.categories.map(r=>r.id),p.numbers.map(r=>r.id)]),[[['firstTerrain'],['firstCrowns']],[['secondTerrain'],['secondCrowns']]]);
  assert(content.nonApplicablePropertyIds.includes('printedName'));assert(!content.rows.some(r=>r.id==='printedName'));assert(!content.unknownBadges.some(r=>r.id==='printedName'));
- assert(content.unknownBadges.some(r=>r.id==='tileNumber'),'no undeclared face applicability is inferred');
+ assert(!content.unknownBadges.some(r=>r.id==='tileNumber'),'official exact terrain-side declaration hides only the unconfirmed number');
  const html=renderToStaticMarkup(React.createElement(GenericPieceArt,{...f,compact:true,requestedPropertyIds:['printedName','tileNumber']}));
  // A category's color cell and text share provenance; its literal text still renders once.
  for(const id of ['firstTerrain','firstCrowns','secondTerrain','secondCrowns'])assert.equal((html.match(new RegExp('<strong\\b[^>]*data-compact-property="'+id+'"','g'))??[]).length,1,id+' text rendered exactly once');
@@ -39,13 +39,13 @@ test('authored two-part face exposes both terrain and crown values including zer
  assert.equal(JSON.stringify(f.piece),before);assert.equal(JSON.stringify(JSON.parse(before)),before);
 });
 
-test('parts remain authored groups with manual unknown and back-face precedence; absent parts do not split prefix-like fields',()=>{
+test('parts remain authored groups with manual unknown and declared numbered-back semantics; absent parts do not split prefix-like fields',()=>{
  const f=domino({firstTerrain:'water',firstCrowns:null,secondTerrain:'forest',secondCrowns:2});
  const readout=f.piece.readout as ReturnType<typeof emptyGameReadout>;readout.sources.firstCrowns='user';const before=JSON.stringify(f.piece),content=compactFaceForPiece(f.pack,f.piece);
  assert(content.parts[0].numbers[0].unknown);assert(!content.unknownBadges.some(r=>r.id==='firstCrowns'),'part presents its own honest unknown');
  assert.equal(JSON.stringify(f.piece),before);
  const back={...f.piece,readout:setReadoutValue(f.pack,readout,'face','back')},backContent=compactFaceForPiece(f.pack,back);
- assert.equal(backContent.identityText,'뒷면');assert.deepEqual(backContent.parts,[]);assert.deepEqual(backContent.unknownBadges,[]);
+ assert.equal(backContent.identityText,'번호면');assert.deepEqual(backContent.parts,[]);assert.deepEqual(backContent.unknownBadges,[]);
  const noParts=compactFaceContent([row('firstLabel','a'),row('secondLabel','b')],false,undefined,null,{...none,categoryPropertyIds:['firstLabel','secondLabel']});
  assert.deepEqual(noParts.parts,[],'property ID prefixes alone never create parts');assert.equal(noParts.title?.id,'firstLabel');
 });

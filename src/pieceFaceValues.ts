@@ -56,11 +56,11 @@ export function compactFaceContexts(pack:GamePack,population:readonly CompactFac
 /** Declared identity/category priority; undeclared kinds retain bc68514 face selection. */
 export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:boolean,context?:CompactFaceContext,face?:unknown,declaration?:ComponentPresentation){
  const displayedRows:FaceRow[]=rows.map(row=>categoryRow(row,declaration));
- const back=face==='back',known=displayedRows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color);
+ const declaredBack=face==='back'&&declaration?.facePresentation?.showBackValues===true,back=face==='back'&&!declaredBack,known=displayedRows.filter(f=>!f.unknown&&!f.absent),visible=known.filter(f=>!f.color);
  const nameField=(f:FaceRow)=>/^(printedName|name|title)$/i.test(f.id)||/이름/.test(f.label);
  const namePriority=(f:FaceRow)=>['printedname','name','title'].indexOf(f.id.toLocaleLowerCase())<0?3:['printedname','name','title'].indexOf(f.id.toLocaleLowerCase());
  const identityIds=declaration?.identityPropertyIds??[],identityState=presentationIdentityState(declaration),declaredIdentity=identityState==='declared',noIdentity=identityState==='none';
- const parts:CompactFacePart[]=(declaration?.parts??[]).map(part=>({id:part.id,label:part.label,categories:part.categoryPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id)),numbers:part.numericPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id))}));
+ const parts:CompactFacePart[]=(declaration?.parts??[]).map(part=>({id:part.id,label:part.label,categories:part.categoryPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id)),numbers:part.numericPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id))})).filter(part=>part.categories.length||part.numbers.length);
  const partIds=new Set(parts.flatMap(part=>[...part.categories,...part.numbers].map(row=>row.id)));
  const title=declaredIdentity?identityIds.map(id=>known.find(row=>row.id===id)).find(Boolean):noIdentity?declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean):visible.filter(nameField).sort((a,b)=>namePriority(a)-namePriority(b))[0];
  const identifying=(f:FaceRow)=>(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric&&!/(?:colou?r|suit)/i.test(f.id)&&!/색/.test(f.label);
@@ -77,7 +77,7 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  if(!auxiliary.length&&preservedName)auxiliary.push(preservedName);
  const unknowns=rows.filter(f=>f.unknown),needsName=!noIdentity&&(declaredIdentity||card||rows.some(nameField)),missingIdentityLabel=declaredIdentity?rows.find(row=>row.id===identityIds[0])?.label:undefined;
  const missingCategoryLabel=noIdentity?rows.find(row=>row.id===declaration?.categoryPropertyIds[0])?.label:undefined;
- return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,parts:back?[]:parts,identityState,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!partIds.has(f.id)&&!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))&&!(missingCategoryLabel&&!title&&declaration?.categoryPropertyIds[0]===f.id)),back,identityText:back?'뒷면':title?compactCategoryText(title):(needsName?(missingIdentityLabel??'이름')+' 미확인':missingCategoryLabel?missingCategoryLabel+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
+ return {title:back?undefined:title,numericTitle:!back&&numericTitle,main:back?undefined:main,auxiliary:back?[]:auxiliary,parts:back?[]:parts,identityState,unknowns:back?[]:unknowns,unknownBadges:back?[]:unknowns.filter(f=>!partIds.has(f.id)&&!(needsName&&!title&&(declaredIdentity?identityIds.includes(f.id):nameField(f)))&&!(missingCategoryLabel&&!title&&declaration?.categoryPropertyIds[0]===f.id)),back,identityText:back?'뒷면':declaredBack?declaration!.facePresentation!.backLabel:title?compactCategoryText(title):(needsName?(missingIdentityLabel??'이름')+' 미확인':missingCategoryLabel?missingCategoryLabel+' 미확인':undefined),identityChip:back?undefined:identityChip,categoryChip:!back&&declaredIdentity&&!!identityChip,preservedName:back?undefined:preservedName};
 }
 /** Reserve space for the rendered rows rather than a category-wide blank card. */
 export function compactFaceHeight(content:ReturnType<typeof compactFaceContent>){

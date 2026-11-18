@@ -24,9 +24,13 @@ export function resolveCategoryColor(decl:ComponentPresentation|undefined,proper
  return Object.hasOwn(palette,canonical)?palette[canonical]:undefined;
 }
 /** Authored no-identity names and exact known subtype exclusions affect display only. */
-export function displayNonApplicablePropertyIds(decl:ComponentPresentation|undefined,effectiveValues:Readonly<Record<string,Pick<EffectiveRuleValue,'status'|'value'>>>,namePropertyIds:readonly string[]=[]):string[]{
+export function displayNonApplicablePropertyIds(decl:ComponentPresentation|undefined,effectiveValues:Readonly<Record<string,Pick<EffectiveRuleValue,'status'|'value'>&Partial<Pick<EffectiveRuleValue,'basis'|'rawValue'>>>>,namePropertyIds:readonly string[]=[]):string[]{
  return [...new Set([...(presentationIdentityState(decl)==='none'?namePropertyIds:[]),...(decl?.propertyApplicability?.nonApplicableWhen??[]).flatMap(rule=>{
   const value=effectiveValues[rule.propertyId];
-  return value?.status==='known'&&value.value!==null&&rule.values.some(literal=>literal===value.value)?rule.propertyIds:[];
+  return value?.status==='known'&&value.value!==null&&rule.values.some(literal=>literal===value.value)?rule.propertyIds.filter(id=>{
+   if(!rule.unconfirmedOnly)return true;
+   const target=effectiveValues[id];
+   return target?.basis!=='manual'&&target?.status!=='known'&&target?.value==null&&target?.rawValue==null;
+  }):[];
  })])];
 }

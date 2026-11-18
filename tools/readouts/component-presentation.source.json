@@ -413,7 +413,7 @@
       "provenance": {
         "kind": "official-material-declaration",
         "date": "2026-11-17",
-        "reason": "Each domino has two landscape squares and an opposite numbered side. The two terrain fields describe the landscape categories in their existing order. Crowns remain numeric values, not categories. identity: tileNumber is unique on the numbered side, but the current readout marks it faceOnly. It must not become a hidden-number or front-side identity requirement; no landscape identity field is proven. subtype: The known face enum does not define which physical side is the numbered side, and tileNumber is currently faceOnly. No front/back reinterpretation or mask is added; this pre-existing contract limitation is reported. Display grouping authoring 2026-11-17: preserve the existing first/second territory-square field membership; each part pairs its terrain category with its own numeric crowns. Explicit identityPropertyIds [] declares no landscape identity; no hidden tile number is inferred. Category palette 2026-11-17: exact official terrain words and authored Korean labels; unmapped literals remain unchanged. Canonical request declaration 2026-11-18: only the six official Terrain Count values are allowed for the two existing terrain categories. Legacy display spellings are preserved separately and never added to request enums.",
+        "reason": "The official base PDF p2 separates a landscape side from the opposite numbered side and illustrates turning sorted numbered dominoes to expose landscapes. The explicit 2026-11-18 display convention labels existing front as terrain and back as numbered; it never infers face from terrain. Hide only null unconfirmed non-manual tileNumber on exact front, and only null unconfirmed non-manual terrain/crowns on exact back. Preserve every known, contradictory, raw and manual value, including manual null; unknown side stays unresolved. Back compact faces expose known numbers and the numbered-side label. Historical requests/receipts and catalogs retain their original bytes. New requests pin additive declared-back-properties-v1; current editors/validators allow and retain the declared number on exact back. Identity remains explicitly absent on the landscape side; two existing parts retain their own terrain/crowns, canonical palette and exact legacy aliases.",
         "sources": [
           {
             "url": "https://blueorangegames.eu/wp-content/uploads/2023/04/Kingdomino-Rules-EN.pdf",
@@ -442,7 +442,7 @@
         ],
         "undeclared": {
           "identity": "tileNumber is unique on the numbered side, but the current readout marks it faceOnly. It must not become a hidden-number or front-side identity requirement; no landscape identity field is proven.",
-          "subtype": "The known face enum does not define which physical side is the numbered side, and tileNumber is currently faceOnly. No front/back reinterpretation or mask is added; this pre-existing contract limitation is reported."
+          "subtype": "Only the official opposite-side exclusions with explicit current face and unconfirmed-only display guard are declared; unknown sides and every known/manual contradiction remain unchanged."
         },
         "verification": "Original identity/category declaration was source-only before the new-game trial. Display parts were authored after the frozen UI baseline from the same existing contract, official references and user decision; this declaration worker accessed no photographs or saved readouts."
       },
@@ -635,6 +635,51 @@
           ],
           "reason": "Exact display aliases retained from the frozen screen-polish palette only. They are not request allowedValues, inferred spellings or rewritten saved values."
         }
+      },
+      "facePresentation": {
+        "frontLabel": "지형면",
+        "backLabel": "번호면",
+        "showBackValues": true,
+        "backPropertyIds": [
+          "tileNumber"
+        ]
+      },
+      "facePresentationEvidence": {
+        "basis": "official-material-and-explicit-side-convention",
+        "url": "https://blueorangegames.eu/wp-content/uploads/2023/04/Kingdomino-Rules-EN.pdf",
+        "sha256": "8e88ea26dbf94a9fae943c9011f451dc936c04273f1b5559dcdd75b85f5c40b0",
+        "page": 2,
+        "section": "Contents / Set-up A and diagram",
+        "frontMeans": "landscape side (explicit user display convention, 2026-11-18)",
+        "backMeans": "numbered side (explicit user display convention, 2026-11-18)",
+        "requestCompatibility": "Only newly compiled requests pin declared-back-properties-v1; archived requests lacking it retain their original front-only prompt and decoder. Current manual editors permit numbered-back values without changing catalog/source pins or stored JSON shape."
+      },
+      "propertyApplicability": {
+        "nonApplicableWhen": [
+          {
+            "propertyId": "face",
+            "values": [
+              "front"
+            ],
+            "propertyIds": [
+              "tileNumber"
+            ],
+            "unconfirmedOnly": true
+          },
+          {
+            "propertyId": "face",
+            "values": [
+              "back"
+            ],
+            "propertyIds": [
+              "firstTerrain",
+              "firstCrowns",
+              "secondTerrain",
+              "secondCrowns"
+            ],
+            "unconfirmedOnly": true
+          }
+        ]
       }
     },
     {
