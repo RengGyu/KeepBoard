@@ -476,7 +476,13 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   };
   // Photo tools and their status lines travel together: above the board on phones, at the top of the side column on wide screens.
   const stagedSave=[...(session.saveIntents??[])].reverse().find(i=>i.id===(visibleJob?.saveIntentId??snapshot?.saveIntentId)&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch)?.staged;
-  const stagedLabel=stagedSave?.final?(stagedSave.final.sources.includes('low')?(stagedSave.final.sources.includes('high')?'최종 · 일부 사진은 정확 판독에 실패해 빠른 판독 결과를 보관했어요.':'최종 · 정확 판독에 실패해 빠른 판독 결과를 보관했어요.'):stagedSave.final.sources.includes('high')?'최종 · 정확 판독':''):stagedSave?.provisional?'임시 · 빠른 판독. 정확 판독 중이며 정정한 값은 유지돼요.':visibleJob?.photoStage==='reading'?'빠른 판독과 정확 판독 중':'';
+  const finalSources=stagedSave?.final?.sources;
+  const stagedLabel=finalSources?.includes('low')
+    ? finalSources.includes('high')?'최종 · 일부 사진은 빠른 판독으로 저장':'최종 · 정확 판독 실패, 빠른 판독으로 저장'
+    : finalSources?.includes('high')?'최종 · 정확 판독'
+    : stagedSave?.provisional&&!finalSources?'임시 · 정확 판독 중'
+    : visibleJob?.photoStage==='reading'?'사진 판독 중':'';
+  const photoStage=stagedLabel?(finalSources?'final':stagedSave?.provisional?'provisional':'reading'):undefined;
   const nativeBoard=<>{view.pack.id === 'rummikub' ? <RummikubWorkspace correctionTarget={gapCorrection} key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })} hasPhotos={hasPhotos} captureLabel={captureLabel} onCapture={gallery || cameraRun ? undefined : () => fire(flush(PHOTO_INPUT_SAVE_OPTIONS).then(() => openCamera()))} onOpenPublic={() => fire(changeOwner(undefined))} onReread={drawing&&(scoped?localEnabled:status?.configured) && currentPhotos.length > 0 && !(visibleJob&&activeAnalysisJob(visibleJob)) ? () => fire(readStoredPhotos()) : undefined}/>
           : !generic && <SceneWorkspace correctionTarget={gapCorrection} key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>}</>;
 
@@ -511,7 +517,6 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
 
         {drawing&&view.pack.id !== 'rummikub' && !generic && !hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label="첫 사진 찍기"><Camera className="capture-start-mark" size={22} aria-hidden="true"/><div><h2>{personalRummikub ? '내 받침대를 한 장 찍어 두세요' : personalCatan ? '내 카드를 한 장 찍어 두세요' : '판을 위에서 한 장 찍어 주세요'}</h2><p>{personalRummikub ? '숫자와 색이 보이게 찍어 주세요.' : personalCatan ? '손패와 개인 카드가 보이게 찍어 주세요.' : generic?'사진을 남기고 상태는 직접 기록해요.':'판 전체가 들어오게 찍으면 그림으로 바꿔 고칠 수 있어요.'}</p></div></section>}
         {drawing&&personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
-        {stagedLabel&&<p className="scan-readout" role="status" data-photo-stage={stagedSave?.final?'final':stagedSave?.provisional?'provisional':'reading'}>{stagedLabel}</p>}
         {scanProgress&&visibleJob&&!visibleJob.photoStage&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
         {drawing&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
@@ -531,7 +536,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&view.pack.id==='catan-base'&&!personalCatan && !view.roomAccess && <CatanOverview key={`assets:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
       </aside>
     </div>}
-    {!readonlyPublic&&<footer className="quick-save"><p>{savedLabel}</p><button className="button primary quick-save-button" disabled={locked} onClick={() => fire(saveBoard())}><span className="quick-save-label"><Save size={18}/>저장</span>{saveFeedback > 0 && <span key={saveFeedback} className="quick-save-done" aria-hidden="true"><Check size={18}/>저장됨</span>}</button></footer>}
+    {!readonlyPublic&&<footer className={'quick-save'+(photoStage?' has-photo-stage':'')}><p role={photoStage?'status':undefined} data-photo-stage={photoStage}>{stagedLabel||savedLabel}</p><button className="button primary quick-save-button" disabled={locked} onClick={() => fire(saveBoard())}><span className="quick-save-label"><Save size={18}/>저장</span>{saveFeedback > 0 && <span key={saveFeedback} className="quick-save-done" aria-hidden="true"><Check size={18}/>저장됨</span>}</button></footer>}
     {showInvite&&<RoomInvite id={session.id} onClose={()=>setShowInvite(false)}/>}
     {editingPlayers && view.roomAccess && <RoomProfile view={view} onClose={()=>setEditingPlayers(false)} onSave={(name,color)=>mutate(()=>api.roomMe(session.id,{name,color}),'이름과 색을 바꿨어요')}/>}
     {editingPlayers && !view.roomAccess && <PlayersDialog game={view.pack.id} players={session.players} onClose={() => setEditingPlayers(false)} onSave={players => mutate(() => api.update(session.id, { players }), '플레이어 이름과 색을 바꿨어요')}/>}
