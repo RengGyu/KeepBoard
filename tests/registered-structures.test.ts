@@ -46,7 +46,7 @@ function decode(f:Fixture,items:unknown[],instances:unknown[],slots:unknown[]=[]
 
 test('original and new registered declarations reproduce solely from pinned assets with explicit reading choices',async()=>{
  const source=JSON.parse(await readFile('gamepacks/structure-registrations/source.json','utf8'));
- assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','sagrada','seven-wonders','ticket-to-ride','wingspan']);
+ assert.deepEqual(source.entries.map((r:any)=>r.packId).sort(),['azul','codenames','kingdomino','pandemic','sagrada','seven-wonders','ticket-to-ride','wingspan']);
  for(const row of source.entries){const bytes=await readFile(row.assetPath);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),row.assetSHA);assert.equal(createHash('sha256').update(sceneCanonical(JSON.parse(bytes.toString()))).digest('hex'),row.assetContentSHA);
   const off=await prepared(row.packId,null);assert.equal(off.plan.request.stateTemplate,undefined);
@@ -138,4 +138,19 @@ test('a visible stage attachment has one address on its own track without reveal
   assert.deepEqual(group.slots.filter(slot=>slot.members.length).map(slot=>[slot.address,slot.members[0].observationRef]),[[last.registeredAddress,'item-1']]);
   assert(group.slots.filter(slot=>!slot.members.length).every(slot=>slot.state==='unanswered'));
  }
+});
+
+test('map nodes keep co-located pieces with their original properties and leave unobserved cities unanswered',async()=>{
+ const f=await prepared('pandemic'),type=f.plan.request.stateTemplate!.template.boardTypes![0];
+ assert.equal(type.registration?.kind,'node-map');assert.equal(type.slots.length,48);
+ const atlanta=type.slots.find(s=>s.id==='atlanta')!;
+ assert.deepEqual(atlanta.registeredAddress,{kind:'map-node',nodeId:'atlanta',label:'Atlanta'});
+ assert.equal(atlanta.capacity,null);
+ const x=decode(f,[item(f,'disease',{diseaseColor:'red'},'world'),item(f,'pieces',{pieceType:'pawn'},'world',1)],
+  [instance(type.id,'map')],[occupied('map','atlanta','item-1','item-2')]);
+ const group=registeredStructureBindings(x.projection())[0],city=group.slots.find(s=>s.members.length)!;
+ assert.deepEqual(city.address,atlanta.registeredAddress);assert.deepEqual(city.members.map(m=>m.observationRef),['item-1','item-2']);
+ assert(group.slots.filter(s=>s!==city).every(s=>s.state==='unanswered'));
+ assert.deepEqual(x.decoded.raw.observations[0].properties.diseaseColor,{state:'observed',value:'red'});
+ assert.equal(group.instance.ref.ownerId,null);
 });
