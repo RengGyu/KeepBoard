@@ -18,6 +18,7 @@ import {numericJobMessage} from './numericReaderStatus';
 import {activeAnalysisJob,type AnalysisJob} from '../shared/analysisJobs';
 import { useEffect, useRef, useState } from 'react';
 import {useSavedReadingReveal} from './useSavedReadingReveal';
+import {restoredReadingIntent} from '../shared/saveIntent';
 import { ArrowLeft, Camera, Check, Hexagon, ImagePlus, LockKeyhole, MoreHorizontal, NotebookPen, Plus, Save, Users } from 'lucide-react';
 import type { AIStatus, Assertion, Evidence, SessionView, Value } from '../shared/types';
 import { confirmed } from '../shared/catanSummary';
@@ -216,7 +217,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   currentScreen.current = { sessionId: session.id, ownerId, captureEpoch:session.captureEpoch };
   const snapshot = latestSnapshot(session,ownerId??'public');
   const visibleIntentId=visibleJob?.saveIntentId??snapshot?.saveIntentId;
-  const visibleIntent=session.saveIntents?.find(i=>i.id===visibleIntentId&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch);
+  const visibleIntent=session.saveIntents?.find(i=>i.id===visibleIntentId&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch)??restoredReadingIntent(session,ownerId??'public');
   const {workspace,waitForSavedReading}=useSavedReadingReveal(visibleIntent,session.assertions);
   const locked = busy || working || uploading || !!gallery&&gallery.phase!=='failed';
   async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
