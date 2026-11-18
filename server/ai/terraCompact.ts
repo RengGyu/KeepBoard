@@ -2,7 +2,7 @@ import {stateTemplateWireSchema,stateTemplateInstructions} from './stateTemplate
 import {sceneWireSchema,sceneInstructions} from './sceneWire';
 import {spatialWireSchema} from './spatialWire';
 import {observationPropertyValueEnum,type ObservationRequest,type PhotoDefinition,type ObservationUnknownReason} from '../../shared/lightweightRecognition';
-import {constrainTerraValueEnums} from './terraValueEnums';
+import {constrainTerraValueEnums,terraValueEnumLiteral} from './terraValueEnums';
 import {hostedVisibleProperty} from './geminiGameReader';
 import {VISIBLE_INSTANCE_CONTRACT} from './visibleUnitContract';
 
@@ -86,8 +86,8 @@ export function expandCompactTerraPayload(payload:unknown,request:ObservationReq
     seen.add(row.p);
     if(row.v===null)return {id:enumProperty!.id,valueJson:null,unknownReason:code(reasons,row.r)};
     if(typeof row.v!=='string'||row.r!==null)return invalid();
-    const allowed=enumValues.some(v=>JSON.stringify(v)===row.v);
-    return {id:enumProperty!.id,valueJson:allowed?row.v:null,unknownReason:allowed?null:'format-invalid' as const};
+    const literal=terraValueEnumLiteral(row.v,enumValues);
+    return {id:enumProperty!.id,valueJson:literal,unknownReason:literal!==null?null:'format-invalid' as const};
    }
    if(lean){
     if(!exact(row,['p','v'])||typeof row.p!=='number'||!Number.isSafeInteger(row.p)||!kind.properties[row.p]||seen.has(row.p)||typeof row.v!=='string')return invalid();

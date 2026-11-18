@@ -58,7 +58,7 @@ test('the request follows the reader identity; the default body is unchanged',()
 });
 test('the default service reader is Terra high with the lean format and stays inside the function limit',async()=>{
  const {TERRA_HIGH_IDENTITY}=await import('../server/ai/terraGameReader'),{LEAN_TERRA_PROFILE}=await import('../server/ai/terraCompact');
- const id=TERRA_HIGH_IDENTITY;assert.equal(id.model,'gpt-6.1-terra');assert.equal(id.reasoningEffort,'high');assert.equal(id.adapterVersion,LEAN_TERRA_PROFILE);assert(id.timeoutMs<300000);
+ const id=TERRA_HIGH_IDENTITY;assert.equal(id.automaticRetries,0);assert.equal(id.model,'gpt-6.1-terra');assert.equal(id.reasoningEffort,'high');assert.equal(id.adapterVersion,LEAN_TERRA_PROFILE);assert(id.timeoutMs<300000);
  const pinned=hostedReaderFor(id);assert.deepEqual(pinned.identity,id);
  let sent:any;const r=new LunaGameReader({identity:id,key:async()=>'synthetic',fetch:(async(_u:any,init:any)=>{sent=JSON.parse(init.body);return new Response(JSON.stringify({model:id.model,status:'completed',output:[{type:'message',content:[{type:'output_text',text:'{"v":3,"items":[]}'}]}]}),{status:200});}) as any});
  const read=await r.read(request,definition,bytes,'image/png');assert.equal(read.raw.observations.length,0);assert.equal(sent.model,'gpt-6.1-terra');assert.equal(sent.reasoning.effort,'high');assert.match(sent.input[0].content[0].text,/visible physical instance boundaries/);

@@ -11,7 +11,7 @@ const request:ObservationRequest={version:'lightweight-observation-v1',taskId:'e
 const profiles:TerraReaderIdentity['adapterVersion'][]=['literal-named-fill-original-v1','literal-named-fill-unit-original-v2',COMPACT_TERRA_PROFILE,'literal-named-detail-unit-original-v4','literal-named-fill-unit-marks-v5',LEAN_TERRA_PROFILE];
 const compact=(profile:string)=>profile===COMPACT_TERRA_PROFILE||profile===LEAN_TERRA_PROFILE;
 const envelope=(payload:unknown)=>({model:'gpt-6.1-terra',status:'completed',output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]});
-function wire(profile:TerraReaderIdentity['adapterVersion'],kind='alpha',value:string|null=JSON.stringify('forest'),reason:string|null=null,req=request){
+function wire(profile:TerraReaderIdentity['adapterVersion'],kind='alpha',value:string|null='forest',reason:string|null=null,req=request){
  if(compact(profile)){
   const mapping=compactTerraKinds(req,definition,profile as typeof COMPACT_TERRA_PROFILE),k=mapping.find(k=>k.id===kind)!;
   return {k:k.k,b:[100,100,200,200],f:'f',q:null,u:'s',a:[{p:k.properties.find(p=>p.id==='note')!.p,v:JSON.stringify('free text'),...(profile===LEAN_TERRA_PROFILE?{}:{r:null})},{p:k.properties.find(p=>p.id==='terrain')!.p,v:value,...(profile===LEAN_TERRA_PROFILE&&!req.propertyValueEnums?.[kind]?.terrain?{}:{r:reason})}],...(profile===LEAN_TERRA_PROFILE?{x:[]}:{})};
@@ -34,6 +34,7 @@ function matches(s:any,value:any):boolean{
 }
 function strict(s:any):void{
  assert(!['if','then','else','oneOf','allOf','not'].some(key=>Object.hasOwn(s,key)));
+ if(s.enum)assert(s.enum.every((value:unknown)=>typeof value!=='string'||!value.includes('"')),'strict provider enum literals cannot contain quote characters');
  if(s.properties){assert.equal(s.additionalProperties,false);assert.deepEqual(s.required,Object.keys(s.properties));Object.values(s.properties).forEach(strict);}
  if(s.items)strict(s.items);if(s.anyOf){assert(s.anyOf.length);s.anyOf.forEach(strict);}
 }
@@ -50,23 +51,36 @@ test('only exact current declarations and selected category fields pin independe
  assert.equal(fixture('blokus','board').request.propertyValueEnums,undefined);
 });
 
-test('all Terra profiles scope encoded enum alternatives by kind and preserve unlisted free text',()=>{
+test('all Terra profiles scope plain enum alternatives by kind and preserve unlisted free text',()=>{
  for(const profile of profiles){
   const s=schema(profile);assert.equal(s.type,'object');assert.equal(s.anyOf,undefined);strict(s);
   for(const [kind,value,expected]of [['alpha','forest',true],['alpha','mine',false],['beta','mine',true],['beta','forest',false],['gamma','anything printed',true]]as const){
-   assert.equal(matches(s,payload(profile,[wire(profile,kind,JSON.stringify(value))])),expected,profile+' '+kind+' '+value);
+   assert.equal(matches(s,payload(profile,[wire(profile,kind,kind==='gamma'?JSON.stringify(value):value)])),expected,profile+' '+kind+' '+value);
   }
-  for(const value of ['forest','"Forest"','"forest" ','0','null','"wheat"','{'])assert.equal(matches(s,payload(profile,[wire(profile,'alpha',value)])),false,profile+' disallows '+value);
+  for(const value of ['"forest"','Forest','forest ','"Forest"','"forest" ','0','null','"wheat"','{'])assert.equal(matches(s,payload(profile,[wire(profile,'alpha',value)])),false,profile+' disallows '+value);
   const body=buildTerraGameBody(request,definition,Buffer.from('synthetic'),'image/png',profile,{},TERRA_HIGH_IDENTITY),text=body.input[0].content[0].text!;
   assert.equal(text.split('\n').filter(line=>line.includes('never return an out-of-list value')).length,1);
   assert.equal(body.reasoning.effort,'high');assert.equal(body.model,TERRA_HIGH_IDENTITY.model);assert.equal(body.service_tier,'default');
  }
 });
 
+test('the actual opted-in request passes the provider quote restriction for every Terra profile',()=>{
+ const f=fixture('kingdomino','kingdom');
+ for(const profile of profiles){
+  const body=buildTerraGameBody(f.request,f.definition,Buffer.from('synthetic'),'image/png',profile,{},TERRA_HIGH_IDENTITY);
+  strict(body.text.format.schema);
+  const oldSchema=structuredClone(body.text.format.schema)as any;
+  let encoded=0;
+  const restoreOldEncoding=(node:any):void=>{if(!node||typeof node!=='object')return;if(Array.isArray(node.enum)&&node.enum.includes('forest')){node.enum=node.enum.map((value:string)=>JSON.stringify(value));encoded++;}Object.values(node).forEach(restoreOldEncoding);};
+  restoreOldEncoding(oldSchema);assert(encoded>0);
+  assert.throws(()=>strict(oldSchema),/quote characters/,profile+' would reject the former encoded enum');
+ }
+});
+
 test('enum unknown rows require actual null with a non-null reason; strict fields remain required',()=>{
  for(const profile of profiles){const s=schema(profile),reason=compact(profile)?'o':'occluded';
   assert(matches(s,payload(profile,[wire(profile,'alpha',null,reason)])),profile);
-  for(const [value,why]of [[null,null],['"forest"',reason],[null,'not-a-reason']]as const)assert(!matches(s,payload(profile,[wire(profile,'alpha',value,why)])),profile);
+  for(const [value,why]of [[null,null],['forest',reason],[null,'not-a-reason']]as const)assert(!matches(s,payload(profile,[wire(profile,'alpha',value,why)])),profile);
   const row=wire(profile)as any;
   if(compact(profile))delete row.a[1].r;else delete row.attributes[1].unknownReason;
   assert(!matches(s,payload(profile,[row])),profile+' missing required reason');
@@ -85,13 +99,27 @@ test('enum decoding preserves observed strings, explicit unknown reasons, other 
  }
 });
 
-test('out-of-list and malformed encoded values lose only that enum claim, with raw provenance retained',()=>{
- for(const profile of profiles)for(const value of ['"mine"','"Forest"','forest','{','0','null','"forest" ']){
+test('out-of-list and malformed plain or historical values lose only that enum claim, with raw provenance retained',()=>{
+ for(const profile of profiles)for(const value of ['mine','"mine"','Forest','"Forest"','forest ','{','0','null','"forest" ']){
   const native=envelope(payload(profile,[wire(profile,'alpha',value)])),decoded=decodeTerraGameObservation(native,request,definition,[],profile);
   assert.equal(decoded.raw.observations.length,1,profile+' '+value);
   assert.deepEqual(decoded.raw.observations[0].properties.terrain,{state:'unknown',value:null,reason:'format-invalid'});
   assert.deepEqual(decoded.raw.observations[0].properties.note,{state:'observed',value:'free text'});
   assert(decoded.hostedWire.deferred.some(d=>d.property==='terrain'&&d.reason==='format-invalid'));assert.deepEqual(decoded.hostedWire.providerResponse,native);
+ }
+});
+
+test('plain enum strings decode to the historical stored form without rewriting either provider response',()=>{
+ for(const profile of profiles){
+  const oldNative=envelope(payload(profile,[wire(profile,'alpha','"forest"')])),oldBefore=structuredClone(oldNative);
+  const newNative=envelope(payload(profile,[wire(profile,'alpha','forest')])),newBefore=structuredClone(newNative);
+  const oldDecoded=decodeTerraGameObservation(oldNative,request,definition,[],profile),newDecoded=decodeTerraGameObservation(newNative,request,definition,[],profile);
+  assert.deepEqual(newDecoded.raw,oldDecoded.raw,profile+' old/new stored values');
+  assert.deepEqual(newDecoded.raw.observations[0].properties.terrain,{state:'observed',value:'forest'});
+  assert.deepEqual(oldDecoded.hostedWire.providerResponse,oldBefore);assert.deepEqual(newDecoded.hostedWire.providerResponse,newBefore);
+  assert.deepEqual(oldNative,oldBefore);assert.deepEqual(newNative,newBefore);
+  if(compact(profile))assert.deepEqual(newDecoded.hostedWire.items,oldDecoded.hostedWire.items);
+  else {assert.deepEqual(newDecoded.hostedWire.items,[wire(profile,'alpha','forest')]);assert.deepEqual(oldDecoded.hostedWire.items,[wire(profile,'alpha','"forest"')]);}
  }
 });
 
@@ -105,11 +133,14 @@ test('requests without pinned enums retain historical free-text decoding and exa
   assert.deepEqual(decoded.raw.observations[0].properties.terrain,{state:'observed',value:'Forest'});
   assert.deepEqual(validateObservationResult(decoded.raw,oldRequest,definition),decoded.raw);
   assert.throws(()=>validateObservationResult(decoded.raw,request,definition),/고정된 관측 허용 값/);
+  const bare=envelope(payload(profile,[wire(profile,'alpha','forest',null,oldRequest)])),invalid=decodeTerraGameObservation(bare,oldRequest,definition,[],profile);
+  assert.deepEqual(invalid.raw.observations[0].properties.terrain,compact(profile)?{state:'unknown',value:null,reason:'format-invalid'}:{state:'observed',value:'forest'},profile+' preserves the existing compact/named free-text distinction');
+  assert.deepEqual(invalid.hostedWire.providerResponse,bare);
  }
 });
 
 test('invalid enum metadata fails before a provider call instead of borrowing another property or kind',()=>{
- const invalidEnums:NonNullable<ObservationRequest['propertyValueEnums']>[]=[{other:{terrain:['forest']}},{alpha:{missing:['forest']}},{alpha:{note:[]}},{alpha:{terrain:['forest','forest']}}];
+ const invalidEnums:NonNullable<ObservationRequest['propertyValueEnums']>[]=[{other:{terrain:['forest']}},{alpha:{missing:['forest']}},{alpha:{note:[]}},{alpha:{terrain:['forest','forest']}},{alpha:{terrain:['"forest"']}}];
  for(const enums of invalidEnums)assert.throws(()=>schema(LEAN_TERRA_PROFILE,{...request,propertyValueEnums:enums}));
  const invalid=wire(LEAN_TERRA_PROFILE,'alpha',null,null);assert.throws(()=>decodeTerraGameObservation(envelope(payload(LEAN_TERRA_PROFILE,[invalid])),request,definition,[],LEAN_TERRA_PROFILE));
  const reasonless=wire(LEAN_TERRA_PROFILE)as any;reasonless.a.pop();reasonless.x=[1];assert.throws(()=>decodeTerraGameObservation(envelope(payload(LEAN_TERRA_PROFILE,[reasonless])),request,definition,[],LEAN_TERRA_PROFILE));

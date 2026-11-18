@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';import path from 'node:path';import os from 'node:os';
+import {get} from 'node:http';
 import {normalizeObservations} from '../server/ai/index.ts';import {AnalysisJobs} from '../server/analysisJobs.ts';
 const project=process.cwd(),boot=await mkdtemp(path.join(os.tmpdir(),'kb-bg-boot-'));process.chdir(boot);for(const k of ['OPENAI_API_KEY','GEMINI_API_KEY','GOOGLE_API_KEY','KEEPBOARD_AI_GATEWAY_URL'])delete process.env[k];const {createApp}=await import('./fixtures/drawingTestApp');const {Store}=await import('../server/store.ts');process.chdir(project);await rm(boot,{recursive:true,force:true});
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jA4kAAAAASUVORK5CYII=';
@@ -18,7 +19,22 @@ const root=await mkdtemp(path.join(os.tmpdir(),'kb-bg-recover-'));try{await mkdi
 
 test('unrelated owner notes do not stale public work; old inline request can lose client response while server continues',async()=>{
  const f=await fixture();try{const c=f.client(),{p,body}=await initial(c);await c.call(p+'/analysis-jobs',body);await f.began;assert.equal((await c.call(p,{notes:{p1:'unrelated private synthetic draft'}},'PATCH')).status,200);f.release();assert.equal((await terminal(c,p)).body.jobs[0].state,'completed');}finally{await f.close();}
- const old=await fixture();try{const c=old.client(),{p,body}=await initial(c),abort=new AbortController();const request=fetch(old.base+p+'/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal}).catch(()=>null);await old.began;abort.abort();assert.equal(await request,null);old.release();for(let i=0;i<100;i++){const s=(await c.call(p)).body.session;if(s.assertions.some((a:any)=>a.status==='candidate'))break;await new Promise(r=>setTimeout(r,10));}assert.equal(old.calls,1);assert((await c.call(p)).body.session.assertions.some((a:any)=>a.status==='candidate'));assert.equal((await c.call(p+'/analysis-jobs')).body.jobs.length,0,'legacy inline analysis has no durable progress receipt');}finally{await old.close();}
+ const old=await fixture();
+ try {
+  const c=old.client(),{p,body}=await initial(c),abort=new AbortController();
+  const request=fetch(old.base+p+'/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal}).catch(()=>null);
+  await old.began;abort.abort();assert.equal(await request,null);old.release();
+  // Observe completion from a fresh client connection after the original caller disconnects.
+  async function observe(route:string){
+   const response=await new Promise<import('node:http').IncomingMessage>((resolve,reject)=>get(old.base+route,{agent:false},resolve).on('error',reject));
+   assert.equal(response.statusCode,200);
+   const chunks:Buffer[]=[];for await(const chunk of response)chunks.push(chunk);
+   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  }
+  for(let i=0;i<100;i++){const s=(await observe(p)).session;if(s.assertions.some((a:any)=>a.status==='candidate'))break;await new Promise(r=>setTimeout(r,10));}
+  assert.equal(old.calls,1);assert((await observe(p)).session.assertions.some((a:any)=>a.status==='candidate'));
+  assert.equal((await observe(p+'/analysis-jobs')).jobs.length,0,'legacy inline analysis has no durable progress receipt');
+ }finally{await old.close();}
 });
 test('recovery recognizes persisted job-tagged candidate receipt rather than reporting interrupted or rerunning',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'kb-bg-receipt-'));try{await mkdir(path.join(root,'analysis-jobs'));await writeFile(path.join(root,'analysis-jobs/ccc-ddd.json'),JSON.stringify({id:'ccc-ddd',sessionId:'synthetic',requestId:'receipt',signature:'hash',evidenceIds:['synthetic-photo'],captureEpoch:'epoch',state:'running',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}));let checked=0;const restored=new AnalysisJobs(root,async j=>{assert.equal(j.id,'ccc-ddd');checked++;return {state:'completed',candidateCount:1,mode:'live'};});assert.equal((await restored.list('synthetic'))[0].state,'completed');assert.equal(checked,1);}finally{await rm(root,{recursive:true,force:true});}});
 

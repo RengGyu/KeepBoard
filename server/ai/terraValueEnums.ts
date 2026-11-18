@@ -4,6 +4,13 @@ type WireKind={id:string;code:string|number;properties:{id:string;code:string|nu
 interface EnumWire {kind:string;attributes:string;property:string;value:string;reason:string;reasons:string[];kinds:WireKind[];lean?:boolean}
 const object=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 
+/** Exact plain wire values and historical JSON literals decode to the same stored representation. */
+export function terraValueEnumLiteral(value:unknown,values:readonly string[]):string|null{
+ if(typeof value!=='string')return null;
+ const plain=values.find(v=>v===value);if(plain!==undefined)return JSON.stringify(plain);
+ return values.some(v=>JSON.stringify(v)===value)?value:null;
+}
+
 /** Nested alternatives scope property codes to their own kind. The root stays an object. */
 export function constrainTerraValueEnums(schema:any,request:ObservationRequest,definition:PhotoDefinition,wire:EnumWire):string{
  if(!request.propertyValueEnums||!Object.keys(request.propertyValueEnums).length)return '';
@@ -25,8 +32,8 @@ export function constrainTerraValueEnums(schema:any,request:ObservationRequest,d
    const values=observationPropertyValueEnum(request,kind.id,property.id),propertyCode={type:typeof property.code==='number'?'integer':'string',enum:[property.code]};
    if(!values){const row=structuredClone(base);row.properties[wire.property]=propertyCode;alternatives.push(row);unlisted.push(property.code);continue;}
    const row=(value:unknown,reason:unknown)=>({type:'object',properties:{[wire.property]:propertyCode,[wire.value]:value,[wire.reason]:reason},required:[wire.property,wire.value,wire.reason],additionalProperties:false});
-   const encoded=values.map(v=>JSON.stringify(v));
-   alternatives.push(row({type:'string',enum:encoded},{type:'null'}),row({type:'null'},{type:'string',enum:wire.reasons}));
+   if(values.some(v=>v.includes('"')))throw Error('관측 허용 값에 전송할 수 없는 따옴표가 있습니다.');
+   alternatives.push(row({type:'string',enum:[...values]},{type:'null'}),row({type:'null'},{type:'string',enum:wire.reasons}));
    listed.push({[wire.kind]:kind.code,[wire.property]:property.code,values});
   }
   attributes.maxItems=kind.properties.length;
@@ -35,7 +42,7 @@ export function constrainTerraValueEnums(schema:any,request:ObservationRequest,d
   if(wire.lean){item.properties.x={...item.properties.x,maxItems:unlisted.length,items:unlisted.length?{type:'integer',enum:unlisted}:{type:'integer',minimum:0}};}
   return item;
  })};
- return '\nOnly for these kind/property pairs '+JSON.stringify(listed)+': '+wire.value+' must be an exactly JSON-encoded listed string; never return an out-of-list value. If no listed value is readable, use actual null with a non-null '+wire.reason+' reason ('+wire.reasons.join('/')+').'+(wire.lean?' These pairs always use '+wire.attributes+' rows with '+wire.property+','+wire.value+','+wire.reason+', including unknowns; never put their codes in x. Other properties keep their existing a/x representation.':'');
+ return '\nOnly for these kind/property pairs '+JSON.stringify(listed)+': '+wire.value+' must be an exact plain listed string, without JSON-literal quote characters; never return an out-of-list value. If no listed value is readable, use actual null with a non-null '+wire.reason+' reason ('+wire.reasons.join('/')+'). Other properties retain JSON-literal string encoding.'+(wire.lean?' These pairs always use '+wire.attributes+' rows with '+wire.property+','+wire.value+','+wire.reason+', including unknowns; never put their codes in x. Other properties keep their existing a/x representation.':'');
 }
 
 /** Invalid opted-in values lose only that claim. The original provider/source rows remain intact. */
@@ -47,7 +54,8 @@ export function normalizeTerraValueEnumItems(items:unknown[],request:Observation
    if(!object(attribute)||typeof attribute.id!=='string')return attribute;
    const values=observationPropertyValueEnum(request,item.kind,attribute.id);if(!values)return attribute;
    if(attribute.valueJson===null&&typeof attribute.unknownReason==='string'&&['unreadable','occluded','out-of-frame','not-present-unconfirmed','wrong-face','ambiguous','unsupported','format-invalid'].includes(attribute.unknownReason))return attribute;
-   if(attribute.unknownReason===null&&typeof attribute.valueJson==='string'&&values.some(v=>JSON.stringify(v)===attribute.valueJson))return attribute;
+   const literal=terraValueEnumLiteral(attribute.valueJson,values);
+   if(attribute.unknownReason===null&&literal!==null)return literal===attribute.valueJson?attribute:{...attribute,valueJson:literal};
    return {...attribute,valueJson:null,unknownReason:'format-invalid'};
   })};
  });

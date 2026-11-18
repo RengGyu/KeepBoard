@@ -20,7 +20,7 @@ export const TERRA_FILL_SENTENCE='For every returned object, include exactly one
 export const TERRA_IDENTITY:TerraReaderIdentity={kind:'terra-game-observation-v1',model:'gpt-6.1-terra',api:'responses',reasoningEffort:'low',imageDetail:'high',maxOutputTokens:32768,adapterVersion:'literal-named-fill-unit-marks-v5',automaticRetries:0,timeoutMs:240000};
 export const LUNA_IDENTITY:LunaReaderIdentity={...TERRA_IDENTITY,kind:'luna-game-observation-v1',model:'gpt-6-luna',reasoningEffort:'high',automaticRetries:1};
 // Default service reader. Deadline stays inside the 300s function limit, leaving room to save the result.
-export const TERRA_HIGH_IDENTITY:TerraHighReaderIdentity={...LUNA_IDENTITY,kind:'terra-high-game-observation-v1',model:'gpt-6.1-terra',adapterVersion:LEAN_TERRA_PROFILE,timeoutMs:285000};
+export const TERRA_HIGH_IDENTITY:TerraHighReaderIdentity={...LUNA_IDENTITY,kind:'terra-high-game-observation-v1',model:'gpt-6.1-terra',adapterVersion:LEAN_TERRA_PROFILE,automaticRetries:0,timeoutMs:285000};
 type OpenAIReaderIdentity=LunaReaderIdentity|TerraHighReaderIdentity;
 // The provider answered that it produced nothing. A lost connection may have been accepted and billed, so it is never replayed.
 const RETRYABLE_STATUS=new Set([500,502,503,504]);
