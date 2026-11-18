@@ -155,4 +155,16 @@
 .gb-pile-chip{height:auto;min-height:48px}
 .gb-pile-chip [data-compact-name]{line-height:1.3;min-height:26px;max-height:none}
 .gb-template-surface .gb-template-piece>.piece-face-values.is-compact-face,.gb-template-column-art>.piece-face-values.is-compact-face,.gb-pile-dialog .gb-template-piece>.piece-face-values.is-compact-face{height:100%;min-height:min-content}
+
+/* Registered rectangles are source addresses; the hit area must not expand onto a parallel edge. */
+.gb-template-surface[data-registered-structure="route-map"] .gb-registered-track,.gb-template-surface[data-registered-structure="route-map"] .gb-template-inspect{width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;background:transparent;border-radius:0;max-width:none}
+.gb-registered-train{display:block;width:100%;height:100%;overflow:visible}
+.gb-template-surface[data-relative-address] .gb-template-piece.gb-registered-footprint{position:relative;width:100%;height:100%;min-width:0;min-height:0;max-width:none;padding:0;border:0;border-radius:0;background:transparent}
+.gb-registered-object{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gb-registered-part{position:absolute;display:flex;box-sizing:border-box;padding:2px;min-width:0;min-height:0}
+.gb-registered-part>.compact-face-parts{height:100%;grid-template-columns:minmax(0,1fr)}
+.gb-registered-part .compact-face-part{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;border:1px solid #16305c66}
+.gb-registered-part [data-compact-name]{max-width:100%;font-size:14px;line-height:1.3}
+.gb-registered-part .compact-part-number{font-size:18px;line-height:1.3}
 .restoration-reading-diagnostics>summary{line-height:1.4;padding-block:1px}
+.gb-registered-track.selected .gb-registered-train polygon,.gb-registered-track:focus-visible .gb-registered-train polygon{stroke:#16305c;stroke-width:3}
