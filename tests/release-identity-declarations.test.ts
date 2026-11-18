@@ -63,3 +63,19 @@ test('a known Small World region type cannot stand in for the printed map identi
  assert.equal(compactFaceForPiece(pack, printed).title?.rawText, '4');
  assert.equal(JSON.stringify(piece), original);
 });
+
+test('an unread race identity keeps an unmapped observed colour under its original attribute', () => {
+ const pack = catalogPacks.find(entry => entry.id === 'small-world')!;
+ const raw = '베이지색, 갈색';
+ const readout = setReadoutValue(pack, emptyGameReadout(pack, 'races'), 'observedColor', raw);
+ const piece = {id:'race-token', componentId:'races', variant:null, quantity:1, label:'', anchor:'', evidenceId:null, region:null, readout};
+ const before = JSON.stringify(piece);
+ const face = compactFaceForPiece(pack, piece);
+ assert.equal(face.title, undefined);
+ assert.equal(face.identityChip, undefined);
+ assert.deepEqual(face.auxiliary.map(row => [row.id, row.rawText]), [['observedColor', raw]]);
+ const mapped = {...piece, readout:setReadoutValue(pack, readout, 'observedColor', 'blue')};
+ assert(compactFaceForPiece(pack, mapped).rows.some(row => row.id === 'observedColor' && row.color));
+ assert(compactFaceForPiece(pack, mapped).auxiliary.every(row => row.id !== 'observedColor'));
+ assert.equal(JSON.stringify(piece), before);
+});

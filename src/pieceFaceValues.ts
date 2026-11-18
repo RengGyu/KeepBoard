@@ -63,7 +63,8 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  const parts:CompactFacePart[]=(declaration?.parts??[]).map(part=>({id:part.id,label:part.label,categories:part.categoryPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id)),numbers:part.numericPropertyIds.flatMap(id=>displayedRows.filter(row=>row.id===id))})).filter(part=>part.categories.length||part.numbers.length);
  const partIds=new Set(parts.flatMap(part=>[...part.categories,...part.numbers].map(row=>row.id)));
  const title=declaredIdentity?identityIds.map(id=>known.find(row=>row.id===id)).find(Boolean):noIdentity?declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean):visible.filter(nameField).sort((a,b)=>namePriority(a)-namePriority(b))[0];
- const identifying=(f:FaceRow)=>(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric&&!/(?:colou?r|suit)/i.test(f.id)&&!/색/.test(f.label);
+ const textLiteral=(f:FaceRow)=>(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric;
+ const identifying=(f:FaceRow)=>textLiteral(f)&&!/(?:colou?r|suit)/i.test(f.id)&&!/색/.test(f.label);
  const identityKey=(value:string)=>value.trim().toLocaleLowerCase();
  const kindEqual=(f:FaceRow)=>context?.componentNames.some(name=>[f.text,f.rawText].some(value=>value!==null&&identityKey(value)===identityKey(name)));
  const identityChip=noIdentity?undefined:declaredIdentity?(title?undefined:declaration?.categoryPropertyIds.map(id=>known.find(row=>row.id===id)).find(Boolean)):visible.find(f=>!nameField(f)&&identifying(f)&&!kindEqual(f));
@@ -74,11 +75,13 @@ export function compactFaceContent(rows:ReturnType<typeof pieceFaceValues>,card:
  const auxiliary=numbers.filter(f=>f!==primary).slice(0,1);
  // Retain an already-known literal when the legacy selector would show no known value.
  // This does not promote a component kind to a title or activate undeclared category rules.
- const preservedName=declaredIdentity&&!title?visible.find(f=>nameField(f)&&!identityIds.includes(f.id)&&f!==primary):!declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip?visible.find(f=>!partIds.has(f.id)&&(f.type==='text'||f.type==='enum')&&f.rawText!==null&&!f.literalNumberText&&!f.numeric):undefined;
+ const preservedName=declaredIdentity&&!title?visible.find(f=>nameField(f)&&!identityIds.includes(f.id)&&f!==primary):!declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip?visible.find(f=>!partIds.has(f.id)&&textLiteral(f)):undefined;
  if(!auxiliary.length&&preservedName)auxiliary.push(preservedName);
  if(declaredIdentity&&!title&&!main&&!auxiliary.length&&!identityChip){
   // Keep a visible literal under its own attribute when the declared name is unreadable.
-  const secondary=visible.find(row=>!partIds.has(row.id)&&identifying(row));
+  const literals=visible.filter(row=>!partIds.has(row.id)&&textLiteral(row));
+  // A colour with no matching swatch can still be shown under its original label.
+  const secondary=literals.find(identifying)??literals[0];
   if(secondary)auxiliary.push(secondary);
  }
 
