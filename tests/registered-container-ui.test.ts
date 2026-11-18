@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {register} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createElement} from 'react';
+import {prepared,item,instance,occupied,decode} from './fixtures/registered-ui';
+import type {RealAssets} from '../src/realBoards';
+register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
+const {stateTemplateDisplay}=await import('../src/stateTemplateView');
+const {GameBoardTemplateSurface,BoardWorkbench}=await import('../src/GameBoardRecord');
+const {nodes}=await import('./helpers/current-board-record');
+async function fixture(){const f=await prepared('wingspan'),symbols=['rodent','berries','invertebrate, fish','invertebrate, grain','invertebrate, grain'],x=decode(f,symbols.map((foodSymbol,i)=>item(f,'food',{foodSymbol,itemType:'food die'},'shared',i)),[instance('registered-feeder','F')],[occupied('F','members',...symbols.map((_,i)=>'item-'+(i+1)))]),bytes=await readFile('public/game-art/real-boards/wingspan/board.json'),assets:RealAssets={board:{...JSON.parse(bytes.toString()),assetSHA:createHash('sha256').update(bytes).digest('hex')},symbols:[],variants:[],selectedVariant:'base'},display=stateTemplateDisplay(x.projection(),f.pack,assets,x.assertions,'public')[0];return{f,x,display,symbols};}
+
+test('registered unordered container reuses all qualified original buttons in one fluid collection without a slot backdrop or per-member positions',async()=>{
+ const {f,x,display,symbols}=await fixture(),before=JSON.stringify(x.assertions),selected:any[]=[],ref=display.cells[0].pieces[1].ref,tree=GameBoardTemplateSurface({display,pack:f.pack,selected:ref,busy:false,onSelect:r=>selected.push(r)});assert(tree);assert.notEqual(tree.type,BoardWorkbench,'a membership-only container has no board auto-centering or minimum board width');assert.equal(tree.props['data-registered-structure'],'container');assert(!tree.props.style?.aspectRatio);assert(!nodes(tree).some(n=>n.type==='img'),'source slot placeholders are not a drawing of the observed container');const cells=nodes(tree).filter(n=>n.props?.['data-registered-container']);assert.equal(cells.length,1);assert.equal(cells[0].props.style?.position,'relative');assert.equal(cells[0].props.style?.left,undefined);const buttons=nodes(tree).filter(n=>n.props?.['data-drawing-piece']);assert.equal(buttons.length,5);assert.deepEqual(buttons.map(b=>[b.props['data-assertion-id'],b.props['data-drawing-piece']]),display.cells[0].pieces.map(m=>[m.ref.assertionId,m.ref.pieceId]));assert.equal(buttons[1].props['aria-pressed'],true);buttons.forEach(b=>{assert.equal(b.props.style?.left,undefined);assert.equal(b.props.style?.top,undefined);b.props.onClick();});assert.deepEqual(selected,display.cells[0].pieces.map(m=>m.ref));const faces=nodes(tree).filter(n=>n.type?.name==='GenericPieceArt');assert.equal(faces.length,5);assert(faces.every(n=>n.props.size===96));for(let i=0;i<5;i++)assert.equal(faces[i].props.piece,display.cells[0].pieces[i].piece);const html=renderToStaticMarkup(createElement(GameBoardTemplateSurface,{display,pack:f.pack,busy:false,onSelect(){}}));assert.match(html,/invertebrate,/);assert.match(html,/fish/);assert.match(html,/grain/);assert.equal(JSON.stringify(x.assertions),before);assert.deepEqual(x.projection().slots.find(s=>s.members.length)!.members.map(m=>m.pieceId),display.cells[0].pieces.map(m=>m.ref.pieceId));assert.equal(symbols.length,5);
+});
+
+test('container presentation keeps empty inspection and legacy fixed-board paths distinct',async()=>{
+ const {f,display}=await fixture(),empty={...display,cells:display.cells.map(c=>({...c,state:'empty' as const,pieces:[]}))},inspected:string[]=[],tree=GameBoardTemplateSurface({display:empty,pack:f.pack,busy:false,onSelect(){},onInspect:id=>inspected.push(id)});assert(tree);assert.equal(nodes(tree).filter(n=>n.props?.['data-drawing-piece']).length,0);const inspect=nodes(tree).find(n=>n.props?.className==='gb-template-inspect');assert(inspect);inspect.props.onClick();assert.deepEqual(inspected,[empty.cells[0].id]);const legacy={...display,registered:undefined,cells:display.cells.map(c=>({...c,registeredAddress:undefined,slotId:null}))},old=GameBoardTemplateSurface({display:legacy,pack:f.pack,busy:false,onSelect(){}});assert.equal(old?.type,BoardWorkbench);assert(nodes(old).some(n=>n.type==='img'),'unregistered historic board behavior is preserved');
+});
