@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.11';
+  const version = 'compact-ui-metrics/1.12';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -789,6 +789,25 @@ export async function measureCompactUI(options = {}) {
   });
   const boardHorizontalClipping={version:'board-horizontal-bounds/1',boardCount:boardHorizontalRows.length,clippedBoards:boardHorizontalRows.filter(r=>r.hiddenWidthPx>tolerance).length,initiallyVisibleClippedBoards:boardHorizontalRows.filter(r=>r.inInitialViewport&&r.hiddenWidthPx>tolerance).length,hiddenWidthPx:round(boardHorizontalRows.reduce((n,r)=>n+r.hiddenWidthPx,0)),clippedTextNodes:boardHorizontalRows.flatMap(r=>r.texts).filter(r=>r.hiddenWidthPx>tolerance).length,clippedControls:boardHorizontalRows.flatMap(r=>r.controls).filter(r=>r.hiddenWidthPx>tolerance).length,smallestRenderedFontPx:Math.min(Infinity,...boardHorizontalRows.flatMap(r=>r.texts.map(t=>t.renderedFontPx)))===Infinity?null:Math.min(...boardHorizontalRows.flatMap(r=>r.texts.map(t=>t.renderedFontPx))),boards:boardHorizontalRows,limitations:['Full extent unions actual descendant DOM/SVG geometry before wrapper clipping; horizontal loss intersects the document viewport and every overflow ancestor. Vertical visibility is reported separately.','An explicitly marked data-board-crop-background is a canonical cropped backdrop, not additional board extent; its declared geometry root still contributes.','Static text inside an img/SVG resource is not DOM text; no OCR, occlusion, rounded-corner or raster readability claim.']};
 
+  // Registered display indicators describe actual paint/geometry, not recognition accuracy.
+  const registeredRows=query('[data-registered-structure]').filter(displayed).map(surface=>{
+    const root=surface.closest('.is-fit-board'),scaleRoot=surface.closest('.gb-working-surface'),scale=scaleRoot?scaleRoot.getBoundingClientRect().width/(parseFloat(style(scaleRoot).width)||1):1;
+    const cells=[...surface.querySelectorAll('[data-template-cell]')].map(cell=>{
+      const source=options.registeredCellMembers?.[cell.getAttribute('data-template-cell')],reported=cell.hasAttribute('data-occupied-members')?Number(cell.getAttribute('data-occupied-members')):null;
+      const members=Array.isArray(source)?source.length:reported;
+      const strokes=[...cell.querySelectorAll('.gb-occupancy-outline rect,.gb-occupancy-outline polygon')].map(e=>({color:style(e).stroke,renderedWidthPx:round((parseFloat(style(e).strokeWidth)||0)*scale)}));
+      const outline=style(cell);if(parseFloat(outline.outlineWidth)>0&&outline.outlineStyle!=='none')strokes.push({color:outline.outlineColor,renderedWidthPx:round(parseFloat(outline.outlineWidth)*scale)});
+      return {id:cell.getAttribute('data-template-cell'),state:cell.getAttribute('data-template-state'),sourceMemberCount:members,reportedMemberCount:reported,memberSource:Array.isArray(source)?'frozen-display-members':reported===null?'unavailable':'source-qualified-dom-count',occupied:members===null?null:members>0,strokes,rect:outputRect(rect(cell.getBoundingClientRect()))};
+    });
+    const labels=[...surface.querySelectorAll('[data-board-landmark-label],.gb-track-outline text')].map(e=>{
+      const box=rect(e.getBoundingClientRect()),visible=displayed(e),ctm=e instanceof SVGElement&&typeof e.getScreenCTM==='function'?e.getScreenCTM():null,fontScale=ctm?Math.hypot(ctm.a,ctm.b):scale;
+      return {id:e.getAttribute('data-landmark-id'),text:clean(e.textContent),displayed:visible,hiddenReason:e.getAttribute('data-landmark-hidden'),priority:Number(e.getAttribute('data-landmark-priority')??0),renderedFontPx:round((parseFloat(style(e).fontSize)||0)*fontScale),rect:outputRect(box),inViewport:visible&&box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight};
+    });
+    const visible=labels.filter(l=>l.displayed),collisions=[];for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){const a=visible[i].rect,b=visible[j].rect;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)collisions.push([visible[i].id??visible[i].text,visible[j].id??visible[j].text]);}
+    return {kind:surface.getAttribute('data-registered-structure'),scale:round(scale),rect:outputRect(rect(surface.getBoundingClientRect())),printedBackgroundOpacities:[...surface.querySelectorAll('img[data-board-crop-background]')].map(e=>Number(style(e).opacity)),cells,labels,visibleLabels:visible.length,hiddenPriorityLabels:labels.filter(l=>!l.displayed&&l.priority>0).length,minimumRenderedLandmarkFontPx:visible.length?Math.min(...visible.map(l=>l.renderedFontPx)):null,collisions};
+  });
+  const registeredBoardDisplay={version:'registered-board-display/1',boards:registeredRows,limits:['Occupancy comes from frozen supplied cell members or explicit source-qualified DOM count; unavailable members remain null. Printed geometry and occupied state alone never establish members.','Stroke widths/opacity are quantitative display indicators, not raster contrast/occlusion or restoration accuracy.','Rendered landmark fonts include the complete board CSS/SVG scale; hidden collision labels and viewport visibility are separate. Raster backdrop lettering is not measurable without OCR.']};
+
   const documentHeight = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0);
   return {version, policy: {
     words: 'Non-whitespace spans across descendant text nodes; UTF-16 offsets.',
@@ -832,6 +851,6 @@ export async function measureCompactUI(options = {}) {
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
-  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication, boardHorizontalClipping,
+  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication, boardHorizontalClipping, registeredBoardDisplay,
   names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }
