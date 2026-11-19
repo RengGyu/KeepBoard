@@ -100,3 +100,14 @@ python3 /Users/jeonggyuju/KeepBoard-private/goal-fifth/request-size/summarize.py
 스크립트는 지정한 원장/12요청/12unit만 읽고 private 파생 자료만 쓴다. API·키·앱 설정·서버를 사용하지 않는다. 이후 private 실험 working/은 분석 manifest에서 분리해 원 분석 결과를 보존한다.
 
 분석 manifest SHA-256: `53d285bd971dd99c250c534d8b2b3de722e5da17c3ae008f18a88dd1f00459eb` (57파일, working/ 제외).
+
+
+## 별도 private adapter 무료 재생 완료
+
+제품에 연결하지 않은 실험 adapter를 `/Users/jeonggyuju/KeepBoard-private/goal-fifth/request-size/working/placementAliasAdapter.ts`에 준비했다. 기준 소스는 `4e3e34b8c83ae98d981cf60b953060e26f5b7201`의 읽기 전용 archive이며 원본 제품 파일은 수정하지 않았다. 선택값은 `baseline` / `placement-alias-v1`이다. `buildExperimentalBody({selection,request,definition,image,mimeType})`가 본문을 만들고 `decodeExperimentalResponse({selection,native,request,definition,transforms})`가 기존 정식 결과와 원 native를 반환한다. 네트워크·설정·키·retry 동작은 없다.
+
+집중 시험은7/7, 실패·skip0이며 strict 대상 타입 검사도 exit0이다. 원문/후보 schema 동등성12/12, 실제 공간 요청 본문 SHA 재생8/8, 실제 decoder의 전체 정규화 관측·physicalUnits·trace/deferred 진단 동등8/8을 확인했다. 구/신 alias 혼합·구 키 대입·누락/추가 키는 거절하며, 타입·enum·null 오류는 기존 검증기의 같은 진단을 유지한다. 원 providerResponse는 축약된 실제 응답 그대로 남긴다. 초기 snapshot 준비의 누락된 JSON/선언 의존성만 같은 커밋에서 추가한 뒤 검증했으며 소스 자체는 고치지 않았다.
+
+새 호출의 범위는 ordinary common_public spatial 단독 high, readMode 없음/boxes다. stateTemplate/scene/values/cells·private는 제외한다. `compactNativeForReplay`는 기존 답의 무료 변환 재생 전용이며 새 모델 응답으로 인용하지 않는다. 실행·선택·검증 명령은 private `working/README.md`, 수정 범위는 `working/adapter.diff`, 원본별 검산은 `working/proof/`에 있다. 전체 제품 테스트·빌드나 새 유료 A/B는 이 작업에서 실행하지 않았다.
+
+adapter SHA-256: `225bc3941b2fd30b2048e2df07d5dfed303bf382e9d60e2892646d05694517db`. private 실험 manifest SHA-256: `5aedeae696d214e3bf8f1ae212159d32aad4ba9903a15b91550cde8391a7e051` (373파일, 원 기준 source snapshot 포함). 기존 분석 manifest와 별도다.
