@@ -30,3 +30,5 @@
 | 감독 최종 빌드 | `gates/build-final.log` | `6236d6dff6e8fe7f3b7a1516f546fb8d58b01fe04b63e990db2c6da5d8d21c0c` |
 | 감독 익명 채점 | `supervisor/blind-scores.json` | `0af779ded6f3ecb4ef66d6fffc8e7c05777128cdfc5fc4f1fa5d7fed22e7b515` |
 | 실제 호출 결과와 판정 | `supervisor/trial-result.json` | `d8512f806e59b3cbc6ba5fc114ecaa3394e9069b07403aa2a955e2e700636a15` |
+| 유료 네 호출의 익명 receipt | `trial/runner/paid/blind-receipts.json` | `a5768653597bccb5fb5793088c64ad6fddcbec58f90c02a6591d1386a1ff3bcc` |
+| 독립 채점 근거 24개 파일 목록 | `trial/blind-grade/manifest.json` | `43b623dfb7a20206a504a13d262a7d47462168468c077b1a41df001d2981008a` |
