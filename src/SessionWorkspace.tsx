@@ -1,5 +1,6 @@
 import { newClientId, sha256Hex } from './browserCrypto';
 import {registeredStructureDeclaration} from '../shared/registeredStructureDeclaration';
+import {componentRecord} from '../shared/componentLinking';
 import {ClipboardPhotoPaste} from './testOnly/ClipboardPhotoPaste';
 import {drawingEnabled} from '../shared/releaseSupport';
 import {PhotoRecordPanel,PhotoPreservation,recordPhotos} from './PhotoRecordPanel';
@@ -219,7 +220,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const snapshot = latestSnapshot(session,ownerId??'public');
   const visibleIntentId=visibleJob?.saveIntentId??snapshot?.saveIntentId;
   const visibleIntent=session.saveIntents?.find(i=>i.id===visibleIntentId&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch)??restoredReadingIntent(session,ownerId??'public');
-  const {workspace,waitForSavedReading}=useSavedReadingReveal(visibleIntent,session.assertions);
+  const {workspace,waitForSavedReading}=useSavedReadingReveal(visibleIntent,session.assertions,{screenKey:`${session.id}:${ownerId??'public'}:${session.stage==='restore'?'restore':'record'}:${session.captureEpoch}`,scopeKey:ownerId??'public',enabled:generic&&drawing&&!privateLocked});
   const locked = busy || working || uploading || !!gallery&&gallery.phase!=='failed';
   async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(()=>flush(PHOTO_INPUT_SAVE_OPTIONS)); return () => onReadyToLeave?.(null); });
@@ -235,11 +236,13 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       await flush();const reading=await prepareSavedReading();let saved:SessionView|undefined;
       await mutate(async()=>{saved=await api.commit(session.id,true,reading&&isHostedReader(reading.reader)?{reader:reading.reader,evidenceIds:reading.evidenceIds,...(reading.reader.kind==='terra-high-game-observation-v1'&&(!reading.reuseOnly||session.saveIntents?.find(i=>i.id===reading.key)?.staged)?{stages:'terra-low-high-v1' as const}:{})}:undefined,ownerId);return saved;},'저장했어요');
       if(alive.current)setSaveFeedback(event=>event+1);
-      if(!reading||reading.reuseOnly||!sameSaveScope())return;
+      if(!sameSaveScope())return;
+      follow(saved?.saveIntentId);
+      if(!reading||reading.reuseOnly)return;
       const intent=saved?.saveIntentId,key=intent??reading.key;
       if(saveReadClaims.current.has(key))return;
       saveReadClaims.current.add(key);saveReadClaims.current.add(reading.key);const run=newCaptureRun(ownerId,'capture',true,true);
-      if(intent){run.batch.context.id=intent;follow(intent);}
+      if(intent)run.batch.context.id=intent;
       await analyzeBatch({reader:reading.reader,readingMode:readerMode,captureTarget:run.captureTarget,context:run.batch.context,evidenceIds:reading.evidenceIds},true,intent);
     }finally{saveInFlight.current=false;setWorking(false);}
   }
@@ -494,8 +497,10 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
 
   const hasExistingRecord=session.assertions.some(a=>a.ownerId===ownerId);
   const originalPhotos=drawing&&hasExistingRecord?<details className="restoration-original-photos"><summary>원사진 보기</summary><PhotoRecordPanel view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/></details>:<PhotoRecordPanel view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>;
+  const firstCapture=generic&&drawing&&editable&&!hasPhotos&&!gallery&&!cameraRun&&!session.assertions.some(a=>a.status==='accepted'&&a.ownerId===ownerId&&(componentRecord(a)?.pieces.length??0)>0);
+  const photoActions=<div className="cw-photo-actions"><button className="button secondary small-button" aria-label={captureLabel} disabled={locked} onClick={capture}><Camera size={18}/><span>{view.pack.id === 'rummikub' ? personalRummikub ? '받침대' : '판 찍기' : captureLabel}</span></button><button className="button secondary small-button" aria-label={uploadLabel} disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/><span>{view.pack.id === 'rummikub' ? '사진' : uploadLabel}</span></button></div>;
   const photoTools = editable ? <>
-        <div className="cw-photo-bar" role="group" aria-label="사진 찍기와 읽기"><div className="cw-photo-actions"><button className="button secondary small-button" aria-label={captureLabel} disabled={locked} onClick={capture}><Camera size={18}/><span>{view.pack.id === 'rummikub' ? personalRummikub ? '받침대' : '판 찍기' : captureLabel}</span></button><button className="button secondary small-button" aria-label={uploadLabel} disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/><span>{view.pack.id === 'rummikub' ? '사진' : uploadLabel}</span></button></div>
+        <div className="cw-photo-bar" role="group" aria-label="사진 찍기와 읽기">{photoActions}
         <PhotoCaptureGuide pack={view.pack} ownerId={ownerId} areaId={scoped?hostedMode&&!ownerId&&!localCaptureAreaId?'':localArea?.id??localCaptureAreaId:captureAreaId} onChange={scoped?id=>{setLocalCaptureAreaId(id);setLocalTask(undefined);setLocalInputMode('original');}:setCaptureAreaId} disabled={locked||!!cameraRun}/>
         {drawing&&<LightweightReaderControls registeredStructuresAvailable={registeredStructuresAvailable} stateTemplateReading={stateTemplateReading} onStateTemplateReading={setStateTemplateReading} sceneReading={sceneReading} onSceneReading={setSceneReading} sceneProtocol={sceneProtocol} onSceneProtocol={setSceneProtocol} terraAvailable={terraAvailable} terraReason={terra?.reason} lunaAvailable={lunaAvailable} lunaReason={luna?.reason} mode={readerMode} geminiAvailable={geminiAvailable} geminiReason={gemini&&'reason' in gemini?gemini.reason:undefined} geminiModel={gemini?.identity&&'model' in gemini.identity?gemini.identity.model:undefined} onMode={mode=>{setReaderMode(mode);setLocalTask(undefined);setLocalInputMode('original');}} numericScope={numericScope} task={localTask} onTask={task=>{setLocalTask(task);setLocalInputMode('original');}} numberCapability={numberCapability} inputMode={localInputMode} onInputMode={setLocalInputMode} available={localAvailable} availabilityMessage={readers?'로컬 판독기가 준비되지 않았어요. 기존 AI 설정은 바꾸지 않았어요.':'로컬 판독기에 연결할 수 없어요.'} busy={locked||!!visibleJob&&activeAnalysisJob(visibleJob)} hasDefinition={!!definition} definitionLoading={definitionLoading} definitionError={definitionError} showReadButton={view.pack.id!=='rummikub'} supportedArea={supportedLocalArea} hasPhotos={readingPhotos.length>0} onRead={()=>fire(readStoredPhotos())} onFrame={canUseCatanFrame?()=>fire(prepareFrame()):undefined} frameConfirmed={!!currentFrame} existingAvailable={!!status?.configured&&canRecognizePhotos(view.pack,ownerId)}/>}</div>
         {drawing&&scopedPending&&<section className="panel" aria-label="사진 상태 확인"><p>이 {scopedPending.evidenceIds.length}장은 같은 멈춘 판을 찍은 사진인가요?</p><div className="button-row"><button className="button primary" disabled={locked} onClick={()=>fire(analyzeBatch(scopedPending,true))}>네, 함께 읽기</button><button className="button secondary" disabled={locked} onClick={()=>fire(analyzeBatch({...scopedPending,context:{...scopedPending.context,id:newClientId()},evidenceIds:scopedPending.evidenceIds.slice(-1)}))}>마지막 한 장만 읽기</button><button className="button text" onClick={()=>setPendingRead(null)}>지금은 사진만 보관</button></div></section>}
@@ -515,18 +520,20 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       <BoardState view={view} ownerId={ownerId}/></div>
     {view.roomAccess&&<div className="room-bar"><span className="small muted">참가 {session.players.length}/{session.room!.capacity} · {session.players.map(p=>p.name).join(' · ')}</span>{view.roomAccess.role==='host'&&<button className="button secondary small-button" onClick={()=>setShowInvite(true)}>초대</button>}{!readonlyPublic&&snapshot&&<button className="button text small-button" disabled={locked} onClick={()=>fire((async()=>{await flush();await mutate(()=>api.resume(session.id,ownerId?'owner':'public',ownerId),'저장본을 열었어요');})())}>저장본 열기</button>}</div>}
     {ownerId&&<PrivatePin key={`${ownerId}:${privateLocked}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeChange={flush}/>}
-    {!privateLocked&&!(drawing&&hasExistingRecord&&generic)&&originalPhotos}
+    {!privateLocked&&!firstCapture&&!(drawing&&hasExistingRecord&&generic)&&originalPhotos}
     {!organizeRecordTools&&TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}
     {readonlyPublic?<RoomPublicBoard view={view}/>:!privateLocked&&<div className="cw-grid">
       <div className="cw-main">
         {owner && <p className="cw-private-note"><LockKeyhole size={15} aria-hidden="true"/><span><b>{owner.name}</b>의 개인 기록이에요. 본인만 보는 내용은 공용 보드에 나오지 않아요.</span></p>}
 
         {drawing&&view.pack.id !== 'rummikub' && !generic && !hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label="첫 사진 찍기"><Camera className="capture-start-mark" size={22} aria-hidden="true"/><div><h2>{personalRummikub ? '내 받침대를 한 장 찍어 두세요' : personalCatan ? '내 카드를 한 장 찍어 두세요' : '판을 위에서 한 장 찍어 주세요'}</h2><p>{personalRummikub ? '숫자와 색이 보이게 찍어 주세요.' : personalCatan ? '손패와 개인 카드가 보이게 찍어 주세요.' : generic?'사진을 남기고 상태는 직접 기록해요.':'판 전체가 들어오게 찍으면 그림으로 바꿔 고칠 수 있어요.'}</p></div></section>}
+        {firstCapture&&<><div className="cw-photo-bar cw-first-photo" role="group" aria-label="첫 사진 찍기">{photoActions}</div>{originalPhotos}</>}
         {drawing&&personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
         {scanProgress&&visibleJob&&!visibleJob.photoStage&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
-        {drawing&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
+        {drawing&&!generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
         {drawing?genericBoard:hasExistingRecord&&<details className="photo-legacy-records"><summary>기존 상세 기록</summary>{genericBoard}</details>}
+        {drawing&&generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {drawing&&hasExistingRecord&&generic&&originalPhotos}
         {!wide && !organizeRecordTools && <div className="board-dock" ref={dockRoot} role="toolbar" aria-label="보드 아래 메뉴">{dockItems.filter(item => dockKeys.split(',').includes(item.key)).map(({ key, label, Icon }) => <button type="button" key={key} className="dock-chip" aria-expanded={dockOpen === key} onClick={() => toggleDock(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}</div>}
         {/* On a phone the board leads; the scan tools sit right under it. */}
