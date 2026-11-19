@@ -40,7 +40,8 @@ export async function runHostedScan(input:{id:string;task:AnalysisTask;jobs:Scan
   photoDefinition(task.prepared.pack,scan.plan.definitionSHA);
   await taskTarget(input.store,input.pins,task);
   const previousProgress=await input.jobs.progress?.(input.id),now=Date.now();
-  await input.jobs.update(input.id,{state:'running',timings:{...previousProgress?.job.timings,prepareMs:performance.now()-start,...images.metrics(),scanStartedAt:now,jobStartedAt:previousProgress?.job.timings?.jobStartedAt??now,...(previousProgress?{queueMs:previousProgress.job.timings?.queueMs??now-Date.parse(previousProgress.job.createdAt)}:{})}});
+  const scanPrepareMs=performance.now()-start;
+  await input.jobs.update(input.id,{state:'running',timings:{...previousProgress?.job.timings,prepareMs:scanPrepareMs,scanPrepareMs,...images.metrics(),scanStartedAt:now,jobStartedAt:previousProgress?.job.timings?.jobStartedAt??now,...(previousProgress?{queueMs:previousProgress.job.timings?.queueMs??now-Date.parse(previousProgress.job.createdAt)}:{})}});
   const owned=new Set<number>(),live=new Map<number,AnalysisResult>(),rowCounts=new Map<number,number>();let progressWrites=Promise.resolve(),writing=false;const pendingProgress=new Map<number,import('../shared/analysisJobs').ScanUnitProgressUpdate>();
   // Serialize sidecar writes and drain before finalization: an early row cannot arrive after completion.
   const reportRows=(index:number,count:number,update?:ObservationProgressUpdate)=>{

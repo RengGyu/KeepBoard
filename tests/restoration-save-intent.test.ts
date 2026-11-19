@@ -7,7 +7,7 @@ class Reader implements HostedObservationReader{
  async status(){return {kind:this.identity.kind,available:true,cloudSupported:true as const,identity:this.identity};}
  async readCatanScene():Promise<any>{throw Error('not Catan');}
  async read(request:ObservationRequest,d:PhotoDefinition,bytes:Buffer,mime:string,transforms:any[]=[]){this.calls++;this.started();await this.gate;if(this.fails)throw Error('offline failure');const body=buildTerraGameBody(request,d,bytes,mime,LEAN_TERRA_PROFILE,{},this.identity);assert.equal(body.max_output_tokens,32768);assert.equal(request.readingTarget?.mode,'public-scene');const kind=compactTerraKinds(request,d,LEAN_TERRA_PROFILE).find(k=>k.id==='dice')!,p=kind.properties.find(p=>p.id==='dieValue')!;
- const payload={v:3,items:[{k:kind.k,b:[100,100,200,200],f:'f',q:null,u:'s',a:[{p:p.p,v:String(this.value)}],x:kind.properties.filter(f=>f.p!==p.p).map(f=>f.p),ar:'window'}],...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})};const native={status:'completed',model:this.identity.model,output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]};return {...decodeTerraGameObservation(native,request,d,transforms,LEAN_TERRA_PROFILE),timings:{readerMs:1}};
+ const payload={v:3,items:[{k:kind.k,b:[100,100,200,200],f:'f',q:null,u:'s',a:[{p:p.p,v:String(this.value)}],x:kind.properties.filter(f=>f.p!==p.p).map(f=>f.p),ar:'window'}],...(request.spatial?{spatial:{version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[]}}:{})};const native={status:'completed',model:this.identity.model,output:[{type:'message',status:'completed',content:[{type:'output_text',text:JSON.stringify(payload)}]}]};return {...decodeTerraGameObservation(native,request,d,transforms,LEAN_TERRA_PROFILE),timings:{readerMs:1,firstTextDeltaAt:1000+this.value,decodeStartedAt:2000+this.value,readerDoneAt:2100+this.value}};
  }
 }
 async function setup(quick?:Reader){const root=await mkdtemp(path.join(os.tmpdir(),'kb-intent-')),store=new Store(root),reader=new Reader(),app=await createApp({store,terraHighReader:reader,terraQuickReader:quick}),server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));const base=`http://127.0.0.1:${(server.address()as any).port}/api`;
@@ -79,6 +79,11 @@ for(const scenario of ['edit','late-edit','fallback','high-first','both-fail'] a
    }
    const terminal=await f.wait(job.id);
    assert.equal(terminal.state,scenario==='both-fail'?'failed':'completed');
+   assert.equal(terminal.timings.requestPrepareMs,job.timings.prepareMs);
+   assert.ok(terminal.timings.scanPrepareMs>=0);
+   assert.ok(terminal.timings.finalCommitStartedAt<=terminal.timings.finalAt);
+   if(terminal.timings.provisionalAt!==undefined)assert.ok(terminal.timings.provisionalCommitStartedAt<=terminal.timings.provisionalAt);
+
    if(scenario!=='both-fail'){
     assert.equal(terminal.photoStage,scenario==='fallback'?'low':'high');
     const v=await f.call(f.p),i=v.session.saveIntents.find((x:any)=>x.id===saved.saveIntentId);
@@ -102,6 +107,9 @@ for(const scenario of ['edit','late-edit','fallback','high-first','both-fail'] a
    for(const [stage,value] of [['low',2],['high',5]] as const){
     if((stage==='high'&&scenario==='fallback')||scenario==='both-fail'){assert.equal(history[stage].state,'failed');continue;}
     const receipt=history[stage].receipts[0];assert.equal(receipt.reader.reasoningEffort,stage);
+    assert.equal(history[stage].timings.firstTextDeltaAt,1000+value);
+    assert.equal(history[stage].timings.decodeStartedAt,2000+value);
+    assert.equal(history[stage].timings.readerDoneAt,2100+value);
     assert.equal(receipt.result.observations[0].properties.dieValue.value,value);assert(receipt.hostedWire);
    }
    if(scenario!=='late-edit')assert.equal((await f.call(f.p+'/analysis-jobs',input)).job.id,job.id);

@@ -50,6 +50,7 @@ export async function runStagedHostedScan(input:Parameters<typeof runHostedScan>
  const intent=task.prepared.scanIntent!;
  if(!intent.quickReader||digest(quickReader.identity)!==digest(intent.quickReader)||digest(input.reader.identity)!==digest(intent.reader))throw Error('고정한 두 판독 설정이 다릅니다.');
  const images=cachedScanImages(e=>input.store.readEvidence(e));
+ const prepareStarted=performance.now();
  try{
   await taskTarget(input.store,input.pins,task);
   if(!task.prepared.scanObservation){
@@ -58,6 +59,7 @@ export async function runStagedHostedScan(input:Parameters<typeof runHostedScan>
    task=await jobs.savePrepared(id,task);
   }
   const quick=quickStageTask(task,quickReader.identity);
+  const scanPrepareMs=performance.now()-prepareStarted;
   let accurateReady=false;
   let publishing:Promise<Partial<AnalysisJob>>|undefined;
   const run=(t:AnalysisTask,reader:HostedObservationReader,low:boolean)=>runHostedScan({...input,task:t,reader,readImage:images.read,jobs:laneStorage(jobs,low)});
@@ -65,9 +67,10 @@ export async function runStagedHostedScan(input:Parameters<typeof runHostedScan>
   const accurate=run(task,input.reader,false);
   const publish=fast.then(async result=>{
    if(accurateReady||!result.results?.some(completed))return;
+   const provisionalCommitStartedAt=Date.now();
    publishing=input.commit(quick,result.results,{phase:'provisional',sources:result.results.map(r=>completed(r)?'low':'failed')});
    const applied=await publishing;
-   if(!accurateReady&&applied.state!=='completed')await jobs.update(id,{photoStage:'provisional',timings:{provisionalAt:Date.now()}});
+   if(!accurateReady&&applied.state!=='completed')await jobs.update(id,{photoStage:'provisional',timings:{provisionalCommitStartedAt,provisionalAt:Date.now()}});
   });
   // Attach rejection handlers immediately, even when the other lane finishes first.
   const preview=Promise.allSettled([publish]),both=Promise.allSettled([fast,accurate]);
@@ -85,8 +88,9 @@ export async function runStagedHostedScan(input:Parameters<typeof runHostedScan>
   // When low has already started publishing, the final commit follows its scoped write.
   // Otherwise high is shown immediately while the lower-priority raw response finishes archiving.
   if(publishing)await publishing;
+  const finalCommitStartedAt=Date.now();
   const done=await input.commit(chosen.task,chosen.results,{phase:'final',sources:chosen.sources});
-  const final={...done,photoStage:done.photoStage??finalPhotoStage(chosen.sources),timings:{...images.metrics(),finalAt:Date.now()}};
+  const final={...done,photoStage:done.photoStage??finalPhotoStage(chosen.sources),timings:{...images.metrics(),scanPrepareMs,finalCommitStartedAt,finalAt:Date.now()}};
   await jobs.update(id,final);
   await both;await preview;
   return final;

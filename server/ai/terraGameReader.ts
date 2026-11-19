@@ -176,13 +176,16 @@ export class LunaGameReader{
     if(preview.length){firstReadableItemAt??=Date.now();if(preview.some(o=>usefulPreviewValues(o,definition,request).length))firstUsefulValueAt??=Date.now();onRows(count,{preview,timings:{firstReadableItemAt,...(firstUsefulValueAt!==undefined?{firstUsefulValueAt}:{})}});}
    }catch{/* An incomplete/invalid row is not a fact preview. Final decode remains authoritative. */}
   });
+  const decodeStartedAt=Date.now();
   const decoded=decodeTerraGameObservation(read.native,request,definition,transforms,this.identity.adapterVersion);
   if(object(read.native)&&read.native.status!=='completed')decoded.raw.completion='truncated';
-  const timings={...read.timings,...(firstReadableItemAt!==undefined?{firstReadableItemAt}:{}),...(firstUsefulValueAt!==undefined?{firstUsefulValueAt}:{}),readerDoneAt:Date.now()};onRows?.(decoded.raw.observations.length,{timings});return {...decoded,timings};
+  const timings={...read.timings,decodeStartedAt,...(firstReadableItemAt!==undefined?{firstReadableItemAt}:{}),...(firstUsefulValueAt!==undefined?{firstUsefulValueAt}:{}),readerDoneAt:Date.now()};onRows?.(decoded.raw.observations.length,{timings});return {...decoded,timings};
  }
  async readCatanScene(request:ObservationRequest,definition:PhotoDefinition,session:Session,pack:GamePack,evidence:Evidence[],image:Buffer,mimeType:string){
   const read=await this.invoke(request,image,mimeType,body(this.identity,catanScenePrompt(session,pack,evidence),strictTerraSchema(catanSceneResponseSchema(evidence)),image,mimeType));
-  return {result:decodeCatanScenePayload(terraResponsePayload(read.native),{request,definition,session,pack,evidence,reader:this.identity,sourceImageSHA:request.images[0].sha256},'terra-catan-scene-wire-v1',read.native),timings:read.timings};
+  const decodeStartedAt=Date.now();
+  const result=decodeCatanScenePayload(terraResponsePayload(read.native),{request,definition,session,pack,evidence,reader:this.identity,sourceImageSHA:request.images[0].sha256},'terra-catan-scene-wire-v1',read.native);
+  return {result,timings:{...read.timings,decodeStartedAt,readerDoneAt:Date.now()}};
  }
 }
 // Backward-compatible source imports; this alias does not restore the retired Terra service model.
