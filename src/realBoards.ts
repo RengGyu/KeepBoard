@@ -1,3 +1,4 @@
+import { sha256Hex } from './browserCrypto';
 import { useEffect, useState } from 'react';
 import type {Assertion,GamePack} from '../shared/types';
 import type {GenericRecord} from '../shared/genericRecord';
@@ -67,7 +68,7 @@ export function loadRealAssets(gameId: string,selectedVariant='base',verifySpati
   if (!cache.has(key)) cache.set(key, (async () => {
     const response = await fetch(`${base(gameId)}/board.json`);
     if (!response.ok) return null;
-    const assetHash=async(r:Response)=>{try{if(!r.clone||!globalThis.crypto?.subtle)return undefined;const bytes=await r.clone().arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}catch{return undefined;}};
+    const assetHash=async(r:Response)=>{try{return await sha256Hex(await r.clone().arrayBuffer());}catch{return undefined;}};
     const baseHash=verifySpatialAsset?await assetHash(response):undefined;
     const baseBoard = {...await response.json(),...(baseHash?{assetSHA:baseHash}:{})} as RealBoard;
     const variants=baseBoard.variants??[];

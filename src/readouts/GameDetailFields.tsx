@@ -1,3 +1,4 @@
+import { newClientId } from '../browserCrypto';
 import {componentPresentation} from '../../shared/readouts/componentPresentation';
 import React from 'react';
 import type {GamePack,Player} from '../../shared/types';
@@ -48,7 +49,7 @@ function FeaturesField({field,value,disabled,onChange}:{field:PropertySpec;value
  const kinds=[['city','도시'],['road','도로'],['field','들판'],['monastery','수도원'],['other','기타']];
  return <fieldset className="gdr-table"><legend>{field.label}</legend><p className="gdr-help">한 타일의 서로 다른 들판은 따로 추가해요. 연결성이나 점수는 자동 판정하지 않아요.</p>
   {(value??[]).map((r,i)=><div className="gdr-feature" key={r.id}><span>지형 {i+1}</span><select aria-label={'지형 '+(i+1)+' 종류'} disabled={disabled} value={r.kind??''} onChange={e=>update(i,{kind:(e.target.value||null) as LocalFeature['kind']})}><option value="">모름</option>{kinds.map(([v,l])=><option value={v} key={v}>{l}</option>)}</select><input aria-label={'지형 '+(i+1)+' 위치 설명'} placeholder="예: 도로 위쪽 들판" maxLength={120} disabled={disabled} value={r.label} onChange={e=>update(i,{label:e.target.value})}/><button type="button" disabled={disabled} onClick={()=>onChange(value!.filter((_,j)=>i!==j))}>지형 제거</button></div>)}
-  <button type="button" disabled={disabled} onClick={()=>onChange([...(value??[]),{id:crypto.randomUUID(),kind:null,label:'',x:null,y:null}])}>내부 지형 추가</button><button type="button" disabled={disabled} onClick={()=>onChange(null)}>모름으로</button>
+  <button type="button" disabled={disabled} onClick={()=>onChange([...(value??[]),{id:newClientId(),kind:null,label:'',x:null,y:null}])}>내부 지형 추가</button><button type="button" disabled={disabled} onClick={()=>onChange(null)}>모름으로</button>
  </fieldset>;
 }
 function ReferenceField({field,value,piece,record,disabled,onChange}:{field:PropertySpec;value:PieceReference|null;piece:GenericPiece;record:GenericRecord;disabled:boolean;onChange:(v:PieceReference|null)=>void}){

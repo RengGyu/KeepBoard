@@ -1,3 +1,4 @@
+import { newClientId } from './browserCrypto';
 import {useState} from 'react';
 import type {Evidence} from '../shared/types';
 import type {ConfirmedPhotoFrame,GeometryPoint} from '../shared/photoGeometry';
@@ -11,7 +12,7 @@ export function CatanPhotoFrame({photo,sourceSHA,definitionSHA,initial,onConfirm
  const [pairs,setPairs]=useState<Pair[]>(initial?.correspondences??[]),[slot,setSlot]=useState('r1c1'),[orientation,setOrientation]=useState(initial?String(initial.orientation):''),[point,setPoint]=useState<GeometryPoint|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const hex=CATAN_TOPOLOGY.hexes.find(h=>h.id===slot)!;
  function add(){if(!point)return;setPairs(old=>[...old.filter(p=>p.canonicalTopologyId!==slot),{photoPointNormalized:point,canonicalPoint:{x:hex.x,y:hex.y},canonicalTopologyId:slot}]);setPoint(null);setError('');}
- async function confirm(){setError('');try{const frame:ConfirmedPhotoFrame={frameId:crypto.randomUUID(),sourceEvidenceId:photo.id,sourceSHA,definitionSHA,coordinateSpace:'normalized-photo/catan-topology',correspondences:pairs,orientation:Number(orientation),confirmedByUser:true};validate(frame);setBusy(true);await onConfirm(frame);}catch(e){setError(e instanceof Error?e.message:'기준점을 확인해 주세요.');}finally{setBusy(false);}}
+ async function confirm(){setError('');try{const frame:ConfirmedPhotoFrame={frameId:newClientId(),sourceEvidenceId:photo.id,sourceSHA,definitionSHA,coordinateSpace:'normalized-photo/catan-topology',correspondences:pairs,orientation:Number(orientation),confirmedByUser:true};validate(frame);setBusy(true);await onConfirm(frame);}catch(e){setError(e instanceof Error?e.message:'기준점을 확인해 주세요.');}finally{setBusy(false);}}
  return <Modal title="사진과 보드 위치 맞추기" onClose={onClose} wide><div className="lightweight-frame">
   <p>기준 그림의 칸을 고르고 사진에서 같은 타일의 중심을 눌러 주세요. 서로 떨어진 4곳 이상을 연결해요.</p>
   <label className="field">판 방향<select aria-label="판 방향" value={orientation} onChange={e=>setOrientation(e.target.value)}><option value="">방향을 확인해 주세요</option>{[0,60,120,180,240,300].map(v=><option key={v} value={v}>{v}° · 기준 그림에서 시계 방향</option>)}</select></label>

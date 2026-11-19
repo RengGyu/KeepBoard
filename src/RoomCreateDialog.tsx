@@ -1,3 +1,4 @@
+import { newClientId } from './browserCrypto';
 import {useState} from 'react';
 import type {GameCatalogEntry} from '../shared/gameEssentials';
 import type {SessionView} from '../shared/types';
@@ -10,7 +11,7 @@ import './rooms.css';
 const COLORS=['#c65d4b','#6285aa','#d5a44d','#78967a','#997ba6','#b68a64'];
 export function RoomEntry({packs,joining,initialInvite='',onClose,onCreated}:{packs:GameCatalogEntry[];joining:boolean;initialInvite?:string;onClose:()=>void;onCreated:(v:SessionView)=>Promise<void>}){
  const [mode,setMode]=useState<'single'|'invite'>('single');
- const [game,setGame]=useState(packs[0]?.id??''),[name,setName]=useState(''),[person,setPerson]=useState(''),[color,setColor]=useState(COLORS[0]),[capacity,setCapacity]=useState(4),[players,setPlayers]=useState(()=>creationPlayers(12)),[invite,setInvite]=useState(initialInvite),[preview,setPreview]=useState<Awaited<ReturnType<typeof api.roomPreview>>|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');const [requestId]=useState(()=>crypto.randomUUID());
+ const [game,setGame]=useState(packs[0]?.id??''),[name,setName]=useState(''),[person,setPerson]=useState(''),[color,setColor]=useState(COLORS[0]),[capacity,setCapacity]=useState(4),[players,setPlayers]=useState(()=>creationPlayers(12)),[invite,setInvite]=useState(initialInvite),[preview,setPreview]=useState<Awaited<ReturnType<typeof api.roomPreview>>|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');const [requestId]=useState(()=>newClientId());
  const run=async(task:()=>Promise<void>)=>{setBusy(true);setError('');try{if(joining||mode==='invite')await api.roomDevice();await task();}catch(e){setError(e instanceof Error?e.message:'시작하지 못했어요.');}finally{setBusy(false);}};
  return <Modal title={joining?'방 참가':'새 보드'} onClose={onClose}><form className="modal-body form-stack room-entry" onSubmit={e=>{e.preventDefault();void run(async()=>{
   if(joining&&!preview){setPreview(await api.roomPreview(invite.trim()));return;}
