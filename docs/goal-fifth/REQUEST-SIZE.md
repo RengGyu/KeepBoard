@@ -87,7 +87,7 @@ P5는6건 중 패치워크2건만 ordinary spatial이 있었고 나머지4건에
 
 ## 한계와 재현
 
-실제 usage는 전체 입력·캐시·전체 출력·추론만 공개했다. 요청 항목별 토큰, 이미지 절대 토큰, 내부 추론 텍스트·추론 시간은 복원할 수 없다. local tokenizer도 없어 가짜 정밀도의 항목별 토큰 추정을 만들지 않았다. raw UTF-8바이트/실제 usage/후보 바이트 counterfactual을 구분했다. 추론은 출력 토큰에 포함되므로 두 값을 다시 합산하지 않는다. cohort별 중앙값도 항목 합이 성립하지 않아 배타 분해에는 평균/합을 사용했다. P5 캐시0/6, goal-third 캐시3/6이며 게임·이미지·주소 계약·실물 수·모델 출력·호출 순서·캐시·시스템 부하가 다르다. 지연 증가를 특정 프롬프트 항목의 몇 초로 배분할 수 없다.
+실제 usage는 전체 입력·캐시·전체 출력·추론만 공개했다. 요청 항목별 토큰, 이미지 절대 토큰, 내부 추론 텍스트·추론 시간은 복원할 수 없다. 이 바이트 분해와 별도로 맨 아래에 공개 토크나이저 두 종류로 계산한 텍스트 구간별 추정치를 실었다. raw UTF-8바이트/실제 usage/후보 바이트 counterfactual을 구분했다. 추론은 출력 토큰에 포함되므로 두 값을 다시 합산하지 않는다. cohort별 중앙값도 항목 합이 성립하지 않아 배타 분해에는 평균/합을 사용했다. P5 캐시0/6, goal-third 캐시3/6이며 게임·이미지·주소 계약·실물 수·모델 출력·호출 순서·캐시·시스템 부하가 다르다. 지연 증가를 특정 프롬프트 항목의 몇 초로 배분할 수 없다.
 
 private 근거 루트는 `/Users/jeonggyuju/KeepBoard-private/goal-fifth/request-size`다. source-pins.json에 기존12요청+12unit+원장25파일 SHA, published-ledger-check.json에 공개 원장12행 검산, prompt-sections.json/calls.csv에 입력 배타 분해, output-partitions.json에 출력 배타 분해·usage, image-only-pairs.json에6쌍 동등성, placement-key-proof/에12개 축약/역확장 원문과 각3개 SHA가 있다. 원본은 수정하지 않았다.
 
@@ -111,3 +111,21 @@ python3 /Users/jeonggyuju/KeepBoard-private/goal-fifth/request-size/summarize.py
 새 호출의 범위는 ordinary common_public spatial 단독 high, readMode 없음/boxes다. stateTemplate/scene/values/cells·private는 제외한다. `compactNativeForReplay`는 기존 답의 무료 변환 재생 전용이며 새 모델 응답으로 인용하지 않는다. 실행·선택·검증 명령은 private `working/README.md`, 수정 범위는 `working/adapter.diff`, 원본별 검산은 `working/proof/`에 있다. 전체 제품 테스트·빌드나 새 유료 A/B는 이 작업에서 실행하지 않았다.
 
 adapter SHA-256: `225bc3941b2fd30b2048e2df07d5dfed303bf382e9d60e2892646d05694517db`. private 실험 manifest SHA-256: `5aedeae696d214e3bf8f1ae212159d32aad4ba9903a15b91550cde8391a7e051` (373파일, 원 기준 source snapshot 포함). 기존 분석 manifest와 별도다.
+
+## 텍스트를 토큰 단위로 재검산
+
+원래 전송한 프롬프트와 스키마, 실제 반환된 JSON의 텍스트를 공개 토크나이저로 로컬에서 다시 셌다. 아래 숫자는 각 군 6건의 **호출당 평균 추정 토큰**이다. 공급자가 직접 반환한 합계는 이 문서 첫 표에 있다. 입력 그림을 나타내는 base64 문자열은 텍스트로 세지 않았다. [OpenAI tiktoken](https://github.com/openai/tiktoken)
+
+| 구간 | P5 | 다음 일반 high | 차이 |
+|---|---:|---:|---:|
+| 구성물·속성·공개 영역 선언 | 612.3 | 553.7 | −58.7 |
+| 공통 실물·값 지시 | 771.0 | 781.0 | +10.0 |
+| 공간 지시와 주소 계약 | 662.0 | 1,684.7 | +1,022.7 |
+| 등록 상태 틀 | 0 | 0 | 0 |
+| 스키마를 직렬화한 텍스트 | 569.0 | 1,156.3 | +587.3 |
+| 응답 중 공간 구조 | 405.0 | 2,056.7 | +1,651.7 |
+| 응답 중 실물·값 배열 | 1,852.5 | 2,122.7 | +270.2 |
+
+`o200k_base`로 응답 전체 텍스트를 센 값은 12건 모두 제공자의 비추론 출력보다 정확히 11토큰 적었다. 따라서 이 표본의 비추론 출력 증가분 약 1,924토큰 가운데 약 1,652토큰(85.9%)이 공간 JSON에 해당한다. 다른 공개 인코딩인 `cl100k_base`로도 가장 큰 증가 항목은 입력의 공간 지시·주소 계약(+1,144.3)과 출력의 공간 구조(+1,822.3)였다. Terra가 입력 스키마를 내부에서 직렬화하는 방식, 영상 토큰과 내부 추론의 항목별 비용은 공개 응답에서 확인할 수 없다.
+
+재현 원자료는 private `supervisor/token-estimates/{measure.py,tokens.json}`에 있다. 12개 응답 원문의 UTF-8을 복원해 맞춘 뒤 토큰의 시작 바이트가 속한 구간으로 귀속했다. `tiktoken 0.14.0`, 비교 원장 SHA-256 `45b7c8336642667ee54d41dfeca3fcf4ef45af7bab14409ad434a36e35ab8458`이다.
