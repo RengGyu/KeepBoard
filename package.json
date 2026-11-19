@@ -9,7 +9,9 @@
     "start": "NODE_ENV=production tsx server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "build:vercel": "tsc --noEmit && vite build --outDir cloud-dist && nitro build"
+    "build:vercel": "tsc --noEmit && vite build --outDir cloud-dist && nitro build",
+    "dev:phone": "sh tools/phone-dev.sh start",
+    "stop:phone": "sh tools/phone-dev.sh stop"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
