@@ -172,7 +172,13 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   }
 
   // Admission is current server policy, not an approval copied into an old save or supplied by a client.
-  async function requireDrawing(pack:GamePack){const current=(await packs()).find(p=>p.id===pack.id);if(!current||!drawingEnabled(pack))throw new HttpError('이 게임은 사진 기록으로 저장됩니다. 이 판본에 호환되는 그림 복원 계약이 없습니다.',409);}
+  async function requireDrawing(pack:GamePack){
+    if(drawingEnabled(pack)){
+      const installed=(runtimePacks??builtinPacks()).some(current=>current.id===pack.id);
+      if(installed||(await store.listPacks()).some(current=>current.id===pack.id))return;
+    }
+    throw new HttpError('이 게임은 사진 기록으로 저장됩니다. 이 판본에 호환되는 그림 복원 계약이 없습니다.',409);
+  }
   const pending = new Map<string, Promise<unknown>>();
   async function authorizeMutation(req: Request, session: Session, pack: GamePack) {
     const scopes=session.room?rooms.authorizeRoom(req,session,pack):new Set<string>();

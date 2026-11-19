@@ -10,11 +10,12 @@ const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
 async function fixture(approved:boolean,analyzer:any,simple=true){
  const root=await mkdtemp(path.join(tmpdir(),'kb-release-photo-')),store=new Store(root),pack={...catalogPacks.find(p=>p.id==='catan-base')!,...(approved?{releaseTier:'drawing' as const}:{})};
  if(!approved){delete pack.restorationPolicy;pack.version+='-photo-only-fixture';}
- const server=(await createApp({store,runtimePacks:[pack],analyzer})).listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
+ const runtimePacks=[pack];
+ const server=(await createApp({store,runtimePacks,analyzer})).listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
  const base='http://127.0.0.1:'+(server.address() as any).port;
  const call=async(route:string,body?:unknown,method=body?'POST':'GET')=>{const r=await fetch(base+'/api'+route,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,body:await r.json()};};
  const created=await call('/sessions',{gamePackId:pack.id,...(simple?{recordingMode:'simple'}:{})}),p='/sessions/'+created.body.session.id;
- return {pack,store,call,p,created:created.body,close:async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));await rm(root,{recursive:true,force:true});}};
+ return {pack,runtimePacks,store,call,p,created:created.body,close:async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));await rm(root,{recursive:true,force:true});}};
 }
 test('photo-only upload is saved and reopenable immediately, including private scope, without admitting a reader or approving preservation',async()=>{
  let calls=0;const f=await fixture(false,async()=>{calls++;throw Error('must not read');},false);
@@ -70,5 +71,23 @@ test('removing an old quality label does not erase pinned technical capability, 
   const value=structuredClone(assertion.value);value.components[0].number=9;assert.equal((await f.call(f.p,{answers:[{field:'board.layout',value}]},'PATCH')).status,200);
   assert.equal((await f.call(f.p+'/commit',{})).status,200);assert.equal((await f.call(f.p+'/resume',{scope:'public'})).status,200);
   const reopened=(await f.call(f.p)).body.session.assertions.find((a:any)=>a.field==='board.layout'&&a.status==='accepted');assert.equal(reopened.value.components[0].number,9);assert.deepEqual(reopened.observationReceipts,receipt);
+ }finally{await f.close();}
+});
+
+
+test('reading a built-in pack skips imported catalog I/O and still tracks admission changes',async()=>{
+ const f=await fixture(true,async()=>({assertions:[],mode:'live',summary:'offline',warnings:[]}));
+ try{
+  const photo=await f.call(f.p+'/evidence',{scope:'public',dataUrl:image});
+  const read=()=>f.call(f.p+'/analyze',{evidenceIds:[photo.body.createdEvidenceId]});
+  let imported=[f.pack],lookups=0;
+  f.store.listPacks=async()=>{lookups++;return imported;};
+  assert.equal((await read()).status,200);
+  assert.equal(lookups,0);
+  f.runtimePacks.splice(0);
+  assert.equal((await read()).status,200);
+  assert.ok(lookups>0);
+  imported=[];
+  assert.equal((await read()).status,409);
  }finally{await f.close();}
 });
