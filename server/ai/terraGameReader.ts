@@ -12,7 +12,7 @@ import type {PhotoTransform} from '../../shared/photoGeometry';
 import {buildGeminiGameBody,hostedVisibleProperty,decodeLiteralObservationPayload} from './geminiGameReader';
 import {catanScenePrompt,catanSceneResponseSchema,decodeCatanScenePayload} from './catanSceneReading';
 import {parseModelJSON} from './response';
-import {COMPACT_TERRA_PROFILE,LEAN_TERRA_PROFILE,compactTerraContract,expandCompactTerraPayload} from './terraCompact';
+import {COMPACT_TERRA_PROFILE,LEAN_TERRA_PROFILE,COVERAGE_TERRA_PROFILE,usesLeanTerraWire,compactTerraContract,expandCompactTerraPayload} from './terraCompact';
 import {DETAIL_TERRA_PROFILE,terraDetailInstructions,normalizeTerraDetailItems} from './terraDetail';
 import {visibleUnitContract,type VisibleUnitOptions} from './visibleUnitContract';
 import {usefulPreviewValues} from '../../shared/previewValues';
@@ -26,7 +26,7 @@ export const TERRA_QUICK_IDENTITY:TerraHighReaderIdentity={...TERRA_HIGH_IDENTIT
 type OpenAIReaderIdentity=LunaReaderIdentity|TerraHighReaderIdentity;
 // The provider answered that it produced nothing. A lost connection may have been accepted and billed, so it is never replayed.
 const RETRYABLE_STATUS=new Set([500,502,503,504]);
-function validateProfile(profile:unknown):asserts profile is TerraReaderIdentity['adapterVersion']{if(!['literal-named-fill-original-v1','literal-named-fill-unit-original-v2',COMPACT_TERRA_PROFILE,LEAN_TERRA_PROFILE,DETAIL_TERRA_PROFILE,'literal-named-fill-unit-marks-v5'].includes(profile as string))throw Error('지원하지 않는 Terra adapter profile입니다.');}
+function validateProfile(profile:unknown):asserts profile is TerraReaderIdentity['adapterVersion']{if(!['literal-named-fill-original-v1','literal-named-fill-unit-original-v2',COMPACT_TERRA_PROFILE,LEAN_TERRA_PROFILE,COVERAGE_TERRA_PROFILE,DETAIL_TERRA_PROFILE,'literal-named-fill-unit-marks-v5'].includes(profile as string))throw Error('지원하지 않는 Terra adapter profile입니다.');}
 /** Only changes JSON Schema representation. Optional fields become required nullable, never disappear. */
 export function strictTerraSchema(raw:any):any{
  if(Array.isArray(raw))return raw.map(strictTerraSchema);if(!object(raw))return raw;
@@ -44,11 +44,11 @@ export function strictTerraSchema(raw:any):any{
 }
 function body(identity:OpenAIReaderIdentity,prompt:string,schema:unknown,image:Buffer,mimeType:string){return {model:identity.model,store:false,service_tier:'default',max_output_tokens:identity.maxOutputTokens,reasoning:{effort:identity.reasoningEffort},input:[{role:'user',content:[{type:'input_text',text:prompt},{type:'input_image',image_url:`data:${mimeType};base64,${image.toString('base64')}`,detail:identity.imageDetail}]}],text:{format:{type:'json_schema',name:'game_observation',strict:true,schema}}};}
 export function buildTerraGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,profile:TerraReaderIdentity['adapterVersion']=LUNA_IDENTITY.adapterVersion,options:VisibleUnitOptions={},identity:OpenAIReaderIdentity=LUNA_IDENTITY){
- validateProfile(profile);if(request.stateTemplate&&profile!==LEAN_TERRA_PROFILE)throw Error('상태 틀은 Terra v7 compact에서만 사용할 수 있습니다.');
+ validateProfile(profile);if(request.stateTemplate&&!usesLeanTerraWire(profile))throw Error('상태 틀은 Terra의 가시 실물 compact 형식에서만 사용할 수 있습니다.');
  const unitContract=visibleUnitContract(options);
  if(options.unitContract!==undefined&&(profile==='literal-named-fill-original-v1'||profile===COMPACT_TERRA_PROFILE))throw Error('이 관측 단위 계약은 named physicalUnit profile에서만 사용할 수 있습니다.');
  const original=buildGeminiGameBody(request,definition,image,mimeType);
- if(profile===COMPACT_TERRA_PROFILE||profile===LEAN_TERRA_PROFILE){const compact=compactTerraContract(request,definition,original.contents[0].parts[0].text!,profile);return body(identity,compact.prompt,compact.schema,image,mimeType);}
+ if(profile===COMPACT_TERRA_PROFILE||usesLeanTerraWire(profile)){const compact=compactTerraContract(request,definition,original.contents[0].parts[0].text!,profile);return body(identity,compact.prompt,compact.schema,image,mimeType);}
  let prompt=original.contents[0].parts[0].text!.replace('Box each whole object in [ymin,xmin,ymax,xmax] coordinates 0..1000, or null when uncertain.','Box each whole object as box_1000 = {"ymin":…, "xmin":…, "ymax":…, "xmax":…} in coordinates 0..1000 with ymin<ymax and xmin<xmax, or null when uncertain.').replace(' Include no manual properties.',' '+TERRA_FILL_SENTENCE+' Include no manual properties.');
  const schema:any=structuredClone(original.generationConfig.responseFormat.text.schema),coordinate={type:'number',minimum:0,maximum:1000};
  if(request.readMode!=='values'&&request.readMode!=='cells')schema.properties.items.items.properties.box_1000={anyOf:[{type:'object',properties:{ymin:coordinate,xmin:coordinate,ymax:coordinate,xmax:coordinate},required:['ymin','xmin','ymax','xmax'],additionalProperties:false},{type:'null'}]};
@@ -113,11 +113,11 @@ export function decodeTerraGameObservation(native:unknown,request:ObservationReq
  const {payload,truncated}=readTerraResponse(native);return decodeTerraPayload(payload,request,definition,transforms,profile,native,truncated);
 }
 function decodeTerraPayload(payload:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[],profile:TerraReaderIdentity['adapterVersion']|undefined,native?:unknown,truncated=false){
- const compact=profile===COMPACT_TERRA_PROFILE||profile===LEAN_TERRA_PROFILE;
- const sourceItems=compact?expandCompactTerraPayload(payload,request,definition,profile as typeof COMPACT_TERRA_PROFILE):(()=>{if(!object(payload)||!Array.isArray(payload.items)||Object.keys(payload).some(k=>!['items',...(request.spatial?['spatial']:[]),...(request.scene?['scene']:[])].includes(k)))throw Error('Terra 관측 형식을 확인하세요.');return payload.items;})();
+ const compact=profile===COMPACT_TERRA_PROFILE||usesLeanTerraWire(profile);
+ const sourceItems=compact?expandCompactTerraPayload(payload,request,definition,profile):(()=>{if(!object(payload)||!Array.isArray(payload.items)||Object.keys(payload).some(k=>!['items',...(request.spatial?['spatial']:[]),...(request.scene?['scene']:[])].includes(k)))throw Error('Terra 관측 형식을 확인하세요.');return payload.items;})();
  const physicalUnits:Record<string,PhysicalUnitClaim>={},unitDeferred:HostedObservationWire['deferred']=[];let version2=false;
  const enumItems=normalizeTerraValueEnumItems(sourceItems,request);
- const decodingItems=(profile===DETAIL_TERRA_PROFILE||profile==='literal-named-fill-unit-marks-v5'||profile===LEAN_TERRA_PROFILE)?normalizeTerraDetailItems(enumItems,request,definition):enumItems;
+ const decodingItems=(profile===DETAIL_TERRA_PROFILE||profile==='literal-named-fill-unit-marks-v5'||usesLeanTerraWire(profile))?normalizeTerraDetailItems(enumItems,request,definition):enumItems;
  const items=decodingItems.map((source:any,index:number)=>{
   // Rows that break the contract pass through unchanged for the literal decoder to drop and record.
   if(!object(source))return source;

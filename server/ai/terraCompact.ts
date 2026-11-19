@@ -9,7 +9,20 @@ import {VISIBLE_INSTANCE_CONTRACT} from './visibleUnitContract';
 
 export const COMPACT_TERRA_PROFILE='literal-compact-unit-original-v3' as const;
 export const LEAN_TERRA_PROFILE='literal-compact-visible-instance-v7' as const;
-type CompactProfile=typeof COMPACT_TERRA_PROFILE|typeof LEAN_TERRA_PROFILE;
+export const COVERAGE_TERRA_PROFILE='literal-compact-visible-coverage-v8' as const;
+type LeanProfile=typeof LEAN_TERRA_PROFILE|typeof COVERAGE_TERRA_PROFILE;
+type CompactProfile=typeof COMPACT_TERRA_PROFILE|LeanProfile;
+
+export function usesLeanTerraWire(profile:unknown):profile is LeanProfile {
+ return profile===LEAN_TERRA_PROFILE||profile===COVERAGE_TERRA_PROFILE;
+}
+
+// This check changes the search of the photo. The same visible evidence still produces the v7 wire.
+function coverageInstructions(request:ObservationRequest):string {
+ const pass='Before returning items, sweep the visible selected area in adjacent strips, including its edges and detached pieces between larger objects. Inspect the surfaces and exposed rims of touching or overlapping objects for small physical pieces. Reconcile the number of independently visible pieces in each strip with the distinct items you report. Count each piece once across strip boundaries. A printed mark, shadow or hidden layer is not evidence for another piece; leave a count unknown when you cannot see it.';
+ if(!request.stateTemplate?.template.registration&&!request.spatial)return pass;
+ return pass+' On an identified board, use its visible cells, route segments or regions as a checklist. Trace the same physical piece across addresses before counting it. Check loose pieces inside the selected area as well. Do not fill unseen addresses or report a checklist in the output.';
+}
 /** Stable optional metadata keys; the annotation does not add wire fields. */
 type CompactProperty=Pick<PhotoDefinition['components'][number]['properties'][number],'id'|'label'|'type'|'min'|'max'>&{p:number;options?:readonly (string|number)[];frontOnly?:boolean;visibleOnFaces?:readonly string[]};
 // Asked once and copied back after decoding: the item's own f/q fields, and a free colour note beside a game colour field.
@@ -29,14 +42,14 @@ export function compactTerraKinds(request:ObservationRequest,definition:PhotoDef
   const component=definition.components.find(c=>c.id===id);if(!component)return invalid();
   const allowed=request.allowedPropertyIds[id]??[];
   if(new Set(allowed).size!==allowed.length||new Set(component.properties.map(p=>p.id)).size!==component.properties.length)return invalid();
-  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(profile===LEAN_TERRA_PROFILE&&derivedFrom(component,p.id)&&!observationPropertyValueEnum(request,id,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index):CompactProperty=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(pinnedBackProperty(request,id,p.id)?{visibleOnFaces:['back']}:p.faceOnly?{frontOnly:true}:{})};});
+  const properties=component.properties.filter(p=>allowed.includes(p.id)&&hostedVisibleProperty(component,p.id)&&!(usesLeanTerraWire(profile)&&derivedFrom(component,p.id)&&!observationPropertyValueEnum(request,id,p.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map((p,index):CompactProperty=>{const domain=request.stateTemplate?.template.valueDomains[id]?.[p.id];return {p:index,id:p.id,label:p.label,type:domain?.type??p.type,...(p.min!==undefined?{min:p.min}:{}),...(p.max!==undefined?{max:p.max}:{}),...(p.options?{options:p.options.map(o=>o.value)}:{}),...(domain?.options?{options:domain.options}:{}),...(pinnedBackProperty(request,id,p.id)?{visibleOnFaces:['back']}:p.faceOnly?{frontOnly:true}:{})};});
   return {k,id,...(request.componentLabels?.[id]??{}),properties};
  });
 }
 
 /** Sparse attribute rows avoid positional mixed-type tuples, while keeping all value types. */
 export function compactTerraContract(request:ObservationRequest,definition:PhotoDefinition,originalPrompt:string,profile:CompactProfile=COMPACT_TERRA_PROFILE){
- const lean=profile===LEAN_TERRA_PROFILE,kinds=compactTerraKinds(request,definition,profile),maxProperties=Math.max(...kinds.map(k=>k.properties.length));
+ const lean=usesLeanTerraWire(profile),kinds=compactTerraKinds(request,definition,profile),maxProperties=Math.max(...kinds.map(k=>k.properties.length));
  const coordinate={type:'number',minimum:0,maximum:1000},code_={type:'integer',enum:Array.from({length:maxProperties},(_,i)=>i)};
  // Every listed property is accounted for: a value row in a, or its bare code in x. Forcing the choice stops silently skipped readable values.
  const leanRow=maxProperties?{type:'array',maxItems:maxProperties,items:{type:'object',properties:{p:code_,v:{type:'string'}},required:['p','v'],additionalProperties:false}}:{type:'array',maxItems:0,items:{type:'object',properties:{p:{type:'integer',minimum:0},v:{type:'string'}},required:['p','v'],additionalProperties:false}},leanUnknown=maxProperties?{type:'array',maxItems:maxProperties,items:code_}:{type:'array',maxItems:0,items:{type:'integer',minimum:0}};
@@ -64,6 +77,7 @@ export function compactTerraContract(request:ObservationRequest,definition:Photo
  if(request.stateTemplate){if(!lean)throw Error('상태 틀은 Terra v7 compact에서만 사용합니다.');(schema.properties as any).stateTemplate=stateTemplateWireSchema(request);schema.required.push('stateTemplate');prompt+=stateTemplateInstructions(request);}
  const enumInstructions=constrainTerraValueEnums(schema,request,definition,{kind:'k',attributes:'a',property:'p',value:'v',reason:'r',reasons:Object.keys(reasons),kinds:kinds.map(k=>({id:k.id,code:k.k,properties:k.properties.map(p=>({id:p.id,code:p.p}))})),lean});
  prompt+=enumInstructions;
+ if(profile===COVERAGE_TERRA_PROFILE)prompt+='\n'+coverageInstructions(request);
  if(lean){prompt+='\nEach item has exactly k,b,f,q,u,a,x'+(request.readingTarget?.mode==='public-scene'?',ar':'')+'. f is f=front/b=back/u=unknown. q is physical quantity (a visible count or actual null), not a printed value. u is s=single, g=group or u=unknown.\n'+VISIBLE_INSTANCE_CONTRACT.replace('Report physicalUnit from','Report u from').replace('Quantity remains','q remains');if(request.readMode==='values'||request.readMode==='cells')prompt=prompt.replace('exactly k,b,f','exactly k,f');return {prompt,schema};}
  prompt+='\nEach item has exactly k,b,f,q,u,a'+(request.readingTarget?.mode==='public-scene'?',ar':'')+'. f is f=front/b=back/u=unknown. q is physical quantity (a visible count or actual null), not a printed value. Report u as s=single when it is one distinguishable physical object, g=group when the box describes several objects as an inseparable aggregate, or u=unknown when that distinction cannot be observed. This is separate from physical quantity: do not invent a count for a single or group, and do not split a group using expected inventory. A group can have q:null. Preserve individually distinguishable neighboring objects separately.';
  if(request.readMode==='values'||request.readMode==='cells')prompt=prompt.replace('exactly k,b,f','exactly k,f');
@@ -73,7 +87,7 @@ export function compactTerraContract(request:ObservationRequest,definition:Photo
 /** Validate the compact transport before the existing semantic validator sees reconstructed rows. */
 export function expandCompactTerraPayload(payload:unknown,request:ObservationRequest,definition:PhotoDefinition,profile:CompactProfile=COMPACT_TERRA_PROFILE){
  if(!exact(payload,['v','items',...(request.spatial&&record(payload)&&Object.hasOwn(payload,'spatial')?['spatial']:[]),...(request.scene&&record(payload)&&Object.hasOwn(payload,'scene')?['scene']:[]),...(request.stateTemplate&&record(payload)&&Object.hasOwn(payload,'stateTemplate')?['stateTemplate']:[])])||payload.v!==3||!Array.isArray(payload.items)||payload.items.length>512)return invalid();
- const lean=profile===LEAN_TERRA_PROFILE,kinds=compactTerraKinds(request,definition,profile);
+ const lean=usesLeanTerraWire(profile),kinds=compactTerraKinds(request,definition,profile);
  // A row that breaks the contract becomes null, which the literal decoder drops and records.
  return payload.items.map((raw:unknown)=>{try{
   if(!exact(raw,[...(lean?['k','b','f','q','u','a','x']:['k','b','f','q','u','a']).filter(k=>k!=='b'||request.readMode!=='values'&&request.readMode!=='cells'),...(request.readingTarget?.mode==='public-scene'&&record(raw)&&Object.hasOwn(raw,'ar')?['ar']:[])])||!Number.isSafeInteger(raw.k)||typeof raw.k!=='number'||!kinds[raw.k]||raw.q!==null&&(!Number.isSafeInteger(raw.q)||(raw.q as number)<0)||!Array.isArray(raw.a))return invalid();

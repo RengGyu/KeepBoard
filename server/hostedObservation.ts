@@ -1,3 +1,4 @@
+import {usesLeanTerraWire} from './ai/terraCompact';
 import {selectStateTemplate} from '../shared/stateTemplate';
 import {compileRestorationProfile,selectSceneRecipes} from '../shared/restorationProfile';
 import {readingAreas} from '../shared/restoration';
@@ -19,7 +20,7 @@ export interface PinnedHostedObservation {request:ObservationRequest;definition:
 export async function prepareHostedObservation(input:{pack:GamePack;playerCount?:number;evidence:Evidence[];captureEpoch:string;selection:unknown;taskId:string;reader:HostedObservationReader;readImage:(e:Evidence)=>Promise<{data:Buffer;mimeType:string}>}):Promise<PinnedHostedObservation>{
  const s=input.selection as HostedReaderSelection;if(!s||typeof s!=='object'||Object.keys(s).some(k=>!['kind','definitionSHA','areaId','frame','readingTarget','readMode','scene','stateTemplate'].includes(k))||!isHostedReader(s)||s.kind!==input.reader.identity.kind||input.evidence.length!==1)throw new AnalysisJobError('사진 판독기와 한 촬영 영역·원본 사진을 확인하세요.');
  if(!(await input.reader.status()).available)throw new AnalysisJobError('서버에 선택한 게임 사진 판독용 키가 연결되지 않았습니다.',503);
- if(s.stateTemplate!==undefined&&(s.stateTemplate!==true&&s.stateTemplate!=='observation-first'&&s.stateTemplate!=='registered-structures'||input.reader.identity.kind!=='terra-high-game-observation-v1'||input.reader.identity.adapterVersion!=='literal-compact-visible-instance-v7'))throw new AnalysisJobError('상태 틀은 명시한 Terra high compact 판독에서만 사용할 수 있습니다.');
+ if(s.stateTemplate!==undefined&&(s.stateTemplate!==true&&s.stateTemplate!=='observation-first'&&s.stateTemplate!=='registered-structures'||input.reader.identity.kind!=='terra-high-game-observation-v1'||!usesLeanTerraWire(input.reader.identity.adapterVersion)))throw new AnalysisJobError('상태 틀은 명시한 Terra high compact 판독에서만 사용할 수 있습니다.');
  if(s.readMode&&s.frame)throw new AnalysisJobError('별도 판독 모드와 수동 frame은 함께 사용할 수 없습니다.');
  if(s.scene!==undefined&&s.scene!==true&&s.scene!=='scene-reading-v2')throw new AnalysisJobError('scene protocol 선택을 확인하세요.');
  const e=input.evidence[0],definition=photoDefinition(input.pack,s.definitionSHA),area=readingAreas(input.pack,definition,s.areaId,s.readingTarget)[0];
