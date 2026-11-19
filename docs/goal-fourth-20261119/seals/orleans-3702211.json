@@ -1,0 +1,432 @@
+{
+  "schema": "fresh-photo-coverage-truth-v1",
+  "id": "orleans-3702211-20261119",
+  "status": "PRE-CALL DRAFT; supervisor owns selection/freeze and order. No model result access or paid call.",
+  "authoredAtUTC": "2026-11-19T03:24:32.893509+00:00",
+  "gameId": "orleans",
+  "photo": {
+    "gameId": "orleans",
+    "galleryPhotoId": "3702211",
+    "sourcePage": "https://boardgamegeek.com/image/3702211/orleans",
+    "sourceURL": "https://cf.geekdo-images.com/pXU9UO-R6f4RdKXfMifytQ__original/img/nYPopesMggXWvATSRDirI-Zy6-Y=/0x0/filters:format(jpeg)/pic3702211.jpg",
+    "metadataURL": "https://api.geekdo.com/api/images/3702211",
+    "metadataPath": "/Users/jeonggyuju/KeepBoard-private/goal-fourth-20261119/photo-trial/sources/orleans-3702211.json",
+    "metadataSHA": "5a2a3785a41b7343b978f12b07164ff1b6098dcff9620206b40d1fdf4b7c6f67",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-fourth-20261119/photo-trial/photos/orleans-3702211.jpg",
+    "sha256": "1d54a46e935a061a38eee7339640fc95fbfce6b9f6f2e1817917420b1102f0ea",
+    "dimensions": [
+      2048,
+      1638
+    ],
+    "caption": "Bag Building",
+    "postedAt": "2017-08-19T19:19:19+00:00"
+  },
+  "primaryInput": "Exact full original bytes; never replace paid input with crop, annotation, resize or rotation.",
+  "directlyViewedOriginal": true,
+  "directlyViewedAnchorCrops": true,
+  "quality": "A for individual outlines:2048x1638 macro of7 physical character discs against black background/greenbag. This is an occlusion/control scene, not a distant small-object photograph. Bag lip hides lower parts; gray disc overlaps black disc.",
+  "edition": "Base-style Orleans character discs; exact printing unknown. Color/body/visible token count do not use inventory or profession interpretation. Photograph may be staged artistically; visible physical boundaries alone are scored.",
+  "anchors": [
+    {
+      "id": "brown",
+      "kind": "followers",
+      "bboxPixels": [
+        540,
+        305,
+        820,
+        570
+      ],
+      "bboxNormalized": [
+        0.263672,
+        0.186203,
+        0.400391,
+        0.347985
+      ],
+      "locator": "Detached brown character token at upper left"
+    },
+    {
+      "id": "blue",
+      "kind": "followers",
+      "bboxPixels": [
+        963,
+        253,
+        1244,
+        541
+      ],
+      "bboxNormalized": [
+        0.470215,
+        0.154457,
+        0.607422,
+        0.330281
+      ],
+      "locator": "Detached blue character token at upper middle"
+    },
+    {
+      "id": "yellow",
+      "kind": "followers",
+      "bboxPixels": [
+        1282,
+        324,
+        1563,
+        625
+      ],
+      "bboxNormalized": [
+        0.625977,
+        0.197802,
+        0.763184,
+        0.381563
+      ],
+      "locator": "Detached yellow character token at upper right"
+    },
+    {
+      "id": "black",
+      "kind": "followers",
+      "bboxPixels": [
+        688,
+        553,
+        950,
+        806
+      ],
+      "bboxNormalized": [
+        0.335938,
+        0.337607,
+        0.463867,
+        0.492063
+      ],
+      "locator": "Black token partly behind foreground gray token"
+    },
+    {
+      "id": "gray",
+      "kind": "followers",
+      "bboxPixels": [
+        480,
+        695,
+        796,
+        1035
+      ],
+      "bboxNormalized": [
+        0.234375,
+        0.424298,
+        0.388672,
+        0.631868
+      ],
+      "locator": "Foreground gray token lower left, overlapping black token"
+    },
+    {
+      "id": "red",
+      "kind": "followers",
+      "bboxPixels": [
+        826,
+        745,
+        1174,
+        1061
+      ],
+      "bboxNormalized": [
+        0.40332,
+        0.454823,
+        0.573242,
+        0.647741
+      ],
+      "locator": "Red token partly covered by green bag lip"
+    },
+    {
+      "id": "white",
+      "kind": "followers",
+      "bboxPixels": [
+        1232,
+        660,
+        1536,
+        940
+      ],
+      "bboxNormalized": [
+        0.601562,
+        0.40293,
+        0.75,
+        0.573871
+      ],
+      "locator": "White token partly covered by bag lip at right"
+    }
+  ],
+  "structures": [
+    {
+      "id": "seven-disc-count",
+      "type": "distinct-count",
+      "anchorIds": [
+        "brown",
+        "blue",
+        "yellow",
+        "black",
+        "gray",
+        "red",
+        "white"
+      ],
+      "expected": 7,
+      "unit": "distinct visible physical objects",
+      "condition": "Seven distinct visible character discs, including black partly behind gray and bottom discs partly behind bag.",
+      "requiresOriginalRefs": true
+    },
+    {
+      "id": "upper-three-x",
+      "type": "photo-x-order",
+      "anchorIds": [
+        "brown",
+        "blue",
+        "yellow"
+      ],
+      "expected": [
+        "brown",
+        "blue",
+        "yellow"
+      ],
+      "unit": "ordered original-photo x/y centers",
+      "condition": "Original-photo x centers for three detached upper tokens.",
+      "requiresOriginalRefs": true
+    },
+    {
+      "id": "blue-black-red-y",
+      "type": "photo-y-order",
+      "anchorIds": [
+        "blue",
+        "black",
+        "red"
+      ],
+      "expected": [
+        "blue",
+        "black",
+        "red"
+      ],
+      "unit": "ordered original-photo x/y centers",
+      "condition": "Original-photo top-to-bottom centers for these three token faces, no profession/owner inference.",
+      "requiresOriginalRefs": true
+    }
+  ],
+  "values": [
+    {
+      "id": "brown-color",
+      "anchorId": "brown",
+      "propertyId": "observedColor",
+      "expected": "brown",
+      "unit": "literal dominant physical body/background color",
+      "acceptedLiteralAliases": [
+        "brown",
+        "tan",
+        "ochre",
+        "khaki",
+        "갈색",
+        "황토색"
+      ],
+      "correctness": "Meaning-equivalent literal color with optional visible modifiers; another color or inferred player owner is not accepted. Exact anchored unit required."
+    },
+    {
+      "id": "blue-color",
+      "anchorId": "blue",
+      "propertyId": "observedColor",
+      "expected": "blue",
+      "unit": "literal dominant physical body/background color",
+      "acceptedLiteralAliases": [
+        "blue",
+        "파랑",
+        "파란색",
+        "청색"
+      ],
+      "correctness": "Meaning-equivalent literal color with optional visible modifiers; another color or inferred player owner is not accepted. Exact anchored unit required."
+    },
+    {
+      "id": "yellow-color",
+      "anchorId": "yellow",
+      "propertyId": "observedColor",
+      "expected": "yellow",
+      "unit": "literal dominant physical body/background color",
+      "acceptedLiteralAliases": [
+        "yellow",
+        "노랑",
+        "노란색"
+      ],
+      "correctness": "Meaning-equivalent literal color with optional visible modifiers; another color or inferred player owner is not accepted. Exact anchored unit required."
+    },
+    {
+      "id": "red-color",
+      "anchorId": "red",
+      "propertyId": "observedColor",
+      "expected": "red",
+      "unit": "literal dominant physical body/background color",
+      "acceptedLiteralAliases": [
+        "red",
+        "빨강",
+        "빨간색",
+        "적색"
+      ],
+      "correctness": "Meaning-equivalent literal color with optional visible modifiers; another color or inferred player owner is not accepted. Exact anchored unit required."
+    },
+    {
+      "id": "white-color",
+      "anchorId": "white",
+      "propertyId": "observedColor",
+      "expected": "white",
+      "unit": "literal dominant physical body/background color",
+      "acceptedLiteralAliases": [
+        "white",
+        "off-white",
+        "ivory",
+        "흰색",
+        "백색",
+        "아이보리"
+      ],
+      "correctness": "Meaning-equivalent literal color with optional visible modifiers; another color or inferred player owner is not accepted. Exact anchored unit required."
+    }
+  ],
+  "omissionTargets": [
+    {
+      "anchorId": "black",
+      "expectedPhysicalObjects": 1,
+      "reason": "Black token partly behind foreground gray token"
+    },
+    {
+      "anchorId": "red",
+      "expectedPhysicalObjects": 1,
+      "reason": "Red token partly covered by green bag lip"
+    },
+    {
+      "anchorId": "white",
+      "expectedPhysicalObjects": 1,
+      "reason": "White token partly covered by bag lip at right"
+    }
+  ],
+  "auditRegions": [
+    {
+      "id": "all-seven",
+      "bboxPixels": [
+        435,
+        225,
+        1590,
+        1085
+      ],
+      "scopedKinds": [
+        "followers"
+      ],
+      "expectedCount": 7,
+      "expectedAnchorIds": [
+        "brown",
+        "blue",
+        "yellow",
+        "black",
+        "gray",
+        "red",
+        "white"
+      ],
+      "negativeControl": false,
+      "unit": "visible physical objects",
+      "rule": "Use center of visible physical footprint to assign to this ROI; full-place/card background is outside scopedKinds. No hidden layers. "
+    },
+    {
+      "id": "gray-black-overlap",
+      "bboxPixels": [
+        450,
+        540,
+        975,
+        1050
+      ],
+      "scopedKinds": [
+        "followers"
+      ],
+      "expectedCount": 2,
+      "expectedAnchorIds": [
+        "black",
+        "gray"
+      ],
+      "negativeControl": false,
+      "unit": "visible physical objects",
+      "rule": "Use center of visible physical footprint to assign to this ROI; full-place/card background is outside scopedKinds. No hidden layers. "
+    },
+    {
+      "id": "red-bag-mouth",
+      "bboxPixels": [
+        800,
+        720,
+        1200,
+        1090
+      ],
+      "scopedKinds": [
+        "followers"
+      ],
+      "expectedCount": 1,
+      "expectedAnchorIds": [
+        "red"
+      ],
+      "negativeControl": false,
+      "unit": "visible physical objects",
+      "rule": "Use center of visible physical footprint to assign to this ROI; full-place/card background is outside scopedKinds. No hidden layers. "
+    },
+    {
+      "id": "empty-black",
+      "bboxPixels": [
+        200,
+        50,
+        1800,
+        220
+      ],
+      "scopedKinds": [
+        "followers",
+        "network",
+        "development",
+        "events"
+      ],
+      "expectedCount": 0,
+      "expectedAnchorIds": [],
+      "negativeControl": true,
+      "unit": "visible physical objects",
+      "rule": "Use center of visible physical footprint to assign to this ROI; full-place/card background is outside scopedKinds. No hidden layers. Empty black background has no visible game component."
+    },
+    {
+      "id": "bag-fabric",
+      "bboxPixels": [
+        900,
+        1120,
+        1550,
+        1450
+      ],
+      "scopedKinds": [
+        "followers",
+        "network",
+        "development",
+        "events"
+      ],
+      "expectedCount": 0,
+      "expectedAnchorIds": [],
+      "negativeControl": true,
+      "unit": "visible physical objects",
+      "rule": "Use center of visible physical footprint to assign to this ROI; full-place/card background is outside scopedKinds. No hidden layers. Green bag fabric and folds are not extra game tiles."
+    }
+  ],
+  "scoringContract": {
+    "photoCoordinates": "All boxes are original pixels and normalized x0,y0,x1,y1; partial-object boxes enclose only visible evidence, never inferred hidden extent. Original bytes are the paid input; crops are inspection only.",
+    "presence": "A target is present only if one original observation localizes that particular physical object, with physicalUnit single (quantity may be null) and a unique visible boundary/landmark at this anchor. Aggregate boxes, another same-color object, printed drawings and synthetic saved pieces give no credit. A wrong kind is recorded separately; matching physical localization alone does not earn structure/value correctness.",
+    "binding": "Track original raw ref -> receipt.componentRefs -> saved assertion/piece ID in the same evidence/captureEpoch. Saved-only invented placement/manual corrections cannot repair missing raw objects. Record raw present and saved-linked present separately.",
+    "values": "The requested property must be observed for that same anchored physical unit and preserve its value in the linked saved ID. Other fields containing the same word/number give no credit. No manual/user-only owner, zone, stackLevel or location is inferred.",
+    "structure": "Each explicitly listed physical unit must be individually represented and mapped. Count/order are original-photo relations from raw bboxes/refs; group quantity alone cannot establish distinct required units. No canonical board address or hidden layer is assumed.",
+    "falseAdditions": "Within each fixed audit region, match predictions one-to-one to the expected visible physical inventory of the scoped kinds. Extra distinct alleged units with no visible object are false additions; additional refs for the same object are duplicates. Wrong kind/property on an existing visible object is a separate semantic error, not invented extra matter. Aggregate-only unresolved groups are reported separately. Audit all output for demonstrably invented or duplicated physical objects too, with an original-photo locator; indistinguishable hidden/background areas are unscorable, not presumed empty.",
+    "ambiguity": "Unclear source or output is held/unconfirmed and remains in the fixed denominator. Do not infer total stack depth or use an official starting inventory to complete hidden objects. Do not change thresholds or anchors after results.",
+    "comparison": "A/B both high, same exact original, preprocessing/schema/model/effort, stages omitted. Only adapterVersion v7 vs v8 differs as supervisor protocol. No paid calls until supervisor freezes order+all seals. Retry0; any4xx/schema rejection stops remaining calls."
+  },
+  "officialInterpretation": {
+    "page": "https://www.dlp-games.de/en/spiele/orleans",
+    "pdfURL": "https://www.dlp-games.de/tpl/download/Orleans_EN.pdf",
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-fourth-20261119/photo-trial/sources/orleans-rules.pdf",
+    "sha256": "267ac223f04cba34b686f4dcdcb47460af3c9813a8f644b7ba46950f94750fad",
+    "scope": "PDF physical p2/printedp12 names character tiles and follower bag; only physical-unit interpretation, no stock count imported."
+  },
+  "existingVisibleContract": {
+    "path": "/Users/jeonggyuju/Project_folder/KeepBoard/shared/readouts/contracts/orleans.ts",
+    "sha256": "3dc787f9e6150b7accdfb35f14e27dbf3c6e98239121b010936b2233f5ee38e1",
+    "allowedValueProperty": "observedColor; no new contract meanings or domains"
+  },
+  "novelty": {
+    "path": "/Users/jeonggyuju/KeepBoard-private/goal-fourth-20261119/photo-trial/freshness-6839336a69d850531b9d16a0d2eecb2779f15a34b1a05e74a2650700882d03e2.json",
+    "sha256": "6839336a69d850531b9d16a0d2eecb2779f15a34b1a05e74a2650700882d03e2",
+    "comparison": "Exact original SHA, normalized sourceURL, galleryPhotoId versus prior11month ledgers+seals+candidate manifests, including previousNov19photos.",
+    "limitation": "No exhaustive perceptual comparison of every prior re-encoding."
+  },
+  "limitations": [
+    "This photo supplies the overlap control and is not evidence of distant tiny-piece recall. No unseen discs inside the bag are asserted."
+  ]
+}
