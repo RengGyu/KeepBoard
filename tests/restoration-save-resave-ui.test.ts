@@ -1,3 +1,4 @@
+import {EventEmitter, once} from 'node:events';
 import test from 'node:test';import assert from 'node:assert/strict';import {register} from 'node:module';import React from 'react';import {mkdtemp,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
 import {createApp} from '../server/index';import {Store} from '../server/store';import {TERRA_HIGH_IDENTITY,buildTerraGameBody,decodeTerraGameObservation} from '../server/ai/terraGameReader';import {LEAN_TERRA_PROFILE,compactTerraKinds} from '../server/ai/terraCompact';import {photoDefinition} from '../server/photoDefinitions';import {publicSceneTarget} from '../shared/restoration';import type {HostedObservationReader} from '../server/ai/hostedReader';import type {ObservationRequest,PhotoDefinition} from '../shared/lightweightRecognition';import type {SessionView} from '../shared/types';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
@@ -32,12 +33,22 @@ async function setup(){const root=await mkdtemp(path.join(os.tmpdir(),'kb-ui-res
 
 test('UI memo resave retains actual running intent, starts no job, and real HTTP completion snapshot/reopen/resume preserves it',async()=>{
  const f=await setup(),old={...api};let ui:any,context:any;const commits:any[]=[];let starts=0;
+ const saveEvents=new EventEmitter();
  try{await loadPhotoDefinitions(f.saved.pack);let current:SessionView=await f.call(f.p);
-  api.analysisJobs=async()=>f.call(f.p+'/analysis-jobs');api.recognitionReaders=async()=>({readers:[await f.reader.status()]} as any);api.scanProgress=async(_id,job)=>f.call(f.p+'/analysis-jobs/'+job+'/progress');api.session=async()=>f.call(f.p);api.update=async(_id,body)=>f.call(f.p,body,'PATCH');api.commit=async(_id,allowIncomplete,reading,ownerId)=>{commits.push(reading);return f.call(f.p+'/commit',{allowIncomplete,reading,ownerId});};api.startAnalysisJob=async()=>{starts++;throw Error('Resave must not start another job');};
+  api.analysisJobs=async()=>f.call(f.p+'/analysis-jobs');api.recognitionReaders=async()=>({readers:[await f.reader.status()]} as any);api.scanProgress=async(_id,job)=>f.call(f.p+'/analysis-jobs/'+job+'/progress');api.session=async()=>f.call(f.p);api.update=async(_id,body)=>f.call(f.p,body,'PATCH');api.commit=async(_id,allowIncomplete,reading,ownerId)=>{
+   commits.push(reading);
+   try{
+    const saved=await f.call(f.p+'/commit',{allowIncomplete,reading,ownerId});
+    saveEvents.emit('saved');
+    return saved;
+   }catch(error){saveEvents.emit('error',error);throw error;}
+  };api.startAnalysisJob=async()=>{starts++;throw Error('Resave must not start another job');};
   const props:any={view:current,busy:false,status:{configured:true},mutate:async(task:any)=>{current=await task();props.view=current;ui?.render(props);},onBack(){},setOwnerId:async()=>{},onToast(){}};
   ui=mount(Workspace,props);for(let i=0;i<4;i++){await tick();ui.render();}const c=find(workspaceControls(ui.tree),n=>n.type?.name==='QuickContext');context=mount(c.type,c.props);find(context.tree,n=>n.type==='textarea').props.onChange({target:{value:'판독 중 최신 메모'}});context.render();
-  const button=find(ui.tree,n=>n.type==='button'&&n.props.className==='button primary quick-save-button');button.props.onClick();
-  for(let n=0;n<100&&!commits.length;n++)await new Promise(r=>setTimeout(r,5));for(let n=0;n<100&&current.session.notes.public!=='판독 중 최신 메모';n++)await new Promise(r=>setTimeout(r,5));
+  const button=find(ui.tree,n=>n.type==='button'&&n.props.className==='button primary quick-save-button');const saved=once(saveEvents,'saved',{signal:AbortSignal.timeout(60_000)});
+  button.props.onClick();
+  await saved;
+  assert.equal(current.session.notes.public,'판독 중 최신 메모');
   assert.equal(commits.length,1);assert.deepEqual(commits[0],f.reading);assert.equal(starts,0);const resaved=await f.call(f.p);assert.equal(resaved.session.snapshots.at(-1).saveIntentId,f.saved.saveIntentId);
   f.release();let completed:any;for(let n=0;n<200;n++){completed=(await f.call(f.p+'/analysis-jobs')).jobs.find((j:any)=>j.id===f.job.id);if(!['queued','running'].includes(completed.state))break;await new Promise(r=>setTimeout(r,5));}assert.equal(completed.state,'completed',JSON.stringify(completed));
   const reopened=await f.call(f.p),snapshots=reopened.session.snapshots.filter((s:any)=>s.analysisJobId===f.job.id);assert.equal(snapshots.length,1);assert.equal(snapshots[0].saveIntentId,f.saved.saveIntentId);assert.equal(snapshots[0].notes.public,'판독 중 최신 메모');assert.equal(f.reader.calls,1);
