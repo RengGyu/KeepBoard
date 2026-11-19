@@ -4,6 +4,8 @@
 
 ## saved-response-review — 격리된 실제 앱 검수 서버
 
+- 2026-11-19 두 단계 표시 시간 CLI는 `tools/staged-reading-timings.mjs`다. 보관 low/high 응답과 격리 Store에서 저장 버튼을 눌러 서버 시각과 화면에 실물이 보인 시각을 대조한다. 운영 서버에 장착하지 않는다. 테스트 모드 전체 제거·출시 시 이 CLI와 전용 검수 서버를 제거한다. [측정 기준](docs/goal-fourth-20261119/PROTOCOL.md)
+
 - 2026-11-13 가독성/기존 5종 확인용 CLI: `docs/restoration-readability-generalization-20261113/sol2/{fixtures.mts,serve-five.mts}` 및 `supervisor/serve-three.mts`.
 - 2026-11-15 보이는 판 주소 검수용 CLI: `docs/state-template-instances-20261115/supervisor/serve-eight.mts`. 지정 신규 3결과와 기존 SG/Han 응답만 격리 Store에서 재생하며 실제 Chrome 정정 복사본은 채점에서 제외한다. 제품 route·새 provider 연결은 없다. 검수 종료 후 해당 서버를 종료한다.
 - 2026-11-15 규칙값 검수용 CLI: `docs/rule-values-20261115/supervisor/serve-review.mts`. 기존 응답과 승인된 1회 ROI 결과를 격리 Store에서 실제 UI로 열며 외부 provider를 차단한다. 수동 정정 복사본은 채점에서 제외하고 검수 후 서버를 종료한다.
