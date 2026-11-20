@@ -4,7 +4,7 @@
  * This measures layout rectangles, not rasterized glyphs or OCR accuracy.
  */
 export async function measureCompactUI(options = {}) {
-  const version = 'compact-ui-metrics/1.12';
+  const version = 'compact-ui-metrics/1.13';
   const tolerance = 1;
   const round = value => Math.round(value * 1000) / 1000;
   const clean = value => String(value ?? '').replace(/\s+/gu, ' ').trim();
@@ -284,11 +284,124 @@ export async function measureCompactUI(options = {}) {
     rects: clipRects([rect(element.getBoundingClientRect())], element.parentElement)
       .map(r => intersect(r, viewportRect)).filter(nonempty)}));
   const boardArea = unionArea(boards.flatMap(board => board.rects));
+  // Fixed/stuck overlays are paint obstructions, not overflow. Subtract their
+  // actual paint bounds from usefulness geometry; never mutate pointer-events
+  // or scroll to obtain a hit test. A transparent positioning wrapper is not
+  // itself a painted rectangle. Semi-transparent paint is conservatively
+  // excluded rather than assumed readable through the overlay.
+  const overlayLimits = new Set();
+  const alpha = color => {
+    if (!color || color === 'transparent') return 0;
+    const match = /(?:rgba?|color)\([^)]*[,/]\s*([\d.]+)(%)?\s*\)$/u.exec(color);
+    return match && (color.startsWith('rgba') || color.includes('/')) ? Number(match[1]) / (match[2] ? 100 : 1) : 1;
+  };
+  const isContext = element => {
+    const css = style(element), parent = element.parentElement && style(element.parentElement);
+    return element === document.documentElement || ['fixed','sticky'].includes(css.position)
+      || css.zIndex !== 'auto' && (css.position !== 'static' || /flex|grid/u.test(parent?.display ?? ''))
+      || Number(css.opacity) < 1 || css.transform !== 'none' || css.perspective !== 'none'
+      || css.filter !== 'none' || css.backdropFilter && css.backdropFilter !== 'none'
+      || css.isolation === 'isolate' || css.mixBlendMode !== 'normal'
+      || /paint|layout|strict|content/u.test(css.contain) || /transform|opacity|filter/u.test(css.willChange);
+  };
+  const contextChain = element => {
+    const chain = [];
+    for (let e = element; e; e = e.parentElement) if (isContext(e)) chain.unshift(e);
+    return chain;
+  };
+  const topLayer = element => {
+    for (let e = element; e; e = e.parentElement) {
+      try { if (e.matches(':modal,:popover-open')) return e; } catch { /* Unsupported selector is not evidence. */ }
+    }
+    return null;
+  };
+  const above = (owner, target) => {
+    if (owner === target || owner.contains(target) || target.contains(owner)) return false;
+    const aTop = topLayer(owner), bTop = topLayer(target);
+    if (aTop !== bTop) return !!aTop;
+    const a = contextChain(owner), b = contextChain(target); let i = 0;
+    while (a[i] && a[i] === b[i]) i++;
+    const left = a[i] ?? owner, right = b[i] ?? target, common = a[i-1];
+    const level = (branch, original, context) => {
+      if (context) { const z = Number.parseInt(style(branch).zIndex,10); return [Number.isFinite(z) ? z : 0, 1]; }
+      let positioned = false;
+      for (let e = original; e && e !== common; e = e.parentElement) positioned ||= style(e).position !== 'static';
+      return [0, positioned ? 1 : 0];
+    };
+    const [az,ap] = level(left,owner,!!a[i]), [bz,bp] = level(right,target,!!b[i]);
+    if (az !== bz) return az > bz;
+    if (ap !== bp) return ap > bp;
+    return !!(right.compareDocumentPosition(left) & Node.DOCUMENT_POSITION_FOLLOWING);
+  };
+  const subtract = (source, cover) => {
+    const hit = intersect(source,cover); if (!nonempty(hit)) return [source];
+    return [rect({left:source.left,right:source.right,top:source.top,bottom:hit.top}),
+      rect({left:source.left,right:source.right,top:hit.bottom,bottom:source.bottom}),
+      rect({left:source.left,right:hit.left,top:hit.top,bottom:hit.bottom}),
+      rect({left:hit.right,right:source.right,top:hit.top,bottom:hit.bottom})].filter(nonempty);
+  };
+  const overlayRoots = query('*').filter(element => {
+    const css = style(element); if (!['fixed','sticky'].includes(css.position) || !displayed(element)) return false;
+    // A transformed/filter containing block makes fixed descendants local to
+    // scrolling content; do not incorrectly repeat them at viewport edges.
+    for (let e = element.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+      const s = style(e);
+      if (s.transform !== 'none' || s.perspective !== 'none' || s.filter !== 'none' || /paint|layout|strict|content/u.test(s.contain)) {
+        overlayLimits.add('Locally contained fixed/sticky elements are not modeled as viewport overlays.'); return false;
+      }
+    }
+    if (css.position === 'sticky') {
+      const bounds = element.getBoundingClientRect(), top = Number.parseFloat(css.top), bottom = Number.parseFloat(css.bottom);
+      if (!(Number.isFinite(top) && Math.abs(bounds.top-top) <= 1 || Number.isFinite(bottom) && Math.abs(bounds.bottom-(innerHeight-bottom)) <= 1)) return false;
+    }
+    return true;
+  });
+  const overlayRegions = [];
+  for (const root of overlayRoots) for (const owner of [root,...root.querySelectorAll('*')]) {
+    if (!displayed(owner) || overlayRoots.some(other => other !== root && root.contains(other) && other.contains(owner))) continue;
+    const css = style(owner), bounds = rect(owner.getBoundingClientRect()), paints = [];
+    if (alpha(css.backgroundColor) > 0 || css.backgroundImage !== 'none' || owner.matches('img,canvas,video,svg')) paints.push({kind:'painted-box',bounds});
+    else for (const [side,raw] of [['top',css.borderTopWidth],['right',css.borderRightWidth],['bottom',css.borderBottomWidth],['left',css.borderLeftWidth]]) {
+      const width = Number.parseFloat(raw), color = css['border'+side[0].toUpperCase()+side.slice(1)+'Color'];
+      if (!(width > 0 && alpha(color) > 0)) continue;
+      paints.push({kind:'border',bounds:rect({...bounds,
+        ...(side==='top'?{bottom:bounds.top+width}:side==='bottom'?{top:bounds.bottom-width}:side==='left'?{right:bounds.left+width}:{left:bounds.right-width})})});
+    }
+    if (alpha(css.color) > 0) for (const node of owner.childNodes) if (node.nodeType === Node.TEXT_NODE && /\S/u.test(node.textContent ?? '')) {
+      const range = document.createRange(); range.selectNodeContents(node);
+      for (const bounds of [...range.getClientRects()].map(rect).filter(nonempty)) paints.push({kind:'text',bounds});
+    }
+    for (const paint of paints) for (const bounds of clipRects([paint.bounds],owner).map(r=>intersect(r,viewportRect)).filter(nonempty))
+      overlayRegions.push({root,owner,kind:paint.kind,bounds});
+    if (css.clipPath !== 'none' || css.maskImage && css.maskImage !== 'none') overlayLimits.add('Overlay clip paths/masks use conservative paint bounds.');
+    if (css.boxShadow !== 'none') overlayLimits.add('Overlay shadows outside layout paint bounds are not resolved.');
+    for (const pseudo of ['::before','::after']) {
+      const value = getComputedStyle(owner,pseudo);
+      if (value.content !== 'none' && value.content !== 'normal') overlayLimits.add('Generated overlay pseudo-elements have no independently measurable DOM paint box.');
+    }
+  }
+  const subtractOverlays = (rectangles,target,twoScreens=false) => {
+    let result = rectangles;
+    for (const region of overlayRegions) {
+      if (!above(region.owner,target)) continue;
+      for (const shift of twoScreens ? [-scrollY,innerHeight-scrollY] : [0]) {
+        const cover = rect({...region.bounds,top:region.bounds.top+shift,bottom:region.bounds.bottom+shift});
+        result = result.flatMap(r=>subtract(r,cover));
+      }
+    }
+    return result;
+  };
+  const fixedOverlayOcclusion = {version:'fixed-overlay-paint-bounds/1',
+    regions:overlayRegions.map(({root,owner,kind,bounds})=>({root:{...describe(root),id:root.id||null},owner:{...describe(owner),id:owner.id||null},kind,bounds:outputRect(bounds)})),
+    limitations:['Conservative layout paint bounds, not raster alpha/readability: any nonzero-alpha overlay paint is excluded. Transparent unpainted wrappers do not cover their whole boxes.',
+      'CSS stacking contexts and DOM paint order distinguish overlays above from behind a target, including pointer-events:none. Own ancestors/descendants never occlude their own physical representation.',
+      'Fixed/currently-stuck viewport overlays repeat at each of the first two document screen positions. No scrolling or DOM/style mutation is performed.',...overlayLimits]};
+
   // Usefulness is a separate, stricter paint-candidate measurement. Never infer
   // correct facts from DOM text: the caller freezes the eligible denominator and
   // supplies the production selector's qualified property/role projection.
   const usefulnessLimits = new Set([
-    'Layout paint candidates do not prove pixel-level occlusion, clip-path, rounded corners, or rotated clipping.',
+    'Fixed/stuck overlay paint bounds are excluded conservatively; other pixel-level occlusion, clip-path, rounded corners and rotated clipping remain unresolved.',
     'Page scrolling is modeled without mutation; fixed/sticky elements retain their initial positions.',
   ]);
   const pageWindow = rect({left:0, right:innerWidth, top:-scrollY, bottom:2 * innerHeight - scrollY});
@@ -312,7 +425,7 @@ export async function measureCompactUI(options = {}) {
         bottom:bounds.top + (current.clientTop + current.clientHeight) * sy});
       clipped = clipped.map(r => intersect(r, box, clipX, clipY)).filter(nonempty);
     }
-    return clipped.map(r => intersect(r, windowRect)).filter(nonempty);
+    return subtractOverlays(clipped.map(r => intersect(r, windowRect)).filter(nonempty),element,windowRect===pageWindow);
   };
   const qualifiedElements = new Map();
   for (const element of query('[data-drawing-piece]')) {
@@ -700,7 +813,7 @@ export async function measureCompactUI(options = {}) {
       add('known-category-color','qualified-authored-category-color-cell',[rect(cell.getBoundingClientRect())],cell,{propertyId,literal,color:actualColor});
     }
     const faceArea=unionArea(faceRects),informationArea=unionArea(regions.flatMap(region=>region.paintRects)),blank=Math.max(0,faceArea-informationArea);
-    const firstRects=faceRects.map(r=>intersect(r,viewportRect)).filter(nonempty),firstInformation=regions.flatMap(region=>region.paintRects.map(r=>intersect(r,viewportRect)).filter(nonempty));
+    const firstRects=subtractOverlays(faceRects.map(r=>intersect(r,viewportRect)).filter(nonempty),element),firstInformation=regions.flatMap(region=>subtractOverlays(region.paintRects.map(r=>intersect(r,viewportRect)).filter(nonempty),element));
     return {index,...describe(element),box:outputRect(box),faceRects:faceRects.map(outputRect),faceAreaPx:round(faceArea),informationAreaPx:round(informationArea),blankAreaPx:round(blank),blankAreaRatio:faceArea?round(blank/faceArea):null,
       firstViewport:{faceAreaPx:round(unionArea(firstRects)),informationAreaPx:round(unionArea(firstInformation)),blankAreaPx:round(Math.max(0,unionArea(firstRects)-unionArea(firstInformation)))},regions};
   });
@@ -823,7 +936,7 @@ export async function measureCompactUI(options = {}) {
     chipPaddingOverflow: 'Displayed chip bounding box crosses its immediate parent content box (padding excluded) by more than 1 CSS px, with axis scaling.',
     emptyFaces: 'A displayed nonempty data-compact-identity chip or data-compact-preserved-name literal is known information, alongside the existing name/numeric/color/back-face checks. For declared parts, every displayed nonempty part name without is-unconfirmed or unknown text is also known information.',
     coreInformationExposure: 'Frozen correctly read facts; one exact qualified property/role literal must fully survive initial horizontal and nested overflow clipping in page document interval [0, 2*viewportHeight]. Attribute-only labels never qualify.',
-    firstScreenContentRatio: 'Vertical union of actual physical face/art rectangles clipped to initial viewport and ancestor client boxes, divided by viewport height. Excludes board containers and empty layout space.',
+    firstScreenContentRatio: 'Vertical union of actual physical face/art rectangles clipped to initial viewport and ancestor client boxes with fixed/stuck overlay paint bounds subtracted, divided by viewport height. Excludes board containers and empty layout space.',
     limits: ['Ranges describe layout, including line-clamped or ellipsized text, not exact painted glyphs.',
       'Candidate paint cannot prove occlusion, ellipsis masking, clip-path, border-radius or rotated/skewed clipping.',
       'Empty faces is a DOM content heuristic; native SVG faces are excluded.',
@@ -851,6 +964,6 @@ export async function measureCompactUI(options = {}) {
   board: {selector: boardSelector, viewportAreaRatio: round(boardArea / Math.max(1, innerWidth * innerHeight)),
     areaPx: round(boardArea), viewportAreaPx: innerWidth * innerHeight,
     regions: boards.map(board => ({...board, rects: board.rects.map(outputRect)}))},
-  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication, boardHorizontalClipping, registeredBoardDisplay,
+  coreInformationExposure, firstScreenContentRatio, generalTextOverflow, physicalFaceBlankArea, categoryColorApplication, boardHorizontalClipping, registeredBoardDisplay, fixedOverlayOcclusion,
   names, values, statuses, actions, exceptionNotices, faces, chips, nonApplicableUnknowns};
 }

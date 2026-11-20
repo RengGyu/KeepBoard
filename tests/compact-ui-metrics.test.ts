@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {fixedOverlayMetricsBrowserTest} from './fixtures/fixedOverlayMetrics';
 
 // JavaScript source deliberately avoids TS transpiler helpers. The supervisor
 // can run this unchanged in a scratch Chrome page with measureCompactUI source.
@@ -146,7 +147,7 @@ export const compactUsefulnessBrowserTest = String.raw`async function (measureSo
     const result=await run({fetchSession:false,coreFacts:facts,presentationMetadata:metadata});
     const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
     const fact=id=>result.coreInformationExposure.facts.find(item=>item.id===id);
-    check(result.version==='compact-ui-metrics/1.12','usefulness measurement has version 1.12');
+    check(result.version==='compact-ui-metrics/1.13','usefulness measurement has version 1.13');
     check(result.registeredBoardDisplay.version==='registered-board-display/1'&&result.registeredBoardDisplay.boards.length===0,'ordinary physical pieces do not create a registered board');
     check(!fact('equal:wrong').exposed&&fact('equal:right').exposed,'same numeral in another role cannot expose a property');
     check(!fact('label:score').exposed,'aria label and title do not substitute for painted text');
@@ -219,7 +220,7 @@ export const generalPaintBrowserTest = String.raw`async function (measureSource)
     const result=await run({fetchSession:false,presentationMetadata:metadata,coreFacts:[{id:'category',candidates:[{assertionId:'a',pieceId:'category',propertyId:'terrain'}]}]});
     const checks=[];function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
     const text=id=>result.generalTextOverflow.elements.find(item=>item.id===id),face=id=>result.physicalFaceBlankArea.faces.find(item=>item.pieceId===id);
-    check(result.version==='compact-ui-metrics/1.12','general paint metrics have version 1.12');
+    check(result.version==='compact-ui-metrics/1.13','general paint metrics have version 1.13');
     check(text('badge').generalTextOverflow&&text('badge').ownScroll.horizontal,'non-title unknown badge own scroll overflow is measured');
     check(text('unknown').accidentalGlyphClipping&&text('unknown').losses.some(loss=>loss.id==='ancestor'),'ancestor-clipped unknown badge is measured through direct-text glyph ranges');
     check(text('unknown').ownScroll.widthMeasurable===false&&!text('unknown').ownScroll.horizontal,'zero-client inline does not get bogus own-scroll overflow');
@@ -281,7 +282,7 @@ export const categoryColorBrowserTest = String.raw`async function (measureSource
     const before=frame.contentDocument.body.innerHTML,noMetadata=await run({fetchSession:false}),result=await run({fetchSession:false,presentationMetadata:metadata});
     const report=result.categoryColorApplication,find=id=>report.cells.find(item=>item.id===id),checks=[];
     function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
-    check(result.version==='compact-ui-metrics/1.12','category application has additive version 1.12');
+    check(result.version==='compact-ui-metrics/1.13','category application has additive version 1.13');
     check(!noMetadata.categoryColorApplication.metadataProvided&&noMetadata.categoryColorApplication.total===0,'no metadata produces no inferred category cells');
     check(JSON.stringify(noMetadata.counts)===JSON.stringify(result.counts),'optional category metadata preserves all existing metric counts');
     check(report.metadataProvided&&report.total===10,'only actual displayed qualified category cells count');
@@ -321,7 +322,7 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
   const url = new URL(endpoint);
   assert.ok(['ws:', 'wss:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname));
   const measurementSource = JSON.stringify(measureCompactUI.toString());
-  const fixtures = [compactMetricsBrowserTest, compactUsefulnessBrowserTest, generalPaintBrowserTest, categoryColorBrowserTest, registeredContourMetricsBrowserTest];
+  const fixtures = [compactMetricsBrowserTest, compactUsefulnessBrowserTest, generalPaintBrowserTest, categoryColorBrowserTest, registeredContourMetricsBrowserTest, fixedOverlayMetricsBrowserTest];
   const evaluations = fixtures.map(fixture => `results.push(await (${fixture})(${measurementSource}));`).join('');
   const socket = new WebSocket(url);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -340,7 +341,7 @@ test('compact UI measurement against real Chrome DOM ranges', async context => {
     });
     assert.equal(message.error, undefined);
     assert.equal(message.result?.exceptionDetails, undefined, JSON.stringify(message.result?.exceptionDetails));
-    assert.equal(message.result?.result?.value?.checks.length, 96);
+    assert.equal(message.result?.result?.value?.checks.length, 110);
   } finally { clearTimeout(timer); socket.close(); }
 });
 
