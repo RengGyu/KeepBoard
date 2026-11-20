@@ -18,6 +18,6 @@
 
 앱의 보통 저장 버튼을 사진당 한 번 눌렀다. 모델은 Terra/low 임시 + Terra/high 최종 v7이다. HTTP 4회, 재시도 0회, 목표 모드 누적 89→93회다. 두 단계의 보관 receipt에서 제공자 원본과의 일치, 두 버전에서 재구성한 요청 본문 SHA 및 최종 high 원본 SHA의 일치를 확인했다.
 
-원사진과 문항·기준·순서는 6cf98fc, 감독의 익명 점수는 5e1fc67, 독립 채점자 점수는 f844fc2에 고정했다. 두 사람의 익명 행 4개 × 8문항 **32/32개 판정과 관측 ref가 일치**했다. 조건별로 구조 6문항은 주소 미확인, 값 10문항은 정답이었다. 같은 사진과 같은 high를 두 번 해석했으므로 독립 사진 수는 2장이다. [사진·출처·SHA](B-MANIFEST.json) · [사전 기준](B-PROTOCOL.md) · [채점 점수 SHA](B-BLIND.md)
+원사진과 문항·기준·순서는 6cf98fc, 감독의 익명 점수는 5e1fc67, 독립 채점자 점수는 f844fc2에 고정했다. 감독과 독립 채점 에이전트가 각각 채점한 익명 행 4개 × 8문항 **32/32개 판정과 관측 ref가 일치**했다. 조건별로 구조 6문항은 주소 미확인, 값 10문항은 정답이었다. 같은 사진과 같은 high를 두 번 해석했으므로 독립 사진 수는 2장이다. [사진·출처·SHA](B-MANIFEST.json) · [사전 기준](B-PROTOCOL.md) · [채점 점수 SHA](B-BLIND.md)
 
 원자료는 `/Users/jeonggyuju/KeepBoard-private/goal-sixth` 아래에 있다. `photos-B/photos`는 원사진, `trial-B/paid`는 단계별 요청·원응답·저장 receipt·익명 행, `supervisor/B-blind-review`는 감독이 판독한 원사진 좌표와 실물 번호, `B-independent/sealed`는 독립 점수다. 감독 검산표 `supervisor/B-unmasked-verification.json`의 SHA-256은 `09eee2f0ebe586be87f9d58f4aeab5b02844a14c5dce03dfba2c4737fdfe389f`이다.
