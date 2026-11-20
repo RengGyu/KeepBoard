@@ -30,10 +30,10 @@
 .purchased-bonus{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0}.purchased-bonus .rph-bonus{display:flex;gap:12px}.purchased-bonus .rph-bonus>span{display:inline-flex;align-items:center;gap:4px}
 
 /* The parent already names the selected scope. Keep the board before optional record tools. */
-.game-essentials:has(>.restoration-scene),.game-essentials:has(>.restoration-template-board){margin-top:4px;padding-top:4px;border-top:0}
-.game-essentials:has(>.restoration-scene)>header,.game-essentials:has(>.restoration-template-board)>header{display:flex;align-items:center;gap:8px;margin-bottom:3px}
-.game-essentials:has(>.restoration-scene)>header>h3,.game-essentials:has(>.restoration-template-board)>header>h3{font-size:13px;margin:0}
-.game-essentials:has(>.restoration-scene)>header>p,.game-essentials:has(>.restoration-template-board)>header>p{margin:0;font-size:11px}
+.game-essentials:has(>.restoration-scene,>:where([data-readable-card-index])>.restoration-scene),.game-essentials:has(>.restoration-template-board){margin-top:4px;padding-top:4px;border-top:0}
+.game-essentials:has(>.restoration-scene,>:where([data-readable-card-index])>.restoration-scene)>header,.game-essentials:has(>.restoration-template-board)>header{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.game-essentials:has(>.restoration-scene,>:where([data-readable-card-index])>.restoration-scene)>header>h3,.game-essentials:has(>.restoration-template-board)>header>h3{font-size:13px;margin:0}
+.game-essentials:has(>.restoration-scene,>:where([data-readable-card-index])>.restoration-scene)>header>p,.game-essentials:has(>.restoration-template-board)>header>p{margin:0;font-size:11px}
 .game-essentials>.restoration-template-board>h4{font-size:13px;margin:4px 0}
 .game-essentials .restoration-scene details{margin:3px 0}
 .game-essentials .restoration-scene>header .restoration-board-tools{margin:0}
@@ -53,5 +53,5 @@
 .game-essentials:has(>.restoration-template-piles)>header>p{margin:0;font-size:11px}
 
 /* The selected public/private scope already appears above the workbench. */
-.game-essentials:has(>.restoration-scene)>header{display:none}
-.correction-workspace .game-essentials:has(>.restoration-scene),.correction-workspace .game-essentials:has(.gb-template-surface){margin:0;padding:0;border:0;background:transparent}
+.game-essentials:has(>.restoration-scene,>:where([data-readable-card-index])>.restoration-scene)>header{display:none}
+.correction-workspace .game-essentials:has(>.restoration-scene,>:where([data-readable-card-index])>.restoration-scene),.correction-workspace .game-essentials:has(.gb-template-surface){margin:0;padding:0;border:0;background:transparent}
