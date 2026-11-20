@@ -97,16 +97,50 @@ export function ReadableCardNames({ pack, members, selected, onSelect, busy, rel
                 element.closest('[data-readable-card-index]') === node
                 && element.querySelector('.piece-face-values.is-card-face'),
             );
+            const displayed = (element: HTMLElement) => {
+                if (!element.getClientRects().length)
+                    return false;
+                for (let parent: HTMLElement | null = element; parent; parent = parent.parentElement) {
+                    const css = view.getComputedStyle(parent);
+                    if (css.display === 'none' || css.visibility === 'hidden'
+                        || css.visibility === 'collapse' || Number(css.opacity) === 0)
+                        return false;
+                }
+                return true;
+            };
+            const visibleArea = (element: HTMLElement) => {
+                const box = element.getBoundingClientRect();
+                let left = box.left, right = box.right, top = box.top, bottom = box.bottom;
+                for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+                    const css = view.getComputedStyle(parent), rect = parent.getBoundingClientRect();
+                    if (/auto|scroll|hidden|clip/u.test(css.overflowX)) {
+                        left = Math.max(left, rect.left);
+                        right = Math.min(right, rect.right);
+                    }
+                    if (/auto|scroll|hidden|clip/u.test(css.overflowY)) {
+                        top = Math.max(top, rect.top);
+                        bottom = Math.min(bottom, rect.bottom);
+                    }
+                }
+                return Math.max(0, right - left) * Math.max(0, bottom - top);
+            };
             const eligible = items.flatMap(item => {
-                const element = candidates.find(e =>
-                    e.getAttribute('data-assertion-id') === item.ref.assertionId
-                    && e.getAttribute('data-drawing-piece') === item.ref.pieceId),
-                    name = element
-                        ? [...element.querySelectorAll<HTMLElement>('[data-compact-property]')]
-                            .find(n => n.getAttribute('data-compact-property') === item.propertyId)
-                        : undefined;
-                if (!element || !name?.getClientRects().length)
+                // Match the source-qualified body, never another property or a key row.
+                // A duplicated reconstruction may precede the actual painted body.
+                const matches = candidates.flatMap(element => {
+                    if (element.getAttribute('data-assertion-id') !== item.ref.assertionId
+                        || element.getAttribute('data-drawing-piece') !== item.ref.pieceId)
+                        return [];
+                    const name = [...element.querySelectorAll<HTMLElement>('[data-compact-property]')]
+                        .find(n => n.getAttribute('data-compact-property') === item.propertyId
+                            && n.closest('[data-drawing-piece][data-assertion-id]') === element
+                            && displayed(n));
+                    return name && displayed(element) ? [{ element, name, area: visibleArea(name) }] : [];
+                }).sort((a, b) => b.area - a.area);
+                const match = matches[0];
+                if (!match)
                     return [];
+                const { element, name } = match;
                 const css = view.getComputedStyle(name),
                     words = [...name.querySelectorAll<HTMLElement>('[data-compact-word]')],
                     clipped = name.scrollWidth > name.clientWidth + .5
@@ -164,6 +198,8 @@ export function ReadableCardNames({ pack, members, selected, onSelect, busy, rel
         };
         const observer = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(schedule) : null;
         observer?.observe(node);
+        const mutations = new view.MutationObserver(schedule);
+        mutations.observe(node, { childList: true, subtree: true });
         for (const element of node.querySelectorAll('[data-compact-name],[data-compact-preserved-name]'))
             observer?.observe(element);
         check();
@@ -175,6 +211,7 @@ export function ReadableCardNames({ pack, members, selected, onSelect, busy, rel
             if (frame !== undefined)
                 view.cancelAnimationFrame(frame);
             observer?.disconnect();
+            mutations.disconnect();
             node.ownerDocument.fonts?.removeEventListener('loadingdone', schedule);
             view.removeEventListener('resize', schedule);
             clear();

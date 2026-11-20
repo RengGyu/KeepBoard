@@ -224,7 +224,7 @@ export function GameBoardRecord({compactDisplayContexts,templateEditing,requeste
   if(i.position.space!=='board')return null;const pos=i.position,p=record.pieces.find(p=>p.id===i.pieceId)!;
   const a=observedAssets.board.areas.find(a=>a.id===pos.areaId),slots=a?.slots.filter(s=>s.id===pos.anchorSlotId||pos.coveredSlotIds.includes(s.id))??[];
   if(!slots.length)return null;const [vx,vy,vw,vh]=observedBounds,x=Math.min(...slots.map(s=>s.x)),y=Math.min(...slots.map(s=>s.y)),w=Math.max(...slots.map(s=>s.x+s.w))-x,h=Math.max(...slots.map(s=>s.y+s.h))-y;
-  return <button type="button" key={i.pieceId} data-area-id={pos.areaId} className={'photo-layout-piece'+(selected===i.pieceId?' selected':'')} data-drawing-piece={i.pieceId} aria-label={named(p)+' · 사진 속 판'} disabled={busy} onClick={()=>selectDrawing(i.pieceId)} style={{left:pct(x-vx,vw),top:pct(y-vy,vh),width:pct(w,vw),height:pct(h,vh),transform:`rotate(${pos.rotationDegrees??0}deg)${pos.reflected===true?' scaleX(-1)':''}`}}>{art(p)}</button>;
+  return <button type="button" key={i.pieceId} data-area-id={pos.areaId} className={'photo-layout-piece'+(selected===i.pieceId?' selected':'')} data-drawing-piece={i.pieceId} data-assertion-id={assertion?.id} aria-label={named(p)+' · 사진 속 판'} disabled={busy} onClick={()=>selectDrawing(i.pieceId)} style={{left:pct(x-vx,vw),top:pct(y-vy,vh),width:pct(w,vw),height:pct(h,vh),transform:`rotate(${pos.rotationDegrees??0}deg)${pos.reflected===true?' scaleX(-1)':''}`}}>{art(p)}</button>;
  })}</div></BoardWorkbench></section>;
  const realSlots=realAreas.flatMap(a=>a.slots.map(slot=>({...slot,area:a})));
  const partialSlotBoard=real?.recordingMode==='partial-slots'&&realSlots.length>0;
