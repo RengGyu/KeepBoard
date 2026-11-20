@@ -6,6 +6,7 @@ repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo"
 label=local.keepboard.phone-dev
 trial="$HOME/KeepBoard-private/goal-fifth/phone"
+logs="$HOME/Library/Logs/KeepBoard/phone"
 port=4317
 action=${1:-start}
 
@@ -20,13 +21,21 @@ esac
 
 device=$(networksetup -listallhardwareports | awk '/^Hardware Port: Wi-Fi$/ {getline; print $2; exit}')
 address=$(ipconfig getifaddr "$device") || { echo 'Mac의 Wi-Fi 연결을 확인하세요.' >&2; exit 1; }
-name=$(scutil --get LocalHostName)
+name=$(scutil --get LocalHostName | tr '[:upper:]' '[:lower:]')
 url="http://$name.local:$port/"
 ready() { curl --noproxy '*' -fsS --max-time 2 "http://$address:$port/api/storage-mode" >/dev/null 2>&1; }
+listens_on_all_addresses() {
+  lsof -nP -i4TCP:"$port" -sTCP:LISTEN -Fn 2>/dev/null | grep -Fxq "n*:$port"
+}
 
 if launchctl list "$label" >/dev/null 2>&1; then
-  if ready; then echo "$url"; exit 0; fi
+  if listens_on_all_addresses && ready; then echo "$url"; exit 0; fi
   launchctl remove "$label"
+  i=0
+  while lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && [ "$i" -lt 5 ]; do
+    i=$((i + 1))
+    sleep 1
+  done
 fi
 if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "포트 $port 사용 중. 기존 서버의 실행 터미널에서 종료한 뒤 다시 실행하세요." >&2
@@ -38,18 +47,21 @@ if [ -z "$key_file" ]; then
   IFS= read -r key_file < "$HOME/KeepBoard-private/goal-mode-20261118/p0/loader-pointer" || [ -n "$key_file" ]
 fi
 [ -f "$key_file" ] || { echo 'Mac 앱의 판독 설정 경로를 확인하세요.' >&2; exit 1; }
-mkdir -p "$trial/boards"
-npm run build > "$trial/build.log" 2>&1 || { echo "빌드 기록: $trial/build.log" >&2; exit 1; }
+mkdir -p "$trial/boards" "$logs"
+# A network restart must serve the same browser bundle as before.
+if [ ! -f dist/index.html ]; then
+  npm run build > "$logs/build.log" 2>&1 || { echo "빌드 기록: $logs/build.log" >&2; exit 1; }
+fi
 # launchd does not inherit the invoking shell's cwd. Pass only the required launch settings.
-launchctl submit -l "$label" -o "$trial/server.log" -e "$trial/server-error.log" -- \
-  /bin/sh -c 'cd "$1" && export KEEPBOARD_DATA_DIR="$2" KEEPBOARD_OPENAI_API_KEY_FILE="$3" PORT="$4" && exec "$5" --import tsx server/phoneDev.ts --host "$6"' \
-  keepboard-phone "$repo" "$trial/boards" "$key_file" "$port" "$(command -v node)" "$address"
+launchctl submit -l "$label" -o "$logs/server.log" -e "$logs/server-error.log" -- \
+  /bin/sh -c 'cd "$1" && export KEEPBOARD_DATA_DIR="$2" KEEPBOARD_OPENAI_API_KEY_FILE="$3" PORT="$4" && exec "$5" --import tsx server/phoneDev.ts --host 0.0.0.0' \
+  keepboard-phone "$repo" "$trial/boards" "$key_file" "$port" "$(command -v node)"
 i=0
 until ready; do
   i=$((i + 1))
   if [ "$i" -ge 45 ]; then
     launchctl remove "$label" >/dev/null 2>&1 || true
-    echo "시작 기록: $trial/server-error.log" >&2; exit 1
+    echo "시작 기록: $logs/server-error.log" >&2; exit 1
   fi
   sleep 1
 done

@@ -1,5 +1,7 @@
 # 휴대폰으로 코드네임 복원 시험 열기
 
+**11월 21일부터는 갱신한 접속 안내를 사용하세요.** [현재 QR과 접속 주소](../goal-seventh/PHONE-ACCESS.md)
+
 **iPhone을 Mac과 같은 Wi-Fi에 연결한 다음, 카메라로 아래 QR을 찍고 Safari에서 여세요.** ‘코드네임 10분 복원’의 공용 보드가 열립니다. 휴대폰으로 이 문서를 보고 있다면 [코드네임 시험판 열기](http://jeonggyuui-macbookpro.local:4317/?session=2a70e204-fcff-47b1-9def-4d70eaebb6a4)를 누르세요.
 
 ![코드네임 시험판 접속 QR](phone-qr.png)
