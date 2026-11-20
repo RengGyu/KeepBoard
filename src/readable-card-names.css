@@ -1,0 +1,19 @@
+/* The numbered key stays outside the board's scale and preserves the original
+   card hitbox/editor. Names wrap at word boundaries; no smaller font fitting. */
+.readable-card-names{margin:8px 0;min-width:0}
+.readable-card-names h5{margin:0 0 4px;font-size:13px;line-height:1.4}
+.readable-card-names ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:3px}
+.readable-card-names button{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:6px;width:100%;min-width:0;padding:3px 6px;border:0;border-radius:4px;background:transparent;color:#16305c;text-align:left;cursor:pointer}
+.readable-card-names button[aria-pressed=true]{background:#e4f0fb;outline:2px solid #286ead}
+.readable-card-number{font:600 13px/20px system-ui,sans-serif;text-align:center;border:1px solid #8193a9;border-radius:4px;background:#fff}
+.readable-card-names strong{display:block;font-size:14px;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+.readable-card-names small{display:block;font-size:12px;line-height:1.35;color:#536278}
+.readable-card-marker{position:absolute;z-index:3;inset-inline-end:2px;bottom:2px;min-width:1.2em;padding:0 2px;border:1px solid #8193a9;border-radius:3px;background:#fff;color:#16305c;text-align:center;font:600 var(--gb-landmark-font,12px)/1.15 system-ui,sans-serif;pointer-events:none}
+
+/* Replace the repeated relationship-name list only while its labels are shown
+   in the same qualified name key; hidden state retains its original content. */
+.gb-attachment-legend>li[data-readable-relation-covered]{display:none}
+
+
+.readable-card-relations{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.readable-card-relations button{font-size:14px;line-height:1.4}
