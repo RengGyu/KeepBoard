@@ -1,3 +1,4 @@
+import {normalizeAngleDegrees} from './angle';
 import {projectRegisteredPieceRelations} from './registeredPieceRelationshipProjection';
 import {applyStateTemplateInteractions} from './stateTemplateInteraction';
 import type {ReadingInteractionItem,ReadingInteractionView} from './readingInteraction';
@@ -25,7 +26,7 @@ export function manualStateTemplateSlot(template:StateTemplate,slotId:string,ins
 /** Manual relative coordinates are source-qualified, never an absolute board or person identity. */
 export function manualStateTemplateRelative(template:StateTemplate,slotId:string,instance:StateTemplateInstanceRef,position:RelativePosition):NonNullable<GenericPiece['stateTemplatePlacement']>{
  const type=template.boardTypes?.find(t=>t.id===instance.typeId);if(template.templateSHA!==stateTemplateSHA(template)||type?.addressing?.kind!=='relative-map'||!type.slots.some(s=>s.id===slotId)||!validRelativePosition(position,type.addressing.unit))throw Error('현재 지도무리의 상대주소를 확인하세요.');
- return {version:'state-template-manual-v3',templateSHA:instance.templateSHA,slotId,instance:structuredClone(instance),position:structuredClone(position)};
+ return {version:'state-template-manual-v3',templateSHA:instance.templateSHA,slotId,instance:structuredClone(instance),position:{...structuredClone(position),rotationDegrees:position.rotationDegrees===null?null:normalizeAngleDegrees(position.rotationDegrees)!}};
 }
 type Input={pack:GamePack;assertions:readonly Assertion[];evidence:readonly Evidence[];scopeKey?:string};
 type Context={rows:ObservationReceipt[];original:StateTemplate;template:StateTemplate;filling:StateTemplateFilling;metadata:ReturnType<typeof expandStateTemplateInstances>['metadata'];observationFirst:boolean};
@@ -103,7 +104,7 @@ export function projectStateTemplate(input:Input):Partial<ReadingInteractionView
   const position=manual??r?.result.stateTemplate?.relativePlacements?.find(p=>p.instanceId===v.instance!.instanceId&&p.observationRef===member.observationRef);if(!position||!r)continue;
   let anchor:StateTemplateMember|null=null;
   if(position.anchorObservationRef!==null){const ref=position.anchorObservationRef,o=r.result.observations.find(o=>o.ref===ref),candidates=assertions.flatMap(a=>pieceList(a).flatMap(p=>c!.rows.some(row=>row.componentRefs[ref]===p.id)&&p.evidenceId===v.instance!.ref.evidenceId?[{assertionId:a.id,pieceId:p.id,componentId:p.componentId,taskId:r.request.taskId,observationRef:ref}]:[]));const type=c!.original.boardTypes?.find(t=>t.id===v.instance!.typeId);if(!o?.bbox||o.imageIndex!==v.instance.imageIndex||!type?.addressing?.referenceComponentIds?.includes(o.componentId??'')||candidates.length!==1)continue;anchor=candidates[0];}
-  relativePlacements.push({observationLabelOnly:v.observationLabelOnly??false,instance:v.instance,slotId:v.slot.id,member,anchor,unit:v.instance.addressing.unit,origin:anchor?'observed-reference':'anonymous-cluster',basis:manual?'manual':'observation',anchorObservationRef:position.anchorObservationRef,x:position.x,y:position.y,occupiedCells:position.occupiedCells,rotationDegrees:position.rotationDegrees});
+  relativePlacements.push({observationLabelOnly:v.observationLabelOnly??false,instance:v.instance,slotId:v.slot.id,member,anchor,unit:v.instance.addressing.unit,origin:anchor?'observed-reference':'anonymous-cluster',basis:manual?'manual':'observation',anchorObservationRef:position.anchorObservationRef,x:position.x,y:position.y,occupiedCells:position.occupiedCells,rotationDegrees:position.rotationDegrees===null?null:normalizeAngleDegrees(position.rotationDegrees)!});
  }
  const observationIssues:StateTemplateViolation[]=contexts.filter(c=>c.observationFirst).flatMap(c=>[...(c.rows[0].result.stateTemplate?.deferred??[]).filter(d=>d.slotId===null||d.slotId.startsWith('structure:')).map(d=>({kind:'address' as const,slotIds:[],observationRefs:[],reason:d.reason,status:'unknown' as const})),...(c.rows[0].result.stateTemplate?.version!=='state-template-filling-v3'?[{kind:'address' as const,slotIds:[],observationRefs:[],reason:'missing-observed-structure-response',status:'unknown' as const}]:[])]);
  const observedStructures:ObservedStateStructureView[]=[];

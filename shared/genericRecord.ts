@@ -1,6 +1,7 @@
+import {normalizeAngleDegrees} from './angle';
 import {validRelativePosition,type RelativePosition} from './observableAddress';
 import {validateStructureOverride,type EstimatedStructureOverride} from './estimatedStructureOverride';
-import {validateStoredSpatial,type StoredSpatialPiece} from './spatialObservation';
+import {validateStoredSpatial,normalizeStoredSpatialAngles,type StoredSpatialPiece} from './spatialObservation';
 import type {ComponentLinkOrigin} from './componentLinking.ts';
 import type {Assertion,GamePack,Value} from './types.ts';
 import {validateSplendorObservation,type SplendorObservation} from './splendor.ts';
@@ -31,5 +32,12 @@ export function validateGenericRecord(value:Value,pack:GamePack,field:string,all
   if(p.region){const r=p.region;if(!p.evidenceId||![r.x,r.y,r.width,r.height].every(Number.isFinite)||r.x<0||r.y<0||r.width<=0||r.height<=0||r.x+r.width>1||r.y+r.height>1)throw new Error('원본 영역을 확인하세요.');}
  }
  validateReadoutRelations(raw.pieces,pack,context);
- return structuredClone(raw);
+ const normalized=structuredClone(raw);
+ for(const piece of normalized.pieces){
+  if(piece.spatial)piece.spatial=normalizeStoredSpatialAngles(piece.spatial);
+  if(piece.spatialAlternatives)piece.spatialAlternatives=piece.spatialAlternatives.map(normalizeStoredSpatialAngles);
+  const position=piece.stateTemplatePlacement?.version==='state-template-manual-v3'?piece.stateTemplatePlacement.position:undefined;
+  if(position&&position.rotationDegrees!==null)position.rotationDegrees=normalizeAngleDegrees(position.rotationDegrees)!;
+ }
+ return normalized;
 }

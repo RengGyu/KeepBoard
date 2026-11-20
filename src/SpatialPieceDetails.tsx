@@ -2,11 +2,13 @@ import type {GenericPiece} from '../shared/genericRecord';
 import type {StoredSpatialPiece} from '../shared/spatialObservation';
 import {spatialRotation,spatialReflection} from '../shared/spatialPlacement';
 import {useEffect,useState} from 'react';
+import {normalizeAngleDegrees} from '../shared/angle';
 import type {SpatialAddress} from '../shared/spatialDefinition';
 import {loadSpatialEditAddresses} from './spatialAddressCatalog';
 export function SpatialPieceDetails({piece,busy,readonly,onChange}:{piece:GenericPiece;busy:boolean;readonly:boolean;onChange:(spatial:StoredSpatialPiece)=>void}){
  const s=piece.spatial,claims=[s,...(piece.spatialAlternatives??[])].filter((s):s is StoredSpatialPiece=>!!s);
  const key=s?.resolved?[s.source.runtimeDefinitionSHA,s.source.spatialDefinitionSHA,s.source.sourceSHA,s.resolved.frameId,s.resolved.frameSHA,s.resolved.templateAreaId].join(':'):null;
+ const [angleDraft,setAngleDraft]=useState<{pieceId:string;text:string}>();
  const [loaded,setLoaded]=useState<{key:string;addresses:SpatialAddress[]|undefined}>();
  useEffect(()=>{let alive=true;if(s&&key&&!readonly)void loadSpatialEditAddresses(s).then(addresses=>{if(alive)setLoaded({key,addresses});},()=>{});return()=>{alive=false;};},[key,readonly]);
  if(!claims.length)return null;
@@ -14,7 +16,15 @@ export function SpatialPieceDetails({piece,busy,readonly,onChange}:{piece:Generi
  return <div className="small" aria-label="사진 속 위치 상세" style={{overflowWrap:'anywhere'}}>
   {claims.map((claim,i)=><p key={claim.source.taskId+claim.observationRef}>{i===0&&s?'현재 공간 기록':'별도 위치 기록'} · {claim.board?.visibleIdentifier??'판 식별 미확인'} · {claim.board?.ref??'판 인스턴스 미확인'} · {claim.placement?.areaId??'영역 미확인'} · {claim.placement?.anchorAddress??'위치 미확인'} · 사진 점유 {claim.placement?.coveredAddresses?.join(', ')??'미확인'} · {claim.placement?.coverageComplete===true?'점유 전체 확인':'점유 부분/미확인'}{claim.source.partition==='player_public'&&!claim.boundOwnerId?' · 공개 개인판, 사람 미배정':''}</p>)}
   {s&&<><p>현재 방향 {spatialRotation(piece)===null?'미확인':spatialRotation(piece)+'°'} · 반사 {spatialReflection(piece)===null?'미확인':spatialReflection(piece)?'있음':'없음'}</p>
-   {!readonly&&<><label>방향 직접 수정<input aria-label="공간 방향 직접 수정" type="number" min={0} max={359.999} step="any" disabled={busy} value={spatialRotation(piece)??''} placeholder="방향 미확인" onChange={e=>{const n=e.target.value===''?null:Number(e.target.value);if(n===null||Number.isFinite(n)&&n>=0&&n<360)onChange({...s,manualRotationDegrees:n});}}/></label>
+   {!readonly&&<><label>방향 직접 수정<input aria-label="공간 방향 직접 수정" type="number" step="any" disabled={busy}
+    value={angleDraft?.pieceId===piece.id?angleDraft.text:spatialRotation(piece)??''} placeholder="방향 미확인"
+    onBlur={()=>setAngleDraft(undefined)} onChange={event=>{
+      const {value,validity}=event.target;
+      setAngleDraft({pieceId:piece.id,text:value});
+      if(validity?.badInput)return;
+      const degrees=value===''?null:normalizeAngleDegrees(Number(value));
+      if(degrees!==undefined)onChange({...s,manualRotationDegrees:degrees});
+    }}/></label>
    <label>반사 직접 수정<select aria-label="공간 반사 직접 수정" disabled={busy} value={spatialReflection(piece)===null?'unknown':String(spatialReflection(piece))} onChange={e=>onChange({...s,manualReflected:e.target.value==='unknown'?null:e.target.value==='true'})}><option value="unknown">반사 미확인</option><option value="false">없음</option><option value="true">있음</option></select></label>
    {addresses&&<><label>기준 칸 직접 수정<select aria-label="공간 기준 칸 직접 수정" value={anchor?.address??''} disabled={busy} onChange={e=>onChange({...s,manualOverride:false,manualAnchor:addresses.find(a=>a.address===e.target.value)??null})}><option value="">위치 미확인</option>{addresses.map(a=><option key={a.address} value={a.address}>{a.address}</option>)}</select></label>
    <label>보이는 점유 칸 직접 수정<select multiple size={4} aria-label="공간 점유 칸 직접 수정" disabled={busy} value={covered?.map(a=>a.address)??[]} onChange={e=>{const selected=new Set(Array.from(e.target.selectedOptions).map(o=>o.value));onChange({...s,manualOverride:false,manualCovered:addresses.filter(a=>selected.has(a.address)),manualCoverageComplete:false});}}>{addresses.map(a=><option key={a.address} value={a.address}>{a.address}</option>)}</select></label><button className="button text small-button" disabled={busy} onClick={()=>onChange({...s,manualCovered:null,manualCoverageComplete:null})}>점유 미확인</button>

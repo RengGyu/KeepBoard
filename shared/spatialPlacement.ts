@@ -1,7 +1,8 @@
+import {normalizeAngleDegrees} from './angle';
 import type {GenericPiece} from './genericRecord';
 import type {SpatialAddress} from './spatialDefinition';
 export interface SpatialBoardView {variant?:string;placementFrame?:string;assetSHA?:string;viewBox:[number,number,number,number];areas:{id:string;field:string;accepts?:string[];slots:{id:string;x:number;y:number;w:number;h:number}[]}[]}
-export const spatialRotation=(p:GenericPiece)=>p.spatial?(Object.hasOwn(p.spatial,'manualRotationDegrees')?p.spatial.manualRotationDegrees:p.spatial.placement?.boardRotationDegrees)??null:p.placement?.rotation??null;
+export const spatialRotation=(p:GenericPiece)=>{const angle=p.spatial?(Object.hasOwn(p.spatial,'manualRotationDegrees')?p.spatial.manualRotationDegrees:p.spatial.placement?.boardRotationDegrees)??null:p.placement?.rotation??null;return angle===null?null:normalizeAngleDegrees(angle)??null;};
 export const spatialReflection=(p:GenericPiece)=>p.spatial?(Object.hasOwn(p.spatial,'manualReflected')?p.spatial.manualReflected:p.spatial.placement?.reflected)??null:null;
 /** A legacy saved observation is never reinterpreted under a changed board file or other person's template. */
 function view(p:GenericPiece,board:SpatialBoardView|null|undefined,field:string,instanceRef?:string,publicDisplay=false){

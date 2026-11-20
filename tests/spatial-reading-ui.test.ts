@@ -29,3 +29,25 @@ test('real board renders one multicell piece, exact angle, separate footprint an
   detailUI.dispose();const saved=validateGenericRecord(JSON.parse(JSON.stringify(changed)),f.pack,'board.scene',[pieces[0].evidenceId!]);const reopened=mount({...ui.props,record:saved,readonly:true});try{await new Promise(r=>setImmediate(r));reopened.render();assert.equal(nodes(reopened.tree).filter(n=>klass(n,'gb-slot-art')).length,1);assert.equal(nodes(reopened.tree).find(n=>klass(n,'gb-slot-art'))!.props.style.transform,'rotate(0deg)');assert.equal(saved.pieces.length,1);assert.deepEqual(saved.pieces[0].spatial!.placement,record.pieces[0].spatial!.placement);}finally{reopened.dispose();}
  }finally{ui.dispose();globalThis.fetch=oldFetch;}
 });
+
+test('angle edits preserve signed typing, store its canonical value, and reject out-of-range turns',()=>{
+ const fixture=spatialFixture(),area=fixture.request.spatial!.frames[0].areas[0];
+ const {pieces}=assemble(fixture,{items:[item()],spatial:spatial([board(fixture.request)],[placement(area.id,area.addresses[0].address,{boardRotationDegrees:60})])});
+ const writes:(number|null)[]=[];
+ const ui=mount({piece:pieces[0],busy:false,readonly:false,onChange:(next:any)=>writes.push(next.manualRotationDegrees)},SpatialPieceDetails);
+ const input=()=>find(ui.tree,node=>node.props?.['aria-label']==='공간 방향 직접 수정').props;
+ try{
+  input().onChange({target:{value:'',validity:{badInput:true}}});
+  input().onChange({target:{value:'-6.5'}});
+  ui.render();
+  assert.equal(input().value,'-6.5');
+  assert.deepEqual(writes,[353.5]);
+  for(const value of ['-360','720','NaN'])input().onChange({target:{value}});
+  assert.deepEqual(writes,[353.5]);
+  ui.props.piece={...pieces[0],spatial:{...pieces[0].spatial,manualRotationDegrees:353.5}};
+  input().onBlur();
+  ui.render();
+  assert.equal(input().value,353.5);
+  assert.equal(ui.props.piece.spatial.placement.boardRotationDegrees,60);
+ }finally{ui.dispose();}
+});

@@ -1,3 +1,4 @@
+import {normalizeAngleDegrees} from './angle';
 import {hasRegisteredAttachments,hasRegisteredParallelEvidence,validateRegisteredPieceRelations,validateRegisteredParallelEvidence} from './registeredPieceRelationshipValidation';
 import {validateRelativePlacements,type ObservableAddressing} from './observableAddress';
 import type {StateTemplate,StateTemplateSlot,StateTemplateFilling} from './stateTemplate';
@@ -52,7 +53,11 @@ export function validateInstanceFilling(wire:any,request:ObservationRequest,resu
 }
 export function storedInstanceFilling(f:StateTemplateFilling,request:ObservationRequest,result:ObservationResult,transforms:PhotoTransform[]=[]):StateTemplateFilling{
  if(!Array.isArray(f.instances))throw Error('저장된 판 인스턴스를 확인하세요.');const wire={version:f.version,templateSHA:f.templateSHA,instances:f.instances.map(i=>({instanceId:i.instanceId,typeId:i.typeId,imageIndex:i.imageIndex,box_1000:i.inputRegion?{ymin:i.inputRegion.y*1000,xmin:i.inputRegion.x*1000,ymax:(i.inputRegion.y+i.inputRegion.height)*1000,xmax:(i.inputRegion.x+i.inputRegion.width)*1000}:null,literalObservationRef:i.literalObservationRef})),slots:f.slots,...(f.relativePlacements?{relativePlacements:f.relativePlacements}:{}),...(f.pieceRelations?{pieceRelations:f.pieceRelations}:{}),...(f.parallelRouteEvidence?{parallelRouteEvidence:f.parallelRouteEvidence}:{})},checked=validateInstanceFilling(wire,request,result,transforms);
- if(sceneCanonical(checked.pieceRelations??[])!==sceneCanonical(f.pieceRelations??[])||sceneCanonical(checked.parallelRouteEvidence??[])!==sceneCanonical(f.parallelRouteEvidence??[])||sceneCanonical(checked.relativePlacements??[])!==sceneCanonical(f.relativePlacements??[])||checked.deferred.length||checked.instances!.length!==f.instances.length||checked.instances!.some((i,n)=>sceneCanonical(i.ref)!==sceneCanonical(f.instances![n].ref)||!sameBox(i.sourceRegion,f.instances![n].sourceRegion)))throw Error('저장된 판 인스턴스의 출처·좌표를 확인하세요.');return {...structuredClone(f)};
+ const normalizedRelative=(f.relativePlacements??[]).map(position=>({
+  ...position,
+  rotationDegrees:position.rotationDegrees===null?null:normalizeAngleDegrees(position.rotationDegrees)??position.rotationDegrees,
+ }));
+ if(sceneCanonical(checked.pieceRelations??[])!==sceneCanonical(f.pieceRelations??[])||sceneCanonical(checked.parallelRouteEvidence??[])!==sceneCanonical(f.parallelRouteEvidence??[])||sceneCanonical(checked.relativePlacements??[])!==sceneCanonical(normalizedRelative)||checked.deferred.length||checked.instances!.length!==f.instances.length||checked.instances!.some((i,n)=>sceneCanonical(i.ref)!==sceneCanonical(f.instances![n].ref)||!sameBox(i.sourceRegion,f.instances![n].sourceRegion)))throw Error('저장된 판 인스턴스의 출처·좌표를 확인하세요.');return {...structuredClone(f),...(f.relativePlacements?{relativePlacements:checked.relativePlacements}:{})};
 }
 function sameBox(a:ObservationBox|null,b:ObservationBox|null){return a===null||b===null?a===b:['x','y','width','height'].every(k=>Math.abs((a as any)[k]-(b as any)[k])<1e-8);}
 export function expandStateTemplateInstances(t:StateTemplate,f:StateTemplateFilling){

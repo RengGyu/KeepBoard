@@ -1,3 +1,4 @@
+import {validAngleDegrees,normalizeAngleDegrees} from './angle';
 import type {ObservationBox,ObservationRequest,ObservationResult,ObservationPartition} from './lightweightRecognition';
 import {spatialArea,type SpatialAddress,type SpatialRequest} from './spatialDefinition';
 export interface SpatialBoardInstance {ref:string;imageIndex:number;panelRef:string|null;sourceRegion:ObservationBox|null;templateFrameId:string|null;templateAreaIds:string[];registrationRef:string|null;bindingBasis:'request-registration'|'visible-landmarks'|'unknown';orientationDegrees:number|null;visibleIdentifier:string|null;unknownReasons:string[]}
@@ -10,7 +11,7 @@ const obj=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.
 const exact=(v:unknown,keys:string[])=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const str=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=300;
 const strings=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=512&&v.every(str)&&new Set(v).size===v.length;
-const angle=(v:unknown)=>v===null||typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<360;
+const angle=(v:unknown)=>v===null||validAngleDegrees(v);
 const nullableText=(v:unknown)=>v===null||str(v);
 const box=(v:unknown)=>v===null||exact(v,['x','y','width','height'])&&Object.values(v as any).every(n=>typeof n==='number'&&Number.isFinite(n))&&(v as any).x>=0&&(v as any).y>=0&&(v as any).width>0&&(v as any).height>0&&(v as any).x+(v as any).width<=1.00000001&&(v as any).y+(v as any).height<=1.00000001;
 const boardKeys=['ref','imageIndex','panelRef','sourceRegion','templateFrameId','templateAreaIds','registrationRef','bindingBasis','orientationDegrees','visibleIdentifier','unknownReasons'];
@@ -34,7 +35,7 @@ export function validateSpatialResult(raw:unknown,request:ObservationRequest,res
  const rows=(key:string)=>Array.isArray(payload[key])&&payload[key].length<=512?payload[key]:[];
  for(const [i,b]of rows('boardInstances').entries()){
   if(!exact(b,boardKeys)||!str(b.ref)||boards.has(b.ref)||refs.has(b.ref)||b.imageIndex!==0||b.panelRef!==null||!box(b.sourceRegion)||!nullableText(b.templateFrameId)||!strings(b.templateAreaIds)||!nullableText(b.registrationRef)||!['request-registration','visible-landmarks','unknown'].includes(b.bindingBasis)||!angle(b.orientationDegrees)||!nullableText(b.visibleIdentifier)||!Array.isArray(b.unknownReasons)||b.unknownReasons.some((s:any)=>!str(s))){defer('boardInstances',i,'invalid-board-instance');continue;}
-  const copy=structuredClone(b)as SpatialBoardInstance,frame=contract.frames.find(f=>f.id===copy.templateFrameId);
+  const copy=structuredClone(b)as SpatialBoardInstance;copy.orientationDegrees=b.orientationDegrees===null?null:normalizeAngleDegrees(b.orientationDegrees)!;const frame=contract.frames.find(f=>f.id===copy.templateFrameId);
   // Registrations are not silently synthesized; current requests carry no generic user registration.
   if(copy.bindingBasis==='request-registration'||!frame||copy.bindingBasis!=='visible-landmarks'||copy.orientationDegrees===null||!copy.sourceRegion&&!copy.visibleIdentifier||copy.templateAreaIds.some(id=>!frame.areas.some(a=>a.id===id)&&!contract.structuralNamespaces.some(n=>n.id===id))){copy.templateFrameId=null;copy.templateAreaIds=[];copy.bindingBasis='unknown';copy.registrationRef=null;if(!copy.unknownReasons.includes('board-frame-or-direction-not-established'))copy.unknownReasons.push('board-frame-or-direction-not-established');defer('boardInstances',i,'unregistered-board-instance');}
   boards.set(copy.ref,copy);out.boardInstances.push(copy);
@@ -42,7 +43,7 @@ export function validateSpatialResult(raw:unknown,request:ObservationRequest,res
  const placements=new Set<string>();
  for(const [i,p]of rows('placements').entries()){
   if(!exact(p,placementKeys)||!refs.has(p.observationRef)||placements.has(p.observationRef)||!nullableText(p.boardInstanceRef)||!nullableText(p.areaId)||!['area-slots','structural','photo-local'].includes(p.namespace)||!nullableText(p.anchorAddress)||p.coveredAddresses!==null&&!strings(p.coveredAddresses)||![null,true,false].includes(p.coverageComplete)||!angle(p.boardRotationDegrees)||![null,true,false].includes(p.reflected)||!Array.isArray(p.unknowns)||p.unknowns.some((u:any)=>!exact(u,['field','reason'])||!placementKeys.includes(u.field)||!str(u.reason))){defer('placements',i,'invalid-placement');continue;}
-  const copy=structuredClone(p)as SpatialPlacement,b=boards.get(copy.boardInstanceRef??''),o=result.observations.find(o=>o.ref===copy.observationRef)!;
+  const copy=structuredClone(p)as SpatialPlacement;copy.boardRotationDegrees=p.boardRotationDegrees===null?null:normalizeAngleDegrees(p.boardRotationDegrees)!;const b=boards.get(copy.boardInstanceRef??''),o=result.observations.find(o=>o.ref===copy.observationRef)!;
   if(copy.boardInstanceRef!==null&&!b){copy.boardInstanceRef=null;copy.unknowns.push({field:'boardInstanceRef',reason:'unknown-board-instance'});}
   if(copy.namespace==='photo-local'&&copy.areaId!==null&&!contract.frames.some(f=>f.areas.some(a=>a.id===copy.areaId&&a.acceptedComponents.includes(o.componentId??'')))){copy.areaId=null;copy.unknowns.push({field:'areaId',reason:'out-of-scope-area'});defer('placements',i,'out-of-scope-area');}
   const resolved=b?.templateFrameId&&copy.areaId?spatialArea(contract,b.templateFrameId,copy.areaId):undefined;
@@ -93,4 +94,19 @@ export function validateStoredSpatial(value:unknown,packSourceSHA:string|undefin
  const b=value.board;if(b!==null&&(!exact(b,boardKeys)||!str(b.ref)||!angle(b.orientationDegrees)||!box(b.sourceRegion)||!strings(b.templateAreaIds)))throw Error('저장된 판 인스턴스를 확인하세요.');
  const q=value.resolved;if(q!==null){if(!obj(q)||!str(q.templateAreaId)||!str(q.sourceAreaId)||!str(q.fieldKey)||!str(q.frameId)||!Array.isArray(q.viewBox)||q.viewBox.length!==4||!q.viewBox.every(Number.isFinite)||q.viewBox[2]<=0||q.viewBox[3]<=0||typeof q.requiresOwner!=='boolean'||!Array.isArray(q.covered)&&q.covered!==null)throw Error('저장된 판 주소를 확인하세요.');for(const s of [q.anchor,...(q.covered??[]),value.manualAnchor,...(Array.isArray(value.manualCovered)?value.manualCovered:[])].filter(Boolean))if(!str(s.address)||!str(s.slotId)||![s.x,s.y,s.w,s.h].every(Number.isFinite)||s.w<=0||s.h<=0||s.x<q.viewBox[0]||s.y<q.viewBox[1]||s.x+s.w>q.viewBox[0]+q.viewBox[2]||s.y+s.h>q.viewBox[1]+q.viewBox[3])throw Error('저장된 칸의 좌표를 확인하세요.');}
  for(const r of value.relations)if(!obj(r)||!str(r.fromId)||!str(r.toId)||!['on','above','covers','attached-to','before','next-in-cycle','adjacent-to','same-visible-stack'].includes(r.kind)||typeof r.partial!=='boolean')throw Error('저장된 공간 관계를 확인하세요.');
+}
+
+/** Normalize a hydrated copy only; immutable receipts and the caller's saved bytes are untouched. */
+export function normalizeStoredSpatialAngles(value:StoredSpatialPiece):StoredSpatialPiece{
+ const copy=structuredClone(value);
+ const canonical=(value:number|null)=>{
+  if(value===null)return null;
+  const result=normalizeAngleDegrees(value);
+  if(result===undefined)throw Error('저장된 공간 각도를 확인하세요.');
+  return result;
+ };
+ if(copy.board)copy.board.orientationDegrees=canonical(copy.board.orientationDegrees);
+ if(copy.placement)copy.placement.boardRotationDegrees=canonical(copy.placement.boardRotationDegrees);
+ if(Object.hasOwn(copy,'manualRotationDegrees'))copy.manualRotationDegrees=canonical(copy.manualRotationDegrees??null);
+ return copy;
 }
