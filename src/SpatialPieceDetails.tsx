@@ -7,6 +7,7 @@ import {useEffect,useState} from 'react';
 import {normalizeAngleDegrees} from '../shared/angle';
 import type {SpatialAddress} from '../shared/spatialDefinition';
 import {loadSpatialEditAddresses} from './spatialAddressCatalog';
+import {spatialOverlapZone} from '../shared/spatialOverlapZones';
 const slotReasonLabels = new Map([
  ['capacity-exceeded', '칸에 놓을 수 있는 수보다 많은 실물이 겹쳐 있어 위치를 비워 두었어요.'],
  ['slot-direction-incompatible', '실물 방향이 이 자리에 표시된 방향과 달라 위치를 비워 두었어요.'],
@@ -25,7 +26,7 @@ export function UnplacedSlotReview({assertions,pack,evidence,onEvidence,ownerId}
   if (assertion.status !== 'accepted' || assertion.ownerId !== ownerId) continue;
   for (const piece of componentRecord(assertion)?.pieces ?? []) {
    const spatial = piece.spatial;
-   if (!spatial?.slotValidation || spatial.manualOverride || spatial.manualAnchor || piece.placement) continue;
+   if (!spatial?.slotValidation || spatial.manualOverride || spatial.manualAnchor || piece.placement || spatialOverlapZone(piece)) continue;
    pieces.set(JSON.stringify([spatial.source.taskId, spatial.observationRef]), piece);
   }
  }
@@ -43,6 +44,7 @@ export function UnplacedSlotReview({assertions,pack,evidence,onEvidence,ownerId}
 }
 export function SpatialPieceDetails({piece,busy,readonly,onChange}:{piece:GenericPiece;busy:boolean;readonly:boolean;onChange:(spatial:StoredSpatialPiece)=>void}){
  const s=piece.spatial,claims=[s,...(piece.spatialAlternatives??[])].filter((s):s is StoredSpatialPiece=>!!s);
+ const overlap=spatialOverlapZone(piece);
  const key=s?.resolved?[s.source.runtimeDefinitionSHA,s.source.spatialDefinitionSHA,s.source.sourceSHA,s.resolved.frameId,s.resolved.frameSHA,s.resolved.templateAreaId].join(':'):null;
  const [angleDraft,setAngleDraft]=useState<{pieceId:string;text:string}>();
  const [loaded,setLoaded]=useState<{key:string;addresses:SpatialAddress[]|undefined}>();
@@ -50,7 +52,8 @@ export function SpatialPieceDetails({piece,busy,readonly,onChange}:{piece:Generi
  if(!claims.length)return null;
  const addresses=key===loaded?.key?loaded?.addresses:undefined,anchor=s?(Object.hasOwn(s,'manualAnchor')?s.manualAnchor:s.resolved?.anchor):null,covered=s?(Object.hasOwn(s,'manualCovered')?s.manualCovered:s.resolved?.covered):null;
  return <div className="small" aria-label="사진 속 위치 상세" style={{overflowWrap:'anywhere'}}>
-  {claims.map((claim,i)=><p key={claim.source.taskId+claim.observationRef}>{i===0&&s?'현재 공간 기록':'별도 위치 기록'} · {claim.board?.visibleIdentifier??'판 식별 미확인'} · {claim.board?.ref??'판 인스턴스 미확인'} · {claim.placement?.areaId??'영역 미확인'} · {claim.placement?.anchorAddress??'위치 미확인'} · 사진 점유 {claim.placement?.coveredAddresses?.join(', ')??'미확인'} · {claim.placement?.coverageComplete===true?'점유 전체 확인':'점유 부분/미확인'}{claim.source.partition==='player_public'&&!claim.boundOwnerId?' · 공개 개인판, 사람 미배정':''}{slotReason(claim)}</p>)}
+  {overlap&&<p data-current-overlap-zone={overlap.id}>현재 겹침 자리 · {overlap.label} · {overlap.id} · 보이는 실물만 연결 · 겹침 순서 미확인</p>}
+  {claims.map((claim,i)=>{const original=<p key={claim.source.taskId+claim.observationRef}>{i===0&&s?(overlap?'원래 고정 칸 기록':'현재 공간 기록'):'별도 위치 기록'} · {claim.board?.visibleIdentifier??'판 식별 미확인'} · {claim.board?.ref??'판 인스턴스 미확인'} · {claim.placement?.areaId??'영역 미확인'} · {claim.placement?.anchorAddress??'위치 미확인'} · 사진 점유 {claim.placement?.coveredAddresses?.join(', ')??'미확인'} · {claim.placement?.coverageComplete===true?'점유 전체 확인':'점유 부분/미확인'}{claim.source.partition==='player_public'&&!claim.boundOwnerId?' · 공개 개인판, 사람 미배정':''}{slotReason(claim)}</p>;return overlap&&i===0?<details key={claim.source.taskId+claim.observationRef}><summary>원래 고정 칸 판정</summary>{original}</details>:original;})}
   {s&&<><p>현재 방향 {spatialRotation(piece)===null?'미확인':spatialRotation(piece)+'°'} · 반사 {spatialReflection(piece)===null?'미확인':spatialReflection(piece)?'있음':'없음'}</p>
    {!readonly&&<><label>방향 직접 수정<input aria-label="공간 방향 직접 수정" type="number" step="any" disabled={busy}
     value={angleDraft?.pieceId===piece.id?angleDraft.text:spatialRotation(piece)??''} placeholder="방향 미확인"
