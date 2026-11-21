@@ -7,6 +7,7 @@ import {pieceSymbolFor,pieceSymbolHref} from './realBoards';
 import {readoutColor,readoutDieArt} from './pieceReadoutArt';
 import {compactFaceContent,compactFaceForPiece,compactPropertyLabel,compactCategoryText,compactFaceHeight,pieceFaceValues,type CompactFaceContext} from './pieceFaceValues';
 import {CompactName} from './CompactName';
+import {CardNameCaption} from './CardNameCaption';
 import {compactFaceParts,categoryFaceAttributes} from './CompactFaceParts';
 import './piece-face-values.css';
 /** A null style is a known category, not a guessed first commercial subtype. Never writes to the record. */
@@ -33,7 +34,7 @@ export function GenericPieceArt({pack,piece,mapping,size=52,symbols,requestedPro
    {content.auxiliary.map(f=><span key={f.id} className={"is-auxiliary"+(f===content.preservedName?" is-preserved-name":"")} title={f.label+' · '+(f.id==='cardType'?f.rawText??f.text:f.text)+basisLabel(f.id)}>{!(f===content.preservedName&&f.id.toLowerCase()==='printedname')&&<small>{compactPropertyLabel(f.label)}</small>}<strong data-compact-property={f.id} data-compact-value={f===content.preservedName?undefined:"auxiliary"} data-compact-preserved-name={f===content.preservedName?f.id:undefined}>{f.text}</strong></span>)}
    {compactUnknowns.length>0&&<span className="is-unknown compact-unknowns" data-compact-unknown-properties={JSON.stringify(compactUnknowns.map(f=>f.id))} aria-label={compactUnknowns.map(f=>f.label+' 미확인').join(' · ')} title={compactUnknowns.map(f=>f.label+' 미확인').join(' · ')}><strong>미확인 {compactUnknowns.length}</strong></span>}
    {!card&&!faceValues.some(f=>!f.unknown&&!f.absent)&&!content.unknowns.length&&<span className="compact-category"><strong>{component?'속성 미확인':'종류 미확인'}</strong></span>}
-  </>:faceValues.map(f=><span key={f.id} className={f.unknown?'is-unknown':f.numeric?'is-number':f.color?'is-color':'is-text'} title={f.label+(values?.[f.id]?.basis==='rule'?' · 칸 규칙':'')}><small>{f.label}</small><strong data-compact-property={f.id} data-compact-name={card&&(content.title?.id===f.id||content.preservedName?.id===f.id)||undefined}>{f.unknown?'속성 미확인':f.text}</strong></span>)}
+  </>:faceValues.map(f=><span key={f.id} className={f.unknown?'is-unknown':f.numeric?'is-number':f.color?'is-color':'is-text'} title={f.label+(values?.[f.id]?.basis==='rule'?' · 칸 규칙':'')}><small>{f.label}</small><CardNameCaption pieceId={piece.id} propertyId={card&&(content.title?.id===f.id||content.preservedName?.id===f.id)?f.id:undefined}><strong data-compact-property={f.id} data-compact-name={card&&(content.title?.id===f.id||content.preservedName?.id===f.id)||undefined}>{f.unknown?'속성 미확인':f.text}</strong></CardNameCaption></span>)}
  </span></span>:art;
  if(artPending)return face(<GameComponentArt kind="unknown" label={(component?.name??'구성물')+' · 그림 확인 중'} size={size}/>);
  // A completed real board ships symbols for pieces that had no dedicated art; they replace the neutral category shape.
