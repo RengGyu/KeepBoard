@@ -1,3 +1,4 @@
+import {isRestorationState} from '../shared/restorationScene';
 import {PhotoReference} from './PhotoReference';
 import {SCENE_KIND_LABELS,SCENE_VARIANTS,type SceneKind} from '../shared/scene';
 import {mapObservationRegion} from '../shared/photoGeometry';
@@ -16,7 +17,8 @@ export function SpatialLocationSummary({receipts,userRegistered=false}:{userRegi
 export function ScanObservationResults({view,ownerId,onEvidence}:{view:SessionView;ownerId?:string;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void}){
  const assertions=view.session.assertions.filter(a=>a.ownerId===ownerId),latest=assertions.flatMap(a=>a.observationReceipts??[]).filter(r=>r.scanBundle).at(-1),bundle=latest?.scanBundle;
  const {definition}=usePhotoDefinition(view.pack,!!bundle);
- const answers=view.session.restoration?.partitions[ownerId??'public']?.photoBoardDecisions;
+ const stored=view.session.restoration;
+ const answers=isRestorationState(stored)?stored.partitions[ownerId??'public']?.photoBoardDecisions:undefined;
  const hasRegistration=(receipts:readonly import('../shared/lightweightRecognition').ObservationReceipt[])=>
    answers?.some(answer=>answer.status==='registered' && receipts.some(r=>r.request.taskId===answer.taskId))??false;
  if(!bundle){const all=assertions.flatMap(a=>a.observationReceipts??[]);return <SpatialLocationSummary receipts={all} userRegistered={hasRegistration(all)}/>;}
@@ -53,9 +55,6 @@ export function ScanProgressPreview({view,progress,ownerId,jobId}:{view:SessionV
 export function ScanUnresolvedGroups({view,ownerId,assertion,onEvidence}:{view:SessionView;ownerId?:string;assertion?:Assertion;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void}){
  const assertions=(assertion?[assertion]:view.session.assertions).filter(a=>a.ownerId===ownerId),all=assertions.flatMap(a=>a.observationReceipts??[]),latest=all.filter(r=>r.scanBundle).at(-1),bundle=latest?.scanBundle;
  const {definition}=usePhotoDefinition(view.pack,!!bundle);
- const answers=view.session.restoration?.partitions[ownerId??'public']?.photoBoardDecisions;
- const hasRegistration=(receipts:readonly import('../shared/lightweightRecognition').ObservationReceipt[])=>
-   answers?.some(answer=>answer.status==='registered' && receipts.some(r=>r.request.taskId===answer.taskId))??false;
  if(!bundle||bundle.plan.scope.ownerId!==(ownerId??null)||(!ownerId&&bundle.plan.scope.partition==='owner_private'))return null;
  const receipts=[...new Map(all.filter(r=>r.scanBundle?.plan.id===bundle.plan.id&&r.request.scope.ownerId===(ownerId??null)&&r.request.scope.captureEpoch===bundle.plan.scope.captureEpoch&&r.request.scope.partition===bundle.plan.scope.partition&&bundle.plan.units.some(u=>u.id===r.scanUnitId&&u.areaId===r.request.areaId)).map(r=>[r.scanUnitId,r])).values()];
  const groups=bundle.unresolvedGroups??bundle.links.filter(l=>!l.targetPieceId||l.status==='conflict').map((l,i)=>({id:bundle.plan.id+'-legacy-'+i,reason:l.members.length>1?'possible-same-object' as const:'unregistered-view' as const,members:l.members,relatedPieceIds:l.targetPieceId?[l.targetPieceId]:[]}));
