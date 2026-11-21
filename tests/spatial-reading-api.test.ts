@@ -34,7 +34,17 @@ test('actual Terra-high v7 job preserves unassigned public-player space, explici
   v=await call(p);const reopened=v.session.assertions.find((a:any)=>a.field==='window.scene'&&a.ownerId==='p1'&&a.status==='accepted');assert.deepEqual(reopened.value,edited);assert.equal(reopened.value.pieces[0].spatial.placement.boardRotationDegrees,60);assert.equal(JSON.stringify(reopened.observationReceipts.map((r:any)=>r.hostedWire.providerResponse)),raw);
   // A delayed observation cannot overwrite a later user edit; no extra owner inference.
   process.env.KEEPBOARD_SPATIAL_READING='1';v=await call(p+'/evidence',{dataUrl:image,scope:'public',captureTarget:{version:1,gameId:'sagrada',sourceSHA:pack.runtime!.source.sha256,areaId:'window'}});const lateEvidence=v.createdEvidenceId;reader.block=true;reader.release=new Promise<void>(r=>{unblock=r;});const started=new Promise<void>(r=>{reader.started=r;});const late=(await call(p+'/analysis-jobs',{...body,requestId:'spatial-late',evidenceIds:[lateEvidence],expectedCaptureEpoch:v.session.captureEpoch})).job;await started;
-  const changed=structuredClone(edited);changed.pieces[0].quantity=2;await call(p,{answers:[{field:'window.scene',ownerId:'p1',value:changed}]},'PATCH');unblock();assert.equal((await wait(late.id)).state,'stale');v=await call(p);assert.deepEqual(v.session.assertions.find((a:any)=>a.field==='window.scene'&&a.ownerId==='p1'&&a.status==='accepted').value,changed);assert.equal(reader.calls,2);
+  const changed=structuredClone(edited);changed.pieces[0].label='later manual label';await call(p,{answers:[{field:'window.scene',ownerId:'p1',value:changed}]},'PATCH');unblock();assert.equal((await wait(late.id)).state,'stale');v=await call(p);assert.deepEqual(v.session.assertions.find((a:any)=>a.field==='window.scene'&&a.ownerId==='p1'&&a.status==='accepted').value,changed);assert.equal(reader.calls,2);
+  // An explicit manual count is retained even when it exceeds this declared one-die cell.
+  const overCapacity=structuredClone(changed);overCapacity.pieces[0].quantity=2;
+  await call(p,{answers:[{field:'window.scene',ownerId:'p1',value:overCapacity}]},'PATCH');
+  await call(p+'/commit',{allowIncomplete:true,recordingMode:'simple'});await call(p+'/resume',{scope:'public'});v=await call(p);
+  const pending=v.session.assertions.find((a:any)=>a.field==='window.scene'&&a.ownerId==='p1'&&a.status==='accepted');
+  assert.equal(pending.value.pieces[0].quantity,2);assert.equal(pending.value.pieces[0].label,'later manual label');
+  assert.equal(pending.value.pieces[0].spatial.resolved.anchor,null);
+  assert.equal(pending.value.pieces[0].spatial.slotValidation.issues[0].reason,'capacity-exceeded');
+  assert.equal(pending.value.pieces[0].spatial.slotValidation.originalPlacement.anchorAddress,originalSpatial.placement.anchorAddress);
+  assert.equal(JSON.stringify(pending.observationReceipts.map((r:any)=>r.hostedWire.providerResponse)),raw);
  }finally{unblock();if(before===undefined)delete process.env.KEEPBOARD_SPATIAL_READING;else process.env.KEEPBOARD_SPATIAL_READING=before;server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));await rm(root,{recursive:true,force:true});}
 });
 

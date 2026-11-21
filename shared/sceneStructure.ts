@@ -1,7 +1,7 @@
 import type {Assertion,Evidence,GamePack} from './types';
 import type {ObservationReceipt} from './lightweightRecognition';
 import {validateStoredSceneReading} from './sceneReading';
-import {validateSpatialResult,type SpatialResult} from './spatialObservation';
+import {validateStoredSpatialResult,type SpatialResult} from './spatialObservation';
 import {sceneCanonical,sceneDigest} from './restorationIdentity';
 import {partialStructureOrder} from './structureRelations';
 import {sceneClaim} from './restorationScene';
@@ -17,7 +17,7 @@ export function collectSceneContexts(assertions:Assertion[],entities:SceneEntity
   const t=image.transformId?r.transforms.find(t=>t.transformId===image.transformId&&t.inputSHA===image.sha256):undefined;if(image.transformId&&!t||r.sourceImageSHA&&t&&r.sourceImageSHA!==t.sourceSHA)return;
   const sha=r.sourceImageSHA??t?.sourceSHA??image.sha256,found=entities.filter(e=>e.observations.some(n=>n.taskId===r.request.taskId&&n.observationRef===ref&&n.evidenceId===image.evidenceId&&n.sourceSHA===sha&&n.captureEpoch===r.request.scope.captureEpoch&&n.definitionSHA===r.request.definitionSHA));const pieceIds=new Set(rows.flatMap(row=>{const id=row.componentRefs[ref];return id&&found.some(e=>e.bindings.some(b=>b.pieceId===id))?[id]:[];}));return found.length===1&&pieceIds.size===1?found[0]:undefined;
  };let scene:typeof r.result.scene;try{if(versions.size===1&&r.result.scene)scene=validateStoredSceneReading(r.result.scene,r.request,r.result,r.transforms);}catch{/* Invalid optional structure cannot remove literals. */}
- let spatial:SpatialResult|undefined;try{if(versions.size===1&&r.result.spatial){const {deferred,...wire}=r.result.spatial;spatial=validateSpatialResult(wire,r.request,r.result);}}catch{/* Optional invalid relations remain unavailable. */}return {receipt,get,scene,spatial,conflict:versions.size!==1};});
+ let spatial:SpatialResult|undefined;try{if(versions.size===1&&r.result.spatial){spatial=validateStoredSpatialResult(r.result.spatial,r.request,r.result);}}catch{/* Optional invalid relations remain unavailable. */}return {receipt,get,scene,spatial,conflict:versions.size!==1};});
 }
 /** Observed source-qualified order is a partial order; unrelated nodes are not a physical total order. */
 export function resolveSceneOrder(p:ScenePartitionState){

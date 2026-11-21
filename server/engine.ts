@@ -1,3 +1,4 @@
+import {projectSpatialSlotRecord,normalizeCurrentSpatialSlotRecords} from './spatialSlotProjection';
 import {sessionReadingInteractions,readingInteractionActions} from '../shared/sessionReadingInteraction';
 import {normalizePreservations} from '../shared/preservations';
 import {sceneQuestionSkipped,sceneContextActions} from '../shared/sceneWorkflow';
@@ -112,7 +113,7 @@ export function validateComponentRecord(session:Pick<Session,'players'|'evidence
   }
  }
  validateReadoutEvidenceChanges(pack,prior,record.pieces);
- return record;
+ return projectSpatialSlotRecord(record);
 }
 export function answerField(session: Session, pack: GamePack, fieldKey: string, value: Value, ownerId?: string,observationReview?:NativeObservationReview) {
   if(physicalOnlyField(pack,fieldKey))throw new Error('이 비밀 내용은 수집하지 않습니다. 실물 보관 안내를 이용하세요.');
@@ -147,6 +148,7 @@ export function answerField(session: Session, pack: GamePack, fieldKey: string, 
 }
 
 export function recompute(session: Session, pack: GamePack): SessionView {
+  normalizeCurrentSpatialSlotRecords(session);
   const base = session.assertions.filter(assertion => assertion.basis !== 'rule');
   let derived: Assertion[] = [];
   for (let iteration = 0; iteration <= pack.derivedRules.length; iteration++) {

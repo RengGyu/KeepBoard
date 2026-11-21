@@ -1,3 +1,4 @@
+import {enforceSpatialSlotDeclarations,type SpatialSlotDeclaration} from '../../shared/spatialSlotPolicy';
 import {requestAreas} from '../../shared/restoration';
 import {storedSpatialFor,spatialDestination} from './spatialAssembly';
 import {randomUUID} from 'node:crypto';
@@ -11,10 +12,16 @@ import {emptySplendorObservation,unknownGemCounts,validateSplendorObservation,SP
 import {validateGenericRecord,type GenericPiece} from '../../shared/genericRecord';
 import {validateObservationResult,OBSERVATION_VERSION,type ObservationRequest,type ObservationResult,type PhotoDefinition,type ObservationReaderIdentity,type ObservationReceipt,type LiteralObservation,type LocalTaskProfile,type NativeNumeralWire,type HostedObservationWire} from '../../shared/lightweightRecognition';
 import {geometryCandidates,mapObservationRegion,type ConfirmedPhotoFrame,type PhotoTransform} from '../../shared/photoGeometry';
-export interface AssemblyInput {request:ObservationRequest;result:ObservationResult;definition:PhotoDefinition;pack:GamePack;turnInstanceId:string;reader:ObservationReaderIdentity;frame?:ConfirmedPhotoFrame;transforms?:PhotoTransform[];taskProfile?:LocalTaskProfile;sourceImageSHA?:string;nativeWire?:NativeNumeralWire;hostedWire?:HostedObservationWire}
+export interface AssemblyInput {slotDeclarations?:readonly SpatialSlotDeclaration[];request:ObservationRequest;result:ObservationResult;definition:PhotoDefinition;pack:GamePack;turnInstanceId:string;reader:ObservationReaderIdentity;frame?:ConfirmedPhotoFrame;transforms?:PhotoTransform[];taskProfile?:LocalTaskProfile;sourceImageSHA?:string;nativeWire?:NativeNumeralWire;hostedWire?:HostedObservationWire}
 const literal=(o:LiteralObservation,key:string)=>o.properties[key]?.state==='observed'?o.properties[key].value:null;
 export function assembleObservations(input:AssemblyInput):AnalysisResult {
  const {request,definition,pack}=input,transforms=input.transforms??[],result=validateObservationResult(input.result,request,definition,transforms),ownerId=request.scope.ownerId??undefined,areas=requestAreas(request,definition),groups=new Map<string,any[]>(),refs:Record<string,string>={},warnings:string[]=[];
+ if(result.spatial&&input.slotDeclarations){
+  const rawPlacements=(input.hostedWire?.spatial as any)?.placements;
+  const indices=new Map<string,number>();
+  if(Array.isArray(rawPlacements))for(const [index,placement]of rawPlacements.entries())if(typeof placement?.observationRef==='string'&&!indices.has(placement.observationRef))indices.set(placement.observationRef,index);
+  result.spatial=enforceSpatialSlotDeclarations(result.spatial,request,result.observations,input.slotDeclarations,indices);
+ }
  const add=(field:string,value:any)=>{groups.set(field,[...(groups.get(field)??[]),value]);};
  const spatialIds=request.spatial?Object.fromEntries(result.observations.map(o=>[o.ref,randomUUID()])):undefined;
  for(const o of result.observations){

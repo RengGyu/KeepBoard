@@ -3,7 +3,7 @@ import {componentPresentation} from './readouts/componentPresentation';
 import {validateStoredStateTemplateFilling} from './stateTemplate';
 import {validateStoredSceneReading} from './sceneReading';
 import {readingAreas,compatibleRestoration,type ReadingTarget} from './restoration';
-import {validateSpatialResult} from './spatialObservation';
+import {validateStoredSpatialResult} from './spatialObservation';
 import type {GamePack} from './types';
 import type {PropertySpec} from './readouts/types';
 export const OBSERVATION_VERSION='lightweight-observation-v1' as const;
@@ -113,7 +113,7 @@ export function validateObservationResult(raw:unknown,request:ObservationRequest
  }
  if(Object.hasOwn(r,'spatial')&&!request.spatial)return fail('요청하지 않은 공간 응답입니다.');
  const checked=structuredClone(raw) as ObservationResult;
- if(checked.spatial){const {deferred,...payload}=checked.spatial;const validated=validateSpatialResult(payload,request,checked);validated.deferred=[...new Map([...(Array.isArray(deferred)?deferred.filter(d=>d&&typeof d.section==='string'&&Number.isSafeInteger(d.index)&&typeof d.reason==='string'):[]),...validated.deferred].map(d=>[JSON.stringify(d),d])).values()];checked.spatial=validated;}
+ if(checked.spatial)checked.spatial=validateStoredSpatialResult(checked.spatial,request,checked);
  if(checked.stateTemplate)checked.stateTemplate=validateStoredStateTemplateFilling(checked.stateTemplate,request,checked,transforms);
  if(checked.scene)checked.scene=validateStoredSceneReading(checked.scene,request,checked,transforms);
  return checked;

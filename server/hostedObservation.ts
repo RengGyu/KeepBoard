@@ -1,3 +1,4 @@
+import {spatialSlotDeclarations} from './spatialSlotDeclarations';
 import {usesLeanTerraWire} from './ai/terraCompact';
 import {selectStateTemplate} from '../shared/stateTemplate';
 import {compileRestorationProfile,selectSceneRecipes} from '../shared/restorationProfile';
@@ -46,5 +47,5 @@ export async function analyzeHostedObservation(input:{plan:PinnedHostedObservati
  }
  const read=await reader.read(plan.request,plan.definition,bytes.data,bytes.mimeType,plan.transforms,input.onRows);if(input.timings)Object.assign(input.timings,read.timings,{provider:read.timings.readerMs});
  if(read.raw.completion!=='complete')return {assertions:[],mode:'live',summary:'미완료 판독 · 원문 보관',warnings:['미완료 값은 정식 판에 적용하지 않았습니다.'],observationReceipts:[{version:read.raw.version,request:plan.request,result:read.raw,reader:plan.reader,frame:plan.frame??null,transforms:plan.transforms,geometryCandidates:[],componentRefs:{},sourceImageSHA:plan.sourceImageSHA,hostedWire:read.hostedWire}]};
- return assembleObservations({request:plan.request,result:read.raw,definition:plan.definition,pack:input.pack,turnInstanceId:input.turnInstanceId,reader:plan.reader,frame:plan.frame,transforms:plan.transforms,sourceImageSHA:plan.sourceImageSHA,hostedWire:read.hostedWire});
+ return assembleObservations({slotDeclarations:spatialSlotDeclarations(plan.request),request:plan.request,result:read.raw,definition:plan.definition,pack:input.pack,turnInstanceId:input.turnInstanceId,reader:plan.reader,frame:plan.frame,transforms:plan.transforms,sourceImageSHA:plan.sourceImageSHA,hostedWire:read.hostedWire});
 }

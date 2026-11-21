@@ -1,3 +1,4 @@
+import {UnplacedSlotReview} from './SpatialPieceDetails';
 import { newClientId, sha256Hex } from './browserCrypto';
 import {registeredStructureDeclaration} from '../shared/registeredStructureDeclaration';
 import {componentRecord} from '../shared/componentLinking';
@@ -533,6 +534,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&!generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
         {drawing?genericBoard:hasExistingRecord&&<details className="photo-legacy-records"><summary>기존 상세 기록</summary>{genericBoard}</details>}
+        <UnplacedSlotReview assertions={session.assertions} pack={view.pack} evidence={session.evidence} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>
         {drawing&&generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {drawing&&hasExistingRecord&&generic&&originalPhotos}
         {!wide && !organizeRecordTools && <div className="board-dock" ref={dockRoot} role="toolbar" aria-label="보드 아래 메뉴">{dockItems.filter(item => dockKeys.split(',').includes(item.key)).map(({ key, label, Icon }) => <button type="button" key={key} className="dock-chip" aria-expanded={dockOpen === key} onClick={() => toggleDock(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}</div>}

@@ -1,3 +1,5 @@
+import {componentRecord} from '../shared/componentLinking';
+import type {Assertion,Evidence,GamePack} from '../shared/types';
 import type {GenericPiece} from '../shared/genericRecord';
 import type {StoredSpatialPiece} from '../shared/spatialObservation';
 import {spatialRotation,spatialReflection} from '../shared/spatialPlacement';
@@ -5,6 +7,40 @@ import {useEffect,useState} from 'react';
 import {normalizeAngleDegrees} from '../shared/angle';
 import type {SpatialAddress} from '../shared/spatialDefinition';
 import {loadSpatialEditAddresses} from './spatialAddressCatalog';
+const slotReasonLabels = new Map([
+ ['capacity-exceeded', '칸에 놓을 수 있는 수보다 많은 실물이 겹쳐 있어 위치를 비워 두었어요.'],
+ ['slot-direction-incompatible', '실물 방향이 이 자리에 표시된 방향과 달라 위치를 비워 두었어요.'],
+ ['slot-component-incompatible', '이 자리에 놓을 수 있는 종류와 달라 위치를 비워 두었어요.'],
+]);
+function slotReason(claim: StoredSpatialPiece) {
+ const reason = claim.slotValidation?.issues.map(issue => slotReasonLabels.get(issue.reason)).find(Boolean);
+ return reason ? <><br/>{reason}</> : null;
+}
+export function UnplacedSlotReview({assertions,pack,evidence,onEvidence,ownerId}:{
+ assertions: Assertion[]; pack: GamePack; evidence: Evidence[]; ownerId?: string;
+ onEvidence: (photo: Evidence, region?: Assertion['region']) => void;
+}) {
+ const pieces = new Map<string, GenericPiece>();
+ for (const assertion of assertions) {
+  if (assertion.status !== 'accepted' || assertion.ownerId !== ownerId) continue;
+  for (const piece of componentRecord(assertion)?.pieces ?? []) {
+   const spatial = piece.spatial;
+   if (!spatial?.slotValidation || spatial.manualOverride || spatial.manualAnchor || piece.placement) continue;
+   pieces.set(JSON.stringify([spatial.source.taskId, spatial.observationRef]), piece);
+  }
+ }
+ if (pieces.size === 0) return null;
+ return <details aria-label="칸 배치를 보류한 실물">
+  <summary>칸에 놓지 않은 실물 {pieces.size}개</summary>
+  <ul>{[...pieces].map(([key, piece]) => {
+   const photo = evidence.find(image => image.id === piece.evidenceId);
+   const label = piece.label || pack.runtime?.components.find(component => component.id === piece.componentId)?.name || '실물';
+   return <li key={key}>{label}{slotReason(piece.spatial!)}{' '}
+    {photo && <button type="button" className="button text small-button" onClick={() => onEvidence(photo, piece.region ?? undefined)}>사진에서 보기</button>}
+   </li>;
+  })}</ul>
+ </details>;
+}
 export function SpatialPieceDetails({piece,busy,readonly,onChange}:{piece:GenericPiece;busy:boolean;readonly:boolean;onChange:(spatial:StoredSpatialPiece)=>void}){
  const s=piece.spatial,claims=[s,...(piece.spatialAlternatives??[])].filter((s):s is StoredSpatialPiece=>!!s);
  const key=s?.resolved?[s.source.runtimeDefinitionSHA,s.source.spatialDefinitionSHA,s.source.sourceSHA,s.resolved.frameId,s.resolved.frameSHA,s.resolved.templateAreaId].join(':'):null;
@@ -14,7 +50,7 @@ export function SpatialPieceDetails({piece,busy,readonly,onChange}:{piece:Generi
  if(!claims.length)return null;
  const addresses=key===loaded?.key?loaded?.addresses:undefined,anchor=s?(Object.hasOwn(s,'manualAnchor')?s.manualAnchor:s.resolved?.anchor):null,covered=s?(Object.hasOwn(s,'manualCovered')?s.manualCovered:s.resolved?.covered):null;
  return <div className="small" aria-label="사진 속 위치 상세" style={{overflowWrap:'anywhere'}}>
-  {claims.map((claim,i)=><p key={claim.source.taskId+claim.observationRef}>{i===0&&s?'현재 공간 기록':'별도 위치 기록'} · {claim.board?.visibleIdentifier??'판 식별 미확인'} · {claim.board?.ref??'판 인스턴스 미확인'} · {claim.placement?.areaId??'영역 미확인'} · {claim.placement?.anchorAddress??'위치 미확인'} · 사진 점유 {claim.placement?.coveredAddresses?.join(', ')??'미확인'} · {claim.placement?.coverageComplete===true?'점유 전체 확인':'점유 부분/미확인'}{claim.source.partition==='player_public'&&!claim.boundOwnerId?' · 공개 개인판, 사람 미배정':''}</p>)}
+  {claims.map((claim,i)=><p key={claim.source.taskId+claim.observationRef}>{i===0&&s?'현재 공간 기록':'별도 위치 기록'} · {claim.board?.visibleIdentifier??'판 식별 미확인'} · {claim.board?.ref??'판 인스턴스 미확인'} · {claim.placement?.areaId??'영역 미확인'} · {claim.placement?.anchorAddress??'위치 미확인'} · 사진 점유 {claim.placement?.coveredAddresses?.join(', ')??'미확인'} · {claim.placement?.coverageComplete===true?'점유 전체 확인':'점유 부분/미확인'}{claim.source.partition==='player_public'&&!claim.boundOwnerId?' · 공개 개인판, 사람 미배정':''}{slotReason(claim)}</p>)}
   {s&&<><p>현재 방향 {spatialRotation(piece)===null?'미확인':spatialRotation(piece)+'°'} · 반사 {spatialReflection(piece)===null?'미확인':spatialReflection(piece)?'있음':'없음'}</p>
    {!readonly&&<><label>방향 직접 수정<input aria-label="공간 방향 직접 수정" type="number" step="any" disabled={busy}
     value={angleDraft?.pieceId===piece.id?angleDraft.text:spatialRotation(piece)??''} placeholder="방향 미확인"

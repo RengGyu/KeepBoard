@@ -1,12 +1,13 @@
 import {validAngleDegrees,normalizeAngleDegrees} from './angle';
+import {enforceSpatialSlotDeclarations,validSpatialSlotValidation,type SpatialSlotDeclaration,type SpatialSlotValidation} from './spatialSlotPolicy';
 import type {ObservationBox,ObservationRequest,ObservationResult,ObservationPartition} from './lightweightRecognition';
 import {spatialArea,type SpatialAddress,type SpatialRequest} from './spatialDefinition';
 export interface SpatialBoardInstance {ref:string;imageIndex:number;panelRef:string|null;sourceRegion:ObservationBox|null;templateFrameId:string|null;templateAreaIds:string[];registrationRef:string|null;bindingBasis:'request-registration'|'visible-landmarks'|'unknown';orientationDegrees:number|null;visibleIdentifier:string|null;unknownReasons:string[]}
 export interface SpatialPlacement {observationRef:string;boardInstanceRef:string|null;areaId:string|null;namespace:'area-slots'|'structural'|'photo-local';anchorAddress:string|null;coveredAddresses:string[]|null;coverageComplete:boolean|null;boardRotationDegrees:number|null;reflected:boolean|null;unknowns:{field:string;reason:string}[]}
 export interface SpatialRelation {fromRef:string;toRef:string;kind:'on'|'above'|'covers'|'attached-to'|'before'|'next-in-cycle'|'adjacent-to'|'same-visible-stack';basis:'observed-visible-relation';partial:boolean}
 export interface SpatialCellState {boardInstanceRef:string;areaId:string;address:string;state:'empty'|'occupied'|'unknown';observedObjectRefs:string[];fullyVisible:boolean;reason:string|null}
-export interface SpatialResult {version:'spatial-observation-v1';boardInstances:SpatialBoardInstance[];placements:SpatialPlacement[];relations:SpatialRelation[];cellStates:SpatialCellState[];deferred:{section:string;index:number;reason:string}[]}
-export interface StoredSpatialPiece {version:'spatial-piece-v1';source:{readingTarget?:import('./restoration').ReadingTarget;taskId:string;evidenceId:string;imageSHA:string;captureEpoch:string;photoDefinitionSHA:string;spatialDefinitionSHA:string;runtimeDefinitionSHA:string;schemaSHA256:string;responseSchemaSHA:string;sourceSHA:string;partition:ObservationPartition;captureAreaId:string;ownerId:string|null};observationRef:string;board:SpatialBoardInstance|null;placement:SpatialPlacement|null;resolved:{frameId:string;frameSHA:string;placementFrame:string;templateAreaId:string;sourceAreaId:string;fieldKey:string;viewBox:[number,number,number,number];anchor:SpatialAddress|null;covered:SpatialAddress[]|null;requiresOwner:boolean}|null;relations:(SpatialRelation&{fromId:string;toId:string})[];boundOwnerId:string|null;manualAnchor?:SpatialAddress|null;manualCovered?:SpatialAddress[]|null;manualCoverageComplete?:boolean|null;manualOverride?:boolean;manualRotationDegrees?:number|null;manualReflected?:boolean|null}
+export interface SpatialResult {slotValidation?:SpatialSlotValidation[];version:'spatial-observation-v1';boardInstances:SpatialBoardInstance[];placements:SpatialPlacement[];relations:SpatialRelation[];cellStates:SpatialCellState[];deferred:{section:string;index:number;reason:string}[]}
+export interface StoredSpatialPiece {slotValidation?:(SpatialSlotValidation&{originalAnchor:SpatialAddress|null;originalCovered:SpatialAddress[]|null});version:'spatial-piece-v1';source:{readingTarget?:import('./restoration').ReadingTarget;taskId:string;evidenceId:string;imageSHA:string;captureEpoch:string;photoDefinitionSHA:string;spatialDefinitionSHA:string;runtimeDefinitionSHA:string;schemaSHA256:string;responseSchemaSHA:string;sourceSHA:string;partition:ObservationPartition;captureAreaId:string;ownerId:string|null};observationRef:string;board:SpatialBoardInstance|null;placement:SpatialPlacement|null;resolved:{frameId:string;frameSHA:string;placementFrame:string;templateAreaId:string;sourceAreaId:string;fieldKey:string;viewBox:[number,number,number,number];anchor:SpatialAddress|null;covered:SpatialAddress[]|null;requiresOwner:boolean}|null;relations:(SpatialRelation&{fromId:string;toId:string})[];boundOwnerId:string|null;manualAnchor?:SpatialAddress|null;manualCovered?:SpatialAddress[]|null;manualCoverageComplete?:boolean|null;manualOverride?:boolean;manualRotationDegrees?:number|null;manualReflected?:boolean|null}
 const obj=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const exact=(v:unknown,keys:string[])=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const str=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=300;
@@ -25,7 +26,7 @@ function declaredAddress(token:string,addresses:readonly SpatialAddress[]):strin
  const matches=addresses.filter(a=>a.slotId===token);
  return matches.length===1&&addresses.filter(a=>a.address===matches[0].address).length===1?matches[0].address:undefined;
 }
-export function validateSpatialResult(raw:unknown,request:ObservationRequest,result:Pick<ObservationResult,'observations'>):SpatialResult{
+export function validateSpatialResult(raw:unknown,request:ObservationRequest,result:Pick<ObservationResult,'observations'>,declarations:readonly SpatialSlotDeclaration[]=[]):SpatialResult{
  const out:SpatialResult={version:'spatial-observation-v1',boardInstances:[],placements:[],relations:[],cellStates:[],deferred:[]},contract=request.spatial;
  if(!contract)return out;
  const defer=(section:string,index:number,reason:string)=>out.deferred.push({section,index,reason});
@@ -40,7 +41,7 @@ export function validateSpatialResult(raw:unknown,request:ObservationRequest,res
   if(copy.bindingBasis==='request-registration'||!frame||copy.bindingBasis!=='visible-landmarks'||copy.orientationDegrees===null||!copy.sourceRegion&&!copy.visibleIdentifier||copy.templateAreaIds.some(id=>!frame.areas.some(a=>a.id===id)&&!contract.structuralNamespaces.some(n=>n.id===id))){copy.templateFrameId=null;copy.templateAreaIds=[];copy.bindingBasis='unknown';copy.registrationRef=null;if(!copy.unknownReasons.includes('board-frame-or-direction-not-established'))copy.unknownReasons.push('board-frame-or-direction-not-established');defer('boardInstances',i,'unregistered-board-instance');}
   boards.set(copy.ref,copy);out.boardInstances.push(copy);
  }
- const placements=new Set<string>();
+ const placements=new Set<string>(),placementIndices=new Map<string,number>();
  for(const [i,p]of rows('placements').entries()){
   if(!exact(p,placementKeys)||!refs.has(p.observationRef)||placements.has(p.observationRef)||!nullableText(p.boardInstanceRef)||!nullableText(p.areaId)||!['area-slots','structural','photo-local'].includes(p.namespace)||!nullableText(p.anchorAddress)||p.coveredAddresses!==null&&!strings(p.coveredAddresses)||![null,true,false].includes(p.coverageComplete)||!angle(p.boardRotationDegrees)||![null,true,false].includes(p.reflected)||!Array.isArray(p.unknowns)||p.unknowns.some((u:any)=>!exact(u,['field','reason'])||!placementKeys.includes(u.field)||!str(u.reason))){defer('placements',i,'invalid-placement');continue;}
   const copy=structuredClone(p)as SpatialPlacement;copy.boardRotationDegrees=p.boardRotationDegrees===null?null:normalizeAngleDegrees(p.boardRotationDegrees)!;const b=boards.get(copy.boardInstanceRef??''),o=result.observations.find(o=>o.ref===copy.observationRef)!;
@@ -66,7 +67,7 @@ export function validateSpatialResult(raw:unknown,request:ObservationRequest,res
    if(copy.coveredAddresses!==null&&copy.coveredAddresses.some(a=>!allowed.has(a))){copy.coveredAddresses=copy.coveredAddresses.filter(a=>allowed.has(a));if(!copy.coveredAddresses.length)copy.coveredAddresses=null;copy.coverageComplete=false;copy.unknowns.push({field:'coveredAddresses',reason:'invalid-covered-address'});defer('placements',i,'invalid-covered-address');}
   }else if(copy.anchorAddress!==null||copy.coveredAddresses!==null){copy.anchorAddress=null;copy.coveredAddresses=null;copy.unknowns.push({field:'anchorAddress',reason:'photo-local-has-no-canonical-address'});}
   for(const k of ['boardInstanceRef','areaId','anchorAddress','coveredAddresses','coverageComplete','boardRotationDegrees','reflected']as const)if(copy[k]===null&&!copy.unknowns.some(u=>u.field===k))copy.unknowns.push({field:k,reason:'not-observed'});
-  placements.add(copy.observationRef);out.placements.push(copy);
+  placements.add(copy.observationRef);placementIndices.set(copy.observationRef,i);out.placements.push(copy);
  }
  const allRefs=new Set([...refs,...boards.keys()]),edges=new Map<string,Map<string,Set<string>>>();
  for(const [i,r]of rows('relations').entries()){
@@ -83,13 +84,25 @@ export function validateSpatialResult(raw:unknown,request:ObservationRequest,res
   const copy=structuredClone(c)as SpatialCellState;if(copy.state==='empty'&&(!copy.fullyVisible||copy.observedObjectRefs.length)){copy.state='unknown';copy.reason='empty-cell-not-fully-observed';defer('cellStates',i,copy.reason);}
   if(out.cellStates.some(s=>s.boardInstanceRef===copy.boardInstanceRef&&s.areaId===copy.areaId&&s.address===copy.address)){defer('cellStates',i,'duplicate-cell-state');continue;}out.cellStates.push(copy);
  }
- return out;
+ return enforceSpatialSlotDeclarations(out,request,result.observations,declarations,placementIndices);
+}
+/** Revalidate normalized internal metadata without relaxing the strict provider wire shape. */
+export function validateStoredSpatialResult(raw:SpatialResult,request:ObservationRequest,result:Pick<ObservationResult,'observations'>):SpatialResult {
+ const {deferred,slotValidation,...payload}=raw;
+ const checked=validateSpatialResult(payload,request,result);
+ if(slotValidation){
+  if(!Array.isArray(slotValidation)||!slotValidation.every(value=>validSpatialSlotValidation(value)&&result.observations.some(o=>o.ref===value.observationRef)))throw Error('슬롯 검증 근거 형식을 확인하세요.');
+  checked.slotValidation=structuredClone(slotValidation);
+ }
+ checked.deferred=[...new Map([...(Array.isArray(deferred)?deferred.filter(d=>d&&typeof d.section==='string'&&Number.isSafeInteger(d.index)&&typeof d.reason==='string'):[]),...checked.deferred].map(d=>[JSON.stringify(d),d])).values()];
+ return checked;
 }
 /** Pin normalized spatial state as well as the original response; no lookup of newer geometry during reopen. */
 export function validateStoredSpatial(value:unknown,packSourceSHA:string|undefined,evidenceId:string|null):asserts value is StoredSpatialPiece{
  if(!obj(value)||value.version!=='spatial-piece-v1'||!obj(value.source)||value.source.sourceSHA!==packSourceSHA||value.source.evidenceId!==evidenceId||!str(value.source.taskId)||!str(value.source.captureEpoch)||!['common_public','player_public','owner_private'].includes(value.source.partition)||!nullableText(value.source.ownerId)||!nullableText(value.boundOwnerId)||!str(value.observationRef)||!Array.isArray(value.relations)||!angle(value.manualRotationDegrees??null)||![null,true,false].includes(value.manualReflected??null))throw Error('저장된 공간 관측의 출처·범위를 확인하세요.');
  for(const k of ['imageSHA','photoDefinitionSHA','spatialDefinitionSHA','runtimeDefinitionSHA','schemaSHA256','responseSchemaSHA'])if(typeof value.source[k]!=='string'||!/^[a-f0-9]{64}$/.test(value.source[k]))throw Error('공간 관측 정의 해시를 확인하세요.');
  if(value.manualCovered!==undefined&&value.manualCovered!==null&&!Array.isArray(value.manualCovered)||value.manualCoverageComplete!==undefined&&![null,true,false].includes(value.manualCoverageComplete)||value.manualOverride!==undefined&&typeof value.manualOverride!=='boolean')throw Error('공간 직접 수정 형식을 확인하세요.');
+ if(value.slotValidation&&(!validSpatialSlotValidation(value.slotValidation)||value.slotValidation.observationRef!==value.observationRef))throw Error('저장된 슬롯 검증 근거를 확인하세요.');
  const p=value.placement;if(p!==null&&(!exact(p,placementKeys)||p.observationRef!==value.observationRef||!angle(p.boardRotationDegrees)||![null,true,false].includes(p.reflected)||p.coveredAddresses!==null&&!strings(p.coveredAddresses)||!Array.isArray(p.unknowns)))throw Error('저장된 공간 배치를 확인하세요.');
  const b=value.board;if(b!==null&&(!exact(b,boardKeys)||!str(b.ref)||!angle(b.orientationDegrees)||!box(b.sourceRegion)||!strings(b.templateAreaIds)))throw Error('저장된 판 인스턴스를 확인하세요.');
  const q=value.resolved;if(q!==null){if(!obj(q)||!str(q.templateAreaId)||!str(q.sourceAreaId)||!str(q.fieldKey)||!str(q.frameId)||!Array.isArray(q.viewBox)||q.viewBox.length!==4||!q.viewBox.every(Number.isFinite)||q.viewBox[2]<=0||q.viewBox[3]<=0||typeof q.requiresOwner!=='boolean'||!Array.isArray(q.covered)&&q.covered!==null)throw Error('저장된 판 주소를 확인하세요.');for(const s of [q.anchor,...(q.covered??[]),value.manualAnchor,...(Array.isArray(value.manualCovered)?value.manualCovered:[])].filter(Boolean))if(!str(s.address)||!str(s.slotId)||![s.x,s.y,s.w,s.h].every(Number.isFinite)||s.w<=0||s.h<=0||s.x<q.viewBox[0]||s.y<q.viewBox[1]||s.x+s.w>q.viewBox[0]+q.viewBox[2]||s.y+s.h>q.viewBox[1]+q.viewBox[3])throw Error('저장된 칸의 좌표를 확인하세요.');}
