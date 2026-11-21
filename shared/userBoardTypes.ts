@@ -28,7 +28,7 @@ export interface BoardQuestion {
  frameSHA: string;
  template: RegistrationTemplate;
  objects: RegistrationObject[];
- cells: {row:number; column:number; address:string; slotId:string|null; capacity:number|null}[];
+ cells: {row:number; column:number; address:string; slotId:string|null; capacity:number|null; occupiedCount?:number}[];
 }
 
 export interface RegisteredCell {
