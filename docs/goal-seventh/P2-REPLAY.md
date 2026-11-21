@@ -62,3 +62,8 @@
 - `p2/B-geometry-contradiction.json` SHA-256 `215264ec98e9aa6b1da1217f13dbdd06b5831ec6c76fc63e7dfa50b5df924c96`.
 
 - `resume/final-targeted.log` SHA-256 `b05a5f36a8c90cb8f8ff313ba2dac39f0f357094b6a4415fd87c6e8665b4bf9d`.
+
+
+재실행 때는 제품 작업 트리 대신 동결한 검증 소스를 지정한다. 실행기 `goal-seventh/p2/replay.mts`에 `--before /Users/jeonggyuju/KeepBoard-private/goal-sixth/supervisor/delivery-source/shared/spatialObservation.ts`와 `--after /Users/jeonggyuju/KeepBoard-private/goal-seventh/resume/gate-source/shared/spatialObservation.ts`, 이전에 없던 `--out` 폴더를 전달한다. 두 버전의 검증기와 추론 함수 SHA는 감독 재생 원장에 있다. 이후 원문은 같은 회차의 새 폴더로만 출력한다.
+
+독립 격리본 `ad08da1`에서 감독이 전체 `npm test` 1,954/1,954(실패·건너뜀 0), `npm run build` 종료코드 0을 확인했다. 테스트에는 6회차와 동일한 전체 파일 목록 방식과 동시성 2를 사용했다. 전용 브라우저 프로필은 종료 후 해시를 남기고 정리했다. 전체 로그의 SHA-256은 테스트 `11e4a4fd85447782ae42e3cf1dfc0d6440ebd5122ddd9ff1a172ddc20e06ee8e`, 빌드 `8f2af8b45050a7ad48c914128a6f7eea3fc9413a5abd2f11940ab27fbd09c281`다.
