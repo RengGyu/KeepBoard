@@ -31,6 +31,15 @@ test('overlap layer renders each original qualified ID and observed value, with 
  const buttons=nodes(SpatialOverlapZoneLayer(props)).filter(n=>n.type==='button');assert.equal(buttons.length,3);buttons[1].props.onClick();assert.equal(selected[0],members[1].piece.id);
 });
 
+test('two visible cards in one sector retain separate observation references',()=>{
+ const f=overlapFixture();
+ const piece=f.record.pieces.find(p=>spatialOverlapZone(p))!;
+ const zone=spatialOverlapZone(piece)!;
+ const members=[{piece,zone,instanceKey:'one-board'},{piece:{...piece,id:'second-piece'},instanceKey:'one-board',zone:{...zone,source:{...zone.source,observationRef:'second-ref'}}}];
+ const buttons=nodes(SpatialOverlapZoneLayer({members,bounds:[0,0,1000,1000],pack:f.pack,busy:false,onSelect(){}})).filter(n=>n.type==='button');
+ assert.deepEqual(buttons.map(b=>[b.props['data-drawing-piece'],b.props['data-source-observation']]),[[piece.id,zone.source.observationRef],['second-piece','second-ref']]);
+});
+
 test('a connected overlap is not called unplaced; immutable original fixed-cell rejection is separately disclosed',()=>{
  const f=overlapFixture();f.assertion.status='accepted';const p=f.record.pieces.find(p=>p.spatial!.observationRef==='item-7')!,before=JSON.stringify(f.assertion);
  assert.equal(renderToStaticMarkup(React.createElement(UnplacedSlotReview,{assertions:[f.assertion],pack:f.pack,evidence:[f.evidence],onEvidence(){}})),'');
