@@ -4,10 +4,11 @@ import type {RummikubScene,RummikubTile} from './rummikub';
 import {mapObservationRegion} from './photoGeometry';
 import {spatialView,publicSpatialView,type SpatialBoardView} from './spatialPlacement';
 import type {ObservationBox,ObservationReceipt,LiteralObservation} from './lightweightRecognition';
+import type {SpatialOverlapZone} from './spatialOverlapZones';
 export type DrawingPosition=
  |{space:'manual';areaId:string;x:number;y:number;rotationDegrees:number}
  |{space:'group';groupId:string;index:number}
- |{space:'board';instanceKey:string;frameId:string;frameSHA:string;areaId:string;anchorSlotId:string|null;coveredSlotIds:string[];x:number|null;y:number|null;rotationDegrees:number|null;reflected:boolean|null}
+ |{space:'board';instanceKey:string;frameId:string;frameSHA:string;areaId:string;anchorSlotId:string|null;coveredSlotIds:string[];x:number|null;y:number|null;rotationDegrees:number|null;reflected:boolean|null;overlapZone?:SpatialOverlapZone}
  |{space:'photo';evidenceId:string;sourceSHA:string;box:ObservationBox;rotationDegrees:number|null}
  |{space:'unlocated'};
 export interface DrawingItem {contextKey?:string;assertionId:string;pieceId:string;position:DrawingPosition;value:GenericPiece|RummikubTile}
@@ -75,7 +76,7 @@ export function projectGenericDrawing(assertion:Assertion,pieces:readonly Generi
   const m=p.placement,area=board?.areas.find(a=>a.id===m?.areaId&&a.field===assertion.field&&(!a.accepts?.length||!!p.componentId&&a.accepts.includes(p.componentId)));
   if(m&&area&&[m.x,m.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&(!m.layoutVariant||m.layoutVariant===(board?.variant??'base')))position={space:'manual',areaId:m.areaId,x:m.x,y:m.y,rotationDegrees:m.rotation};
   else {const s=p.spatial,q=s?.resolved,v=spatialView(p,board,assertion.field)??(!assertion.ownerId?publicSpatialView(p,board,assertion.field):undefined);
-   if(s&&q&&v&&(v.anchorSlotId!==null||v.covered.length))position={space:'board',instanceKey:JSON.stringify([s.source.taskId,v.boardInstanceRef,q.frameSHA]),frameId:q.frameId,frameSHA:q.frameSHA,areaId:v.templateAreaId,anchorSlotId:v.anchorSlotId,coveredSlotIds:v.covered.map(c=>c.slotId),x:v.x,y:v.y,rotationDegrees:v.rotation,reflected:v.reflected};
+   if(s&&q&&v&&(v.anchorSlotId!==null||v.covered.length))position={space:'board',instanceKey:JSON.stringify([s.source.taskId,v.boardInstanceRef,q.frameSHA]),frameId:q.frameId,frameSHA:q.frameSHA,areaId:v.templateAreaId,anchorSlotId:v.anchorSlotId,coveredSlotIds:v.covered.map(c=>c.slotId),x:v.x,y:v.y,rotationDegrees:v.rotation,reflected:v.reflected,...(v.overlapZone?{overlapZone:v.overlapZone}:{})};
    else position=photoPosition(assertion,p.id,p.region,evidence);
   }
   return {assertionId:assertion.id,pieceId:p.id,position,value:p,...(position.space==='photo'?{contextKey:contextForPhoto(assertion,p.id,position)}:{})};
