@@ -26,6 +26,9 @@ test('capacity never elects an arbitrary winner or replaces a prior occupant; un
  const a=object('first',.375,.5),b=object('second',.375,.5);
  for(const objects of [[a,b],[b,a]]) assert.deepEqual(register({...base,objects}).cells,[]);
  assert.deepEqual(register({...base,objects:[a],cells:base.cells.map(c=>({...c,occupiedCount:1}))}).cells,[]);
+ const locked={...a,eligible:false,occupiedAddresses:['cell-5']};
+ assert.deepEqual(register({...base,objects:[locked,b]}).cells,[]);
+ assert.equal(register({...base,objects:[{...locked,center:{x:0,y:0}},b]}).cells.length,1);
  assert.equal(register({...base,objects:[a,b],cells:base.cells.map(c=>({...c,capacity:null}))}).cells.length,2);
 });
 test('skipping, clearing and correcting never fabricate a cell or accept crossed or reversed quadrilaterals',()=>{

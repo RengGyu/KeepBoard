@@ -17,6 +17,7 @@ export interface RegistrationObject {
  center: GeometryPoint | null;
  // A manual location, an existing address or a grouped observation takes precedence.
  eligible: boolean;
+ occupiedAddresses?: string[];
 }
 
 export interface BoardQuestion {

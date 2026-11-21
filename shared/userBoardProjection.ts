@@ -63,8 +63,21 @@ export function makeBoardDecision(question:BoardQuestion,input:BoardAnswerInput)
  const matrices=boardTransforms(input.corners);
  const {rows,columns}=question.template;
  const claims=new Map<number,BoardQuestion['objects']>();
+ const occupied=new Map<string,BoardQuestion['objects']>();
  for(const object of question.objects) {
-  if(!object.center || !object.eligible) continue;
+  if(!object.center) continue;
+  if(object.occupiedAddresses?.length && matrices.length) {
+   // Include a prior occupant when it may be on the board the user actually tapped.
+   const withinSelectedBoard=matrices.some(matrix=>{
+    try {const p=projectPhotoPoint(matrix,object.center!);return p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1;}
+    catch {return false;}
+   });
+   if(withinSelectedBoard) for(const address of new Set(object.occupiedAddresses)) {
+    const existing=occupied.get(address)??[];existing.push(object);occupied.set(address,existing);
+   }
+   continue;
+  }
+  if(!object.eligible) continue;
   const index=stableCell(object.center,matrices,rows,columns);
   if(index<0) continue;
   const list=claims.get(index)??[];list.push(object);claims.set(index,list);
@@ -73,7 +86,7 @@ export function makeBoardDecision(question:BoardQuestion,input:BoardAnswerInput)
  for(const cell of question.cells) {
   const group=claims.get((cell.row-1)*columns+cell.column-1)??[];
   if(!group.length) continue;
-  const demand=spatialSlotDemand(group.map(o=>({key:o.ref,physicalKey:o.pieceId,quantity:o.quantity})))+BigInt(cell.occupiedCount??0);
+  const demand=spatialSlotDemand([...group,...(occupied.get(cell.address)??[])].map(o=>({key:o.ref,physicalKey:o.pieceId,quantity:o.quantity})))+BigInt(cell.occupiedCount??0);
   if(cell.capacity!==null && demand>BigInt(cell.capacity)) continue;
   for(const object of group) if(object.quantity===1) cells.push({ref:object.ref,pieceId:object.pieceId,
    row:cell.row,column:cell.column,address:cell.address,slotId:cell.slotId});
