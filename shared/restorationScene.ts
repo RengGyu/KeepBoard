@@ -1,3 +1,4 @@
+import {photoBoardDecisionsClosed} from './userBoardQuestions';
 import type {EstimatedBoardGrid,EstimatedBoardPlacement} from './estimatedBoardStructure';
 import type {DrawingPosition} from './drawingProjection';
 import type {RestorationProfileV1,Family,SHA256,SourcePointer} from './restorationProfile';
@@ -126,6 +127,7 @@ export type ScenePartitionState = {
   entities: SceneEntity[]; regions: SceneRegion[]; groups: SceneGroup[];
   frames: SceneFrame[];
   viewRegistrations?:import('./sceneRegistration').SceneViewRegistration[];
+  photoBoardDecisions?:import('./userBoardTypes').UserBoardDecision[];
   relations: SceneRelation[]; ruleChecks: RuleCheck[];
   plan: SceneLayoutPlan;
   questionDecisions: Array<{ questionKey: string; inputDigest: SHA256;
@@ -170,6 +172,7 @@ export type SceneCommand = SceneCommandBase & (
   | {kind:'register-view';registration:Omit<import('./sceneRegistration').SceneViewRegistration,'id'|'forwardMatrix'|'inverseMatrix'|'identityCandidates'|'confirmedIdentities'>}
   | {kind:'confirm-identity';registrationId:string;fromEntityId:string;toEntityId:string}
   | {kind:'question-decision';field:string;inputDigest:string;action:'answered'|'skipped'}
+  | {kind:'answer-photo-board';questionKey:string;answer:import('./userBoardTypes').BoardAnswerInput}
   | {kind:'link-preservation';preservationId:string;groupIds:string[]}
   | { kind: 'undo'; targetCommandId: string }
 );
@@ -187,6 +190,7 @@ export function sceneClaim<T>(id:string,value:T|undefined,basis:Candidate<T>['ba
 export function validateScenePartition(p:ScenePartitionState){
  const fail=():never=>{throw Error('복원 장면의 범위·참조·버전을 확인하세요. 원기록은 유지됩니다.');};
  if(!p||typeof p.scopeKey!=='string'||!p.semanticRevision||!/^[a-f0-9]{64}$/.test(p.sourceDigest)||!p.profile?.pin||![p.entities,p.regions,p.groups,p.frames,p.relations,p.ruleChecks,p.appliedCommandIds,p.questionDecisions,p.bundleLinks].every(Array.isArray))return fail();
+ if(p.photoBoardDecisions!==undefined&&!photoBoardDecisionsClosed(p.photoBoardDecisions,p.entities))return fail();
  const unique=(xs:{id:string}[])=>xs.every(x=>x&&typeof x.id==='string'&&x.id.length>0)&&new Set(xs.map(x=>x.id)).size===xs.length;
  if(![p.entities,p.regions,p.groups,p.frames,p.relations].every(unique))return fail();const es=new Set(p.entities.map(e=>e.id)),gs=new Set(p.groups.map(g=>g.id)),rs=new Set(p.regions.map(r=>r.id)),boards=new Set(p.entities.filter(e=>e.boardSource).map(e=>e.id));
  const claim=(c:Claim<unknown>)=>{if(!c||!['selected','unresolved','conflict'].includes(c.status)||c.status==='selected'&&(!c.chosen||!Array.isArray(c.alternatives))||c.status!=='selected'&&!Array.isArray(c.candidates))fail();};
