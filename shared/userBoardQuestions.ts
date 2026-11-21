@@ -309,6 +309,26 @@ function finalSourcePins(
       .flatMap((a) => a.observationReceipts ?? [])
       .filter(validReceiptSource);
     for (const r of rows) {
+      if (session.stage !== "restore") {
+        const latest = [...(session.saveIntents ?? [])]
+          .reverse()
+          .find(
+            (candidate) =>
+              candidate.scopeKey === scopeKey &&
+              candidate.evidenceIds.some((id) =>
+                r.request.images.some(
+                  (image) =>
+                    image.evidenceId === id ||
+                    session.evidence.some(
+                      (photo) =>
+                        photo.id === id &&
+                        photo.sourceEvidenceId === image.evidenceId,
+                    ),
+                ),
+              ),
+          );
+        if (latest?.id !== intent.id) continue;
+      }
       if (
         r.request.scope.captureEpoch !== intent.captureEpoch ||
         (r.request.scope.ownerId ?? "public") !== scopeKey ||
@@ -524,11 +544,14 @@ export function questionsForSession(
           (a.observationReceipts ?? []).some(
             (r) => validReceiptSource(r) && digest(r) === digest(receipt),
           ) &&
-          pieces(a).some(
+          (pieces(a).some(
             (piece) =>
               Object.values(receipt.componentRefs).includes(piece.id) &&
               sourceMatches(piece, context, scopeKey),
-          ),
+          ) ||
+            (receipt.result.observations.length === 0 &&
+              (a.value as any)?.version === "game-component-record-v1" &&
+              pieces(a).length === 0)),
       );
       if (liveSource) output.push({ ...q, objects });
     }
@@ -664,7 +687,13 @@ export function photoBoardDecisionsClosed(
           ref.sourceSHA === decision.photoSHA,
       ),
     );
-    if (!source.length) return false;
+    // An empty decision adds no entity/cell refs. Its actual receipt is verified
+    // by questionsForSession before commands and on every scene reprojection.
+    if (!source.length)
+      return (
+        decision.status === "skipped" ||
+        (decision.cells.length === 0 && decision.unresolvedRefs.length === 0)
+      );
     if (decision.status === "skipped") return true;
     const hasRef = (entity: SceneEntity, ref: string) =>
       entity.observations.some(
