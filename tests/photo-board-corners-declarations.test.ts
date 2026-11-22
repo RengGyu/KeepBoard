@@ -187,9 +187,9 @@ test("new physical rectangles reach the existing request-local selector and keep
     })!;
     assert.equal(answer.status, "registered");
     if (answer.status === "registered") {
-      // Actual four taps alone determine the nominal geometry; every ideal center
-      // exceeds the unchanged10% inset, including all seven floor cells.
-      const heldAddresses: string[] = [];
+      // Uncorroborated centers retain the frozen3%/10% stability test.
+      // The seven-cell floor therefore still holds its three central cells.
+      const heldAddresses = id === "player-floor" ? ["r1c3", "r1c4", "r1c5"] : [];
       const accepted = template.cells.filter(
         (cell) => !heldAddresses.includes(cell.address),
       );

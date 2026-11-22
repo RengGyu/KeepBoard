@@ -203,7 +203,7 @@ test("normal default staged save creates one final board question; scene-only an
     let decision =
       view.session.restoration.partitions.public.photoBoardDecisions[0];
     assert.equal(decision.cells.length, 3);
-    assert.deepEqual(decision.cells.map((cell: any) => cell.reason), Array(3).fill("user-geometry-inset"));
+    assert.deepEqual(decision.cells.map((cell: any) => cell.reason), Array(3).fill(undefined));
     assert.deepEqual(
       decision.cells.map((c: any) => c.pieceId),
       pieceIds,
@@ -238,13 +238,13 @@ test("normal default staged save creates one final board question; scene-only an
       3,
     );
     assert.equal(sceneDigest(disk!.assertions), originals);
-    assert.deepEqual((disk!.restoration as any).partitions.public.photoBoardDecisions[0].cells.map((cell: any) => cell.reason), Array(3).fill("user-geometry-inset"));
+    assert.deepEqual((disk!.restoration as any).partitions.public.photoBoardDecisions[0].cells.map((cell: any) => cell.reason), Array(3).fill(undefined));
     view = await call(route + "/resume", { scope: "public" });
     assert.equal(view.status, 200, JSON.stringify(view));
     decision =
       view.session.restoration.partitions.public.photoBoardDecisions[0];
     assert.equal(decision.cells.length, 3);
-    assert.deepEqual(decision.cells.map((cell: any) => cell.reason), Array(3).fill("user-geometry-inset"));
+    assert.deepEqual(decision.cells.map((cell: any) => cell.reason), Array(3).fill(undefined));
     assert.deepEqual(
       decision.cells.map((c: any) => c.pieceId),
       pieceIds,

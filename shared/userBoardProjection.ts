@@ -17,6 +17,7 @@ const unitSquare: GeometryPoint[] = [
   { x: 1, y: 1 },
   { x: 0, y: 1 },
 ];
+const tapTolerance = 0.03;
 const cellInset = 0.1;
 
 function clockwiseConvex(points: GeometryPoint[]) {
@@ -36,8 +37,8 @@ function transform(corners: GeometryPoint[]) {
   }).forwardMatrix;
 }
 
-/** Only the actual four taps define this registration. */
-function boardTransform(points: GeometryPoint[]) {
+/** The perturbations and cell margins are frozen in the round protocol. */
+function boardTransforms(points: GeometryPoint[]) {
   if (
     !Array.isArray(points) ||
     points.length !== 4 ||
@@ -58,42 +59,90 @@ function boardTransform(points: GeometryPoint[]) {
       "기준 그림의 왼쪽 위부터 네 모서리를 시계 방향으로 눌러 주세요.",
     );
   }
-  return transform(points);
+  const x = points.map((p) => p.x),
+    y = points.map((p) => p.y);
+  const dx = (Math.max(...x) - Math.min(...x)) * tapTolerance,
+    dy = (Math.max(...y) - Math.min(...y)) * tapTolerance;
+  const matrices = [transform(points)];
+  for (let mask = 0; mask < 256; mask++) {
+    const moved = points.map((p, i) => ({
+      x: p.x + (mask & (1 << (2 * i)) ? dx : -dx),
+      y: p.y + (mask & (1 << (2 * i + 1)) ? dy : -dy),
+    }));
+    if (!clockwiseConvex(moved)) return [];
+    try {
+      matrices.push(transform(moved));
+    } catch {
+      return [];
+    }
+  }
+  return matrices;
 }
 
-function projectedCell(
+function stableCell(
   center: GeometryPoint,
-  matrix: readonly number[],
-  question: BoardQuestion,
-  modelAddress: string | undefined,
+  matrices: readonly number[][],
+  rows: number,
+  columns: number,
 ) {
+  let selected = -1;
+  for (const matrix of matrices) {
+    let p: GeometryPoint;
+    try {
+      p = projectPhotoPoint(matrix, center);
+    } catch {
+      return -1;
+    }
+    const x = p.x * columns,
+      y = p.y * rows,
+      column = Math.floor(x),
+      row = Math.floor(y);
+    if (
+      column < 0 ||
+      column >= columns ||
+      row < 0 ||
+      row >= rows ||
+      x - column <= cellInset ||
+      column + 1 - x <= cellInset ||
+      y - row <= cellInset ||
+      row + 1 - y <= cellInset
+    )
+      return -1;
+    const index = row * columns + column;
+    if (selected !== -1 && selected !== index) return -1;
+    selected = index;
+  }
+  return selected;
+}
+
+/** Corroboration never assigns a nearest cell or repairs a missing model anchor. */
+function agreeingModelCell(
+  object: BoardQuestion["objects"][number],
+  question: BoardQuestion,
+  matrix: readonly number[],
+) {
+  if (
+    !object.eligible ||
+    object.quantity !== 1 ||
+    !object.center ||
+    object.occupiedAddresses?.length ||
+    object.modelAddress === undefined
+  )
+    return null;
   let p: GeometryPoint;
   try {
-    p = projectPhotoPoint(matrix, center);
+    p = projectPhotoPoint(matrix, object.center);
   } catch {
     return null;
   }
-  const { rows, columns } = question.template;
-  const x = p.x * columns,
-    y = p.y * rows,
-    column = Math.floor(x),
-    row = Math.floor(y);
+  const { rows, columns } = question.template,
+    column = Math.floor(p.x * columns),
+    row = Math.floor(p.y * rows);
   if (column < 0 || column >= columns || row < 0 || row >= rows) return null;
-  const index = row * columns + column;
   const cell = question.cells.find(
     (cell) => cell.row === row + 1 && cell.column === column + 1,
   );
-  if (!cell) return null;
-  if (modelAddress !== undefined && modelAddress === cell.address)
-    return { index, reason: "model-and-user-agree" as const };
-  if (
-    x - column <= cellInset ||
-    column + 1 - x <= cellInset ||
-    y - row <= cellInset ||
-    row + 1 - y <= cellInset
-  )
-    return null;
-  return { index, reason: "user-geometry-inset" as const };
+  return cell?.address === object.modelAddress ? row * columns + column : null;
 }
 
 export function makeBoardDecision(
@@ -112,22 +161,41 @@ export function makeBoardDecision(
   };
   if (input.action === "skip") return { ...source, status: "skipped" };
   if (input.action !== "register") throw Error("판 확인 동작을 선택하세요.");
-  const matrix = boardTransform(input.corners);
+  const matrices = boardTransforms(input.corners);
   const { rows, columns } = question.template;
   const claims = new Map<number, BoardQuestion["objects"]>();
   const occupied = new Map<string, BoardQuestion["objects"]>();
-  const reasons = new Map<string, NonNullable<RegisteredCell["reason"]>>();
+  const agreements = new Map<BoardQuestion["objects"][number], number>();
+  // The legacy matrices still decide every non-corroborated claim and prior occupant.
+  // A failed synthetic extreme does not discard a valid actual transform for (a).
+  let nominalMatrix: readonly number[] | null = null;
+  if (question.objects.some((object) => object.modelAddress !== undefined)) {
+    nominalMatrix = matrices[0] ?? transform(input.corners);
+    for (const object of question.objects) {
+      const index = agreeingModelCell(object, question, nominalMatrix);
+      if (index !== null) agreements.set(object, index);
+    }
+  }
+  // If only a synthetic transform failed, a new corroborated claim must still
+  // respect an original/manual occupant on the actual board. With no (a), this
+  // is exactly the legacy empty-matrix path.
+  const occupancyMatrices = matrices.length
+    ? matrices
+    : agreements.size && nominalMatrix
+      ? [nominalMatrix]
+      : [];
   for (const object of question.objects) {
     if (!object.center) continue;
-    if (object.occupiedAddresses?.length) {
+    if (object.occupiedAddresses?.length && occupancyMatrices.length) {
       // Include a prior occupant when it may be on the board the user actually tapped.
-      let withinSelectedBoard = false;
-      try {
-        const p = projectPhotoPoint(matrix, object.center);
-        withinSelectedBoard = p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
-      } catch {
-        /* Preserve an unlocated original on its existing fallback. */
-      }
+      const withinSelectedBoard = occupancyMatrices.some((matrix) => {
+        try {
+          const p = projectPhotoPoint(matrix, object.center!);
+          return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
+        } catch {
+          return false;
+        }
+      });
       if (withinSelectedBoard)
         for (const address of new Set(object.occupiedAddresses)) {
           const existing = occupied.get(address) ?? [];
@@ -137,15 +205,10 @@ export function makeBoardDecision(
       continue;
     }
     if (!object.eligible) continue;
-    const projected = projectedCell(
-      object.center,
-      matrix,
-      question,
-      object.modelAddress,
-    );
-    if (!projected) continue;
-    const { index, reason } = projected;
-    reasons.set(object.ref, reason);
+    const index =
+      agreements.get(object) ??
+      stableCell(object.center, matrices, rows, columns);
+    if (index < 0) continue;
     const list = claims.get(index) ?? [];
     list.push(object);
     claims.set(index, list);
@@ -172,7 +235,9 @@ export function makeBoardDecision(
           column: cell.column,
           address: cell.address,
           slotId: cell.slotId,
-          reason: reasons.get(object.ref)!,
+          ...(agreements.has(object)
+            ? { reason: "model-and-user-agree" as const }
+            : {}),
         });
   }
   const accepted = new Set(cells.map((c) => c.ref));

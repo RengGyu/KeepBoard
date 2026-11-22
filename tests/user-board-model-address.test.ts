@@ -220,7 +220,7 @@ function register(q: BoardQuestion) {
   return answer;
 }
 
-test("agreement accepts only the actual in-bounds cell; absent or different anchors use the unchanged nominal inset", () => {
+test("agreement accepts only the actual in-bounds cell; absent or different anchors retain the legacy stability test", () => {
   const cases = [
     {
       x: 0.01,
@@ -236,14 +236,14 @@ test("agreement accepts only the actual in-bounds cell; absent or different anch
       y: 0.25,
       model: undefined,
       accepted: true,
-      reason: "user-geometry-inset",
+      reason: undefined,
     },
     {
       x: 0.25,
       y: 0.25,
       model: "r1c2",
       accepted: true,
-      reason: "user-geometry-inset",
+      reason: undefined,
     },
     {
       x: 0.5,
@@ -278,8 +278,9 @@ test("agreement accepts only the actual in-bounds cell; absent or different anch
     "exactly10% is still held",
   );
   assert.equal(
-    register(question([object("inside", 0.050001, 0.25)])).cells[0].reason,
-    "user-geometry-inset",
+    register(question([object("inside", 0.050001, 0.25)])).cells.length,
+    0,
+    "nominal inset alone no longer overrides the frozen stability test",
   );
 });
 
@@ -303,7 +304,7 @@ test("both paths preserve capacity, original occupancy, manual precedence and si
   unbounded.cells[0].capacity = null;
   assert.deepEqual(
     register(unbounded).cells.map((c) => c.reason),
-    ["model-and-user-agree", "user-geometry-inset"],
+    ["model-and-user-agree", undefined],
   );
   for (const bad of [
     corners.slice().reverse(),
