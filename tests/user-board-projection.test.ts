@@ -18,7 +18,7 @@ function register(question:BoardQuestion,points=corners) {
 test('four different perspective corners place stable centers and preserve object identity, boundary gaps and source',()=>{
  const q={...base,objects:[object('center',.375,.5),object('boundary',.50,.5),object('outside',.1,-.05)]};
  const original=structuredClone(q),result=register(q);
- assert.deepEqual(result.cells,[{ref:'center',pieceId:'piece-center',row:2,column:2,address:'cell-5',slotId:'s5'}]);
+ assert.deepEqual(result.cells,[{ref:'center',pieceId:'piece-center',row:2,column:2,address:'cell-5',slotId:'s5',reason:'user-geometry-inset'}]);
  assert.deepEqual(result.unresolvedRefs,['boundary','outside']);assert.equal(result.source,'user-registration');
  assert.deepEqual(q,original);assert.deepEqual(result.corners,corners);assert.notEqual(result.corners,corners);
 });

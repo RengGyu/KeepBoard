@@ -15,6 +15,7 @@ import { sceneCanonical, sceneDigest } from "./restorationIdentity";
 import { liveRecordingAssertions } from "./currentRecording";
 import { templatesForRequest } from "./userBoardTemplates";
 import { makeBoardDecision } from "./userBoardProjection";
+import { registrationModelAddress } from "./userBoardModelAddress";
 
 type RequestTemplate = ReturnType<typeof templatesForRequest>[number];
 interface QuestionContext {
@@ -201,6 +202,9 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
           componentId: o.componentId,
           quantity: o.quantity,
           center,
+          ...(registrationModelAddress(receipt, o.ref, declaration.areaIds, refs)
+            ? {modelAddress: registrationModelAddress(receipt, o.ref, declaration.areaIds, refs)!}
+            : {}),
           eligible: single && center !== null && !hasAddress(accepted),
         });
       }
@@ -646,8 +650,9 @@ export function validUserBoardDecision(
     value.cells.every(
       (c: any) =>
         record(c) &&
-        Object.keys(c).sort().join(",") ===
+        Object.keys(c).filter((key) => key !== "reason").sort().join(",") ===
           "address,column,pieceId,ref,row,slotId" &&
+        (!Object.hasOwn(c, "reason") || ["model-and-user-agree", "user-geometry-inset"].includes(c.reason)) &&
         ["ref", "pieceId", "address"].every((key) => text(c[key])) &&
         (c.slotId === null || text(c.slotId)) &&
         Number.isSafeInteger(c.row) &&

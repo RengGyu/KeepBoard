@@ -18,6 +18,7 @@ export interface RegistrationObject {
  // A manual location, an existing address or a grouped observation takes precedence.
  eligible: boolean;
  occupiedAddresses?: string[];
+ modelAddress?: string;
 }
 
 export interface BoardQuestion {
@@ -39,6 +40,7 @@ export interface RegisteredCell {
  column: number;
  address: string;
  slotId: string | null;
+ reason?: 'model-and-user-agree' | 'user-geometry-inset';
 }
 export type UserBoardDecision = {
  source: 'user-registration';
