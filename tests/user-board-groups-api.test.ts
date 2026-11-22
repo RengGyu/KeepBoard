@@ -112,7 +112,19 @@ test('normal staged HTTP save answers one printed-board question, persists seven
         const cells = decision().group.regions.flatMap(r => r.status === 'registered' ? r.cells : []);
         assert.equal(cells.length, 3);
         assert.deepEqual(new Set(cells.map(c => c.pieceId)), new Set(q!.objects.map(o => o.pieceId)));
-        assert(cells.every(c => c.reason === 'user-geometry-inset'));
+        // This receipt has no model board or placements. Each cell must use the
+        // preserved fallback and must not claim corroboration by the model.
+        assert(cells.every(c => !Object.hasOwn(c, 'reason')));
+        const addresses = decision().group.regions.flatMap(region =>
+            region.status === 'registered'
+                ? region.cells.map(cell => [region.templateId, cell.address])
+                : []
+        );
+        assert.deepEqual(addresses, [
+            ['player-wall', 'r1c1'],
+            ['pattern-row-5', 'r1c3'],
+            ['player-floor', 'r1c7'],
+        ]);
         assert.equal(sceneDigest(view.session.assertions), originals);
         assert.equal(sceneDigest(view.session.snapshots), snapshots);
         await call(route + '/commit', { allowIncomplete: true });
