@@ -25,7 +25,7 @@ Chrome 가로에서 종전의 두 정답 칸 중 r3c3 한 칸이 보류됐다(1�
 | intentionalEllipsis | 0/0 | 0/0 | 4 |
 | firstScreenContentRatio | 0/0 | 0/0 | 4 |
 | physicalFaceBlankAreaRatio | 0/0 | 0/0 | 4 |
-| coreExposureNumerator | 0/0 | 0/0 | 4 |
-| coreExposureDenominator | 0/0 | 0/0 | 4 |
+| 핵심 노출률(분자/분모) | — | — | 0 · 네 조건 모두 0/0 |
+| 봉인 분모값 | 0/0 | 0/0 | 4 · 분모 0 유지 |
 
-원자료는 private `goal-ninth/question-ui/supervisor-four`의 proof.json, 터치 이벤트, 저장본과 캡처, `supervisor-comparison`의 사례별 전후 수치·경로·SHA에 있다. 상태창의 기존 잘린 단어 감지는 그대로 남았다. 핵심값 분모가 0인 질문 화면에서 복원 값의 가독성 효과를 판단할 수 없다.
+원자료는 private `goal-ninth/question-ui/supervisor-four`의 proof.json, 터치 이벤트, 저장본과 캡처, `supervisor-comparison`의 사례별 전후 수치·경로·SHA에 있다. 페이지 전체 측정에는 배경 문구도 포함된다. 기존 잘린 단어 감지 16개와 반복 칩 23개는 네 조건 모두 그대로였다. 핵심값 분모가 0인 질문 화면에서 복원 값의 가독성 효과를 판단할 수 없다.

@@ -9,7 +9,7 @@
 | [코드네임 8871084](https://boardgamegeek.com/image/8871084) | 구조 3 · 값 5 (1장) | 전송 0회 | 미실행 |
 | 네 번째 게임 | 적격 게임 부족 | 전송 0회 | 미실행 |
 
-커밋 9bf1396에 사진별 SHA, 모서리·정답, 확대 캡처 SHA, 순서·목적·채점 기준을 고정한 다음 저장했다. 감독이 원사진과 확대를 직접 보고, 확대 19개가 지정된 사각형을 원배율로 자르고 명시한 직각만큼 돌린 이미지와 픽셀 단위로 일치하는지 다시 검사했다. [호출 전 봉인](seals/ORDER.json) · [감독 교차 검사](/Users/jeonggyuju/KeepBoard-private/goal-ninth/fresh/supervisor-crosscheck.json)
+커밋 9bf1396에 사진별 SHA, 모서리·정답, 확대 캡처 SHA, 순서·목적·채점 기준을 고정한 다음 저장했다. 감독이 원사진과 확대를 직접 보고, 확대 19개가 지정된 사각형을 원배율로 자르고 명시한 직각만큼 돌린 이미지와 픽셀 단위로 일치하는지 다시 검사했다. 첫 저장의 실제 low·high 요청에는 모두 base 프레임이 있었으며, 후보가 두 요청에서 확인한 선언은 파워 카드 3칸이었다. [요청별 확인](/Users/jeonggyuju/KeepBoard-private/goal-ninth/paid/king-of-tokyo-8678953/template-proof.json) [호출 전 봉인](seals/ORDER.json) · [감독 교차 검사](/Users/jeonggyuju/KeepBoard-private/goal-ninth/fresh/supervisor-crosscheck.json)
 
 이번 전송은 2회(독립 사진 1장), 기존 원장 105회와 합치면 제공자 HTTP 요청은 107회다. 이번에 성공한 판독은 0회이며 실제 청구액은 확인할 수 없다. 두 요청은 같은 사진 저장에서 시작한 서로 다른 단계다. 자동 재시도와 추가 호출은 0회다. 401은 인증 거부를 뜻한다. 같은 앱 설정 참조를 이전 회차와 대조했고 앱은 판독기를 사용 가능으로 표시했다. 이 표시는 설정 파일의 존재를 검사하므로 자격의 유효성을 입증하지 않는다. 키 원문은 열지 않았다. [전송·응답 원장](/Users/jeonggyuju/KeepBoard-private/goal-ninth/paid/public-summary.json)
 
