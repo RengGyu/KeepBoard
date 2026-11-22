@@ -1,3 +1,4 @@
+import {groupedQuestion,groupedDecision} from '../shared/userBoardGroups';
 import {useEffect, useRef, useState, type MouseEvent} from 'react';
 import {createPortal} from 'react-dom';
 import type {BoardAnswerInput, BoardQuestion, UserBoardDecision} from '../shared/userBoardTypes';
@@ -79,7 +80,6 @@ export function PhotoBoardRegistration({question,decision,photo,pack,assertions,
   const sectionRef=useRef<HTMLElement>(null),stageRef=useRef<HTMLDivElement>(null);
   const [stageSize,setStageSize]=useState({width:0,height:0}),[imageSize,setImageSize]=useState({width:photo.width??0,height:photo.height??0});
   const locked = disabled || pending, active = autoOpen && !decision && !dismissed || editing;
-  const members = registeredBoardMembers(question,decision,assertions,scopeKey);
   const fitted=fitBoardPhoto(stageSize.width,stageSize.height,imageSize.width,imageSize.height);
   useEffect(()=>{
     if(!active)return;
@@ -146,7 +146,21 @@ export function PhotoBoardRegistration({question,decision,photo,pack,assertions,
       {decision && <button type="button" className="button text small-button" disabled={locked} onClick={() => void answer({action:'clear'})}>{decision.status === 'registered' ? '정합 삭제' : '건너뛰기 취소'}</button>}
     </div>}
     {!active&&error && <p className="error" role="alert">{error}</p>}
-    {decision?.status === 'registered' && !active && <>
+    {decision?.status === 'registered' && !active && (groupedQuestion(question) ?
+      <div className="pbr-region-drawings" data-registration-board-ref={groupedDecision(decision)?.group.selectedBoardRef??undefined}>{groupedQuestion(question)!.group.regions.map(region=>{
+        const child=groupedDecision(decision)?.group.regions.find(d=>d.questionKey===region.question.key);
+        return <section key={region.question.key} data-registration-region={region.question.template.id}>
+          <h4>{region.question.template.label}</h4>
+          {child?.status==='registered'?<RegisteredBoardDrawing question={region.question} decision={child} pack={pack} assertions={assertions} scopeKey={scopeKey}/>:<p className="small">{child?.status==='skipped'?'사진에서 이 영역을 안전하게 맞추지 못했어요.':'이 영역의 기존 개별 답을 유지해요.'}</p>}
+        </section>;
+      })}</div> : <RegisteredBoardDrawing question={question} decision={decision} pack={pack} assertions={assertions} scopeKey={scopeKey}/>)}
+  </section>;
+  return active&&typeof document!=='undefined'?createPortal(content,document.body):content;
+}
+
+export function RegisteredBoardDrawing({question,decision,pack,assertions,scopeKey}:{question:BoardQuestion;decision?:UserBoardDecision;pack:GamePack;assertions:readonly Assertion[];scopeKey:string}) {
+  const members=registeredBoardMembers(question,decision,assertions,scopeKey);
+  return decision?.status === 'registered' ? <>
       {!members.length && <p role="status">모서리는 저장했지만 안정적으로 연결할 실물을 찾지 못했어요. 원사진을 참고해 주세요.</p>}
       <p className="small">직접 맞춘 격자 · {members.length}개 실물 연결{decision.unresolvedRefs.length ? ` · 칸 미확인 ${decision.unresolvedRefs.length}개` : ''}</p>
       <div className="pbr-grid-scroll"><div className="pbr-saved-grid" role="grid" aria-label="직접 정합한 저장 그림" style={{gridTemplateColumns:`repeat(${question.template.columns},minmax(60px,1fr))`}}>
@@ -162,7 +176,5 @@ export function PhotoBoardRegistration({question,decision,photo,pack,assertions,
           </div>;
         })}
       </div></div>
-    </>}
-  </section>;
-  return active&&typeof document!=='undefined'?createPortal(content,document.body):content;
+    </> : null;
 }

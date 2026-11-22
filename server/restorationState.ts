@@ -1,5 +1,5 @@
 import {questionsForSession} from '../shared/userBoardQuestions';
-import {makeBoardDecision} from '../shared/userBoardProjection';
+import {makePhotoBoardDecision,groupedDecision} from '../shared/userBoardGroups';
 import {planSceneRoleStructures,compatibleStructureMembers} from '../shared/roleStructure';
 import {arrangeSceneSubregions} from '../shared/sceneRegions';
 import {registerSceneViews,confirmSceneIdentity} from '../shared/sceneRegistration';
@@ -49,7 +49,7 @@ export function applySceneCommands(session:Session,pack:GamePack,raw:unknown,com
     const question=questionsForSession(session,key).find(q=>q.key===c.questionKey);
     if(!question)error('이 사진 판 질문의 최종 저장 근거가 바뀌었습니다.');
     let decision;
-    try{decision=makeBoardDecision(question!,c.answer);}
+    try{decision=makePhotoBoardDecision(question!,c.answer,(p.photoBoardDecisions??[]).filter(d=>!groupedDecision(d)));}
     catch(e){error(e instanceof Error?e.message:'사진 판의 네 모서리를 확인하세요.');}
     const decisions=(p.photoBoardDecisions??[]).filter(d=>d.questionKey!==c.questionKey);
     if(decision)decisions.push(decision);

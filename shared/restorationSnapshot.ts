@@ -1,3 +1,4 @@
+import {groupedDecision} from './userBoardGroups';
 import {questionsForSession} from './userBoardQuestions';
 import {sceneCanonical} from './restorationIdentity';
 import type {Session,Assertion,Evidence} from './types';
@@ -12,10 +13,20 @@ export function snapshotRestoration(session:Session,assertions:Assertion[],evide
   p.tileNeighbors=p.tileNeighbors?.map(n=>({...n,claim:cleanClaim(n.claim,()=>true)})).filter(n=>n.claim.status==='selected').filter(n=>[n.fromEntityId,n.toEntityId,...(n.axisEntityId?[n.axisEntityId]:[])].every(id=>ids.has(id)));p.structureGaps=p.structureGaps?.filter(g=>gids.has(g.groupId)&&g.entityIds.every(id=>ids.has(id)));
   p.frames=p.frames.filter(f=>rids.has(f.regionId)&&(!f.boardEntityId||ids.has(f.boardEntityId))).map(f=>({...f,geometry:cleanClaim(f.geometry,g=>photos.has(g.evidenceId)),localUp:cleanClaim(f.localUp,()=>true)}));p.relations=p.relations.filter(r=>['left-of','above','neighbor-of'].includes(r.kind)?rids.has(r.from)&&rids.has(r.to):ids.has(r.from)&&ids.has(r.to));p.plan.panels=p.plan.panels.filter(panel=>rids.has(panel.regionId)).map(panel=>({...panel,displayGroupOrder:panel.displayGroupOrder.filter(id=>gids.has(id))}));p.plan.displayEntityOrder=Object.fromEntries(p.groups.map(g=>[g.id,g.entityIds]));p.plan.unsatisfiedRelationIds=p.plan.unsatisfiedRelationIds.filter(id=>p.relations.some(r=>r.id===id));p.bundleLinks=p.bundleLinks.filter(l=>l.entityIds.every(id=>ids.has(id))&&l.groupIds.every(id=>gids.has(id))&&session.preservations.some(v=>v.id===l.preservationId&&(v.ownerId??'public')===key));
   p.viewRegistrations=p.viewRegistrations?.filter(r=>ids.has(r.fromBoardEntityId)&&ids.has(r.toBoardEntityId)&&photos.has(r.fromEvidenceId)&&photos.has(r.toEvidenceId)).map(r=>({...r,identityCandidates:r.identityCandidates.filter(c=>ids.has(c.fromEntityId)&&c.toEntityIds.every(id=>ids.has(id))),confirmedIdentities:r.confirmedIdentities.filter(c=>ids.has(c.fromEntityId)&&ids.has(c.toEntityId))}));
-  p.photoBoardDecisions=p.photoBoardDecisions?.filter(d=>photos.has(d.evidenceId)&&(p.entities.some(e=>e.observations.some(o=>o.taskId===d.taskId&&o.evidenceId===d.evidenceId&&o.sourceSHA===d.photoSHA))||emptyQuestions.some(q=>q.key===d.questionKey&&q.taskId===d.taskId&&q.evidenceId===d.evidenceId&&q.photoSHA===d.photoSHA&&q.frameSHA===d.frameSHA&&q.template.id===d.templateId))).map(d=>d.status==='skipped'?d:{...d,cells:d.cells.filter(c=>p.entities.some(e=>e.bindings.some(b=>b.pieceId===c.pieceId)&&e.observations.some(o=>o.taskId===d.taskId&&o.evidenceId===d.evidenceId&&o.sourceSHA===d.photoSHA&&o.observationRef===c.ref))),unresolvedRefs:d.unresolvedRefs.filter(ref=>p.entities.some(e=>e.observations.some(o=>o.taskId===d.taskId&&o.evidenceId===d.evidenceId&&o.sourceSHA===d.photoSHA&&o.observationRef===ref)))});if(!p.photoBoardDecisions?.length)delete p.photoBoardDecisions;
+  p.photoBoardDecisions=p.photoBoardDecisions?.filter(d=>photos.has(d.evidenceId)&&(p.entities.some(e=>e.observations.some(o=>o.taskId===d.taskId&&o.evidenceId===d.evidenceId&&o.sourceSHA===d.photoSHA))||emptyQuestions.some(q=>q.key===d.questionKey&&q.taskId===d.taskId&&q.evidenceId===d.evidenceId&&q.photoSHA===d.photoSHA&&q.frameSHA===d.frameSHA&&q.template.id===d.templateId))).map(d=>filterPhotoBoardDecision(d,p.entities));if(!p.photoBoardDecisions?.length)delete p.photoBoardDecisions;
   const closed=optionalClosure(p)===original.optional&&p.entities.length===original.entities&&p.entities.every(e=>e.bindings.length===original.bindings.get(e.id))&&p.groups.length===original.groups&&p.regions.length===original.regions;
   if(!closed){delete p.unappliedEdits;delete p.lastCommand;p.questionDecisions=[];p.appliedCommandIds=[];delete p.commandDigests;delete p.commandPayloadDigests;}else if(p.lastCommand&&p.lastCommand.undoPatch.entitiesBefore.some(e=>e.bindings.some(b=>!bindings.has(b.assertionId))||e.geometry?.some(g=>!photos.has(g.evidenceId))))delete p.lastCommand;
   partitions[key]=p;
  }
  return {version:'restoration-state-v1',partitions};
+}
+
+function filterPhotoBoardDecision(d: import('./userBoardTypes').UserBoardDecision, entities: ScenePartitionState['entities']): import('./userBoardTypes').UserBoardDecision {
+    const p = { entities };
+    const filtered = d.status === 'skipped' ? d : { ...d, cells: d.cells.filter(c => p.entities.some(e => e.bindings.some(b => b.pieceId === c.pieceId) && e.observations.some(o => o.taskId === d.taskId && o.evidenceId === d.evidenceId && o.sourceSHA === d.photoSHA && o.observationRef === c.ref))), unresolvedRefs: d.unresolvedRefs.filter(ref => p.entities.some(e => e.observations.some(o => o.taskId === d.taskId && o.evidenceId === d.evidenceId && o.sourceSHA === d.photoSHA && o.observationRef === ref))) };
+    const group = groupedDecision(filtered);
+    if (!group)
+        return filtered;
+    const result: import('./userBoardGroups').GroupedBoardDecision = { ...group, group: { ...group.group, regions: group.group.regions.map(child => filterPhotoBoardDecision(child, entities)) } };
+    return result;
 }

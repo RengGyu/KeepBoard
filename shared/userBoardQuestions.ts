@@ -14,8 +14,14 @@ import { mapObservationRegion } from "./photoGeometry";
 import { sceneCanonical, sceneDigest } from "./restorationIdentity";
 import { liveRecordingAssertions } from "./currentRecording";
 import { templatesForRequest } from "./userBoardTemplates";
-import { makeBoardDecision } from "./userBoardProjection";
 import { registrationModelAddress } from "./userBoardModelAddress";
+import {
+  registrationGroupsForRequest,
+  groupBoardQuestions,
+  groupedDecision,
+  makePhotoBoardDecision,
+  type RegistrationQuestion,
+} from "./userBoardGroups";
 
 type RequestTemplate = ReturnType<typeof templatesForRequest>[number];
 interface QuestionContext {
@@ -113,7 +119,7 @@ function hasAddress(placement: SpatialPlacement | undefined) {
     (placement.anchorAddress !== null || !!placement.coveredAddresses?.length)
   );
 }
-function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
+function receiptContexts(receipt: ObservationReceipt, includeGroupRegions = false): QuestionContext[] {
   if (
     receipt?.result?.completion !== "complete" ||
     !receipt.request?.spatial ||
@@ -130,8 +136,14 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
   )
     return [];
   const output: QuestionContext[] = [];
+  const groups = includeGroupRegions ? registrationGroupsForRequest(receipt.request) : [];
   for (const declaration of templatesForRequest(receipt.request)) {
-    const boardRefs = missingDirectionRefs(receipt, declaration);
+    const ownRefs = missingDirectionRefs(receipt, declaration);
+    const boardRefs = ownRefs.length ? ownRefs : [...new Set(
+      groups
+        .filter(group => group.regions.some(region => region.templateId === declaration.template.id))
+        .flatMap(group => missingDirectionRefs(receipt, group.anchor)),
+    )];
     const reason = boardRefs.length
       ? "missing-direction"
       : raw.boardInstances.length === 0
@@ -195,6 +207,7 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
         const accepted = receipt.result.spatial?.placements.find(
           (p) => p.observationRef === o.ref,
         );
+        const modelAddress = registrationModelAddress(receipt, o.ref, declaration.areaIds, refs);
         objects.push({
           ref: o.ref,
           pieceId,
@@ -202,9 +215,7 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
           componentId: o.componentId,
           quantity: o.quantity,
           center,
-          ...(registrationModelAddress(receipt, o.ref, declaration.areaIds, refs)
-            ? {modelAddress: registrationModelAddress(receipt, o.ref, declaration.areaIds, refs)!}
-            : {}),
+          ...(modelAddress ? {modelAddress} : {}),
           eligible: single && center !== null && !hasAddress(accepted),
         });
       }
@@ -218,7 +229,7 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
         )
       )
         continue;
-      const question: BoardQuestion = {
+      const question: RegistrationQuestion = {
         key:
           "photo-board:" +
           sceneDigest([
@@ -229,6 +240,29 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
             declaration.template.id,
           ]),
         reason,
+        ...(includeGroupRegions ? {
+          registrationBoardRefs: [...refs],
+          registrationBoards: refs.map(ref => {
+            const board = raw.boardInstances.find((candidate: any) => candidate.ref === ref);
+            let sourceRegion = null;
+            try {
+              sourceRegion = mapObservationRegion(
+                {imageIndex: board.imageIndex, panelRef: board.panelRef, bbox: board.sourceRegion} as ObservationReceipt['result']['observations'][number],
+                receipt.request,
+                receipt.transforms,
+              );
+            } catch {
+              // An unproven board mapping cannot select a physical plane.
+            }
+            return {ref, sourceRegion};
+          }),
+          registrationObjectBoards: Object.fromEntries(objects.map(object => [
+            object.ref,
+            [...new Set(rawPlacements(receipt, object.ref).flatMap(placement =>
+              typeof placement.boardInstanceRef === 'string' ? [placement.boardInstanceRef] : [],
+            ))],
+          ])),
+        } : {}),
         evidenceId: source.evidenceId,
         photoSHA: source.sourceSHA,
         taskId: receipt.request.taskId,
@@ -256,11 +290,19 @@ function receiptContexts(receipt: ObservationReceipt): QuestionContext[] {
   );
 }
 /** Source-only trigger. Session qualification must still bind every ref to a live saved object. */
-export function questionsForReceipt(
+export function individualQuestionsForReceipt(
   receipt: ObservationReceipt,
 ): BoardQuestion[] {
   try {
     return receiptContexts(receipt).map((context) => context.question);
+  } catch {
+    return [];
+  }
+}
+/** Grouped source-only replay path uses the same declared regions as the live UI. */
+export function questionsForReceipt(receipt:ObservationReceipt):BoardQuestion[] {
+  try {
+    return groupBoardQuestions(receiptContexts(receipt, true).map(context => context.question), receipt.request);
   } catch {
     return [];
   }
@@ -438,9 +480,10 @@ function occupiedAddresses(
   ];
 }
 /** The same key remains available after answer/skip so the user can correct or clear it. */
-export function questionsForSession(
+export function individualQuestionsForSession(
   session: Session,
   scopeKey: string,
+  grouped = false,
 ): BoardQuestion[] {
   const digests = new Map<ObservationReceipt, string>(),
     digest = (r: ObservationReceipt) => {
@@ -472,11 +515,12 @@ export function questionsForSession(
     }
   const output: BoardQuestion[] = [];
   for (const rows of receipts.values()) {
+    const receiptOutput:BoardQuestion[]=[];
     if (new Set(rows.map(digest)).size !== 1) continue;
     const receipt = rows[0];
     let contexts: QuestionContext[];
     try {
-      contexts = receiptContexts(receipt);
+      contexts = receiptContexts(receipt,grouped);
     } catch {
       continue;
     }
@@ -557,10 +601,17 @@ export function questionsForSession(
               (a.value as any)?.version === "game-component-record-v1" &&
               pieces(a).length === 0)),
       );
-      if (liveSource) output.push({ ...q, objects });
+      if (liveSource) receiptOutput.push({ ...q, objects });
     }
+    const prior: UserBoardDecision[] = session.restoration && record(session.restoration)
+      ? (session.restoration as any).partitions?.[scopeKey]?.photoBoardDecisions ?? [] : [];
+    const independent = prior.filter(decision => !groupedDecision(decision)).map(decision => decision.questionKey);
+    output.push(...(grouped ? groupBoardQuestions(receiptOutput, receipt.request, independent) : receiptOutput));
   }
   return [...new Map(output.map((q) => [q.key, q])).values()];
+}
+export function questionsForSession(session:Session,scopeKey:string):BoardQuestion[] {
+  return individualQuestionsForSession(session,scopeKey,true);
 }
 /** Recompute derived cells from verified current questions; never hydrate caller-supplied cells. */
 export function reprojectPhotoBoardDecisions(
@@ -569,7 +620,7 @@ export function reprojectPhotoBoardDecisions(
   previous: readonly UserBoardDecision[],
 ): UserBoardDecision[] {
   if (!previous.length) return [];
-  const questions = questionsForSession(session, scopeKey),
+  const questions = [...questionsForSession(session, scopeKey),...individualQuestionsForSession(session,scopeKey)],
     output: UserBoardDecision[] = [];
   for (const decision of previous) {
     const q = questions.find((q) => q.key === decision.questionKey);
@@ -584,11 +635,12 @@ export function reprojectPhotoBoardDecisions(
     )
       continue;
     try {
-      const next = makeBoardDecision(
+      const next = makePhotoBoardDecision(
         q,
         decision.status === "skipped"
           ? { action: "skip" }
           : { action: "register", corners: decision.corners },
+        previous.filter(d=>!groupedDecision(d)),
       );
       if (next) output.push(next);
     } catch {
@@ -598,8 +650,23 @@ export function reprojectPhotoBoardDecisions(
   return output;
 }
 
+function validDecisionGroup(value: unknown, parent: Record<string, any>): boolean {
+  if (!record(value) ||
+      Object.keys(value).filter(key => key !== 'selectedBoardRef').sort().join(',') !== 'declarationSHA,regions' ||
+      !/^[a-f0-9]{64}$/.test(value.declarationSHA) ||
+      !Array.isArray(value.regions) || value.regions.length > 32) return false;
+  if (Object.hasOwn(value, 'selectedBoardRef') && value.selectedBoardRef !== null &&
+      (typeof value.selectedBoardRef !== 'string' || !value.selectedBoardRef || value.selectedBoardRef.length > 300)) return false;
+  return value.regions.every((decision: unknown) => validUserBoardDecision(decision, true)) &&
+    new Set(value.regions.map((decision: UserBoardDecision) => decision.questionKey)).size === value.regions.length &&
+    value.regions.every((decision: UserBoardDecision) =>
+      ['evidenceId', 'photoSHA', 'taskId', 'frameSHA'].every(key => (decision as any)[key] === parent[key]),
+    );
+}
+
 export function validUserBoardDecision(
   value: unknown,
+  derivedRegion = false,
 ): value is UserBoardDecision {
   if (!record(value)) return false;
   const base = [
@@ -612,6 +679,10 @@ export function validUserBoardDecision(
     "frameSHA",
     "status",
   ];
+  if (Object.hasOwn(value,"group")) {
+    if (derivedRegion || !validDecisionGroup(value.group, value)) return false;
+    base.push("group");
+  }
   const keys =
     value.status === "registered"
       ? [...base, "corners", "cells", "unresolvedRefs"]
@@ -642,7 +713,7 @@ export function validUserBoardDecision(
         Object.keys(p).sort().join(",") === "x,y" &&
         [p.x, p.y].every(
           (n) =>
-            typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1,
+            typeof n === "number" && Number.isFinite(n) && (derivedRegion || (n >= 0 && n <= 1)),
         ),
     ) &&
     Array.isArray(value.cells) &&
@@ -676,14 +747,17 @@ export function validUserBoardDecision(
 export function photoBoardDecisionsClosed(
   decisions: unknown,
   entities: readonly SceneEntity[],
+  derivedRegion = false,
 ): boolean {
   if (
     !Array.isArray(decisions) ||
-    !decisions.every(validUserBoardDecision) ||
+    !decisions.every(d=>validUserBoardDecision(d,derivedRegion)) ||
     new Set(decisions.map((d) => d.questionKey)).size !== decisions.length
   )
     return false;
   return decisions.every((decision) => {
+    const group=groupedDecision(decision);
+    if(group && !photoBoardDecisionsClosed(group.group.regions,entities,true))return false;
     const source = entities.filter((entity) =>
       entity.observations.some(
         (ref) =>
