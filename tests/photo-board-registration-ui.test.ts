@@ -6,7 +6,18 @@ import type {Assertion,GamePack,Evidence} from '../shared/types';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);
-const {photoBoardPoint,boardCornerError,registeredBoardMembers,PhotoBoardRegistration} = await import('../src/PhotoBoardRegistration');
+const {photoBoardPoint,fitBoardPhoto,boardCornerError,registeredBoardMembers,PhotoBoardRegistration} = await import('../src/PhotoBoardRegistration');
+
+test('whole photo fit preserves exact aspect and normalized source corners for both orientations and portrait sources',()=>{
+  for(const stage of [{width:338,height:510},{width:546,height:250},{width:546.625,height:263.609375}])for(const image of [{width:1600,height:1200},{width:1200,height:1600},{width:2000,height:700}]){
+    const fit=fitBoardPhoto(stage.width,stage.height,image.width,image.height);
+    assert(fit.width<=stage.width+.00001&&fit.height<=stage.height+.00001);
+    assert(Math.abs(fit.width/fit.height-image.width/image.height)<1e-10);
+    const rect={left:14,top:14,...fit};
+    for(const p of [{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}])assert.deepEqual(photoBoardPoint(rect.left+rect.width*p.x,rect.top+rect.height*p.y,rect),p);
+  }
+  assert.deepEqual(fitBoardPhoto(0,200,100,100),{width:0,height:0});
+});
 
 test('photo taps use the exact displayed image rectangle in either orientation',() => {
   for (const rect of [{left:12,top:34,width:360,height:480},{left:24,top:10,width:780,height:330}]) {
@@ -24,6 +35,15 @@ test('four corners reject crossing, reverse winding and repeated points without 
   assert.match(boardCornerError([...points].reverse())!,/순서/);
   assert.match(boardCornerError([points[0],points[0],points[2],points[3]])!,/겹치/);
   assert(boardCornerError(points.slice(0,3)));
+});
+
+test('the first unanswered question opens directly while subsequent questions stay inline and can still be opened',()=>{
+  const question={key:'question',template:{label:'판',reference:'보이는 격자의 네 모서리',rows:4,columns:4},objects:[]} as unknown as BoardQuestion;
+  const props={question,photo:{id:'photo',url:'/original',width:1900,height:1018} as Evidence,pack:{} as GamePack,assertions:[],scopeKey:'public',disabled:true,onAnswer:async()=>{throw Error('Render cannot write');}};
+  const first=renderToStaticMarkup(createElement(PhotoBoardRegistration,props));
+  assert.match(first,/role="dialog"/);assert.match(first,/aria-modal="true"/);assert.match(first,/모서리를 선택할 원사진/);
+  const queued=renderToStaticMarkup(createElement(PhotoBoardRegistration,{...props,autoOpen:false}));
+  assert.doesNotMatch(queued,/role="dialog"/);assert.doesNotMatch(queued,/pbr-photo/);assert.match(queued,/모서리 다시 확인/);
 });
 
 test('registered cells display only a unique accepted current source item within the same scope',() => {
