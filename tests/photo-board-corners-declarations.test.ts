@@ -9,9 +9,16 @@ import { makeBoardDecision } from "../shared/userBoardProjection";
 import { spatialFixture } from "./fixtures/spatial/builders";
 import type { BoardQuestion } from "../shared/userBoardTypes";
 
-const expected: Array<
-  readonly [string, string, number, number, string[], string[], number]
-> = [
+type ExpectedDeclaration = readonly [
+  string,
+  string,
+  number,
+  number,
+  string[],
+  string[],
+  number,
+];
+const expected: ExpectedDeclaration[] = [
   ["king-of-tokyo", "power-card-row", 1, 3, ["power-market"], ["cards"], 1],
   [
     "azul",
@@ -22,7 +29,7 @@ const expected: Array<
     ["tiles", "first"],
     1,
   ],
-  ...[1, 2, 3, 4, 5].map((n) => [
+  ...[1, 2, 3, 4, 5].map<ExpectedDeclaration>((n) => [
     "azul",
     "pattern-row-" + n,
     1,
@@ -127,9 +134,12 @@ test("new physical rectangles reach the existing request-local selector and keep
     const definition = spatialIndex.definitions.find(
       (definition) => definition.gameId === gameId,
     )!;
-    const area = definition.frames
-      .flatMap((frame) => frame.areas)
-      .find((area) => area.id === d.areaIds[0])!;
+    const frame = definition.frames.find((frame) =>
+      frame.areas.some((area) => area.id === d.areaIds[0]),
+    )!;
+    assert(frame, id);
+    const area = frame.areas.find((area) => area.id === d.areaIds[0])!;
+    assert(area, id);
     const fixture = spatialFixture(gameId, area.captureAreaIds[0]),
       before = JSON.stringify(fixture.request);
     const template = templatesForRequest(fixture.request).find(
