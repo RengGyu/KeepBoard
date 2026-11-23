@@ -107,6 +107,54 @@ function missingDirectionRefs(
       : [];
   });
 }
+/**
+ * A board the model matched to the declared frame and area but could not identify by landmarks.
+ * It qualifies only if supplying the two values the user's four taps establish (direction and
+ * identity) would make the original board pass validation unchanged otherwise.
+ */
+function unconfirmedBoardRefs(
+  receipt: ObservationReceipt,
+  declaration: RequestTemplate,
+): string[] {
+  const raw = receipt.hostedWire?.spatial as any;
+  return raw.boardInstances.flatMap((board: any, index: number) => {
+    if (
+      !record(board) ||
+      raw.boardInstances.filter(
+        (candidate: any) => candidate?.ref === board.ref,
+      ).length !== 1 ||
+      board.orientationDegrees !== null ||
+      board.bindingBasis !== "unknown" ||
+      board.templateFrameId !== declaration.frameId ||
+      !Array.isArray(board.templateAreaIds) ||
+      !board.templateAreaIds.some((id: string) =>
+        declaration.areaIds.includes(id),
+      )
+    )
+      return [];
+    const trial = structuredClone(raw);
+    trial.boardInstances[index].orientationDegrees = 0;
+    trial.boardInstances[index].bindingBasis = "visible-landmarks";
+    const accepted = validateSpatialResult(
+      trial,
+      receipt.request,
+      receipt.result,
+    ).boardInstances.find((candidate) => candidate.ref === board.ref);
+    return accepted?.templateFrameId === declaration.frameId &&
+      accepted.orientationDegrees === 0
+      ? [board.ref]
+      : [];
+  });
+}
+const registrableBoardRefs = (
+  receipt: ObservationReceipt,
+  declaration: RequestTemplate,
+) => [
+  ...new Set([
+    ...missingDirectionRefs(receipt, declaration),
+    ...unconfirmedBoardRefs(receipt, declaration),
+  ]),
+];
 function rawPlacements(receipt: ObservationReceipt, ref: string): any[] {
   const raw = receipt.hostedWire?.spatial as any;
   return Array.isArray(raw?.placements)
@@ -138,11 +186,11 @@ function receiptContexts(receipt: ObservationReceipt, includeGroupRegions = fals
   const output: QuestionContext[] = [];
   const groups = includeGroupRegions ? registrationGroupsForRequest(receipt.request) : [];
   for (const declaration of templatesForRequest(receipt.request)) {
-    const ownRefs = missingDirectionRefs(receipt, declaration);
+    const ownRefs = registrableBoardRefs(receipt, declaration);
     const boardRefs = ownRefs.length ? ownRefs : [...new Set(
       groups
         .filter(group => group.regions.some(region => region.templateId === declaration.template.id))
-        .flatMap(group => missingDirectionRefs(receipt, group.anchor)),
+        .flatMap(group => registrableBoardRefs(receipt, group.anchor)),
     )];
     const reason = boardRefs.length
       ? "missing-direction"

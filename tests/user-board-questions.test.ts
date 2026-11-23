@@ -183,12 +183,39 @@ test("A only downcasts an otherwise valid null-direction board; same photo famil
     (b: any) => (b.orientationDegrees = 0),
     (b: any) => (b.orientationDegrees = "null"),
     (b: any) => (b.templateFrameId = "foreign"),
-    (b: any) => (b.bindingBasis = "unknown"),
     (b: any) => (b.imageIndex = 1),
     (b: any) => (b.sourceRegion = { x: -1, y: 0, width: 1, height: 1 }),
   ]) {
     const g = fixture();
     change((g.receipt.hostedWire!.spatial as any).boardInstances[0]);
+    assert.equal(questionsForReceipt(g.receipt).length, 0);
+  }
+});
+
+test("A also asks when a declared-frame board lacks only landmark identity; four taps supply identity and direction", () => {
+  const f = fixture(),
+    raw = f.receipt.hostedWire!.spatial as any;
+  raw.boardInstances[0].bindingBasis = "unknown";
+  const before = JSON.stringify(f.receipt),
+    q = questionsForReceipt(f.receipt);
+  assert.equal(q.length, 1);
+  assert.equal(q[0].reason, "missing-direction");
+  assert.equal(q[0].objects.length, 3);
+  assert.equal(JSON.stringify(f.receipt), before);
+  for (const change of [
+    (b: any) => (b.orientationDegrees = 0),
+    (b: any) => (b.templateFrameId = "foreign"),
+    (b: any) => (b.templateFrameId = null),
+    (b: any) => (b.templateAreaIds = []),
+    (b: any) => (b.templateAreaIds = ["not-a-declared-area"]),
+    (b: any) => (b.bindingBasis = "request-registration"),
+    (b: any) => (b.imageIndex = 1),
+    (b: any) => (b.sourceRegion = { x: -1, y: 0, width: 1, height: 1 }),
+  ]) {
+    const g = fixture();
+    const board = (g.receipt.hostedWire!.spatial as any).boardInstances[0];
+    board.bindingBasis = "unknown";
+    change(board);
     assert.equal(questionsForReceipt(g.receipt).length, 0);
   }
 });
