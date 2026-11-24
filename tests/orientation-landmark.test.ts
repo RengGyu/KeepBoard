@@ -39,7 +39,7 @@ test('the landmark reaches the Terra body and leaves unreviewed requests without
  const f=spatialFixture('splendor-duel','board');
  const body=JSON.stringify(buildTerraGameBody(f.request,(f as any).definition,Buffer.from('synthetic'),'image/png','literal-compact-visible-instance-v7',{},TERRA_HIGH_IDENTITY));
  assert.ok(body.includes('orientationLandmark'));assert.ok(body.includes(JSON.stringify(LANDMARK_RULE).slice(1,-1)));
- const plain=spatialFixture('galaxy-trucker',photoDefinition(effectiveRecognitionPack(catalogPacks.find(p=>p.id==='galaxy-trucker')!)).areas.find(a=>{try{return !!spatialFixture('galaxy-trucker',a.id).request.spatial;}catch{return false;}})!.id);
+ const plain=spatialFixture('apiary',photoDefinition(effectiveRecognitionPack(catalogPacks.find(p=>p.id==='apiary')!)).areas.find(a=>{try{return !!spatialFixture('apiary',a.id).request.spatial;}catch{return false;}})!.id);
  assert.equal(templatesForRequest(plain.request).length,0);
  assert.ok(!spatialInstructions(plain.request).includes('orientationLandmark'));
  const free=spatialFixture('blokus','board');
