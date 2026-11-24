@@ -1,5 +1,9 @@
 # KeepBoard 작업 세션
 
+## 2026-11-25 최신 — Claude 전용 전환
+
+사용자 결정으로 개발 작업은 Claude만 쓴다. 위 표의 Paseo 세션(구현솔·구현솔2·잡무루나·연구아스트라)은 더 이상 배정하지 않으며 기록으로만 남긴다. 하위 작업은 Claude Code 에이전트(ECC 포함)로 하고, 감독은 같은 세션이 맡는다. 규칙은 `AGENTS.md`(Claude Code는 `CLAUDE.md`의 `@AGENTS.md`로 읽음)에 반영했다. 앱 판독은 12월 1일부터 Claude API(Sonnet)를 기본으로 쓴다. 준비 작업 공간: `../KeepBoard-worktrees/round16-automation`(브랜치 `round16/automation`).
+
 ## 2026-11-13 최신 — 종합 설계 전체 구현 / Sol high Fast
 
 사용자가 설계 전체 구현을 구현솔 Fast로 요청했다. 기존 구현솔 `da51c3c1-e75a-488e-9ef7-ea690b88866e`, 구현솔2 `93f1d851-6097-415a-97f6-929ed2d454b3`를 재개한 뒤 actual/effective/runtime gpt-6.1-sol/high, service_tier priority(Fast), plan_mode false를 확인했다. 사용자 이번 명시 Fast 예외이며 Astra 추가사용0. 솔1은 src/UI·shared/sceneLayout·직접UI검사, 솔2는 그 외 shared/프로필/생성기/backend·직접검사/contract.md, root는 루트 기준문서·실제브라우저/최종통합을 소유한다. [솔1 카드](restoration-system-implementation-20261113/sol1-task.md), [솔2 카드](restoration-system-implementation-20261113/sol2-task.md). 첫 T1–T4 후 T5–T9 및 T10을 의존 순서로 계속하며 중간별 재승인 없이 진행한다. 제품·기존9응답·native/수동·120종을 재사용하고 원자료/키/운영데이터와 Sites를 변경하지 않는다. workers의 provider/commit/push/deploy/추가agent 권한0. 실사진/실기기 성능과 코드 구현 상태를 구분한다.
