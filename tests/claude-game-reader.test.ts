@@ -53,3 +53,13 @@ test('Claude is a pinned hosted reader kind and the key file format is strict',(
  assert.equal(extractAnthropicKey('ANTHROPIC_API_KEY=sk-ant-abcdefghijklmnop1234'),'sk-ant-abcdefghijklmnop1234');
  assert.throws(()=>extractAnthropicKey('sk-openai-key-0000000000000000'),/형식/);
 });
+
+test('Claude may carry the board state template like Terra high, since it sends the same compact contract',async()=>{
+ const {catalogPacks}=await import('../gamepacks/catalog');const {effectiveRecognitionPack}=await import('../shared/recognition');const {photoDefinition}=await import('../server/photoDefinitions');
+ const {publicSceneTarget}=await import('../shared/restoration');const {prepareHostedObservation}=await import('../server/hostedObservation');
+ const pack=effectiveRecognitionPack(catalogPacks.find(p=>p.id==='kingdomino')!),definition=photoDefinition(pack),target=publicSceneTarget(pack)!,e:any={id:'claude-photo',scope:'public',kind:'photo',captureEpoch:'claude-epoch',capturedAt:'now',url:'/mock',label:''};
+ const reader=new ClaudeGameReader({key:async()=>'sk-ant-test-0000000000000000'});
+ const plan=await prepareHostedObservation({pack,selection:{kind:'claude-game-observation-v1',definitionSHA:definition.definitionSHA,areaId:target.mode==='public-scene'?target.areaIds[0]:'',readingTarget:target,stateTemplate:true},taskId:'claude-task',captureEpoch:e.captureEpoch,evidence:[e],reader:reader as any,readImage:async()=>({data:png,mimeType:'image/png'})});
+ assert.ok(plan.request.stateTemplate);
+ const body=buildClaudeGameBody(plan.request,definition,png,'image/png');assert.ok(JSON.stringify(body.output_config.format.schema).includes('stateTemplate'));
+});

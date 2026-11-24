@@ -41,12 +41,15 @@ if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "포트 $port 사용 중. 기존 서버의 실행 터미널에서 종료한 뒤 다시 실행하세요." >&2
   exit 1
 fi
-# Reuse only the Mac app's configured credential-file reference.
+# Pass only credential-file paths, never contents. Claude (Anthropic) is the default reader; OpenAI stays optional.
+claude_key_file=${KEEPBOARD_ANTHROPIC_API_KEY_FILE:-$HOME/KeepBoard-secrets/anthropic.key}
 key_file=${KEEPBOARD_OPENAI_API_KEY_FILE:-}
-if [ -z "$key_file" ]; then
-  IFS= read -r key_file < "$HOME/KeepBoard-private/goal-mode-20261118/p0/loader-pointer" || [ -n "$key_file" ]
+if [ -z "$key_file" ] && [ -f "$HOME/KeepBoard-private/goal-mode-20261118/p0/loader-pointer" ]; then
+  IFS= read -r key_file < "$HOME/KeepBoard-private/goal-mode-20261118/p0/loader-pointer" || true
 fi
-[ -f "$key_file" ] || { echo 'Mac 앱의 판독 설정 경로를 확인하세요.' >&2; exit 1; }
+[ -f "$claude_key_file" ] || claude_key_file=
+[ -n "$key_file" ] && [ -f "$key_file" ] || key_file=
+[ -n "$claude_key_file$key_file" ] || { echo '판독 키 파일 경로를 확인하세요 (KEEPBOARD_ANTHROPIC_API_KEY_FILE).' >&2; exit 1; }
 mkdir -p "$trial/boards" "$logs"
 # A network restart must serve the same browser bundle as before.
 if [ ! -f dist/index.html ]; then
@@ -54,8 +57,8 @@ if [ ! -f dist/index.html ]; then
 fi
 # launchd does not inherit the invoking shell's cwd. Pass only the required launch settings.
 launchctl submit -l "$label" -o "$logs/server.log" -e "$logs/server-error.log" -- \
-  /bin/sh -c 'cd "$1" && export KEEPBOARD_DATA_DIR="$2" KEEPBOARD_OPENAI_API_KEY_FILE="$3" PORT="$4" && exec "$5" --import tsx server/phoneDev.ts --host 0.0.0.0' \
-  keepboard-phone "$repo" "$trial/boards" "$key_file" "$port" "$(command -v node)"
+  /bin/sh -c 'cd "$1" && export KEEPBOARD_DATA_DIR="$2" PORT="$4" && { [ -z "$3" ] || export KEEPBOARD_OPENAI_API_KEY_FILE="$3"; } && { [ -z "$6" ] || export KEEPBOARD_ANTHROPIC_API_KEY_FILE="$6"; } && exec "$5" --import tsx server/phoneDev.ts --host 0.0.0.0' \
+  keepboard-phone "$repo" "$trial/boards" "$key_file" "$port" "$(command -v node)" "$claude_key_file"
 i=0
 until ready; do
   i=$((i + 1))

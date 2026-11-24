@@ -57,8 +57,9 @@ import './correction-workspace.css';
 // TEST_ONLY clipboard-photo-paste: Vite removes this branch from production.
 const TEST_ONLY_CLIPBOARD_PHOTO_PASTE=typeof import.meta.env!=='undefined'&&import.meta.env.DEV;
 
-type ReaderMode='existing'|'local'|'gemini'|'luna'|'terra';
-const isHostedMode=(mode:ReaderMode|undefined)=>mode==='gemini'||mode==='luna'||mode==='terra';
+type ReaderMode='existing'|'local'|'gemini'|'luna'|'terra'|'claude';
+const isHostedMode=(mode:ReaderMode|undefined)=>mode==='gemini'||mode==='luna'||mode==='terra'||mode==='claude';
+const templateCapableMode=(mode:ReaderMode)=>mode==='terra'||mode==='claude';
 // Keep a stalled capability lookup from holding a photo-only save indefinitely.
 async function capabilitiesForSave(pending:Promise<LocalReaderCapabilities|null>){
   let timeout:ReturnType<typeof setTimeout>|undefined;
@@ -103,15 +104,18 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const readerLookup=useRef<{sessionId:string; result:Promise<LocalReaderCapabilities|null>}|null>(null);
   const gemini=readers?.readers.find(r=>r.kind==='gemini-game-observation-v1'),geminiAvailable=!!gemini?.available;
   // Keep the production reader fixed unless the user explicitly changes the optional settings.
-  const [readerMode,setReaderMode]=useState<ReaderMode>('terra');
+  const [readerMode,setReaderModeState]=useState<ReaderMode>('terra'),readerChosen=useRef(false);
+  const setReaderMode=(mode:ReaderMode)=>{readerChosen.current=true;setReaderModeState(mode);};
   const [selectedTemplateReading,setStateTemplateReading]=useState<StateTemplateReadingMode>();
   const registration=!ownerId&&!localCaptureAreaId?registeredStructureDeclaration(view.pack):undefined;
   const registeredStructuresAvailable=!!registration;
   const stateTemplateReading=selectedTemplateMode(selectedTemplateReading, registeredStructuresAvailable,true,registration?.defaultEnabled);
   const [sceneReading,setSceneReading]=useState(false),[sceneProtocol,setSceneProtocol]=useState<SceneReadingProtocol>('scene-reading-v1');
   const [gapCorrection,setGapCorrection]=useState<ReadingCorrectionTarget>();
-  const luna=readers?.readers.find(r=>r.kind==='luna-game-observation-v1'),lunaAvailable=!!luna?.available,terra=readers?.readers.find(r=>r.kind==='terra-high-game-observation-v1'),terraAvailable=!!terra?.available;
-  const hostedMode=drawing&&isHostedMode(readerMode),hostedAvailable=readerMode==='terra'?terraAvailable:readerMode==='luna'?lunaAvailable:geminiAvailable;
+  const luna=readers?.readers.find(r=>r.kind==='luna-game-observation-v1'),lunaAvailable=!!luna?.available,terra=readers?.readers.find(r=>r.kind==='terra-high-game-observation-v1'),terraAvailable=!!terra?.available,claude=readers?.readers.find(r=>r.kind==='claude-game-observation-v1'),claudeAvailable=!!claude?.available;
+  const hostedMode=drawing&&isHostedMode(readerMode),hostedAvailable=readerMode==='claude'?claudeAvailable:readerMode==='terra'?terraAvailable:readerMode==='luna'?lunaAvailable:geminiAvailable;
+  // Claude becomes the default as soon as its key is connected, unless the user already picked a reader.
+  useEffect(()=>{if(claudeAvailable&&!readerChosen.current)setReaderModeState('claude');},[claudeAvailable]);
   // A scoped scan keeps every selected current-epoch photo as a separate reading unit.
   const scoped=drawing&&readerMode!=='existing';
   const [localTask,setLocalTask]=useState<LocalReaderSelection['task']>();
@@ -272,7 +276,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     const {area,supported,readingTarget}=selectPhotoReadingArea(view.pack,def,{ownerId,areaId:localCaptureAreaId,publicScene:isHostedMode(mode)});
     if(!area||!supported)return undefined;
     const framed=mode==='local'&&useFrame&&canUseCatanFrame&&currentFrame?{frame:currentFrame}:{};
-    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(mode==='terra'?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto,registration?.defaultEnabled)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
+    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(templateCapableMode(mode)?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto,registration?.defaultEnabled)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='claude'?'claude-game-observation-v1':mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
   }
   const resolveReaderRef=useRef(resolveReader);resolveReaderRef.current=resolveReader;
   function newCaptureRun(capturedOwner: string | undefined, purpose: 'capture' | 'restore' = 'capture', useFrame=false,explicitRead=false,fullPhoto=true): RunningCapture {
@@ -353,7 +357,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       if(selections[0]&&selections.every(t=>JSON.stringify(t)===JSON.stringify(selections[0])))reader={...reader,target:selections[0]};
     }
     // Apply the measured default only after the exact batch and any supplementary target are known.
-    if(selectedTemplateReading===undefined && stateTemplateReading && readerMode==='terra' && isHostedReader(reader)
+    if(selectedTemplateReading===undefined && stateTemplateReading && templateCapableMode(readerMode) && isHostedReader(reader)
       && reader.readingTarget?.mode==='public-scene' && !reader.target
       && readingPhotos.every(photo=>!ids.includes(photo.id)||!photo.sourceEvidenceId)){
       reader={...reader,...stateTemplateReadingSelection(stateTemplateReading)};
@@ -509,7 +513,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const photoTools = editable ? <>
         <div className="cw-photo-bar" role="group" aria-label="사진 찍기와 읽기">{photoActions}
         <PhotoCaptureGuide pack={view.pack} ownerId={ownerId} areaId={scoped?hostedMode&&!ownerId&&!localCaptureAreaId?'':localArea?.id??localCaptureAreaId:captureAreaId} onChange={scoped?id=>{setLocalCaptureAreaId(id);setLocalTask(undefined);setLocalInputMode('original');}:setCaptureAreaId} disabled={locked||!!cameraRun}/>
-        {drawing&&<LightweightReaderControls registeredStructuresAvailable={registeredStructuresAvailable} stateTemplateReading={stateTemplateReading} onStateTemplateReading={setStateTemplateReading} sceneReading={sceneReading} onSceneReading={setSceneReading} sceneProtocol={sceneProtocol} onSceneProtocol={setSceneProtocol} terraAvailable={terraAvailable} terraReason={terra?.reason} lunaAvailable={lunaAvailable} lunaReason={luna?.reason} mode={readerMode} geminiAvailable={geminiAvailable} geminiReason={gemini&&'reason' in gemini?gemini.reason:undefined} geminiModel={gemini?.identity&&'model' in gemini.identity?gemini.identity.model:undefined} onMode={mode=>{setReaderMode(mode);setLocalTask(undefined);setLocalInputMode('original');}} numericScope={numericScope} task={localTask} onTask={task=>{setLocalTask(task);setLocalInputMode('original');}} numberCapability={numberCapability} inputMode={localInputMode} onInputMode={setLocalInputMode} available={localAvailable} availabilityMessage={readers?'로컬 판독기가 준비되지 않았어요. 기존 AI 설정은 바꾸지 않았어요.':'로컬 판독기에 연결할 수 없어요.'} busy={locked||!!visibleJob&&activeAnalysisJob(visibleJob)} hasDefinition={!!definition} definitionLoading={definitionLoading} definitionError={definitionError} showReadButton={view.pack.id!=='rummikub'} supportedArea={supportedLocalArea} hasPhotos={readingPhotos.length>0} onRead={()=>fire(readStoredPhotos())} onFrame={canUseCatanFrame?()=>fire(prepareFrame()):undefined} frameConfirmed={!!currentFrame} existingAvailable={!!status?.configured&&canRecognizePhotos(view.pack,ownerId)}/>}</div>
+        {drawing&&<LightweightReaderControls registeredStructuresAvailable={registeredStructuresAvailable} stateTemplateReading={stateTemplateReading} onStateTemplateReading={setStateTemplateReading} sceneReading={sceneReading} onSceneReading={setSceneReading} sceneProtocol={sceneProtocol} onSceneProtocol={setSceneProtocol} terraAvailable={terraAvailable} terraReason={terra?.reason} claudeAvailable={claudeAvailable} claudeReason={claude&&'reason' in claude?claude.reason:undefined} lunaAvailable={lunaAvailable} lunaReason={luna?.reason} mode={readerMode} geminiAvailable={geminiAvailable} geminiReason={gemini&&'reason' in gemini?gemini.reason:undefined} geminiModel={gemini?.identity&&'model' in gemini.identity?gemini.identity.model:undefined} onMode={mode=>{setReaderMode(mode);setLocalTask(undefined);setLocalInputMode('original');}} numericScope={numericScope} task={localTask} onTask={task=>{setLocalTask(task);setLocalInputMode('original');}} numberCapability={numberCapability} inputMode={localInputMode} onInputMode={setLocalInputMode} available={localAvailable} availabilityMessage={readers?'로컬 판독기가 준비되지 않았어요. 기존 AI 설정은 바꾸지 않았어요.':'로컬 판독기에 연결할 수 없어요.'} busy={locked||!!visibleJob&&activeAnalysisJob(visibleJob)} hasDefinition={!!definition} definitionLoading={definitionLoading} definitionError={definitionError} showReadButton={view.pack.id!=='rummikub'} supportedArea={supportedLocalArea} hasPhotos={readingPhotos.length>0} onRead={()=>fire(readStoredPhotos())} onFrame={canUseCatanFrame?()=>fire(prepareFrame()):undefined} frameConfirmed={!!currentFrame} existingAvailable={!!status?.configured&&canRecognizePhotos(view.pack,ownerId)}/>}</div>
         {drawing&&scopedPending&&<section className="panel" aria-label="사진 상태 확인"><p>이 {scopedPending.evidenceIds.length}장은 같은 멈춘 판을 찍은 사진인가요?</p><div className="button-row"><button className="button primary" disabled={locked} onClick={()=>fire(analyzeBatch(scopedPending,true))}>네, 함께 읽기</button><button className="button secondary" disabled={locked} onClick={()=>fire(analyzeBatch({...scopedPending,context:{...scopedPending.context,id:newClientId()},evidenceIds:scopedPending.evidenceIds.slice(-1)}))}>마지막 한 장만 읽기</button><button className="button text" onClick={()=>setPendingRead(null)}>지금은 사진만 보관</button></div></section>}
         {visibleJob&&<p className="scan-readout" role="status">{jobConnectionLost&&activeAnalysisJob(visibleJob)?jobAutoPaused?'자동 상태 확인을 멈췄어요. 서버 작업은 계속될 수 있어요.':'상태를 확인하지 못했어요. 서버 작업은 계속될 수 있어요.':numericJobMessage(visibleJob)||analysisJobMessage(visibleJob)}{jobConnectionLost&&<button className="button text small-button" onClick={()=>jobPolling.current?.refresh()}>상태 다시 확인</button>}</p>}
         {jobConnectionLost&&!visibleJob&&<p className="scan-readout" role="status">작업 상태를 확인하지 못했어요.<button className="button text small-button" onClick={()=>jobPolling.current?.refresh()}>상태 다시 확인</button></p>}
