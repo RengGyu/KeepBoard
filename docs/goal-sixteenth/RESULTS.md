@@ -53,6 +53,14 @@ Claude 판독기와 같은 문구를 구독 Sonnet 하위 에이전트에 주고
 - 테스트 추가: `tests/claude-game-reader.test.ts`, `tests/slot-capacity-layers.test.ts`, `tests/orientation-landmark.test.ts` 정책 검사.
 - 작업 공간은 `node_modules`를 본 저장소와 공유하지 않는다(`npm ci` 후 `@anthropic-ai/sdk` 1.13 추가).
 
+## 2026-11-25 추가
+
+- **Claude 전용 전환:** `AGENTS.md`의 Codex·Paseo 규칙을 Claude 규칙으로 바꾸고 `CLAUDE.md`(`@AGENTS.md`)를 추가했다(본 저장소 `ad1da79`, 이 브랜치에 병합).
+- **앱 기본 판독기:** Anthropic 키가 연결되면 Claude가 기본이 된다(사용자가 직접 고른 경우는 유지). 판 칸 읽기(상태 틀)도 Claude에서 쓸 수 있다. `tools/phone-dev.sh`는 `KEEPBOARD_ANTHROPIC_API_KEY_FILE`(기본 `~/KeepBoard-secrets/anthropic.key`)을 넘긴다.
+- **12월 1일 실판독 스크립트:** `docs/goal-sixteenth/scripts/read-claude.mts`. 봉인 사진 1장당 1회, `KEEPBOARD_PAID_CAP`으로 상한, 장부 기록. 키 없이 실행하면 네트워크 전에 멈추는 것을 확인했다.
+- **남은 36개 영역:** 원인 조사 후 25개를 추가 적용했다(기준 문장 총 67개). 자세한 내용은 [UNRESOLVED-36.md](UNRESOLVED-36.md).
+- **검증:** 최종 `5e49d1c`에서 전체 테스트 2,020개 중 2,019개 통과, 실패 0(건너뜀 1, Chrome 필요), 빌드 통과.
+
 ## 사용자 결정 / 12월 1일 이후
 
 - **Claude 실호출:** 키 파일을 두고 같은 6장을 Claude로 판독(6회)하면 Terra 15회차와 바로 비교된다. 이번 판독기는 모의 응답으로만 검증했다(구조화 출력 스키마가 실제 API에서 받아들여지는지 미확인).
