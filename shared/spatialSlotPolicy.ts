@@ -5,6 +5,7 @@ import type {
 } from "./lightweightRecognition";
 import type { SpatialPlacement, SpatialResult } from "./spatialObservation";
 import { spatialArea } from "./spatialDefinition";
+import { capacityComponentsForArea, countsTowardCapacity } from "./slotCapacityLayers";
 
 export type SpatialSlotReason =
   | "capacity-exceeded"
@@ -31,6 +32,8 @@ export interface SpatialSlotDeclaration {
   w: number;
   h: number;
   capacity: number;
+  /** Only these components use up the capacity; others stack on the cell (policy slot-capacity-layers). */
+  capacityComponentIds?: string[];
   direction?: number;
   componentIds?: string[];
   provenance: SpatialSlotProvenance;
@@ -162,6 +165,9 @@ export function compileSpatialSlotDeclarations(
         w: slot.w,
         h: slot.h,
         capacity: slot.capacity,
+        ...(capacityComponentsForArea(asset.gameId, area.id)
+          ? { capacityComponentIds: capacityComponentsForArea(asset.gameId, area.id)! }
+          : {}),
         ...(distinctDirections.size === 1
           ? { direction: directions[0].value }
           : {}),
@@ -239,6 +245,7 @@ export function spatialSlotIssues(
   };
   for (const claim of claims)
     for (const target of claim.targets) {
+      if (!countsTowardCapacity(target.declaration.capacityComponentIds, claim.componentId)) continue;
       const p = target.declaration,
         key = JSON.stringify([claim.boardKey, p.frameSHA, p.areaId, p.slotId]),
         group = groups.get(key) ?? {

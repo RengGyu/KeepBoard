@@ -1,3 +1,4 @@
+import { capacityComponentsForTemplate, countsTowardCapacity } from "./slotCapacityLayers";
 import {
   photoFrameTransform,
   projectPhotoPoint,
@@ -213,13 +214,14 @@ export function makeBoardDecision(
     list.push(object);
     claims.set(index, list);
   }
-  const cells: RegisteredCell[] = [];
+  const cells: RegisteredCell[] = [],
+    layer = capacityComponentsForTemplate(question.template.id);
   for (const cell of question.cells) {
     const group = claims.get((cell.row - 1) * columns + cell.column - 1) ?? [];
     if (!group.length) continue;
     const demand =
       spatialSlotDemand(
-        [...group, ...(occupied.get(cell.address) ?? [])].map((o) => ({
+        [...group, ...(occupied.get(cell.address) ?? [])].filter((o) => countsTowardCapacity(layer, o.componentId)).map((o) => ({
           key: o.ref,
           physicalKey: o.pieceId,
           quantity: o.quantity,
