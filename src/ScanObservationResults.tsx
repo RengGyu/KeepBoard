@@ -1,3 +1,4 @@
+import {isRestorationState} from '../shared/restorationScene';
 import {PhotoReference} from './PhotoReference';
 import {SCENE_KIND_LABELS,SCENE_VARIANTS,type SceneKind} from '../shared/scene';
 import {mapObservationRegion} from '../shared/photoGeometry';
@@ -7,19 +8,23 @@ import {PhotoObservationOverlay} from './PhotoObservationOverlay';
 import {scanReviewValue} from './scanReviewValue';
 import {EarlyScanValues} from './EarlyScanValues';
 import {spatialDiagnostics} from '../shared/spatialDiagnostics';
-export function SpatialLocationSummary({receipts}:{receipts:readonly import('../shared/lightweightRecognition').ObservationReceipt[]}){
+export function SpatialLocationSummary({receipts,userRegistered=false}:{userRegistered?:boolean;receipts:readonly import('../shared/lightweightRecognition').ObservationReceipt[]}){
  const d=spatialDiagnostics(receipts);if(!d.total)return null;
- const summary=<p className="small" aria-label="읽은 칸 위치 요약">칸 위치 연결 {d.placed}개 · 칸 위치 미확정 {d.unplaced}개{d.rejected?` (유효하지 않은 위치 포함 ${d.rejected}개)`:''}{d.normalized?` · 같은 칸 표기 연결 ${d.normalized}개`:''}</p>;
+ const summary=<p className="small" aria-label="읽은 칸 위치 요약">{userRegistered && '직접 정합 전 판독 · '}칸 위치 연결 {d.placed}개 · 칸 위치 미확정 {d.unplaced}개{d.rejected?` (유효하지 않은 위치 포함 ${d.rejected}개)`:''}{d.normalized?` · 같은 칸 표기 연결 ${d.normalized}개`:''}</p>;
  return receipts.some(r=>r.result.stateTemplate)?<details className="lightweight-reader is-result"><summary>사진 위치 참고</summary>{summary}</details>:summary;
 }
 /** Source observations stay separate from the linked physical inventory; nothing here requires confirmation. */
 export function ScanObservationResults({view,ownerId,onEvidence}:{view:SessionView;ownerId?:string;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void}){
  const assertions=view.session.assertions.filter(a=>a.ownerId===ownerId),latest=assertions.flatMap(a=>a.observationReceipts??[]).filter(r=>r.scanBundle).at(-1),bundle=latest?.scanBundle;
  const {definition}=usePhotoDefinition(view.pack,!!bundle);
- if(!bundle)return <SpatialLocationSummary receipts={assertions.flatMap(a=>a.observationReceipts??[])}/>;
+ const stored=view.session.restoration;
+ const answers=isRestorationState(stored)?stored.partitions[ownerId??'public']?.photoBoardDecisions:undefined;
+ const hasRegistration=(receipts:readonly import('../shared/lightweightRecognition').ObservationReceipt[])=>
+   answers?.some(answer=>answer.status==='registered' && receipts.some(r=>r.request.taskId===answer.taskId))??false;
+ if(!bundle){const all=assertions.flatMap(a=>a.observationReceipts??[]);return <SpatialLocationSummary receipts={all} userRegistered={hasRegistration(all)}/>;}
  const receipts=[...new Map(assertions.flatMap(a=>a.observationReceipts??[]).filter(r=>r.scanBundle?.plan.id===bundle.plan.id).map(r=>[r.scanUnitId,r])).values()];
  const photos=view.session.evidence.filter(p=>p.ownerId===ownerId&&p.scope===(ownerId?'player':'public'));
- return <><SpatialLocationSummary receipts={receipts}/>{(view.pack.runtime?.support.recording==='generic'||view.pack.id==='rummikub')&&<ScanUnresolvedGroups view={view} ownerId={ownerId} onEvidence={onEvidence}/>}<details className="lightweight-reader"><summary>읽은 값 · 사진 참고 · {bundle.units.filter(u=>u.state==='completed').length}/{bundle.plan.units.length}장 읽음</summary>
+ return <><SpatialLocationSummary receipts={receipts} userRegistered={hasRegistration(receipts)}/>{(view.pack.runtime?.support.recording==='generic'||view.pack.id==='rummikub')&&<ScanUnresolvedGroups view={view} ownerId={ownerId} onEvidence={onEvidence}/>}<details className="lightweight-reader"><summary>읽은 값 · 사진 참고 · {bundle.units.filter(u=>u.state==='completed').length}/{bundle.plan.units.length}장 읽음</summary>
   <p className="small">읽은 값은 기록에, 나머지는 원사진에 남겨요. 수정 없이 저장할 수 있어요.</p>
   {bundle.plan.units.map((u,i)=>{
    const state=bundle.units.find(s=>s.unitId===u.id),r=receipts.find(r=>r.scanUnitId===u.id),photo=photos.find(p=>p.id===u.sourceEvidenceId);

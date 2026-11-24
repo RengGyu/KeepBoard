@@ -1,3 +1,9 @@
+import {liveRecordingAssertions} from '../shared/currentRecording';
+import {PhotoBoardRegistration} from './PhotoBoardRegistration';
+import {questionsForSession} from '../shared/userBoardQuestions';
+import {restorationScenesForView} from '../shared/sceneProjection';
+import {editVisibleBoard} from './api';
+import type {BoardAnswerInput,BoardQuestion} from '../shared/userBoardTypes';
 import {UnplacedSlotReview} from './SpatialPieceDetails';
 import { newClientId, sha256Hex } from './browserCrypto';
 import {registeredStructureDeclaration} from '../shared/registeredStructureDeclaration';
@@ -511,6 +517,31 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&lastScan && lastScan.context.ownerId === ownerId && (view.pack.id !== 'rummikub' || rummikubReadoutMessage(lastScan.state, lastScan.candidateCount)) && <p role="status" className={`scan-readout ${lastScan.state}`}>{view.pack.id === 'rummikub' ? rummikubReadoutMessage(lastScan.state, lastScan.candidateCount) : lastScan.state === 'analyzing' ? '사진을 읽고 있어요…' : lastScan.state === 'failed' ? (lastScan.error||'사진 읽기에 실패했어요. 원본은 남아 있어요.') : lastScan.state === 'manual' ? (lastScan.readingMode!=='existing'?((lastScan.readingMode==='gemini'||lastScan.readingMode==='luna')?'선택한 판독기를 사용할 수 없어 사진만 보관했어요.':lastScan.reader&&'task' in lastScan.reader&&lastScan.reader.task&&lastScan.reader.inputMode==='catan-atlas'?'사진을 보관했어요. 새 원본의 기준점을 확인한 뒤 숫자만 읽기를 눌러 주세요.':'로컬 판독기를 사용할 수 없어 사진만 보관했어요.'):!canRecognizePhotos(view.pack,ownerId) ? '이 영역은 사진 판독 미지원으로 원본만 보관했어요.' : 'AI가 연결되지 않아 사진만 보관했어요.') : generic ? lastScan.candidateCount ? view.session.assertions.some(a=>a.status==='candidate'&&a.ownerId===ownerId&&a.evidenceIds.some(id=>lastScan.evidenceIds.includes(id))) ? '사진 후보를 확인하고 적용해 주세요.' : '사진에서 읽은 내용을 바로 적용했어요. 필요한 부분만 고쳐 주세요.' : '확인할 수 있는 후보가 없어요. 원본은 보관했어요.' : personalCatan ? '카드 목록과 보유 수량을 확인해 주세요.' : '그림을 확인하고 다른 곳만 고쳐 주세요.'}{lastScan.state === 'failed' && <button className="button text small-button" disabled={locked} onClick={() => fire(analyzeBatch({...lastScan,context:{...lastScan.context,id:newClientId()}}))}>다시 읽기</button>}</p>}
   </> : null;
   const organizationExtras=<>{photoTools}<section className="cw-context"><QuickContext onStartTurn={id=>fire(startTurn(id))} key={ownerId||'public'} view={view} ownerId={ownerId} busy={busy||working} mutate={mutate} onReadyToSave={save=>{contextSave.current=save;}}/></section>{TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}</>;
+  const boardScopeKey = ownerId ?? 'public';
+  const boardQuestions = privateLocked ? [] : questionsForSession(session,boardScopeKey);
+  const boardPartition = boardQuestions.length ? restorationScenesForView(session,view.pack).find(p => p.scopeKey === boardScopeKey) : undefined;
+  async function answerPhotoBoard(question:BoardQuestion, answer:BoardAnswerInput) {
+    await flush();
+    if (!sameSaveScope()) throw new Error('화면이 바뀌었어요. 현재 판에서 다시 확인해 주세요.');
+    await mutate(async () => {
+      const latest = await api.session(session.id);
+      if (!sameSaveScope()) throw new Error('화면이 바뀌었어요. 현재 판에서 다시 확인해 주세요.');
+      if (!questionsForSession(latest.session,boardScopeKey).some(q => q.key === question.key)) throw new Error('원사진이나 판 기준이 바뀌었어요. 다시 확인해 주세요.');
+      const partition = restorationScenesForView(latest.session,latest.pack).find(p => p.scopeKey === boardScopeKey);
+      if (!partition) throw new Error('현재 판을 다시 열어 주세요.');
+      return editVisibleBoard(latest.session,{answers:[],sceneCommands:[{
+        kind:'answer-photo-board',commandId:newClientId(),scopeKey:boardScopeKey,
+        expectedSceneRevision:partition.semanticRevision,questionKey:question.key,answer,
+      }]});
+    },answer.action === 'register' ? '판 모서리를 저장했어요' : answer.action === 'skip' ? '모서리 확인을 건너뛰었어요' : '정합을 지웠어요',{localError:true});
+  }
+  const firstUnansweredBoardQuestion = boardQuestions.find(question => recordPhotos(session,ownerId).some(photo => photo.id === question.evidenceId) && !boardPartition?.photoBoardDecisions?.some(decision => decision.questionKey === question.key))?.key;
+  const photoBoardQuestions = boardQuestions.map(question => {
+    const photo = recordPhotos(session,ownerId).find(e => e.id === question.evidenceId);
+    const decision = boardPartition?.photoBoardDecisions?.find(d => d.questionKey === question.key);
+    if (!photo || readonlyPublic && !decision) return null;
+    return <PhotoBoardRegistration key={`${session.id}:${boardScopeKey}:${question.key}`} question={question} decision={decision} photo={photo} pack={view.pack} assertions={liveRecordingAssertions(session,view.pack)} scopeKey={boardScopeKey} disabled={locked || privateLocked || readonlyPublic || !!visibleJob && activeAnalysisJob(visibleJob)} autoOpen={question.key===firstUnansweredBoardQuestion} onAnswer={answerPhotoBoard}/>;
+  });
   const genericBoard=<>{view.pack.id !== 'rummikub' ? <GameEssentials correctionTarget={gapCorrection} onContext={()=>{setContextOpen(true);requestAnimationFrame(()=>{const target=ownerTabs.current?.closest('.correction-workspace')?.querySelector('.cw-context');for(let p=target?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true;target?.scrollIntoView({block:'nearest',behavior:'smooth'});});}} key={`essentials:${ownerId??'public'}`} organization={organizeRecordTools?organizationExtras:undefined} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save=>{essentialsSave.current=save;}} onEvidence={(evidence,region)=>setPhoto({evidence,region})} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined}/> : drawing&&<PhysicalPreservation key={`preservation:${ownerId??'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeRestore={flush} onReadyToSave={save=>{preservationSave.current=save;}}/>}</>;
   return <div ref={workspace} className={`correction-workspace${view.pack.id === 'rummikub' ? ' rummikub-session' : generic ? ' board-record-session' : ''}${ownerId ? ' is-private' : ' is-public'}`}>
     <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p><span>{view.pack.title}</span><span>{drawing?'그림 복원':'사진 기록'}</span><span>{session.players.length}명</span><span className="cw-saved">{savedLabel}</span></p></div>
@@ -523,6 +554,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     {ownerId&&<PrivatePin key={`${ownerId}:${privateLocked}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeChange={flush}/>}
     {!privateLocked&&!firstCapture&&!(drawing&&hasExistingRecord&&generic)&&originalPhotos}
     {!organizeRecordTools&&TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}
+    {readonlyPublic && photoBoardQuestions}
     {readonlyPublic?<RoomPublicBoard view={view}/>:!privateLocked&&<div className="cw-grid">
       <div className="cw-main">
         {owner && <p className="cw-private-note"><LockKeyhole size={15} aria-hidden="true"/><span><b>{owner.name}</b>의 개인 기록이에요. 본인만 보는 내용은 공용 보드에 나오지 않아요.</span></p>}
@@ -532,6 +564,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
         {scanProgress&&visibleJob&&!visibleJob.photoStage&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
         {drawing&&!generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
+        {photoBoardQuestions}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
         {drawing?genericBoard:hasExistingRecord&&<details className="photo-legacy-records"><summary>기존 상세 기록</summary>{genericBoard}</details>}
         <UnplacedSlotReview assertions={session.assertions} pack={view.pack} evidence={session.evidence} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>

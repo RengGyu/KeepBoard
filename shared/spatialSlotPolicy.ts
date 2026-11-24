@@ -188,6 +188,22 @@ export function compileSpatialSlotDeclarations(
   return result;
 }
 
+export function spatialSlotDemand(members: readonly Pick<SlotClaim, "quantity" | "physicalKey" | "key">[]) {
+    const physical = new Map<string, bigint>();
+    for (const claim of members) {
+      const demand =
+        typeof claim.quantity === "number" &&
+        Number.isInteger(claim.quantity) &&
+        claim.quantity > 0
+          ? BigInt(claim.quantity)
+          : 1n;
+      const key = claim.physicalKey ?? claim.key,
+        prior = physical.get(key);
+      physical.set(key, prior === undefined || demand < prior ? demand : prior);
+    }
+    return [...physical.values()].reduce((sum, value) => sum + value, 0n);
+}
+
 /** Only originally overflowing cells can exclude explicitly ineligible claims. Overflow never elects a winner,
  * including chains of overlapping multicell footprints and input permutations. */
 export function spatialSlotIssues(
@@ -214,21 +230,6 @@ export function spatialSlotIssues(
     )
       issues.set(claim.key, [...old, issue]);
   };
-  const demandOf = (members: readonly SlotClaim[]) => {
-    const physical = new Map<string, bigint>();
-    for (const claim of members) {
-      const demand =
-        typeof claim.quantity === "number" &&
-        Number.isInteger(claim.quantity) &&
-        claim.quantity > 0
-          ? BigInt(claim.quantity)
-          : 1n;
-      const key = claim.physicalKey ?? claim.key,
-        prior = physical.get(key);
-      physical.set(key, prior === undefined || demand < prior ? demand : prior);
-    }
-    return [...physical.values()].reduce((sum, value) => sum + value, 0n);
-  };
   const demandFields = (total: bigint) => {
     const maximum = BigInt(Number.MAX_SAFE_INTEGER);
     return {
@@ -250,7 +251,7 @@ export function spatialSlotIssues(
       groups.set(key, group);
     }
   const overflow = [...groups.values()].filter(
-    (group) => demandOf(group.claims) > BigInt(group.declaration.capacity),
+    (group) => spatialSlotDemand(group.claims) > BigInt(group.declaration.capacity),
   );
   // P1 never changes a claim in a cell that was not originally over capacity.
   for (const { declaration: p, address, claims: members } of overflow)
@@ -272,7 +273,7 @@ export function spatialSlotIssues(
           slotId: p.slotId,
           address,
           capacity: p.capacity,
-          ...demandFields(demandOf(members)),
+          ...demandFields(spatialSlotDemand(members)),
           claimRefs: [claim.observationRef],
           declaration: p.provenance,
         });
@@ -280,7 +281,7 @@ export function spatialSlotIssues(
   const ineligible = new Set(issues.keys());
   for (const { declaration: p, address, claims: members } of overflow) {
     const eligible = members.filter((claim) => !ineligible.has(claim.key)),
-      total = demandOf(eligible);
+      total = spatialSlotDemand(eligible);
     if (total <= BigInt(p.capacity)) continue;
     const refs = [
       ...new Set(eligible.map((claim) => claim.observationRef)),

@@ -1,0 +1,44 @@
+.photo-board-registration{margin:12px 0;padding:14px;border:1px solid #bacbd0;border-radius:14px;background:#fff;min-width:0}
+.photo-board-registration>header{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.photo-board-registration h3{margin:0;font-size:16px}
+.photo-board-registration>header>span{font-size:13px;color:#385968}
+.pbr-reference{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+.pbr-reference svg{display:block;width:100%;height:auto}
+.pbr-reference figcaption{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.pbr-instruction{font-weight:700;font-size:15px;line-height:1.5}
+.pbr-photo{position:relative;display:block;box-sizing:border-box;width:100%;padding:0;border:0;background:#e9edef;line-height:0;touch-action:manipulation;cursor:crosshair;border-radius:0;overflow:visible}
+.pbr-photo:disabled{opacity:1;cursor:default}
+.pbr-photo>img{display:block;width:100%;height:auto;max-height:none;object-fit:fill;pointer-events:none;user-select:none}
+.pbr-photo>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pbr-point{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:2px solid white;border-radius:50%;background:#16305c;color:white;font:700 14px/1 sans-serif;pointer-events:none;box-shadow:0 0 0 1px #16305c}
+.photo-board-registration .button-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pbr-grid-scroll{max-width:100%;overflow:auto}
+.pbr-saved-grid{display:grid;gap:3px;min-width:0}
+.pbr-cell{min-width:0;border:1px solid #aebfc3;background:#f6f8f4;padding:4px;overflow-wrap:anywhere}
+.pbr-cell>small{display:block;color:#52626b;font-size:11px}
+.pbr-piece{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px;min-width:0;font-size:13px;line-height:1.35;text-align:center}
+.pbr-piece>span{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:480px){.pbr-reference{grid-template-columns:120px minmax(0,1fr);gap:8px}.photo-board-registration{padding:10px}}
+.photo-board-registration.pbr-active{position:fixed;inset:0;z-index:140;box-sizing:border-box;width:100%;height:100dvh;margin:0;border:0;border-radius:0;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;overflow:hidden;outline:none;background:var(--surface,#fff)}
+.pbr-active>header{min-width:0;gap:4px 10px}
+.pbr-guidance{min-width:0;min-height:0}
+.pbr-active .pbr-reference{grid-template-columns:96px minmax(0,1fr);gap:10px;margin:0 0 6px}
+.pbr-active .pbr-reference figcaption{font-size:13px;line-height:1.4;overflow-wrap:break-word}
+.pbr-active .pbr-instruction{margin:4px 0;font-size:15px;line-height:1.4}
+.pbr-active .pbr-guidance>.small{margin:4px 0;font-size:12px;line-height:1.4}
+.pbr-active .pbr-guidance>.error{margin:4px 0;font-size:13px;line-height:1.4}
+.pbr-photo-stage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:14px;box-sizing:border-box}
+.pbr-active .pbr-photo{flex:none;max-width:100%;max-height:100%;min-height:0;min-width:0}
+.pbr-active .pbr-photo>img{width:100%;height:100%;max-height:100%;object-fit:fill}
+.pbr-active>.button-row{margin:0;gap:6px;align-items:center;justify-content:center}
+.pbr-active>.button-row>.button{min-height:44px;font-size:13px;padding:6px 10px}
+.pbr-active .pbr-point{z-index:1}
+@media(min-aspect-ratio:4/3) and (max-height:600px){
+ .photo-board-registration.pbr-active{grid-template-columns:minmax(190px,230px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 10px}
+ .pbr-active>header,.pbr-active>.button-row{grid-column:1/-1}
+ .pbr-active .pbr-guidance{grid-column:1;grid-row:2}
+ .pbr-active .pbr-reference{grid-template-columns:96px minmax(0,1fr);gap:6px}
+ .pbr-active .pbr-reference figcaption{font-size:12px;line-height:1.35}
+ .pbr-active .pbr-instruction{font-size:14px}
+ .pbr-active .pbr-photo-stage{grid-column:2;grid-row:2}
+}
