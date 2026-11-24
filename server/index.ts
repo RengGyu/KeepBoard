@@ -52,6 +52,7 @@ import {effectiveRecognitionPack,recognitionCapability,canRecognizePhotos} from 
 import {genericCandidateValue,appendGenericObservation} from './ai/generic.ts';
 import {LocalReader} from './ai/localReader';
 import {GeminiGameReader} from './ai/geminiGameReader';
+import {ClaudeGameReader} from './ai/claudeGameReader';
 import {guardPartialObservationAccept} from './observationReview';
 import {prepareLocalObservation,analyzeLocalObservation} from './localObservation';
 import {prepareHostedObservation,analyzeHostedObservation} from './hostedObservation';
@@ -108,7 +109,7 @@ function activity(session: Session, type: string, message: string) {
   session.activity.push({ id: randomUUID(), at: new Date().toISOString(), type, message });
 }
 
-export async function createApp({ store = new Store(), ui = false, runtimePacks, analyzer = analyzeEvidence, cloud,localReader,geminiReader=new GeminiGameReader(),terraReader=new LunaGameReader(),terraHighReader=new LunaGameReader({identity:TERRA_HIGH_IDENTITY}),terraQuickReader=new LunaGameReader({identity:TERRA_QUICK_IDENTITY}),uiHmr=true }: { store?: Store; ui?: boolean; runtimePacks?:GamePack[]; analyzer?:typeof analyzeEvidence;cloud?:{objects:Objects;dispatch:(id:string)=>Promise<void>};localReader?:LocalReader;geminiReader?:GeminiGameReader;terraReader?:HostedObservationReader; terraHighReader?:HostedObservationReader;terraQuickReader?:HostedObservationReader;uiHmr?:boolean } = {}) {
+export async function createApp({ store = new Store(), ui = false, runtimePacks, analyzer = analyzeEvidence, cloud,localReader,geminiReader=new GeminiGameReader(),terraReader=new LunaGameReader(),terraHighReader=new LunaGameReader({identity:TERRA_HIGH_IDENTITY}),terraQuickReader=new LunaGameReader({identity:TERRA_QUICK_IDENTITY}),claudeReader=new ClaudeGameReader(),uiHmr=true }: { store?: Store; ui?: boolean; runtimePacks?:GamePack[]; analyzer?:typeof analyzeEvidence;cloud?:{objects:Objects;dispatch:(id:string)=>Promise<void>};localReader?:LocalReader;geminiReader?:GeminiGameReader;terraReader?:HostedObservationReader; terraHighReader?:HostedObservationReader;terraQuickReader?:HostedObservationReader;claudeReader?:HostedObservationReader;uiHmr?:boolean } = {}) {
   await store.prepareUploadReferences();
   if(cloud){const run=analyzer;analyzer=input=>run({...input,readImage:async e=>{const b=await store.readEvidence(e);return {mimeType:b.mimeType,data:b.data.toString('base64')};}});}
   const app = express();
@@ -248,7 +249,7 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   app.get('/api/settings', async (_req, res) => { res.json(await getAIStatus()); });
   app.get('/api/recognition/readers',async(_req,res)=>{
     const reader=cloud?{kind:'local-observation-v1',available:false,cloudSupported:false,identity:null,reason:'이 클라우드에는 로컬 모델이 없습니다. 유료 모델로 자동 전환하지 않습니다.'}:localReader?await localReader.status():{kind:'local-observation-v1',available:false,cloudSupported:false,identity:null,reason:'로컬 리더가 설정되지 않았습니다.'};
-    res.json({version:'local-reader-capabilities-v1',readers:[reader,await geminiReader.status(),await terraReader.status(),await terraHighReader.status()],definitions:photoDefinitionsMetadata()});
+    res.json({version:'local-reader-capabilities-v1',readers:[reader,await geminiReader.status(),await terraReader.status(),await terraHighReader.status(),await claudeReader.status()],definitions:photoDefinitionsMetadata()});
   });
   app.put('/api/settings', async (req, res) => {
     if (!['gemini', 'openai'].includes(req.body?.provider) || typeof req.body.model !== 'string' || !req.body.model.trim()) throw new HttpError('제공자와 모델을 확인하세요.');
@@ -571,7 +572,7 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
       const input=session.room?rooms.roomInput(session,pack,rooms.actor(req,session),await pins.allowed(session.id,credential(req)),await pins.owners(session.id),!owner):redactSession(session,pack,new Set(session.players.filter(p=>p.id!==owner).map(p=>p.id)),new Set());
       const saveIntent=analysisSaveIntent(session,pack,body,owner),requestId=saveIntent?.requestId??body.requestId;
       const taskId=digest([session.id,owner??null,requestId,session.captureEpoch]),readImage=(e:Evidence)=>store.readEvidence(e);
-      const hostedScan=isHostedReader(body.reader),selectedReader=body.reader?.kind==='terra-high-game-observation-v1'?terraHighReader:(body.reader?.kind==='luna-game-observation-v1'||body.reader?.kind==='terra-game-observation-v1')?terraReader:geminiReader;
+      const hostedScan=isHostedReader(body.reader),selectedReader=body.reader?.kind==='claude-game-observation-v1'?claudeReader:body.reader?.kind==='terra-high-game-observation-v1'?terraHighReader:(body.reader?.kind==='luna-game-observation-v1'||body.reader?.kind==='terra-game-observation-v1')?terraReader:geminiReader;
       if(hostedScan){if(Object.keys(body.reader).some(k=>!['kind','definitionSHA','areaId','frame','target','readingTarget','readMode','scene','stateTemplate'].includes(k)))throw new HttpError('판독 선택을 확인하세요.');const d=photoDefinition(pack,body.reader.definitionSHA),areas=readingAreas(pack,d,body.reader.areaId,body.reader.readingTarget);if(!areas.length||areas.some(area=>owner?area.partition!=='owner_private':area.partition==='owner_private')||evidence.some(e=>e.captureEpoch!==session.captureEpoch))throw new HttpError('현재 사진 영역을 확인하세요.',409);if(!(await selectedReader.status()).available)throw new HttpError('사진 판독기를 사용할 수 없습니다.',503);}
       const scanIntent:ScanIntent|undefined=hostedScan?{version:'scan-intent-v1',taskId,selection:structuredClone(body.reader),evidenceIds:[...body.evidenceIds],reader:structuredClone(selectedReader.identity),...(saveIntent?.staged?{quickReader:structuredClone(terraQuickReader.identity)}:{})}:undefined;
       const scanObservation=body.reader&&!hostedScan?await prepareScanObservation({session:input,pack,evidence,selection:body.reader,taskId,reader:selectedReader,localReader,cloud:!!cloud,readImage}):undefined;

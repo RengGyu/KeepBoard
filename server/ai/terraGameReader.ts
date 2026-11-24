@@ -112,7 +112,8 @@ export function decodeTerraGameObservation(native:unknown,request:ObservationReq
  if(profile!==undefined)validateProfile(profile);
  const {payload,truncated}=readTerraResponse(native);return decodeTerraPayload(payload,request,definition,transforms,profile,native,truncated);
 }
-function decodeTerraPayload(payload:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[],profile:TerraReaderIdentity['adapterVersion']|undefined,native?:unknown,truncated=false){
+/** Provider-neutral decode of a parsed Terra-contract payload; also used by the Claude adapter, which sends the same prompt and schema. */
+export function decodeTerraPayload(payload:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[],profile:TerraReaderIdentity['adapterVersion']|undefined,native?:unknown,truncated=false){
  const compact=profile===COMPACT_TERRA_PROFILE||usesLeanTerraWire(profile);
  const sourceItems=compact?expandCompactTerraPayload(payload,request,definition,profile):(()=>{if(!object(payload)||!Array.isArray(payload.items)||Object.keys(payload).some(k=>!['items',...(request.spatial?['spatial']:[]),...(request.scene?['scene']:[])].includes(k)))throw Error('Terra 관측 형식을 확인하세요.');return payload.items;})();
  const physicalUnits:Record<string,PhysicalUnitClaim>={},unitDeferred:HostedObservationWire['deferred']=[];let version2=false;
