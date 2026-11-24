@@ -33,3 +33,10 @@ test('every layer entry names a real area, a real template over it and accepted 
   for(const t of e.templateIds){const tpl=(corners as any[]).find(c=>c.id===t);assert.ok(tpl,t);assert.ok(e.capacityComponentIds.every(id=>tpl.componentIds.includes(id)),t);}
  }
 });
+
+test('an Agricola action space keeps one person while accumulated goods pile up on it',()=>{
+ const action=compileSpatialSlotDeclarations(asset,provenance).find(d=>d.areaId==='base-actions')!;
+ const c=(key:string,componentId:string):SlotClaim=>({key,physicalKey:key,observationRef:key,boardKey:'board-1',quantity:1,componentId,rotation:null,targets:[{declaration:action,address:'r1c1'}]});
+ assert.equal(spatialSlotIssues([c('worker','people'),c('wood','goods'),c('clay','goods')]).size,0);
+ assert.equal(spatialSlotIssues([c('worker-a','people'),c('worker-b','people')]).size,2);
+});
