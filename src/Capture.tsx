@@ -218,7 +218,7 @@ export function CameraDialog({ onClose, onCapture }: { onClose: () => void; onCa
   const savedCount = transfers.entries.filter(e => e.state === 'saved').length;
   const failedCount = transfers.entries.filter(e => e.state === 'failed').length;
   return <Modal title="판 찍기" onClose={() => void closeCamera()} wide>
-    <div className="camera-view"><video ref={video} playsInline muted autoPlay/><div className="camera-guide" aria-hidden="true"/><span className="camera-count" aria-label={`${count}장 찍음, 최대 ${SCAN_LIMIT}장`}>{count}/{SCAN_LIMIT}</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '다 찍었어요' : '멈춤'}</span>}</div>
+    <div className="camera-view"><video ref={video} playsInline muted autoPlay/><div className="camera-guide" aria-hidden="true"/>{count > 0 && <span key={count} className="camera-flash" aria-hidden="true"/>}<span className="camera-count" aria-label={`${count}장 찍음, 최대 ${SCAN_LIMIT}장`}>{count}/{SCAN_LIMIT}</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '다 찍었어요' : '멈춤'}</span>}</div>
     <div className="modal-body">
             <p className="camera-status" role="status" aria-live="polite">{status}</p>
             {count > 0 && <><div className="scan-thumbnails" aria-label={`찍은 사진 ${count}장, ${savedCount}장 보냄`}>{transfers.entries.map((entry, index) => { const preview = capturePreviews.current.get(entry.id); return <div key={entry.id}>{preview?.url && <img src={preview.url} alt={`찍은 사진 ${index + 1}`}/>}<span className={`scan-thumb-state ${entry.state}`}>{entry.state === 'saved' ? '보냄' : entry.state === 'failed' ? '실패' : '보내는 중'}</span></div>; })}</div></>}

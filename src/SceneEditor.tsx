@@ -27,6 +27,8 @@ export interface SceneEditorProps {
   forceSave?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
   onEvidence?: (evidenceId: string, region?: Assertion['region']) => void;
+  /** Freshly read from photos: pieces settle onto the board once. */
+  arriving?: boolean;
 }
 
 const U = 100; // topology unit → SVG user units
@@ -63,7 +65,9 @@ function artProps(c: Pick<SceneComponent, 'kind' | 'variant' | 'ownerId' | 'numb
 
 interface DragState { id: string; pointerId: number; startX: number; startY: number; active: boolean; point: Point | null; snap: SceneLocation | null; offBoard: boolean }
 interface History { stack: ComponentScene[]; key: string | null; at: number }
-export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvidence, onReadyToSave, forceSave = false, ownerId, catalogOnly = false, onDirtyChange }: SceneEditorProps) {
+export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvidence, onReadyToSave, forceSave = false, ownerId, catalogOnly = false, onDirtyChange, arriving = false }: SceneEditorProps) {
+  const [settling, setSettling] = useState(arriving);
+  useEffect(() => { if (!settling) return; const timer = setTimeout(() => setSettling(false), 2200); return () => clearTimeout(timer); }, [settling]);
   const incoming = useMemo(() => normalizeSceneDetailed(value), [value]);
   const incomingKey = serialize(incoming.scene);
   const [base, setBase] = useState(incoming);
@@ -265,7 +269,7 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
       <div className="se-stage">
         {moveMode && !adding && <div className="se-move-banner"><span>옮길 자리를 누르세요</span><button className="button text small-button" onClick={() => setMoveMode(false)}>취소</button></div>}
         {adding && draft && !catalogOnly && boardSlotTypes(draft.kind).length > 0 && <div className="se-move-banner">놓을 자리를 누르세요</div>}
-        {view === 'board' && catalog && (!targetKind || catalogOnly) ? <div className="se-catalog">{groups.length ? groups.map(group => <GroupButton key={group.key} group={group} players={players} selected={group.ids.some(id => selectedIds.includes(id))} onClick={() => selectGroup(group)}/>) : <p>부품 없음</p>}</div> : view === 'board' ? <BoardView svgRef={svgRef} scene={previewScene} players={players} selectedId={adding ? draft?.id ?? null : selectedId} selectedIds={adding && draft ? [draft.id] : selectedIds} selectedHex={null} targetKind={targetKind} drag={drag} dragComponent={dragComponent} onBeginDrag={beginDrag} onSelect={id => selectComponent(id)} onTarget={location => { if (Date.now() - lastDragEnd.current < 250) return; if (adding) finishAdd(location); else if (selected) placeComponent(selected.id, location); }} onHex={() => { if (!multiple && !adding) { setSelectedId(null); setMoveMode(false); } }} onBackground={() => { if (!multiple && !adding) { setSelectedId(null); setMoveMode(false); } }}/>
+        {view === 'board' && catalog && (!targetKind || catalogOnly) ? <div className="se-catalog">{groups.length ? groups.map(group => <GroupButton key={group.key} group={group} players={players} selected={group.ids.some(id => selectedIds.includes(id))} onClick={() => selectGroup(group)}/>) : <p>부품 없음</p>}</div> : view === 'board' ? <BoardView svgRef={svgRef} settling={settling} scene={previewScene} players={players} selectedId={adding ? draft?.id ?? null : selectedId} selectedIds={adding && draft ? [draft.id] : selectedIds} selectedHex={null} targetKind={targetKind} drag={drag} dragComponent={dragComponent} onBeginDrag={beginDrag} onSelect={id => selectComponent(id)} onTarget={location => { if (Date.now() - lastDragEnd.current < 250) return; if (adding) finishAdd(location); else if (selected) placeComponent(selected.id, location); }} onHex={() => { if (!multiple && !adding) { setSelectedId(null); setMoveMode(false); } }} onBackground={() => { if (!multiple && !adding) { setSelectedId(null); setMoveMode(false); } }}/>
           : photo && <PhotoView photo={photo} photos={photos} scene={scene} selected={selected} drawing={false} onPhoto={setPhotoId} onSelect={id => selectComponent(id)} onRegion={() => {}}/>}
         {multiple && <p className="se-hint">누른 부품이 선택돼요</p>}
       </div>
@@ -336,8 +340,8 @@ function PieceFields({ component: c, players, onPatch, adding = false, catalogOn
   </div>;
 }
 // ---------- Board ----------
-function BoardView({ svgRef, scene, players, selectedId, selectedIds, selectedHex, targetKind, drag, dragComponent, onBeginDrag, onSelect, onTarget, onHex, onBackground }: {
-  svgRef: React.RefObject<SVGSVGElement | null>; scene: ComponentScene; players: Player[]; selectedId: string | null; selectedIds: string[]; selectedHex: string | null; targetKind: SceneKind | null;
+function BoardView({ svgRef, settling, scene, players, selectedId, selectedIds, selectedHex, targetKind, drag, dragComponent, onBeginDrag, onSelect, onTarget, onHex, onBackground }: {
+  svgRef: React.RefObject<SVGSVGElement | null>; settling: boolean; scene: ComponentScene; players: Player[]; selectedId: string | null; selectedIds: string[]; selectedHex: string | null; targetKind: SceneKind | null;
   drag: DragState | null; dragComponent: SceneComponent | null;
   onBeginDrag: (event: ReactPointerEvent, id: string) => void; onSelect: (id: string) => void; onTarget: (location: SceneLocation) => void; onHex: (hexId: string) => void; onBackground: () => void;
 }) {
@@ -386,14 +390,14 @@ function BoardView({ svgRef, scene, players, selectedId, selectedIds, selectedHe
       {selectedIds.includes(c.id) && (c.kind === 'terrain'
         ? <polygon className="se-selection" points={hexPoints(0, 0, U * 0.98)}/>
         : <circle className="se-selection" r={size * 0.42}/>)}
-      <g transform={`translate(${-size / 2} ${-size / 2})`}><ComponentArt {...art} number={tokenOnHex ? undefined : art.number} size={size}/></g>
+      <g className="se-piece-body" style={{ '--i': pieces.indexOf(c) } as React.CSSProperties}><g transform={`translate(${-size / 2} ${-size / 2})`}><ComponentArt {...art} number={tokenOnHex ? undefined : art.number} size={size}/></g></g>
       {c.kind === 'terrain' ? <polygon className="se-hit" points={hexPoints(0, 0, U * 0.96)}/>
         : c.kind === 'road' ? <rect className="se-hit" x={-size * 0.4} y={-16} width={size * 0.8} height={32} rx={10}/>
         : <circle className="se-hit" r={Math.max(size * 0.4, 22)}/>}
     </g>;
   };
 
-  return <svg ref={svgRef} className="se-board" viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} role="group" aria-label="카탄 보드 그림">
+  return <svg ref={svgRef} className={`se-board ${settling ? 'is-settling' : ''}`} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} role="group" aria-label="카탄 보드 그림">
     <rect className="se-board-bg" x={VIEW.x} y={VIEW.y} width={VIEW.width} height={VIEW.height} onClick={onBackground}/>
     <polygon className="se-frame" points={FRAME} onClick={onBackground}/>
     {CATAN_TOPOLOGY.hexes.map(hex => <g key={hex.id}>

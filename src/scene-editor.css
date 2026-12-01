@@ -135,3 +135,14 @@
 .se-action.se-danger,.se-action.se-danger>svg{color:var(--danger-ink)}
 .se-action:last-child{border-bottom:0}
 @media(hover:hover) and (pointer:fine){.se-action:hover{background:var(--surface-2)}}
+
+/* The one authored moment: freshly read pieces settle onto the table, tiles first, then roads and buildings. */
+.se-piece-body{transform-box:fill-box;transform-origin:center}
+.se-board.is-settling .se-piece-body{animation:piece-settle 440ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 20ms)}
+.se-board.is-settling .se-piece--terrain .se-piece-body{animation-name:tile-settle;animation-duration:360ms;animation-delay:calc(var(--i,0) * 26ms)}
+@keyframes piece-settle{0%{opacity:0;transform:translateY(-22px) scale(1.18)}60%{opacity:1;transform:translateY(2px) scale(.98)}100%{transform:none}}
+@keyframes tile-settle{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+/* Tapping a piece answers at once: its ring draws in. */
+.se-piece.selected .se-selection{transform-box:fill-box;transform-origin:center;animation:ring-in 180ms var(--ease-out)}
+@keyframes ring-in{from{opacity:0;transform:scale(.7)}}
+.se-piece:active .se-piece-body{transform:scale(.94);transition:transform var(--t-press) var(--ease-out)}

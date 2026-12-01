@@ -468,3 +468,13 @@ input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{f
 .board-open:not(:disabled):hover strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .board-delete:hover{color:var(--danger-ink)}
 }
+
+/* Motion: answer the hand, then get out of the way. */
+.correction-workspace,.home-head+*,.board-list{animation:view-in 240ms var(--ease-out)}
+@keyframes view-in{from{opacity:0;transform:translateY(6px)}}
+.error-banner{animation:toast-in var(--t-ui) var(--ease-out)}
+.delete-undo{animation:toast-in var(--t-ui) var(--ease-out)}
+.camera-flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:shutter 260ms ease-out forwards}
+@keyframes shutter{from{opacity:.55}to{opacity:0}}
+.owner-tabs>button:active{color:var(--ink)}
+.se-segment>button,.filter-tabs>button{transition:background-color var(--t-press),color var(--t-press)}
