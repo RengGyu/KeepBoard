@@ -45,6 +45,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   currentScreen.current = { sessionId: session.id, ownerId };
   const snapshot = session.snapshots.at(-1);
   const locked = busy || working || uploading || !!gallery;
+  const hasPhotos = session.evidence.some(item => ownerId ? item.ownerId === ownerId : !item.ownerId) || session.snapshots.length > 0;
   async function flush() { if (cameraRun || galleryRef.current) throw new Error('사진을 다 보낸 뒤 이동해 주세요.'); await editorSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(flush); return () => onReadyToLeave?.(null); });
   async function changeOwner(id?: string) { setWorking(true); try { await flush(); setOwnerId(id); } finally { setWorking(false); } }
@@ -133,16 +134,21 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   }
 
   return <div className="correction-workspace">
-    <header className="correction-heading"><button className="icon-button" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={21}/></button><div><h1>{session.name}</h1><p className="correction-sub">{snapshot ? `${formatDate(snapshot.createdAt)} 저장` : view.pack.title}</p></div><button className="button text small-button" disabled={locked} onClick={() => fire(flush().then(() => setEditingPlayers(true)))}><Users size={20}/>플레이어</button></header>
+    <header className="correction-heading"><button className="icon-button" aria-label="내 판으로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div><h1>{session.name}</h1><p className="correction-sub">{snapshot ? `${formatDate(snapshot.createdAt)} 저장` : view.pack.title}</p></div><button className="button text small-button" disabled={locked} onClick={() => fire(flush().then(() => setEditingPlayers(true)))}><Users size={20}/>플레이어</button></header>
     <div className="owner-tabs" role="tablist" aria-label="보는 판"><button role="tab" aria-selected={!ownerId} className={!ownerId ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(undefined))}>공용</button>{session.players.map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><span className="player-dot" style={{ background: player.color }}/>{player.name}</button>)}</div>
-      <div className="quick-capture"><button className="button primary" disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={20}/>{personalCatan ? '손패 찍기' : '판 찍기'}</button><button className="button secondary" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={20}/>사진 추가</button></div>
       {gallery && <div className="scan-readout" role="status"><span>{gallery.phase === 'reading' ? '사진 준비 중' : gallery.phase === 'failed' ? `못 보낸 사진 ${gallery.snapshot.entries.filter(e => e.state === 'failed').length + gallery.unread.length}장` : `사진 보내는 중 ${gallery.snapshot.entries.filter(e => e.state === 'saved').length}/${gallery.snapshot.entries.length + gallery.unread.length}`}</span>{gallery.phase === 'failed' && <><button className="button text small-button" disabled={busy || uploading} onClick={() => void retryGallery(galleryRef.current!)}>다시 보내기</button><button className="button text small-button" disabled={busy || uploading} onClick={() => void omitGalleryFailures(galleryRef.current!)}>빼고 마치기</button></>}</div>}
       {lastScan && lastScan.state !== 'done' && lastScan.context.ownerId === ownerId && <p role="status" className="scan-readout">{lastScan.state === 'analyzing' ? '사진 읽는 중' : lastScan.state === 'failed' ? '읽지 못한 사진이 있어요' : lastScan.state === 'manual' ? '사진 추가됨' : '사진을 읽었어요'}{lastScan.state === 'failed' && <button className="button text small-button" disabled={locked} onClick={() => void analyzeBatch(lastScan)}>다시 읽기</button>}</p>}
-      {personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
-      <SceneWorkspace key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>
-      {!personalCatan && <CatanOverview key={`assets:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
-    <QuickContext key={ownerId || 'public'} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { contextSave.current = save; }}/>
-    <footer className="quick-save"><button className="button primary" disabled={locked} onClick={() => fire(saveBoard())}><Save size={20}/>저장</button></footer>
+    <div className="correction-body">
+      <div className="correction-main">
+        <SceneWorkspace key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>
+      </div>
+      <div className="correction-side">
+        {personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
+        {!personalCatan && <CatanOverview key={`assets:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
+      <QuickContext key={ownerId || 'public'} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { contextSave.current = save; }}/>
+      </div>
+    </div>
+    <footer className="action-bar"><button className="button secondary icon-only" aria-label="사진 추가" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={20}/></button><button className={`button ${hasPhotos ? 'secondary' : 'primary'}`} disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={20}/>{personalCatan ? '손패 찍기' : '판 찍기'}</button>{hasPhotos && <button className="button primary" disabled={locked} onClick={() => fire(saveBoard())}><Save size={20}/>저장</button>}</footer>
     {editingPlayers && <PlayersDialog players={session.players} onClose={() => setEditingPlayers(false)} onSave={players => mutate(() => api.update(session.id, { players }), '플레이어를 바꿨어요')}/>}
 
     <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event => {

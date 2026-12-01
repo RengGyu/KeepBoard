@@ -95,11 +95,12 @@ time,td,.nav-count{font-variant-numeric:tabular-nums}
 .loading-screen p{font-size:var(--fs-m)}
 /* ---------- Session workspace ---------- */
 /* Stepper: number tokens like the ones on the board. */
-.owner-tabs{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;padding:2px 0}
+.owner-tabs{display:flex;overflow-x:auto;gap:var(--sp-1);scrollbar-width:none;border-bottom:1px solid var(--line)}
 .owner-tabs::-webkit-scrollbar{display:none}
-.owner-tabs>button{background:var(--surface);border:1px solid var(--line-2);border-radius:999px;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 15px;color:var(--ink-2);font-size:var(--fs-s);font-weight:500;min-height:var(--tap);flex-shrink:0;transition:background .15s,border-color .15s}
-.owner-tabs>button.active{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:600}
-.owner-tabs>button.active .player-dot{box-shadow:0 0 0 2px #fff}
+.owner-tabs>button{position:relative;background:none;border:0;white-space:nowrap;display:flex;align-items:center;gap:var(--sp-2);padding:10px 12px;color:var(--muted);font-size:var(--fs-m);font-weight:500;min-height:var(--tap);flex-shrink:0;transition:color var(--t-press)}
+.owner-tabs>button::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--ink);transform:scaleX(0);transition:transform var(--t-ui) var(--ease-out)}
+.owner-tabs>button.active{color:var(--ink);font-weight:700}
+.owner-tabs>button.active::after{transform:scaleX(1)}
 .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:28px 0 16px}
 .section-heading .eyebrow{margin-bottom:6px}
 .section-heading h2{font-size:var(--fs-xl)}
@@ -351,13 +352,12 @@ time,td,.nav-count{font-variant-numeric:tabular-nums}
 @media(max-width:1000px){
 .target-browser-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 }
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px){
 :root{--sidebar:0px}
 .sidebar{display:none}
-.main-content{margin:0;padding:0 18px 104px}
+.main-content{margin:0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
 .section-heading{flex-direction:column;align-items:flex-start;gap:10px}
 .section-heading p{font-size:var(--fs-s)}
-.photo-target-browser,.scene-workspace{padding:16px}
 .candidate{padding:14px}
 .candidate-content{flex-direction:column}
 .candidate-actions{align-self:flex-end}
@@ -369,14 +369,14 @@ input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{f
 .preservation{padding:16px}
 .difference>div{flex-direction:column;align-items:stretch}
 .difference>div>svg{transform:rotate(90deg);align-self:center}
-.toast{bottom:88px;left:50%;font-size:var(--fs-s);max-width:calc(100vw - 28px)}
-.error-banner{position:fixed;z-index:90;bottom:24px;right:24px;max-width:440px;left:calc(var(--sidebar) + 24px);margin-left:auto;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:8px 8px 8px 16px;background:var(--danger-soft);border:1px solid #e9b8b0;border-radius:var(--radius);box-shadow:var(--shadow-2);color:var(--danger-ink);font-size:var(--fs-s)}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom));left:50%;font-size:var(--fs-s);max-width:calc(100vw - 24px)}
+.error-banner{bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}
 .mutation-indicator{top:10px;left:50%}
 .modal-backdrop{padding:0;align-items:flex-end}
-.modal,.modal-wide{width:100%;max-height:calc(100dvh - 24px);border-radius:16px 16px 0 0;animation:sheet-in .26s cubic-bezier(.16,1,.3,1)}
+.modal,.modal-wide{width:100%;max-height:calc(100dvh - 24px);border-radius:var(--radius-l) var(--radius-l) 0 0;animation:sheet-in var(--t-sheet) var(--ease-out)}
 .modal-header{padding:14px 12px 14px 18px}
 .modal-header h2{font-size:var(--fs-l)}
-.modal-body{padding:18px 18px max(22px,env(safe-area-inset-bottom))}
+.modal-body{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .two-columns{grid-template-columns:1fr}
 .pack-list{flex-direction:row;overflow:auto;margin-bottom:16px}
 .pack-list>button{flex-shrink:0}
@@ -410,7 +410,7 @@ input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{f
 /* Hover only where a real pointer can hover; touch keeps :active. */
 @media(hover:hover) and (pointer:fine){
 
-@media(hover:hover) and (pointer:fine){.owner-tabs>button:hover{border-color:var(--line-2);color:var(--ink)}}
+@media(hover:hover) and (pointer:fine){.owner-tabs>button:hover{color:var(--ink)}}
 @media(hover:hover) and (pointer:fine){.evidence-link:hover{text-decoration:underline;text-underline-offset:3px}}
 @media(hover:hover) and (pointer:fine){.check-control:hover{background:var(--surface-2);color:var(--faint)}}
 @media(hover:hover) and (pointer:fine){.pack-list>button:hover{background:var(--surface-2)}}

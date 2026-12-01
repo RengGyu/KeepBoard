@@ -373,7 +373,6 @@ function BoardView({ svgRef, scene, players, selectedId, selectedIds, selectedHe
 
   return <svg ref={svgRef} className="se-board" viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} role="group" aria-label="카탄 보드 그림">
     <rect className="se-board-bg" x={VIEW.x} y={VIEW.y} width={VIEW.width} height={VIEW.height} onClick={onBackground}/>
-    <text x={VIEW.x+28} y={VIEW.y+40} className="se-sea-label">바다</text>
     <polygon className="se-frame" points={FRAME} onClick={onBackground}/>
     {CATAN_TOPOLOGY.hexes.map(hex => <g key={hex.id}>
       <polygon className={`se-hex-slot ${selectedHex === hex.id ? 'selected' : ''}`} points={hexPoints(hex.x * U, hex.y * U, U * 0.96)} onClick={() => onHex(hex.id)}/>
