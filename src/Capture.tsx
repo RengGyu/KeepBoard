@@ -36,7 +36,7 @@ export function CameraDialog({ onClose, onCapture }: { onClose: () => void; onCa
   const [savingPhoto, setSavingPhoto] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState('');
-  const [status, setStatus] = useState('카메라 켜는 중');
+  const [status, setStatus] = useState('카메라 켜는 중…');
 
 
   function stopDevice() {
@@ -122,7 +122,7 @@ export function CameraDialog({ onClose, onCapture }: { onClose: () => void; onCa
     stopDevice();
     const ownGeneration = generation.current;
     pausedRef.current = false;
-    if (mounted.current) { setPaused(false); setReady(false); setError(''); setStatus('카메라 켜는 중'); }
+    if (mounted.current) { setPaused(false); setReady(false); setError(''); setStatus('카메라 켜는 중…'); }
     try {
       if (!window.isSecureContext) throw new Error('카메라는 HTTPS 또는 localhost에서 사용할 수 있어요. 보안 연결로 열거나 사진 업로드를 이용해 주세요.');
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('이 브라우저에서 카메라를 사용할 수 없어요. 사진 업로드를 이용해 주세요.');
@@ -197,7 +197,7 @@ export function CameraDialog({ onClose, onCapture }: { onClose: () => void; onCa
   const closeCamera = async () => {
     if (closing.current || closeDelivered.current) return;
     finishRequested.current = true; closing.current = true; pausedRef.current = true; stopDevice();
-    if (mounted.current) { setFinishing(true); setReady(false); setStatus('사진 보내는 중'); }
+    if (mounted.current) { setFinishing(true); setReady(false); setStatus('사진 보내는 중…'); }
     const uploads = uploadQueue();
     await uploads.drain();
     if (!mounted.current) return;
@@ -221,11 +221,11 @@ export function CameraDialog({ onClose, onCapture }: { onClose: () => void; onCa
     <div className="camera-view"><video ref={video} playsInline muted autoPlay/><div className="camera-guide" aria-hidden="true"/>{count > 0 && <span key={count} className="camera-flash" aria-hidden="true"/>}<span className="camera-count" aria-label={`${count}장 찍음, 최대 ${SCAN_LIMIT}장`}>{count}/{SCAN_LIMIT}</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '다 찍었어요' : '멈춤'}</span>}</div>
     <div className="modal-body">
             <p className="camera-status" role="status" aria-live="polite">{status}</p>
-            {count > 0 && <><div className="scan-thumbnails" aria-label={`찍은 사진 ${count}장, ${savedCount}장 보냄`}>{transfers.entries.map((entry, index) => { const preview = capturePreviews.current.get(entry.id); return <div key={entry.id}>{preview?.url && <img src={preview.url} alt={`찍은 사진 ${index + 1}`}/>}<span className={`scan-thumb-state ${entry.state}`}>{entry.state === 'saved' ? '보냄' : entry.state === 'failed' ? '실패' : '보내는 중'}</span></div>; })}</div></>}
+            {count > 0 && <><div className="scan-thumbnails" aria-label={`찍은 사진 ${count}장, ${savedCount}장 보냄`}>{transfers.entries.map((entry, index) => { const preview = capturePreviews.current.get(entry.id); return <div key={entry.id}>{preview?.url && <img src={preview.url} alt={`찍은 사진 ${index + 1}`}/>}<span className={`scan-thumb-state ${entry.state}`}>{entry.state === 'saved' ? '보냄' : entry.state === 'failed' ? '실패' : '보내는 중…'}</span></div>; })}</div></>}
       {failedCount > 0 && <div className="button-row"><button className="button secondary" disabled={transfers.active || finishing} onClick={() => void retryUploads()}>다시 보내기</button><button className="button text" disabled={transfers.active || finishing} onClick={omitFailedAndFinish}>{failedCount}장 빼고 마치기</button></div>}
       {error && <p className="inline-error" role="alert">{error}</p>}
-      <div className="button-row"><button className="button secondary" disabled={finishing || count >= SCAN_LIMIT} onClick={() => paused ? void startCamera() : pauseCamera()}>{paused ? <Play size={20}/> : <Pause size={20}/>}{paused ? '다시 시작' : '멈춤'}</button><button className="button secondary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={20}/>{savingPhoto ? '찍는 중' : '직접 찍기'}</button></div>
-            <button className="button primary full" disabled={finishing} onClick={() => void closeCamera()}><Check size={20}/>{finishing ? '보내는 중' : '완료'}</button>
+      <div className="button-row"><button className="button secondary" disabled={finishing || count >= SCAN_LIMIT} onClick={() => paused ? void startCamera() : pauseCamera()}>{paused ? <Play size={20}/> : <Pause size={20}/>}{paused ? '다시 시작' : '멈춤'}</button><button className="button secondary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={20}/>{savingPhoto ? '찍는 중…' : '직접 찍기'}</button></div>
+            <button className="button primary full" disabled={finishing} onClick={() => void closeCamera()}><Check size={20}/>{finishing ? '보내는 중…' : '완료'}</button>
     </div>
   </Modal>;
 }
@@ -267,7 +267,7 @@ export function PhotoDialog({ evidence, region, onClose, onCrop }: { evidence: E
     </div></div>
     <div className="modal-body"><div className="inspector-tools"><label>확대 <input aria-label="사진 확대" type="range" min="1" max="3" step="0.1" value={zoom} onChange={event => setZoom(Number(event.target.value))}/></label><button className={`button small-button ${selecting ? 'primary' : 'secondary'}`} onClick={() => setSelecting(!selecting)}><Crop size={18}/>부분 고르기</button><button className="icon-button" aria-label="확대와 선택 초기화" onClick={() => { setSelection(undefined); setZoom(1); }}><RotateCcw size={20}/></button></div>
       {(selecting || evidence.kind === 'example') && <p className="muted small">{selecting ? '사진 위를 끌어 고르세요' : '예시 그림'}</p>}
-      {selection && <button className="button primary" disabled={busy || selection.width < 0.01} onClick={() => void saveCrop()}><Crop size={20}/>{busy ? '추가 중' : '이 부분을 사진으로 추가'}</button>}
+      {selection && <button className="button primary" disabled={busy || selection.width < 0.01} onClick={() => void saveCrop()}><Crop size={20}/>{busy ? '추가 중…' : '이 부분을 사진으로 추가'}</button>}
       {error && <p className="inline-error">{error}</p>}
     </div>
   </Modal>;

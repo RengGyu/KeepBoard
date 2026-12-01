@@ -18,9 +18,9 @@ export type ScanReason = 'dark' | 'bright' | 'flat' | 'blur' | 'motion' | 'settl
 export const SCAN_REASON_LABELS: Record<ScanReason, string> = {
   dark: '어두워요. 빛을 더 비춰 주세요', bright: '너무 밝아요. 반사를 피해 주세요',
   flat: '판이 잘 안 보여요. 방향을 바꿔 주세요', blur: '흐려요. 잠시 멈춰 주세요',
-  motion: '잠시 멈춰 주세요', settling: '맞추는 중',
+  motion: '잠시 멈춰 주세요', settling: '맞추는 중…',
   cooldown: '찍었어요. 다른 쪽으로 옮겨 주세요', duplicate: '이미 찍은 쪽이에요',
-  ready: '찍는 중', budget: '6장 다 찍었어요. 완료를 눌러 주세요',
+  ready: '찍는 중…', budget: '6장 다 찍었어요. 완료를 눌러 주세요',
 };
 
 export interface ScanSelector {

@@ -23,6 +23,9 @@ function measure(questionWords) {
   const root = document.querySelector('[role=dialog]') || document.body;
   const visible = el => {
     if (!el || !el.isConnected) return false;
+    // 닫힌 <details> 안의 내용은 사용자에게 보이지 않는다.
+    const closed = el.closest('details:not([open])');
+    if (closed && !el.closest('summary') && el !== closed) return false;
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false;
     const r = el.getBoundingClientRect();
@@ -151,10 +154,10 @@ for (const size of SIZES) {
     try { await fn(); } catch (e) { blocked.push(`${size.name} ${name}: ${e.message.split('\n')[0]}`); console.warn('막힘', name, e.message.split('\n')[0]); }
   }
 
-  await step('01-home', async () => { await page.goto(base + '/'); await page.waitForSelector('.home-hero, .boards-section'); await shot('01-home', { full: true }); });
-  await step('02-home-empty', async () => { await page.getByRole('button', { name: /저장한 판/ }).first().click(); await shot('02-home-empty'); });
-  await step('03-new-board', async () => { await page.goto(base + '/'); await page.waitForSelector('.boards-section'); await openFrom(page, '.mobile-nav button:has-text("새 기록")', '.home-hero button:has-text("새 판")'); await page.waitForSelector('[role=dialog]'); await shot('03-new-board'); });
-  await step('04-game-list', async () => { await page.keyboard.press('Escape'); await openFrom(page, '.mobile-nav button:has-text("게임팩")', '.sidebar button:has-text("게임 목록")'); await page.waitForSelector('[role=dialog]'); await shot('04-game-list'); await page.keyboard.press('Escape'); });
+  await step('01-home', async () => { await page.goto(base + '/'); await page.waitForSelector('.home-head, .home-hero, .boards-section'); await shot('01-home', { full: true }); });
+  await step('02-home-empty', async () => { const tab = page.locator('.filter-tabs button', { hasText: '저장한 판' }); if (await tab.count()) await tab.first().click(); else { await page.locator('.board-menu summary').click(); await page.getByRole('button', { name: '저장한 판만' }).click(); } await shot('02-home-empty'); });
+  await step('03-new-board', async () => { await page.goto(base + '/'); await page.waitForSelector('.home-head, .boards-section'); await openFrom(page, '.mobile-nav button:has-text("새 기록")', '.home-hero button:has-text("새 판")', '.home-new'); await page.waitForSelector('[role=dialog]'); await shot('03-new-board'); });
+  await step('04-game-list', async () => { await page.keyboard.press('Escape'); if (await page.locator('.board-menu .menu-panel').count()) { await page.locator('.board-menu summary').click(); await page.locator('.menu-panel button', { hasText: '게임 목록' }).click(); } else await openFrom(page, '.mobile-nav button:has-text("게임팩")', '.sidebar button:has-text("게임 목록")'); await page.waitForSelector('[role=dialog]'); await shot('04-game-list'); await page.keyboard.press('Escape'); });
   await step('05-session', async () => { await page.goto(`${base}/?session=${sid}`); await page.waitForSelector('.correction-workspace'); await shot('05-session'); await shot('05-session-full', { full: true }); });
   await step('06-board', async () => { await page.locator('.scene-workspace').scrollIntoViewIfNeeded(); await page.evaluate(() => document.querySelector('.scene-workspace')?.scrollIntoView({ block: 'start' })); await shot('06-board'); });
   await step('07-correction-sheet', async () => {
@@ -167,12 +170,12 @@ for (const size of SIZES) {
   });
   await step('08-original-photo', async () => {
     await page.goto(`${base}/?session=${sid}`); await page.waitForSelector('.scene-workspace');
-    await page.getByRole('tab', { name: '원본' }).click();
+    await page.getByRole('tab', { name: /원본|사진/ }).click();
     await shot('08-original-photo');
   });
   await step('09-camera', async () => {
     await page.goto(`${base}/?session=${sid}`); await page.waitForSelector('.correction-workspace');
-    await page.getByRole('button', { name: '판 스캔' }).click();
+    await page.getByRole('button', { name: /판 스캔|판 찍기/ }).click();
     await page.waitForSelector('[role=dialog]');
     await page.waitForTimeout(1200);
     await shot('09-camera');

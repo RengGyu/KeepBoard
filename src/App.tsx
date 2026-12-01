@@ -119,7 +119,7 @@ export default function App() {
   return <div className="app-shell">
     <aside className="sidebar"><button className="brand" onClick={back} aria-label="KeepBoard 내 판"><span className="brand-icon"><Hexagon size={26} strokeWidth={2.25}/><span/></span>KeepBoard</button><nav aria-label="메인 메뉴"><button className={!view ? 'active' : ''} onClick={back}><LayoutGrid size={20}/>내 판<span className="nav-count">{liveSessions.length}</span></button><button onClick={() => setDialog('library')}><BookOpen size={20}/>게임 목록</button></nav></aside>
     <main className={`main-content ${view ? 'in-session' : ''}`}>
-      {loading ? <div className="loading-screen" role="status"><LoaderCircle className="spin" size={28}/><p>불러오는 중</p></div> : view ? <SessionWorkspace key={view.session.id} view={view} busy={busy} status={status} mutate={mutate} onBack={back} ownerId={ownerId} setOwnerId={setOwnerId} onToast={showToast} onReadyToLeave={save => { leaveWorkspace.current = save; }}/> : <>
+      {loading ? <div className="loading-screen" role="status"><LoaderCircle className="spin" size={28}/><p>불러오는 중…</p></div> : view ? <SessionWorkspace key={view.session.id} view={view} busy={busy} status={status} mutate={mutate} onBack={back} ownerId={ownerId} setOwnerId={setOwnerId} onToast={showToast} onReadyToLeave={save => { leaveWorkspace.current = save; }}/> : <>
         <header className="home-head">
           {filter === 'all' ? <h1>{listTitle}</h1> : <div className="home-head-back"><button className="icon-button" aria-label="내 판 전체" onClick={() => setFilter('all')}><ArrowLeft size={22}/></button><h1>{listTitle}</h1></div>}
           <div className="home-actions">
@@ -132,14 +132,14 @@ export default function App() {
             <button className="button primary home-new" disabled={busy || !packs.length} onClick={() => setDialog('create')}><Plus size={20}/>새 판</button>
           </div>
         </header>
-        {(liveSessions.length > 5 || search) && <label className="search-box"><Search size={18}/><input type="search" aria-label="판 찾기" placeholder="판 이름이나 게임" value={search} onChange={event => setSearch(event.target.value)}/>{search && <button className="icon-button" aria-label="검색 지우기" onClick={() => setSearch('')}><X size={18}/></button>}</label>}
+        {(liveSessions.length > 5 || search) && <label className="search-box"><Search size={18}/><input type="search" aria-label="판 찾기" placeholder="판 이름이나 게임…" autoComplete="off" name="board-search" value={search} onChange={event => setSearch(event.target.value)}/>{search && <button className="icon-button" aria-label="검색 지우기" onClick={() => setSearch('')}><X size={18}/></button>}</label>}
         {visibleSessions.length ? <ul className="board-list">{visibleSessions.map(session => {
           const pack = packs.find(item => item.id === session.gamePackId);
           const evidence = session.evidence.find(item => item.scope === 'public' && !item.ownerId);
           const saved = session.snapshots.at(-1);
           return <li className="board-row" key={session.id}>
             <button className="board-open" disabled={busy || !!session.deletedAt} onClick={() => void open(session.id)}>
-              <img className="board-thumb" src={evidence?.url || '/demo-board.svg'} alt="" loading="lazy"/>
+              <img className="board-thumb" src={evidence?.url || '/demo-board.svg'} alt="" width={72} height={72} loading="lazy" decoding="async"/>
               <span className="board-text"><strong>{session.name}</strong><span className="board-meta">{pack?.title || session.gamePackId}{session.example ? ' 예시' : ''}</span><span className="board-meta"><span className="player-colors" aria-label={`${session.players.length}명`}>{session.players.map(player => <span key={player.id} style={{ background: player.color }}/>)}</span><time dateTime={saved?.createdAt || session.updatedAt}>{saved ? `${formatDate(saved.createdAt)} 저장` : formatDate(session.updatedAt)}</time></span></span>
             </button>
             {session.deletedAt ? <button className="button secondary small-button" disabled={busy} onClick={() => void restoreBoards([session.id])}><Undo2 size={18}/>복원</button> : <button className="icon-button board-delete" aria-label={`${session.name} 삭제`} disabled={busy} onClick={() => void hideBoards(session.id)}><Trash2 size={18}/></button>}

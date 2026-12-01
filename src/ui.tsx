@@ -86,7 +86,7 @@ export function Modal({ title, children, onClose, wide = false }: { title: strin
   </div>;
 }
 
-export function Busy({ label = '처리 중' }: { label?: string }) { return <span className="busy"><LoaderCircle size={18} className="spin"/>{label}</span>; }
+export function Busy({ label = '처리 중…' }: { label?: string }) { return <span className="busy"><LoaderCircle size={18} className="spin"/>{label}</span>; }
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) { return <div className="empty"><h2>{title}</h2>{children && <p>{children}</p>}{action}</div>; }
 export function SectionHeading({ number, title, description, children }: { number?: string; title: string; description?: string; children?: ReactNode }) {
   return <div className="section-heading"><div><h2>{number ? `${number} ${title}` : title}</h2>{description && <p>{description}</p>}</div>{children}</div>;

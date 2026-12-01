@@ -17,10 +17,10 @@ export function CreateDialog({ packs, onClose, onCreated }: { packs: GamePack[];
     catch (reason) { setError(reason instanceof Error ? reason.message : '판을 만들지 못했어요.'); } finally { setBusy(false); }
   }}>
     <label>게임<select required value={packId} onChange={event => setPackId(event.target.value)}>{packs.map(pack => <option key={pack.id} value={pack.id}>{pack.title} ({pack.edition})</option>)}</select></label>
-    <label>이름<input value={name} onChange={event => setName(event.target.value)} placeholder="토요일 카탄" maxLength={100}/></label>
+    <label>이름<input value={name} onChange={event => setName(event.target.value)} placeholder="토요일 카탄" maxLength={100} name="board-name" autoComplete="off"/></label>
     <PlayerRows players={players} onChange={setPlayers}/>
 
-    {error && <p className="inline-error" role="alert">{error}</p>}<button className="button primary full" disabled={busy || !packId}>{busy ? <Busy label="만드는 중"/> : '시작'}</button>
+    {error && <p className="inline-error" role="alert">{error}</p>}<button className="button primary full" disabled={busy || !packId}>{busy ? <Busy label="만드는 중…"/> : '시작'}</button>
   </form></Modal>;
 }
 
@@ -32,7 +32,7 @@ export function PlayerRows({ players, onChange, fixedIds = [] }: { players: Play
 export function PlayersDialog({ players, onClose, onSave }: { players: Player[]; onClose: () => void; onSave: (players: Player[]) => Promise<void> }) {
   const [draft, setDraft] = useState(() => structuredClone(players));
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
-  return <Modal title="플레이어" onClose={onClose}><form className="modal-body form-stack" onSubmit={async event => { event.preventDefault(); setBusy(true); setError(''); try { await onSave(draft); onClose(); } catch (reason) { setError(reason instanceof Error ? reason.message : '변경하지 못했어요.'); } finally { setBusy(false); } }}><PlayerRows players={draft} onChange={setDraft} fixedIds={players.map(p => p.id)}/>{error && <p role="alert">{error}</p>}<button className="button primary full" disabled={busy}>{busy ? <Busy label="저장 중"/> : '저장'}</button></form></Modal>;
+  return <Modal title="플레이어" onClose={onClose}><form className="modal-body form-stack" onSubmit={async event => { event.preventDefault(); setBusy(true); setError(''); try { await onSave(draft); onClose(); } catch (reason) { setError(reason instanceof Error ? reason.message : '변경하지 못했어요.'); } finally { setBusy(false); } }}><PlayerRows players={draft} onChange={setDraft} fixedIds={players.map(p => p.id)}/>{error && <p role="alert">{error}</p>}<button className="button primary full" disabled={busy}>{busy ? <Busy label="저장 중…"/> : '저장'}</button></form></Modal>;
 }
 
 export function LibraryDialog({ packs, onClose }: { packs: GamePack[]; onClose: () => void; onChanged: () => Promise<void> }) {

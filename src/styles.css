@@ -26,7 +26,7 @@
   scrollbar-color:var(--line-2) transparent;}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);min-height:100dvh;overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);min-height:100dvh}
 ::selection{background:#e2553c40;color:var(--ink)}
 button,input,textarea,select{font:inherit;color:inherit}
 button,a,input,textarea,select,summary,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -478,3 +478,7 @@ input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{f
 @keyframes shutter{from{opacity:.55}to{opacity:0}}
 .owner-tabs>button:active{color:var(--ink)}
 .se-segment>button,.filter-tabs>button{transition:background-color var(--t-press),color var(--t-press)}
+/* Sticky bars must never hide the focused control. */
+html{scroll-padding-top:12px;scroll-padding-bottom:96px}
+@media(pointer:fine){html{overscroll-behavior:none}}
+select{background-color:var(--surface);color:var(--ink)}
