@@ -45,7 +45,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   currentScreen.current = { sessionId: session.id, ownerId };
   const snapshot = session.snapshots.at(-1);
   const locked = busy || working || uploading || !!gallery;
-  async function flush() { if (cameraRun || galleryRef.current) throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await editorSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); }
+  async function flush() { if (cameraRun || galleryRef.current) throw new Error('사진을 다 보낸 뒤 이동해 주세요.'); await editorSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(flush); return () => onReadyToLeave?.(null); });
   async function changeOwner(id?: string) { setWorking(true); try { await flush(); setOwnerId(id); } finally { setWorking(false); } }
   async function saveBoard() { setWorking(true); try { await flush(); await mutate(() => api.commit(session.id, true), '저장했어요'); } finally { setWorking(false); } }
@@ -76,13 +76,13 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     analysisInFlight.current.add(context.id);
     setLastScan({ context, evidenceIds: [...evidenceIds], state: 'analyzing' });
     try {
-      await mutate(() => api.analyze(context.sessionId, { evidenceIds: [...evidenceIds], expectedCaptureEpoch: context.captureEpoch, purpose: context.purpose, instruction: context.instruction }), '사진을 읽었어요. 그림에서 고쳐 주세요');
+      await mutate(() => api.analyze(context.sessionId, { evidenceIds: [...evidenceIds], expectedCaptureEpoch: context.captureEpoch, purpose: context.purpose, instruction: context.instruction }), '사진을 읽었어요');
       setLastScan(current => current?.context.id === context.id ? { ...current, state: 'done', error: undefined } : current);
       if (currentScreen.current.sessionId === context.sessionId && currentScreen.current.ownerId === context.ownerId) {
         requestAnimationFrame(() => document.querySelector('.scene-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       }
     } catch (reason) {
-      setLastScan(current => current?.context.id === context.id ? { ...current, state: 'failed', error: reason instanceof Error ? reason.message : 'AI 판독 실패. 원본은 유지됩니다.' } : current);
+      setLastScan(current => current?.context.id === context.id ? { ...current, state: 'failed', error: reason instanceof Error ? reason.message : '사진을 읽지 못했어요.' } : current);
     } finally { analysisInFlight.current.delete(context.id); }
   }
   async function finishCaptureRun(run: RunningCapture) {
@@ -133,17 +133,17 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   }
 
   return <div className="correction-workspace">
-    <header className="correction-heading"><button className="icon-button" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={21}/></button><div><span className="eyebrow">{view.pack.title}</span><h1>{session.name}</h1></div><button className="button text small-button" disabled={locked} onClick={() => fire(flush().then(() => setEditingPlayers(true)))}><Users size={17}/>플레이어</button></header>
-    <div className="owner-tabs" role="tablist" aria-label="누구의 기록"><button role="tab" aria-selected={!ownerId} className={!ownerId ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(undefined))}>공용 보드</button>{session.players.map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><span className="player-dot" style={{ background: player.color }}/>{player.name}</button>)}</div>
-      <div className="quick-capture"><button className="button primary" disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={17}/>{personalCatan ? '손패 스캔' : '판 스캔'}</button><button className="button secondary" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={17}/>{personalCatan ? '개인 사진 추가' : '사진 추가'}</button><span>{personalCatan ? '내 카드와 비공개 자료를 남겨요.' : '사진에서 읽고, 그림에서 고쳐요.'}</span></div>
-      {gallery && <div className="scan-readout" role="status"><span>{gallery.phase === 'reading' ? '사진을 준비하고 있어요…' : `사진 전송 ${gallery.snapshot.entries.filter(e => e.state === 'saved').length}/${gallery.snapshot.entries.length + gallery.unread.length}${gallery.phase === 'failed' ? ' · 보내지 못한 사진이 남아 있어요.' : ' · 보내는 중…'}`}</span>{gallery.phase === 'failed' && <><button className="button text small-button" disabled={busy || uploading} onClick={() => void retryGallery(galleryRef.current!)}>전송 다시 시도</button><button className="button text small-button" disabled={busy || uploading} onClick={() => void omitGalleryFailures(galleryRef.current!)}>실패한 사진 빼고 마치기</button></>}</div>}
-      {lastScan && lastScan.context.ownerId === ownerId && <p role="status" className="scan-readout">{lastScan.state === 'analyzing' ? '사진을 읽고 있어요…' : lastScan.state === 'failed' ? '사진은 남아 있어요. 다시 읽거나 직접 고칠 수 있어요.' : lastScan.state === 'manual' ? personalCatan ? '개인 사진을 추가했어요. 보유 수량을 확인해 주세요.' : '사진을 추가했어요. 그림에 부품을 놓아 주세요.' : personalCatan ? '카드 목록과 보유 수량을 확인해 주세요.' : '그림을 확인하고 다른 곳만 고쳐 주세요.'}{lastScan.state === 'failed' && <button className="button text small-button" disabled={locked} onClick={() => void analyzeBatch(lastScan)}>다시 읽기</button>}</p>}
+    <header className="correction-heading"><button className="icon-button" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={21}/></button><div><h1>{session.name}</h1><p className="correction-sub">{snapshot ? `${formatDate(snapshot.createdAt)} 저장` : view.pack.title}</p></div><button className="button text small-button" disabled={locked} onClick={() => fire(flush().then(() => setEditingPlayers(true)))}><Users size={20}/>플레이어</button></header>
+    <div className="owner-tabs" role="tablist" aria-label="보는 판"><button role="tab" aria-selected={!ownerId} className={!ownerId ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(undefined))}>공용</button>{session.players.map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><span className="player-dot" style={{ background: player.color }}/>{player.name}</button>)}</div>
+      <div className="quick-capture"><button className="button primary" disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={20}/>{personalCatan ? '손패 찍기' : '판 찍기'}</button><button className="button secondary" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={20}/>사진 추가</button></div>
+      {gallery && <div className="scan-readout" role="status"><span>{gallery.phase === 'reading' ? '사진 준비 중' : gallery.phase === 'failed' ? `못 보낸 사진 ${gallery.snapshot.entries.filter(e => e.state === 'failed').length + gallery.unread.length}장` : `사진 보내는 중 ${gallery.snapshot.entries.filter(e => e.state === 'saved').length}/${gallery.snapshot.entries.length + gallery.unread.length}`}</span>{gallery.phase === 'failed' && <><button className="button text small-button" disabled={busy || uploading} onClick={() => void retryGallery(galleryRef.current!)}>다시 보내기</button><button className="button text small-button" disabled={busy || uploading} onClick={() => void omitGalleryFailures(galleryRef.current!)}>빼고 마치기</button></>}</div>}
+      {lastScan && lastScan.state !== 'done' && lastScan.context.ownerId === ownerId && <p role="status" className="scan-readout">{lastScan.state === 'analyzing' ? '사진 읽는 중' : lastScan.state === 'failed' ? '읽지 못한 사진이 있어요' : lastScan.state === 'manual' ? '사진 추가됨' : '사진을 읽었어요'}{lastScan.state === 'failed' && <button className="button text small-button" disabled={locked} onClick={() => void analyzeBatch(lastScan)}>다시 읽기</button>}</p>}
       {personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
       <SceneWorkspace key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>
       {!personalCatan && <CatanOverview key={`assets:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
     <QuickContext key={ownerId || 'public'} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { contextSave.current = save; }}/>
-    <footer className="quick-save"><p>{snapshot ? `마지막 저장 ${formatDate(snapshot.createdAt)}` : '모르는 내용은 비워둬도 괜찮아요.'}</p><button className="button primary" disabled={locked} onClick={() => fire(saveBoard())}><Save size={17}/>저장</button></footer>
-    {editingPlayers && <PlayersDialog players={session.players} onClose={() => setEditingPlayers(false)} onSave={players => mutate(() => api.update(session.id, { players }), '플레이어 이름과 색을 바꿨어요')}/>}
+    <footer className="quick-save"><button className="button primary" disabled={locked} onClick={() => fire(saveBoard())}><Save size={20}/>저장</button></footer>
+    {editingPlayers && <PlayersDialog players={session.players} onClose={() => setEditingPlayers(false)} onSave={players => mutate(() => api.update(session.id, { players }), '플레이어를 바꿨어요')}/>}
 
     <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event => {
       const files = Array.from(event.target.files || []); event.target.value = ''; if (!files.length) return;
@@ -158,8 +158,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       } catch (reason) { setUploading(false); onToast(reason instanceof Error ? reason.message : '사진을 추가하지 못했어요.'); }
     }}/>
     {cameraRun && <CameraDialog key={cameraRun.batch.context.id} onClose={() => void finishCaptureRun(cameraRun)} onCapture={input => saveRunPhoto(cameraRun, input)}/>}
-    {photo && <PhotoDialog evidence={photo.evidence} region={photo.region} onClose={() => setPhoto(null)} onCrop={async input => { await mutate(() => api.evidence(session.id, { ...input, scope: photo.evidence.scope, ownerId: photo.evidence.ownerId, sourceEvidenceId: photo.evidence.id }), '확대한 사진을 추가했어요'); }}/>} 
-    {(busy || working || uploading) && <div className="mutation-indicator" role="status"><Busy label={lastScan?.state === 'analyzing' ? '사진을 읽고 있어요' : uploading || cameraRun ? '사진을 보내고 있어요' : '저장하고 있어요'}/></div>}
+    {photo && <PhotoDialog evidence={photo.evidence} region={photo.region} onClose={() => setPhoto(null)} onCrop={async input => { await mutate(() => api.evidence(session.id, { ...input, scope: photo.evidence.scope, ownerId: photo.evidence.ownerId, sourceEvidenceId: photo.evidence.id }), '사진을 추가했어요'); }}/>} 
+    {(busy || working || uploading) && <div className="mutation-indicator" role="status"><Busy label={lastScan?.state === 'analyzing' ? '사진 읽는 중' : uploading || cameraRun ? '사진 보내는 중' : '저장 중'}/></div>}
   </div>;
 }
 
@@ -178,5 +178,5 @@ function QuickContext({ view, ownerId, busy, mutate, onReadyToSave }: { view: Se
     if (!ownerId && phase !== currentPhase) answers.push({ field: 'turn.phase', value: phase || null });
     await mutate(() => api.update(session.id, { answers, ...(note !== savedNote ? { notes: { [ownerId || 'public']: note } } : {}) })); edits.current = { player: false, phase: false, note: false };
   } : null); return () => onReadyToSave(null); });
-  return <section className="quick-context"><h3>{ownerId ? '내 메모' : '차례·메모'}</h3>{!ownerId && <div className="two-columns"><div inert={busy}><OwnerColors label="누구 차례인가요?" players={session.players} value={player || null} onChange={id => { edits.current.player = true; setPlayer(id || ''); }}/></div><label>어디까지 했나요?<select value={phase} disabled={busy} onChange={event => { edits.current.phase = true; setPhase(event.target.value); }}><option value="">모름 / 메모로 남기기</option>{pack.fields.find(f => f.key === 'turn.phase')?.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label></div>}<label>짧은 메모 <span className="muted">선택</span><textarea rows={2} value={note} disabled={busy} onChange={event => { edits.current.note = true; setNote(event.target.value); }} placeholder={ownerId ? '내 카드나 이어갈 때 필요한 개인 메모' : '예: 파랑이 자원 받을 차례. 카드는 작은 봉투에.'}/></label></section>;
+  return <section className="quick-context" aria-label={ownerId ? '메모' : '차례와 메모'}>{!ownerId && <div className="two-columns"><div inert={busy}><OwnerColors label="차례" players={session.players} value={player || null} onChange={id => { edits.current.player = true; setPlayer(id || ''); }}/></div><label>단계<select value={phase} disabled={busy} onChange={event => { edits.current.phase = true; setPhase(event.target.value); }}><option value="">—</option>{pack.fields.find(f => f.key === 'turn.phase')?.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label></div>}<label>메모<textarea rows={2} value={note} disabled={busy} onChange={event => { edits.current.note = true; setNote(event.target.value); }}/></label></section>;
 }

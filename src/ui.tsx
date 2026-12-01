@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { ArrowRight, Hexagon, LoaderCircle, X } from 'lucide-react';
+import { LoaderCircle, X } from 'lucide-react';
 import type { Value } from '../shared/types';
 
 export function Modal({ title, children, onClose, wide = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
@@ -27,20 +27,20 @@ export function Modal({ title, children, onClose, wide = false }: { title: strin
   }, []);
   return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className={`modal ${wide ? 'modal-wide' : ''}`} ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <header className="modal-header"><h2 id={titleId}>{title}</h2><button className="icon-button" aria-label="닫기" onClick={onClose}><X size={21}/></button></header>
+      <header className="modal-header"><h2 id={titleId}>{title}</h2><button className="icon-button" aria-label="닫기" onClick={onClose}><X size={22}/></button></header>
       {children}
     </div>
   </div>;
 }
 
-export function Busy({ label = '처리하고 있어요' }: { label?: string }) { return <span className="busy"><LoaderCircle size={16} className="spin"/>{label}</span>; }
-export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) { return <div className="empty"><div className="empty-mark"><Hexagon size={30}/></div><h3>{title}</h3><p>{children}</p>{action}</div>; }
+export function Busy({ label = '처리 중' }: { label?: string }) { return <span className="busy"><LoaderCircle size={18} className="spin"/>{label}</span>; }
+export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) { return <div className="empty"><h2>{title}</h2>{children && <p>{children}</p>}{action}</div>; }
 export function SectionHeading({ number, title, description, children }: { number?: string; title: string; description?: string; children?: ReactNode }) {
-  return <div className="section-heading"><div>{number && <span className="eyebrow">{number}</span>}<h2>{title}</h2>{description && <p>{description}</p>}</div>{children}</div>;
+  return <div className="section-heading"><div><h2>{number ? `${number} ${title}` : title}</h2>{description && <p>{description}</p>}</div>{children}</div>;
 }
-export function NextButton({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) { return <button className="button primary" onClick={onClick} disabled={disabled}>{children}<ArrowRight size={17}/></button>; }
+export function NextButton({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) { return <button className="button primary" onClick={onClick} disabled={disabled}>{children}</button>; }
 export function formatValue(value: Value | undefined): string {
-  if (value === undefined || value === null) return '미기록';
+  if (value === undefined || value === null) return '—';
   if (typeof value === 'boolean') return value ? '예' : '아니요';
   if (typeof value === 'object') return JSON.stringify(value, null, 2);
   return String(value);

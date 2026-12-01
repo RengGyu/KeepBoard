@@ -25,12 +25,12 @@ const materialColors: Record<string, string> = {
 const resourceTerrain: Record<string, string> = { lumber: 'forest', wool: 'pasture', brick: 'hills', grain: 'fields', ore: 'mountains' };
 const names: Record<string, string> = {
   harbor: '항구', terrain: '지형 타일', 'number-token': '숫자 토큰', road: '도로', settlement: '마을', city: '도시', robber: '도둑',
-  'resource-card': '자원 카드', 'development-card': '개발 카드', token: '표식', deck: '카드 더미', container: '보관함', unknown: '미확인 구성물',
+  'resource-card': '자원 카드', 'development-card': '개발 카드', token: '표식', deck: '카드 더미', container: '보관함', unknown: '부품 ?',
 };
 const variants: Record<string, string> = {
   forest: '숲', pasture: '목초지', hills: '구릉지', fields: '농경지', mountains: '산', desert: '사막',
   lumber: '목재', wool: '양털', brick: '벽돌', grain: '곡물', ore: '광석', knight: '기사', 'road-building': '도로 건설',
-  'year-of-plenty': '풍년', monopoly: '독점', 'victory-point': '승점', unknown: '미확인',
+  'year-of-plenty': '풍년', monopoly: '독점', 'victory-point': '승점', unknown: '?',
 };
 
 function Pine({ x, y, scale = 1, light = false }: { x: number; y: number; scale?: number; light?: boolean }) {
