@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Image as ImageIcon, Map as MapIcon, Plus, Trash2, Undo2, X } from 'lucide-react';
+import { Image as ImageIcon, LogOut, Map as MapIcon, Move, Plus, Repeat2, Trash2, Undo2, X } from 'lucide-react';
 import type { Assertion, Evidence, Player } from '../shared/types';
 import {
   coastalEdge, harborPoint, CATAN_NUMBERS, CATAN_TOPOLOGY, HEX_CORNERS, SCENE_KINDS, SCENE_KIND_LABELS,
@@ -12,6 +12,7 @@ import { canEditOwner, editSceneSelection } from '../shared/sceneEditing';
 import { observedColorCSS, linkObservedColor } from '../shared/playerColors';
 import { ComponentArt } from './ComponentArt';
 import { groupSceneComponents, deleteSceneGroupSelection, type SceneGroup } from './sceneGroups';
+import { SHEET_MEDIA, useMedia, useSheetDrag } from './ui';
 import './scene-editor.css';
 
 export interface SceneEditorProps {
@@ -89,8 +90,24 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
   const lastDragEnd = useRef(0);
   const sceneRef = useRef(scene); sceneRef.current = scene;
   const svgRef = useRef<SVGSVGElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  useEffect(() => { if (window.innerWidth <= 900 && !multiple && (adding || selectedId)) panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [adding, selectedId, multiple]);
+  const narrow = useMedia(SHEET_MEDIA);
+  const { ref: panelRef, grip } = useSheetDrag<HTMLElement>(() => { if (adding) closeAdd(); else { setSelectedId(null); setMoveMode(false); } }, narrow);
+  // Keep the tapped piece visible above the sheet: reserve the sheet's height and scroll the piece into the open area.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!narrow || multiple || !(selectedId || adding) || moveMode) { root.style.removeProperty('--sheet-h'); return; }
+    const frame = requestAnimationFrame(() => {
+      const sheet = panelRef.current; if (!sheet) return;
+      const height = sheet.getBoundingClientRect().height;
+      root.style.setProperty('--sheet-h', `${Math.round(height)}px`);
+      const piece = svgRef.current?.querySelector('.se-piece.selected')?.getBoundingClientRect();
+      if (!piece) return;
+      const room = innerHeight - height - 16;
+      if (piece.bottom > room || piece.top < 72) window.scrollBy({ top: piece.top + piece.height / 2 - Math.max(72, room / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [narrow, multiple, selectedId, adding, moveMode]);
+  useEffect(() => () => { document.documentElement.style.removeProperty('--sheet-h'); }, []);
   const catalog = catalogOnly || !!ownerId && !scene.components.some(c => slotPoint(c.location));
   const selected = scene.components.find(c => c.id === selectedId) ?? null;
   const picked = scene.components.filter(c => selectedIds.includes(c.id));
@@ -252,14 +269,15 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
           : photo && <PhotoView photo={photo} photos={photos} scene={scene} selected={selected} drawing={false} onPhoto={setPhotoId} onSelect={id => selectComponent(id)} onRegion={() => {}}/>}
         {multiple && <p className="se-hint">누른 부품이 선택돼요</p>}
       </div>
-      <aside ref={panelRef} className="se-inspector" aria-label={adding ? '부품 추가' : '선택한 부품'}>
-        {adding ? <div className="se-form"><header className="se-form-head"><h4>{draft ? `${pieceName(draft.kind)} 추가` : '부품 추가'}</h4><button className="icon-button" aria-label="추가 취소" onClick={closeAdd}><X size={20}/></button></header>
+      <aside ref={panelRef} className={`se-inspector ${narrow ? 'is-sheet' : ''} ${moveMode && !adding ? 'is-away' : ''}`} aria-label={adding ? '부품 추가' : '선택한 부품'}>
+        {narrow && <div className="sheet-grip-area" {...grip}><span className="sheet-grip"/></div>}
+        {adding ? <div className="se-form"><header className="se-form-head" {...grip}><h4>{draft ? `${pieceName(draft.kind)} 추가` : '부품 추가'}</h4><button className="icon-button" aria-label="추가 취소" onClick={closeAdd}><X size={20}/></button></header>
           {!draft ? <div className="se-add-grid">{SCENE_KINDS.filter(k => catalogOnly ? ['resource-card', 'development-card', 'deck', 'token', 'container'].includes(k) : k !== 'unknown' && k !== 'container').map(kind => <button key={kind} aria-label={pieceName(kind)} onClick={() => setDraft(createComponent(scene, kind, { quantity: 1, variant: SCENE_VARIANTS[kind]?.[0]?.value ?? null, ...(kind === 'number-token' ? { number: 6 } : {}), ...(kind === 'harbor' ? { ratio: 3 } : {}), ownerId: canEditOwner(kind) ? ownerId ?? null : null, ...lastDrafts.current[kind] }))}><ComponentArt {...artProps({ kind, variant: null, ownerId: null }, players)} size={36}/><span>{pieceName(kind)}</span></button>)}</div> : <>
             <PieceFields adding catalogOnly={catalogOnly} component={draft} players={players} onPatch={patch => setDraft({ ...draft, ...patch })}/>
             <div className="button-row"><button className="button text small-button" onClick={() => setDraft(null)}>종류 다시 고르기</button>{(catalogOnly || !boardSlotTypes(draft.kind).length) && <button className="button primary small-button" onClick={() => finishAdd()}>추가</button>}</div>
             {!catalogOnly && boardSlotTypes(draft.kind).length > 0 && <><button className="button text small-button" onClick={() => finishAdd()}>판 밖에 추가</button></>}
           </>}
-        </div> : selected && !multiple && <div className="se-form"><header className="se-form-head"><ComponentArt {...artProps(inspected!, players)} size={48}/><div><h4>{componentTitle(inspected!)}</h4><span className="small muted">{friendlyLocation(selected.location)}</span></div><button className="icon-button" aria-label="닫기" onClick={() => { setSelectedId(null); setMoveMode(false); }}><X size={20}/></button></header>
+        </div> : selected && !multiple && <div className="se-form"><header className="se-form-head" {...grip}><ComponentArt {...artProps(inspected!, players)} size={48}/><div><h4>{componentTitle(inspected!)}</h4><span className="small muted">{friendlyLocation(selected.location)}</span></div><button className="icon-button" aria-label="닫기" onClick={() => { setSelectedId(null); setMoveMode(false); }}><X size={20}/></button></header>
           {activeGroup && activeGroup.ids.length > 1 && <div className="se-group-members" aria-label="묶음의 개별 부품">{activeGroup.ids.map((id, index) => { const member = scene.components.find(c => c.id === id)!; return <button key={id} className={id === selectedId ? 'selected' : ''} aria-pressed={id === selectedId} onClick={() => { setSelectedId(id); setMoveMode(false); }}>{index + 1}<span>{friendlyLocation(member.location)}</span></button>; })}</div>}
           <PieceFields catalogOnly={catalogOnly} component={inspected!} players={players} onPatch={patch => {
             patchComponent(selected.id, patch);
@@ -268,9 +286,13 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
               setActiveGroupKey(groupSceneComponents(next).find(g => g.component.kind === 'number-token' && g.ids.includes(selected.id))?.key ?? null);
             }
           }}/>{!inlineNumberSelected && <details><summary>종류 바꾸기</summary><select aria-label="부품 종류 바꾸기" value={selected.kind} onChange={event => applyEdit(changeSceneComponentKind(scene, selected.id, event.target.value as SceneKind))}>{SCENE_KINDS.filter(kind => !catalogOnly || kind === selected.kind || ['resource-card', 'development-card', 'deck', 'token', 'container', 'unknown'].includes(kind)).map(kind => <option key={kind} value={kind}>{pieceName(kind)}</option>)}</select></details>}
-          {!catalogOnly && (selected.kind === 'settlement' || selected.kind === 'city') && <button className="button text small-button" onClick={() => applyEdit(changeSceneComponentKind(scene, selected.id, selected.kind === 'city' ? 'settlement' : 'city'))}>{selected.kind === 'city' ? '마을로 바꾸기' : '도시로 바꾸기'}</button>}
-          <div className="button-row">{!catalogOnly && !inlineNumberSelected && boardSlotTypes(selected.kind).length > 0 && <button className="button secondary small-button" onClick={() => { setMoveMode(!moveMode); setView('board'); requestAnimationFrame(() => svgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }}>자리 옮기기</button>}{!catalogOnly && !inlineNumberSelected && slotPoint(selected.location) && <button className="button text small-button" onClick={() => placeComponent(selected.id, { type: 'unplaced', id: null })}>판에서 빼기</button>}<button className="button secondary small-button se-danger" onClick={() => { if (inlineNumberSelected) patchComponent(selected.id, { number: null }); else commit(editSceneSelection(scene, [selected.id], 'delete')); setSelectedId(null); setMoveMode(false); }}><Trash2 size={18}/>{inlineNumberSelected ? '숫자 지우기' : '삭제'}</button></div>
-          {selected.evidenceId && onEvidence && <button className="button text small-button" onClick={() => onEvidence(selected.evidenceId!, selected.region ?? undefined)}>사진 보기</button>}
+          <div className="se-action-list">
+            {!catalogOnly && (selected.kind === 'settlement' || selected.kind === 'city') && <button className="se-action" onClick={() => applyEdit(changeSceneComponentKind(scene, selected.id, selected.kind === 'city' ? 'settlement' : 'city'))}><Repeat2 size={20}/>{selected.kind === 'city' ? '마을로 바꾸기' : '도시로 바꾸기'}</button>}
+            {!catalogOnly && !inlineNumberSelected && boardSlotTypes(selected.kind).length > 0 && <button className="se-action" onClick={() => { setMoveMode(!moveMode); setView('board'); requestAnimationFrame(() => svgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }}><Move size={20}/>자리 옮기기</button>}
+            {selected.evidenceId && onEvidence && <button className="se-action" onClick={() => onEvidence(selected.evidenceId!, selected.region ?? undefined)}><ImageIcon size={20}/>사진 보기</button>}
+            {!catalogOnly && !inlineNumberSelected && slotPoint(selected.location) && <button className="se-action" onClick={() => placeComponent(selected.id, { type: 'unplaced', id: null })}><LogOut size={20}/>판에서 빼기</button>}
+            <button className="se-action se-danger" onClick={() => { if (inlineNumberSelected) patchComponent(selected.id, { number: null }); else commit(editSceneSelection(scene, [selected.id], 'delete')); setSelectedId(null); setMoveMode(false); }}><Trash2 size={20}/>{inlineNumberSelected ? '숫자 지우기' : '삭제'}</button>
+          </div>
         </div>}
       </aside>
     </div>

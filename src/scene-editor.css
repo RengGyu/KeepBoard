@@ -118,3 +118,20 @@
 @media(hover:hover) and (pointer:fine){.se-add-grid>button:hover{border-color:var(--accent);background:var(--accent-soft)}}
 }
 
+
+/* Phones: the selected piece opens as a bottom sheet over the board. Drag the grip or header down to close. */
+.sheet-grip{display:block;width:36px;height:5px;border-radius:3px;background:var(--line-2);margin:0 auto}
+.sheet-grip-area{display:flex;align-items:center;justify-content:center;height:24px;margin:-8px -16px 0;touch-action:none;cursor:grab}
+.simple-editor .se-inspector.is-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;max-height:min(72dvh,560px);margin:0 auto;max-width:640px;padding:8px 16px calc(16px + env(safe-area-inset-bottom));border:0;border-radius:var(--radius-l) var(--radius-l) 0 0;box-shadow:0 -1px 0 var(--line),var(--shadow-2);overflow:auto;overscroll-behavior:contain;animation:sheet-in var(--t-sheet) var(--ease-out);will-change:transform}
+.simple-editor .se-inspector.is-sheet .se-form-head{touch-action:none;cursor:grab;padding-bottom:var(--sp-1)}
+.simple-editor .se-inspector.is-sheet.is-away{transform:translateY(110%);transition:transform var(--t-ui) var(--ease-in-out);pointer-events:none}
+@media(max-height:500px) and (orientation:landscape){
+.simple-editor .se-inspector.is-sheet{left:auto;right:12px;max-width:380px;max-height:calc(100dvh - 12px)}
+}
+.se-action-list{display:flex;flex-direction:column;border-top:1px solid var(--line);margin:0 -4px}
+.se-action{display:flex;align-items:center;gap:var(--sp-3);min-height:48px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:none;font-size:var(--fs-m);color:var(--ink);text-align:left;border-radius:0;transition:background-color var(--t-press)}
+.se-action>svg{color:var(--muted)}
+.se-action:active{background:var(--surface-2)}
+.se-action.se-danger,.se-action.se-danger>svg{color:var(--danger-ink)}
+.se-action:last-child{border-bottom:0}
+@media(hover:hover) and (pointer:fine){.se-action:hover{background:var(--surface-2)}}
