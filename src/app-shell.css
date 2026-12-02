@@ -1,15 +1,3 @@
-/* Hallmark · shape: app screen · genre: playful · theme: brand · redesign: full
- * paper: the lobby sky (--bg) · accent: lobby blue (--accent) with the sun yellow for new boards · display: Jua · body: Pretendard
- * nav: top HUD bar on wide screens, a three-tab bar (홈, 보관함, 게임) on phones · signature: kept, the save-slot board cards · states: loading, empty, error, full
- * axes: sky/Jua/blue · posture: phone first, one job per tab · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V3 · weakest: V, the brand look is kept on purpose; the change is the split into home, archive and games tabs so each phone screen does one job */
-/* Hallmark · waive 3 · div.session-list holds board photos with a status badge, no icons · the equal cards are the user's saved games, a photo gallery, not feature tiles */
-/* Hallmark · waive 39b · button.session-open wraps the whole board card · each card is one tap target that opens the board, so its height is the card */
-/* Hallmark · dropped home search field, setDialog('library'), onClick={back}, onClick={() => void hideBoards(session.id)}, onClick={() => void open(session.id)}, onClick={() => void restoreBoards([session.id])}, {filter === 'trash' ? undefined : <div classNam · moved, not removed: search and the full list live on the 보관함 tab, the games dialog trigger became the 게임 tab, the brand calls goTab('home'), card handlers pass through SessionCard props */
-/* Hallmark · notes · board search, filters, refresh and the full board list moved from home to the 보관함 tab; home keeps the three most recent boards · the games dialog trigger became the 게임 tab (LibraryPanel); LibraryDialog still exists · card handlers now pass through SessionCard props · brand click goes to the 홈 tab */
-/* Hallmark · reworded "내 보드" to "보관함" (archive tab head) and the eyebrow "KeepBoard · 보드게임 기록" became the home head "보드게임 기록" · 54 names the eyebrow */
-/* Hallmark · answered · F4: 초대 코드로 방 참가 is the outlined secondary, not a second filled button · 28a: the lazy image is a board card below the fold; the home photo is the LCP and has fetchpriority=high */
-/* Hallmark · answered · scaffold tokens.css and base.css not imported: the project's own token block (styles.css, lobby-theme.css, ui-polish.css) is the system, and a second reset would re-space screens this change does not touch */
 
 /* Shell: the home list used to be one long page. Phones now get three tabs at the thumb; wide
    screens keep the top HUD bar with the same three destinations. Loaded after ui-polish.css. */

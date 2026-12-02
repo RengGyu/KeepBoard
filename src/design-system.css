@@ -1,0 +1,189 @@
+/* KeepBoard design system — loaded last.
+   A calm record-keeping tool: neutral grey canvas, white grouped sections, one blue for the single
+   main action and current selection. Player, terrain and card colours belong to the pieces.
+   References: Toss TDS (grouped sections, full-width bottom CTA, plain copy), Apple HIG
+   (tab bar for top-level areas, sheets with a grabber), BG Stats (neutral, native-feeling records). */
+:root:root{
+  /* colour */
+  --bg:#f2f4f6;--surface:#fff;--surface-2:#f2f4f6;--surface-3:#e5e8eb;
+  --line:#e5e8eb;--line-2:#d1d6db;
+  --ink:#191f28;--ink-2:#333d4b;--muted:#6b7684;--faint:#8b95a1;
+  --primary:#1f6feb;--primary-hover:#1a62d6;
+  --accent:#1f6feb;--accent-hover:#1a62d6;--accent-press:#1656bd;--accent-soft:#e8f1fe;--accent-ink:#1656bd;--on-accent:#fff;
+  --sun:#1f6feb;--sun-hover:#1a62d6;--sun-press:#1656bd;--sun-soft:#fff4d6;--sun-ink:#7a5200;
+  --navy:#191f28;--navy-2:#333d4b;
+  --ok:#0b7d5a;--ok-soft:#e3f5ee;--danger:#e5303c;--danger-soft:#fdeced;--danger-ink:#c5222e;
+  --teal:#0b7d5a;--teal-soft:#e3f5ee;
+  --hex:none;--jelly:none;
+  /* board workspace palette (correction-workspace.css) */
+  --color-paper:#f2f4f6;--color-paper-2:#fff;--color-paper-3:#f2f4f6;--color-ink:#191f28;--color-ink-2:#333d4b;--color-muted:#6b7684;
+  --color-rule:#e5e8eb;--color-field-edge:#8b95a1;--color-accent:#1f6feb;--color-accent-ink:#1656bd;--color-accent-soft:#e8f1fe;--color-focus:#1f6feb;
+  --elev-2:0 8px 28px #191f2814;
+  /* type: one family, six sizes */
+  --display:var(--font-body);
+  --text-2xs:11px;--text-xs:13px;--text-sm:14px;--text-md:15px;--text-base:16px;--text-lg:18px;--text-xl:20px;--text-2xl:26px;
+  /* shape */
+  --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:20px;--radius-s:8px;--radius:12px;--radius-l:16px;
+  --control-r:12px;--chip-r:10px;--card-r:16px;--panel-r:20px;
+  --shadow-1:none;--shadow-2:0 8px 28px #191f2814;--shadow-3:0 20px 56px #191f2829;
+  --panel-shadow:none;--readout-shadow:none;--elev-1:none;--tabbar-shadow:transparent;
+  /* motion */
+  --ease-out:cubic-bezier(.2,.8,.2,1);--dur-1:.12s;--dur-2:.2s;--dur-3:.28s;
+}
+html,body{background:var(--bg)}
+body{background-image:none}
+:root .app-shell{padding-top:0}
+:root h1,:root h2,:root h3,:root h4{letter-spacing:-.01em}
+
+/* ---------- Buttons: flat fills, 12px corners, press = 0.97 ---------- */
+:root .button{border-radius:var(--control-r);box-shadow:none;font-weight:600;transition:background-color var(--dur-1),color var(--dur-1),transform var(--dur-1) var(--ease-out)}
+:root .button:not(:disabled):hover{transform:none}
+:root .button:not(:disabled):active{transform:scale(.97)}
+:root .primary,:root .app-new.primary,:root .home-actions .button.primary,:root .home-example{background:var(--accent);color:#fff;box-shadow:none;border-color:transparent}
+:root .primary:not(:disabled):active{background:var(--accent-press)}
+:root .secondary{background:var(--surface-2);border:0;color:var(--ink);box-shadow:none}
+:root .secondary:not(:disabled):active{background:var(--surface-3)}
+:root .icon-button{border-radius:var(--control-r)}
+@media(hover:hover) and (pointer:fine){
+  :root .primary:not(:disabled):hover,:root .app-new.primary:not(:disabled):hover,:root .home-actions .button.primary:not(:disabled):hover,:root .home-example:not(:disabled):hover{background:var(--accent-hover)}
+  :root .secondary:not(:disabled):hover{background:var(--surface-3)}
+}
+:root input:not([type=checkbox]):not([type=color]):not([type=range]):not([type=radio]),:root select,:root textarea{border-width:1px;border-color:var(--line-2);border-radius:var(--control-r);background:var(--surface)}
+:root input:focus,:root textarea:focus,:root select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+:root :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root ::selection{background:#1f6feb33}
+
+/* ---------- App bar: full width, quiet ---------- */
+:root .app-bar{top:0;margin:0;height:56px;padding:0 max(16px,calc((100vw - 1200px)/2 + 24px));border-radius:0;background:#ffffffeb;color:var(--ink);border:0;border-bottom:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
+:root .app-bar .brand,:root .app-bar .brand-icon{color:var(--ink)}
+:root .brand{font-family:var(--font-body);font-weight:700;font-size:19px;letter-spacing:-.02em}
+:root .brand-icon{color:var(--accent)!important;animation:none}
+:root .brand-icon>span{background:var(--accent)}
+:root .app-nav>button{color:var(--muted);border:0;border-radius:var(--r-sm);background:none}
+:root .app-nav>button.active{color:var(--ink);background:var(--surface-2);font-weight:700}
+@media(hover:hover) and (pointer:fine){:root .app-nav>button:hover{color:var(--ink);background:var(--surface-2)}}
+:root .app-new.primary{border-radius:var(--control-r)}
+
+/* ---------- Tab bar (phones): white, hairline, tinted icon only ---------- */
+:root .tab-bar{background:#ffffffeb;border-top:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
+:root .tab-bar button{color:var(--faint);font-size:var(--text-2xs);font-weight:600;border-radius:var(--r-sm)}
+:root .tab-bar button svg{padding:2px 0;background:none!important}
+:root .tab-bar button.active,:root .tab-bar button[aria-current=page]{color:var(--ink)}
+:root .tab-bar button.active svg,:root .tab-bar button[aria-current=page] svg{color:var(--accent)}
+
+/* ---------- Page titles: large, plain ---------- */
+:root .page-title,:root .home-recent>h2,:root .home-head h1,:root .empty-copy h3,:root .capture-start h2,:root .cw-title h1,:root .session-card h3,:root .pack-thumb b,:root .sr-points b{font-family:var(--font-body)}
+:root .page-title{font-weight:700;font-size:var(--text-2xl);letter-spacing:-.02em}
+:root .home-recent>h2{font-weight:700;font-size:var(--text-lg)}
+:root .home{padding-top:20px}
+
+/* ---------- Home ---------- */
+:root .home-actions .button{min-height:52px}
+:root .home-actions .button.secondary{background:var(--surface);color:var(--ink)}
+:root .home-head,:root .home-head.has-photo{background:none;box-shadow:none;color:var(--ink)}
+:root .home-head::before,:root .home-head::after,:root .home-head.has-photo::before,:root .home-head.has-photo::after,:root .home-head-art::before{content:none;display:none}
+:root .home-head-photo img,:root .home-head-art img{animation:none;filter:none}
+
+/* Board list: white grouped rows, no tile gradients or pins */
+:root .session-card{background:var(--surface);border:0;border-radius:var(--r-md);box-shadow:none}
+:root .session-card:hover,:root .session-card:has(.session-open:not(:disabled)):hover{transform:none;box-shadow:none}
+:root .session-card::before,:root .session-card::after,:root .board-event.has-photo::before,:root .capture-start::before{content:none!important;display:none!important}
+:root .session-card-image{background:var(--surface-2)}
+:root .session-card h3{font-weight:700;letter-spacing:-.01em}
+:root .session-card-meta>span:not(.dot-divider),:root .session-status{background:var(--surface-2);color:var(--muted);box-shadow:none;border:0;font-weight:600}
+:root .session-status.is-saved{background:var(--ok-soft);color:var(--ok)}
+:root .session-go{color:var(--faint)}
+
+/* Empty states: a quiet block, not a floating card */
+:root .empty,:root .empty.board-empty.has-photo{background:var(--surface);border:0;border-radius:var(--r-md);box-shadow:none}
+:root .empty-copy h3{font-weight:700}
+:root .empty-mark{background:var(--surface-2);color:var(--muted)}
+
+/* Filters and search: segmented control */
+:root .filter-tabs{background:var(--surface-3);border:0;border-radius:var(--r-sm);padding:3px}
+:root .filter-tabs button{border-radius:9px;color:var(--ink-2);box-shadow:none}
+:root .filter-tabs button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #191f281f;font-weight:700}
+:root .filter-tabs button.active>span{color:var(--muted)}
+:root .search-box{border-width:1px;border-color:var(--line-2);border-radius:var(--control-r);background:var(--surface)}
+
+/* ---------- Game list and picker ---------- */
+:root .game-picker-trigger,:root .game-picker-panel{border-width:1px;border-color:var(--line-2);border-radius:var(--card-r);background:var(--surface);box-shadow:none}
+:root .game-picker-search{border-width:1px;border-radius:var(--control-r)}
+:root .game-picker-option{border-width:0;border-radius:var(--chip-r);background:transparent}
+:root .game-picker-option.selected{background:var(--accent-soft);box-shadow:none}
+/* Every current game is a drawing game; the tier stays readable as quiet text, the exception keeps its tint. */
+:root .game-picker-badge{padding:0;background:none!important;font-weight:500;color:var(--faint)!important;font-size:var(--text-xs)}
+:root .game-picker-badge.manual{color:var(--sun-ink)!important;background:var(--sun-soft)!important;padding:2px 8px;border-radius:6px;font-weight:600}
+:root .library-panel .art-library-tabs [role=tab][aria-selected=true]{color:var(--ink)}
+
+/* ---------- Sheets and dialogs (Apple-style grabber, flat header) ---------- */
+:root .modal{border-radius:var(--r-lg);box-shadow:var(--shadow-3)}
+:root .modal-header{border-bottom:0}
+:root .modal-header h2{font-size:var(--text-lg);font-weight:700}
+:root .modal-backdrop{background:#191f2866;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- Session ---------- */
+:root .cw-title h1{font-weight:700;letter-spacing:-.02em}
+:root .scene-workspace,:root .rt-workspace,:root .private-pin:not(.is-quiet),:root .simple-saved{border:0;border-radius:var(--r-md);box-shadow:none}
+:root .se-inspector,:root .simple-editor .se-inspector{box-shadow:var(--shadow-2)}
+:root .capture-start{background:var(--surface);border:0;box-shadow:none}
+/* The board sits on a light, plain well so its colours read true. */
+:root .se-board{background:#e9eef3!important;box-shadow:none}
+:root .se-board-bg{fill:#e9eef3}
+/* Under-board switcher: a segmented control, not dark pills. */
+:root .board-dock{gap:0;margin:12px 0 0;padding:3px;background:var(--surface-3);border-radius:var(--r-sm);overflow-x:auto}
+:root .dock-chip{flex:1 0 auto;justify-content:center;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink-2)}
+:root .dock-chip[aria-expanded=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #191f281f}
+:root .cw-mobile-photo-tools[open],:root .correction-workspace .cw-context[open],:root .correction-workspace .cw-side>.catan-overview.simple-assets{border-radius:var(--r-md)!important;box-shadow:none!important}
+/* Collapsible rows read as list cells. */
+:root .restoration-original-photos>summary,:root .restoration-test-tools>summary,:root .restoration-scene-overview>summary{font-size:var(--text-sm);font-weight:600;color:var(--ink-2);min-height:44px;display:flex;align-items:center}
+/* Status lines: tinted rows, no side stripe. */
+:root .scan-readout{box-shadow:none!important;background:var(--surface-2);border-radius:var(--r-sm)}
+:root .toast{background:#191f28f2;color:#fff;border-radius:var(--r-sm);box-shadow:var(--shadow-2)}
+
+/* Phone held sideways: the board needs the height more than the app bar does. */
+@media(max-height:500px) and (orientation:landscape){
+  :root .is-session .app-bar{display:none}
+}
+
+/* Decorative loops are gone; loading indicators keep theirs. */
+:root .brand-icon,:root .home-head-photo img,:root .home-games .js-ball,:root .home-games .js-stick,:root .home-example{animation:none!important}
+
+/* Board list on phones: one row per board, thumbnail left. */
+@media(max-width:760px){
+  :root .session-open{flex-direction:row;align-items:center;gap:0;min-height:96px}
+  :root .session-card-image{width:72px;height:72px;flex:0 0 72px;margin:12px 0 12px 12px;border-radius:var(--r-sm);overflow:hidden;aspect-ratio:1}
+  :root .session-card-image img{width:100%;height:100%;object-fit:cover}
+  :root .session-card-body{flex:1;min-width:0;padding:12px 44px 12px 14px}
+}
+/* Session: collapsible rows as one grouped list; keep the bottom save bar off the board tools. */
+:root .restoration-original-photos,:root .restoration-test-tools{margin:0;background:var(--surface);border-radius:0}
+:root .restoration-original-photos:first-of-type{border-radius:var(--r-sm) var(--r-sm) 0 0}
+:root .restoration-original-photos+.restoration-test-tools{border-top:1px solid var(--line);border-radius:0 0 var(--r-sm) var(--r-sm)}
+:root .restoration-original-photos>summary,:root .restoration-test-tools>summary{padding:0 40px 0 14px}
+:root .correction-workspace{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media(max-height:500px) and (orientation:landscape){
+  :root .restoration-original-photos>summary,:root .restoration-test-tools>summary{min-height:36px}
+  :root .correction-heading{padding-block:0}
+}
+/* Under-board panels: one surface, no box inside a box; the switcher above already names it. */
+:root .correction-workspace:has(.board-dock) .cw-mobile-photo-tools>summary{display:none}
+:root .cw-photo-bar{border:0;padding:0;background:none}
+/* Choice chips in the correction sheet: hairline at rest, blue when chosen. */
+:root .se-owner-colors button,:root .se-group-members button,:root .rt-colors button,:root .rt-numbers button{border-width:1px;border-color:var(--line-2);background:var(--surface)}
+:root .se-owner-colors button.selected,:root .se-group-members button.selected,:root .rt-colors button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+:root .se-pick-grid>button{border-color:var(--line-2)}
+/* Game list: the tier reads as quiet meta text; only the exception is tinted. */
+:root .pack-support,:root .pack-support.is-native{min-height:0;padding:0;background:none;color:var(--faint);font-weight:500;font-size:var(--text-xs);border:0}
+:root .pack-support.is-manual{color:var(--sun-ink);background:var(--sun-soft);padding:2px 8px;border-radius:6px;font-weight:600}
+:root .pack-thumb{background:var(--surface-2);border-radius:var(--r-sm)}
+/* Phone held sideways: one compact header so the board starts sooner. */
+@media(max-height:500px) and (orientation:landscape){
+  :root .correction-heading p{display:none}
+  :root .correction-heading h1{font-size:var(--text-lg)}
+  :root .cw-scope-row .owner-tabs>button{min-height:40px}
+  /* Save moves into the header; the bottom bar would cover a sixth of the screen. */
+  :root .correction-workspace .cw-actions .cw-save-top{display:inline-flex}
+  :root .correction-workspace .quick-save{display:none}
+  :root .correction-workspace{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+}

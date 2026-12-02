@@ -1,6 +1,6 @@
 import type {GamePack} from '../shared/types';
 import {captureAreas,captureProfile,type CaptureArea} from '../shared/photoCapture';
-export const CAPTURE_RELEASE_GUIDANCE='찍을 부분은 크게 · 작은 숫자는 선명하게 · 빛 반사는 피해 주세요.';
+export const CAPTURE_RELEASE_GUIDANCE='크게, 선명하게, 빛 반사 없이 찍어 주세요.';
 /** User copy only; the profile's machine instructions and scope remain exact. */
 export function captureGuideText(pack:GamePack,area?:CaptureArea){
  if(pack.runtime?.source.gameId==='catan'&&area?.id==='board')return '섬 전체와 항구가 한 화면에 들어오게 찍어 주세요. 숫자 토큰과 도로·마을·도시가 겹친 곳은 같은 멈춘 상태에서 가까이 찍어 주세요.';
