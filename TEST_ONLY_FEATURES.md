@@ -43,3 +43,9 @@
 - 테스트 모드 전체 제거 또는 실제 출시 전: 이 결과 공유 경로·진입 링크를 제거/보관 처리한다. 실제 제품 `RummikubBoardView`, `PhotoLayoutBoard`, `drawingLayout`와 공통 회귀 검사는 제거하지 않는다.
 
 - 2026-11-12 추정 복원판 후속: 같은 Sites `/boards/`는 현재 제품 추정 구조·face값·원사진을 비교한다. 정정 시험은 메모리 안에서만 수정하고 재열기 때 원본으로 돌아간다. `/estimated/`는6회 강도 비교·CSV·원사진/복원 캡처다. 테스트 모드 전체 제거/실제 출시 전 `dist/estimated/`, 해당 root 진입 링크·이전 root 보관본, `docs/estimated-board-20261112/sol1/boards-source`의 공유 복제본을 제거/보관한다. **제품의 estimatedBoardStructure/EstimatedBoardView/structureOverride·공통 정정/보존 검사는 일반 기능이므로 제거하지 않는다.**
+
+## ti4-review-server — 18회차 TI4 화면 검수 서버
+
+- `docs/goal-eighteenth/review/serve-ti4.mts`: 시험 전용. 실제 createApp+Vite를 임시 데이터로 127.0.0.1에서 띄우고, `ClaudeGameReader`의 fetch를 합성 SSE 응답으로 바꾼다(사진 왼쪽 위 표식 색으로 사진을 구분). 다른 판독기는 막고 `/__review/stats`·`/__review/photo/*`를 연다.
+- 같은 폴더: 사진 생성기 `make-ti4-photos.py`, 측정 스크립트 `c1-visible-strings.js`·`c2-words-targets.js`.
+- 제품 route나 provider에는 연결하지 않는다. 테스트 모드를 모두 지우거나 출시하기 전에 제거한다.

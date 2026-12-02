@@ -33,13 +33,13 @@ test('batch excludes other owners, stale epochs and schematic examples without c
   assert.deepEqual(addSavedScanEvidence(batch, photo('retry')).evidenceIds, ['retry']);
 });
 
-test('camera and upload batches share a six-photo cap and no-key finish keeps originals without AI', () => {
+test('camera and upload batches share a ten-photo cap and no-key finish keeps originals without AI', () => {
   let batch = createScanBatch({ ...context, aiEnabled: false });
-  for (let i = 0; i < 6; i++) batch = addSavedScanEvidence(batch, photo(`photo-${i}`));
-  assert.throws(() => addSavedScanEvidence(batch, photo('seventh')), /6장/);
+  for (let i = 0; i < 10; i++) batch = addSavedScanEvidence(batch, photo(`photo-${i}`));
+  assert.throws(() => addSavedScanEvidence(batch, photo('eleventh')), /10장/);
   const finish = finishScanBatch(batch);
   assert.deepEqual(finish.evidenceIds, []);
-  assert.equal(finish.batch.evidenceIds.length, 6);
+  assert.equal(finish.batch.evidenceIds.length, 10);
   assert.equal(finish.batch.finished, true);
   assert.deepEqual(finishScanBatch(createScanBatch(context)).evidenceIds, []);
 });

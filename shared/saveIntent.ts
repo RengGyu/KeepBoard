@@ -1,6 +1,8 @@
 import type {Assertion,Session} from './types';
 import type {HostedReaderSelection} from './lightweightRecognition';
 /** Optional persistence extension. No queue, provider retry, quality approval or hidden owner assignment. */
+/** Photos in one hosted save: one save intent, one analysis job, at most this many units. */
+export const SCAN_PHOTO_LIMIT = 10;
 export type ReadingStages = 'terra-low-high-v1';
 export interface StagedPhotoSave {
  strategy: ReadingStages;

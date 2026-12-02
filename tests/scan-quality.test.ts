@@ -47,7 +47,7 @@ test('near duplicate and revisit checks use every accepted view, while another r
   assert.equal(stepScanSelector(state, first, 6000).reason, 'duplicate', 'revisit is not only compared with the last photo');
 });
 
-test('selection itself consumes no budget, failure can retry, and only persisted frames reach six', () => {
+test('selection itself consumes no budget, failure can retry, and only persisted frames reach ten', () => {
   const sample = frame('detail');
   let step = stepScanSelector(emptyScanSelector(), sample, 0);
   step = stepScanSelector(step.state, sample, 1000);
@@ -57,8 +57,9 @@ test('selection itself consumes no budget, failure can retry, and only persisted
   assert.equal(stepScanSelector(retry.state, sample, 3000).reason, 'ready');
   let state = retry.state;
   for (let i = 0; i < SCAN_LIMIT; i++) state = acceptScanFrame(state, sample, 3000 + i * 2000);
-  assert.equal(stepScanSelector(state, sample, 20000).reason, 'budget');
-  assert.throws(() => acceptScanFrame(state, sample, 21000), /6장/);
+  assert.equal(stepScanSelector(state, sample, 98000).reason, 'budget');
+  assert.equal(SCAN_LIMIT, 10);
+  assert.throws(() => acceptScanFrame(state, sample, 99000), /10장/);
 });
 
 test('small samples have finite fingerprints and malformed sizes/pixels are rejected', () => {

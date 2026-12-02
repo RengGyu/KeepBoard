@@ -1,3 +1,4 @@
+import {photoMapFor} from '../shared/photoMapProjection';
 import test from 'node:test';import assert from 'node:assert/strict';import React from 'react';import {register} from 'node:module';
 import {catalogPacks} from '../gamepacks/catalog';
 import {drawingEnabled} from '../shared/releaseSupport';
@@ -91,6 +92,8 @@ test('all120 production Save buttons send exactly one real analysis-job POST for
   api.startAnalysisJob=realStart;api.commit=realCommit;
   assert.equal(catalogPacks.length,120);
   for(const pack of catalogPacks){
+   // 사진 맵 게임(TI4)은 위쪽 저장 버튼 대신 "테이블 저장 → 완료" 자동 저장을 쓴다. 같은 1회 저장·1회 판독은 tests/table-save-ui.test.ts가 검사한다.
+   if(photoMapFor(pack.runtime?.source.gameId??pack.id))continue;
    const view=fixture(pack.id),posts:{path:string;body:any}[]=[];
    view.session.id=`save-post-${pack.id}`;
    view.session.evidence=[{id:'source',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/synthetic.png'}];

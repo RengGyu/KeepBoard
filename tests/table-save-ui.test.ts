@@ -1,0 +1,99 @@
+// 18회차 "찍고 바로 끝" 완료 기준 A1·A3(계획 crystalline-finding-pebble): 실제 컴포넌트 이벤트·효과를 제어해 실행한다. DOM 렌더러나 브라우저 클릭 주장은 아니다.
+import test from 'node:test';import assert from 'node:assert/strict';import React from 'react';import {register} from 'node:module';import packs from '../gamepacks/generated/game-essentials.json';import {effectiveRecognitionPack} from '../shared/recognition';
+register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);globalThis.window={addEventListener(){},removeEventListener(){}} as unknown as Window&typeof globalThis;
+const {GameEssentials}=await import('../src/GameEssentials');const {default:SessionWorkspace,BoardState}=await import('../src/SessionWorkspace');const {PhotoCaptureGuide}=await import('../src/PhotoCaptureGuide');const {CameraDialog}=await import('../src/Capture');const {ScanObservationResults,ScanProgressPreview}=await import('../src/ScanObservationResults');const {api}=await import('../src/api');
+const {loadPhotoDefinitions}=await import('../src/photoDefinitions');const {catalogPacks,withRestoration}=await import('../gamepacks/catalog');
+function mount(component:(props:any)=>any,initial:any){
+ const internals=(React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,slots:any[]=[];let props=initial,cursor=0,pending:(()=>void)[]=[],tree:any;
+ const dispatcher={
+  useState(value:any){const i=cursor++;if(!(i in slots))slots[i]=typeof value==='function'?value():value;return [slots[i],(next:any)=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},
+  useRef(value:any){const i=cursor++;if(!(i in slots))slots[i]={current:value};return slots[i];},
+  useEffect(effect:()=>any,deps?:any[]){const i=cursor++,old=slots[i];if(!old||!deps||deps.some((v,j)=>!Object.is(v,old.deps?.[j]))){pending.push(()=>{old?.cleanup?.();slots[i]={deps,cleanup:effect()};});}}
+ };
+ function render(next=props){props=next;cursor=0;pending=[];const previous=internals.H;internals.H=dispatcher;try{tree=component(props);}finally{internals.H=previous;}for(const effect of pending)effect();return tree;}
+ render();return {render,get tree(){return tree;},dispose(){for(const slot of slots)slot?.cleanup?.();}};
+}
+function nodes(tree:any):any[]{if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);return [tree,...nodes(tree.props?.children)];}
+const text=(node:any):string=>typeof node==='string'||typeof node==='number'?String(node):Array.isArray(node)?node.map(text).join(''):node?.props?text(node.props.children):'';
+const find=(tree:any,predicate:(node:any)=>boolean)=>{const node=nodes(tree).find(predicate);assert(node,'actual component control missing');return node;};
+const tick=async(n=3)=>{for(let i=0;i<n;i++)await new Promise(r=>setTimeout(r,0));};
+const tableButton=(tree:any)=>nodes(tree).find(n=>n.type==='button'&&String(n.props.className).includes('table-save-button'));
+
+// The served TI4 pack (catalog + restoration policy) is drawing tier with a public-scene target over galaxy, faction and agenda.
+function view(){const pack=effectiveRecognitionPack(withRestoration(structuredClone(catalogPacks.find(p=>p.id==='twilight-imperium-4')!)));return {pack,session:{id:'synthetic-ti4',name:'합성 TI4',players:[{id:'p1',name:'시험',color:'red'},{id:'p2',name:'둘',color:'blue'}],stage:'capture',captureEpoch:'epoch',turnInstanceId:'turn',assertions:[],evidence:[] as any[],preservations:[],snapshots:[],notes:{},activity:[]},questions:[],briefing:[]} as any;}
+
+test('A1: the photo-map public board opens with one "테이블 저장" entry, no area chooser, no footer Save and no unknown turn cells',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'terra-high-game-observation-v1',available:true}]} as any);
+ const current=view(),ui=mount(SessionWorkspace,{view:current,busy:false,status:{configured:false},mutate:async(task:any)=>task(),onBack(){},setOwnerId:async()=>{},onToast(){}});
+ try{
+  await tick();ui.render();
+  const button=tableButton(ui.tree);assert(button,'테이블 저장 버튼');assert.match(text(button),/테이블 저장/);assert.equal(button.props.disabled,false);
+  const organization=find(ui.tree,n=>n.type===GameEssentials).props.organization;
+  assert(!nodes([ui.tree,organization]).some(n=>n.type===PhotoCaptureGuide),'area chooser is hidden for photo-map games');
+  assert(!nodes(ui.tree).some(n=>n.type==='button'&&String(n.props.className).includes('quick-save-button')),'footer Save is replaced by saved status');
+  assert(!nodes(ui.tree).some(n=>n.type===ScanObservationResults||n.type===ScanProgressPreview));
+  assert.equal(find(ui.tree,n=>n.type===BoardState).props.knownOnly,true);
+  assert.equal(BoardState({view:current,knownOnly:true}),null,'unknown turn/phase cells are not shown');
+ }finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
+});
+
+test('A1: other games keep their existing capture guide and footer Save',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[]} as any);
+ const current=view(),pack=effectiveRecognitionPack(structuredClone((packs as any[]).find(p=>p.id==='splendor')));current.pack={...pack,releaseTier:'drawing'};
+ const ui=mount(SessionWorkspace,{view:current,busy:false,status:{configured:false},mutate:async(task:any)=>task(),onBack(){},setOwnerId:async()=>{},onToast(){}});
+ try{await tick();ui.render();assert.equal(tableButton(ui.tree),undefined);assert(nodes(find(ui.tree,n=>n.type===GameEssentials).props.organization).some(n=>n.type===PhotoCaptureGuide));assert(nodes(ui.tree).some(n=>n.type==='button'&&String(n.props.className).includes('quick-save-button')));}
+ finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
+});
+
+test('A3: "테이블 저장" → 10 photos → "완료" starts one save and one public-scene reading job with all 10 photos, without pressing Save',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders,stage:api.stageScanPhoto,register:api.registerScanPhotos,commit:api.commit,start:api.startAnalysisJob,progress:api.scanProgress};
+ const current=view();await loadPhotoDefinitions(current.pack);
+ const staged:string[]=[],commits:any[]=[],starts:any[]=[];
+ api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'terra-high-game-observation-v1',available:true}]} as any);
+ api.stageScanPhoto=async(_id,_run,clientPhotoId,body)=>{staged.push(clientPhotoId);assert.equal(body.captureTarget,undefined,'no area is chosen');assert.equal(body.scope,'public');return {uploadReady:true,clientPhotoId,evidenceId:'ev-'+clientPhotoId};};
+ api.registerScanPhotos=async(_id,_run,ids)=>{for(const id of ids)current.session.evidence.push({id:'ev-'+id,kind:'photo',scope:'public',captureEpoch:'epoch',url:'/'+id+'.jpg',label:id,capturedAt:'now'});return {...current,createdEvidenceIds:ids.map(id=>'ev-'+id),excludedClientPhotoIds:[]};};
+ api.commit=async(_id,_incomplete,reading)=>{commits.push(reading);return {...current,saveIntentId:'table-intent'};};
+ const job=(b:any)=>({id:'table-job',sessionId:current.session.id,captureEpoch:'epoch',state:'running',createdAt:new Date().toISOString(),updatedAt:'',evidenceIds:b.evidenceIds,reader:b.reader,saveIntentId:b.saveIntentId});
+ api.startAnalysisJob=async(_id,b)=>{starts.push(b);return {job:job(b)} as any;};
+ api.scanProgress=async()=>({jobId:'table-job',captureEpoch:'epoch',total:10,units:Array.from({length:10},(_,index)=>({index,state:index<3?'completed':'running'})),job:job(starts[0])} as any);
+ const ui=mount(SessionWorkspace,{view:current,busy:false,status:{configured:false},mutate:async(task:any)=>task(),onBack(){},setOwnerId:async()=>{},onToast(){}});
+ try{
+  await tick();ui.render();
+  tableButton(ui.tree).props.onClick();await tick();ui.render();
+  const camera=find(ui.tree,n=>n.type===CameraDialog);assert.equal(camera.props.simple,true);assert.equal(camera.props.guidance,undefined);
+  for(let i=0;i<10;i++)await camera.props.onCapture({dataUrl:'data:image/jpeg;base64,synthetic'+i,label:'photo '+i});
+  assert.equal(staged.length,10);assert.equal(commits.length,0,'nothing is saved before "완료"');
+  await camera.props.onClose();await tick();ui.render();await tick(6);ui.render();
+  assert(!nodes(ui.tree).some(n=>n.type===CameraDialog),'camera closed');
+  assert.equal(commits.length,1,'one save without pressing Save');assert.equal(commits[0].evidenceIds.length,10);assert.equal(commits[0].reader.readingTarget?.mode,'public-scene');assert.deepEqual(commits[0].reader.readingTarget.areaIds,['galaxy','faction','agenda']);
+  assert.equal(starts.length,1,'one reading job');assert.equal(starts[0].saveIntentId,'table-intent');assert.deepEqual([...starts[0].evidenceIds].sort(),Array.from({length:10},(_,i)=>'ev-photo-'+i).sort());
+  // The existing poller asks for unit progress about one second after the job is accepted.
+  await new Promise(r=>setTimeout(r,1300));ui.render();await tick();ui.render();
+  const status=nodes(ui.tree).find(n=>n.type==='p'&&n.props.className==='table-save-status');assert(status,'one short reading line');assert.equal(text(status),"읽는 중 3/10");
+  assert.equal(tableButton(ui.tree).props.disabled,true,'no second table save while reading');
+  ui.render();await tick();assert.equal(commits.length,1,'auto save fires once');
+ }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,stageScanPhoto:old.stage,registerScanPhotos:old.register,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress});}
+});
+
+test('A3: the photo-map camera shows only shutter, count and "완료"; upload errors still show retry and drop',()=>{
+ const previous=globalThis.document;globalThis.document={addEventListener(){},removeEventListener(){}} as unknown as Document;
+ const ui=mount(CameraDialog,{simple:true,onClose(){},async onCapture(){throw new Error('No capture expected');}});
+ try{
+  const all=nodes(ui.tree),labels=all.filter(n=>n.type==='button').map(text);
+  assert.equal(ui.tree.props.title,'테이블 저장');assert.deepEqual(labels,['사진 찍기','완료']);
+  assert(!all.some(n=>n.type==='input'),'no auto-capture checkbox');assert.equal(text(find(ui.tree,n=>n.props?.className==='camera-count')),'0/10');
+  assert(!all.some(n=>n.type==='p'&&!String(n.props.className).includes('inline-error')),'no guidance, tip or status sentences');
+ }finally{ui.dispose();globalThis.document=previous;}
+});
+
+test('A1: from a private tab "테이블 저장" returns to the public board and opens the camera there',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'terra-high-game-observation-v1',available:true}]} as any);
+ const current=view(),owners:(string|undefined)[]=[];const props:any={view:current,ownerId:'p1',busy:false,status:{configured:false},mutate:async(task:any)=>task(),onBack(){},setOwnerId:async(id?:string)=>{owners.push(id);},onToast(){}};
+ const ui=mount(SessionWorkspace,props);
+ try{
+  await tick();ui.render();assert(!nodes(ui.tree).some(n=>n.type===CameraDialog));
+  tableButton(ui.tree).props.onClick();await tick();assert.deepEqual(owners,[undefined]);
+  ui.render({...props,ownerId:undefined});await tick();ui.render({...props,ownerId:undefined});
+  const camera=find(ui.tree,n=>n.type===CameraDialog);assert.equal(camera.props.simple,true);
+ }finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
+});

@@ -17,19 +17,23 @@ import {readoutColor} from './pieceReadoutArt';
 import {useRealAssets,useSceneBoardAssets,sceneDisplayBoardContext} from './realBoards';
 import {resolveSceneDisplay,sceneDisplayKey,type SceneDisplayPart} from '../shared/sceneDisplay';
 import {PhotoLayoutBoard,photoLayoutEvidence,photoFallbackReference,type PhotoLayoutItem} from './PhotoLayoutBoard';
+import {PhotoMapBoard} from './PhotoMapBoard';
+import {photoMapFor} from '../shared/photoMapProjection';
 import {photoDrawingReference} from '../shared/drawingProjection';
 import {observationTray} from '../shared/recognition';
 import {CarcassonneLayoutPreview} from './readouts/CarcassonneLayoutPreview';
 import './restoration-scene.css';
 
 type CommandEdit=SceneCommand extends infer C?C extends SceneCommand?Omit<C,'commandId'|'scopeKey'|'expectedSceneRevision'>:never:never;
-interface Props {scene:ScenePartitionState;pack:GamePack;assertions:readonly Assertion[];evidence:readonly Evidence[];players?:readonly Player[];preservations?:readonly Preservation[];questions?:readonly Question[];stateKey?:string;onQuestionField?:(field:string)=>void;busy:boolean;readonly?:boolean;selected?:LivePieceRef;onSelect:(ref:LivePieceRef)=>void;onCommand:(command:SceneCommand)=>Promise<void>;onContext?:()=>void;onPreservation?:(id?:string)=>void;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void;onReadDetail?:(ref:LivePieceRef)=>void;renderNative?:()=>ReactNode}
+interface Props {scene:ScenePartitionState;pack:GamePack;assertions:readonly Assertion[];evidence:readonly Evidence[];players?:readonly Player[];preservations?:readonly Preservation[];questions?:readonly Question[];stateKey?:string;onQuestionField?:(field:string)=>void;busy:boolean;readonly?:boolean;selected?:LivePieceRef;onSelect:(ref:LivePieceRef)=>void;onCommand:(command:SceneCommand)=>Promise<void>;onContext?:()=>void;onPreservation?:(id?:string)=>void;onEvidence?:(photo:Evidence,region?:Assertion['region'])=>void;onReadDetail?:(ref:LivePieceRef)=>void;renderNative?:()=>ReactNode;
+ /** 사진 맵 게임: "더 보기" 안에 함께 넣을 기록 정리(기본 화면 문구를 줄인다). */
+ more?:ReactNode}
 const selectedValue=<T,>(claim:{status:string;chosen?:{value:T}}):T|undefined=>claim.status==='selected'?claim.chosen?.value:undefined;
 const bindingKey=(ref:Pick<LivePieceRef,'assertionId'|'pieceId'>)=>JSON.stringify([ref.assertionId,ref.pieceId]);
 const recordFor=(assertion:Assertion|undefined)=>{const value=assertion?.value as unknown as GenericRecord|undefined;return value?.version==='game-component-record-v1'?value:undefined;};
 
 /** A single readable workbench; selection returns to the original field editor. */
-export function RestorationSceneView({scene,pack,assertions,evidence,players=[],preservations=[],questions=[],stateKey='',onQuestionField,busy,readonly=false,selected,onSelect,onCommand,onContext,onPreservation,onEvidence,onReadDetail,renderNative}:Props){
+export function RestorationSceneView({scene,pack,assertions,evidence,players=[],preservations=[],questions=[],stateKey='',onQuestionField,busy,readonly=false,selected,onSelect,onCommand,onContext,onPreservation,onEvidence,onReadDetail,renderNative,more}:Props){
  const pan=useRef<HTMLDivElement|null>(null),panels=useRef(new Map<string,HTMLElement>()),panelContents=useRef(new Map<string,HTMLElement>()),drag=useRef<{x:number;y:number;left:number;top:number}|null>(null),moved=useRef(false),commandInFlight=useRef(false);
  const viewportState=useRef<{scope:string;node:HTMLDivElement|null;interacted:boolean;position:{left:number;top:number}|null}>({scope:scene.scopeKey,node:null,interacted:false,position:null});
  const [focused,setFocused]=useState(false),[groupId,setGroupId]=useState<string>(),[regionId,setRegionId]=useState<string>(),[pending,setPending]=useState(false),[error,setError]=useState(''),[failed,setFailed]=useState<SceneCommand>();
@@ -119,6 +123,19 @@ export function RestorationSceneView({scene,pack,assertions,evidence,players=[],
  {currentGroup&&!readonly&&<Modal title={groupLabel(currentGroup)+' · 묶음 보기'} wide onClose={()=>setGroupId(undefined)}><div className="modal-body restoration-group-dialog">{scene.lastCommand&&!readonly&&<button type="button" className="button secondary small-button" disabled={lock} onClick={()=>void send({kind:'undo',targetCommandId:scene.lastCommand!.id})}>묶음 수정 되돌리기</button>}<SceneGroupControls key={scene.semanticRevision+currentGroup.id} scene={scene} preservations={preservations} group={currentGroup} region={regionFor(currentGroup)} evidence={evidence} name={id=>{const e=entityById.get(id);return e?name(e):'대상 ?';}} disabled={lock} onCommand={edit=>send(edit)} onClose={()=>setGroupId(undefined)} onPreservation={id=>{changeFocus(false);setGroupId(undefined);onPreservation?.(id);}} onEvidence={(photo,region)=>{changeFocus(false);setGroupId(undefined);onEvidence?.(photo,region);}} onReadDetail={onReadDetail?()=>{const entity=entityById.get(currentGroup.entityIds[0]),ref=entity&&binding(entity);if(ref){changeFocus(false);setGroupId(undefined);onReadDetail(ref);}}:undefined}/></div></Modal>}
  </section>;
  const surface=<ReadableCardNames pack={pack} members={display.parts.flatMap(part=>part.members.flatMap(m=>m.piece?[{ref:m.ref,piece:m.piece,requestedPropertyIds:requestedFaceProperties(assertions.find(a=>a.id===m.ref.assertionId),m.piece.id)}]:[]))} selected={selected} onSelect={onSelect} busy={busy}>{sceneSurface}</ReadableCardNames>;
+ const photoMap=photoMapFor(pack.runtime?.source.gameId??pack.id);
+ if(photoMap&&!focused){
+  const all=display.parts.flatMap(p=>p.members),key=(r:{assertionId:string;pieceId:string})=>r.assertionId+'\u0000'+r.pieceId;
+  const photoItems=all.flatMap(m=>m.drawing?.position.space==='photo'?[m.drawing as PhotoLayoutItem]:[]),placed=new Set(photoItems.map(key));
+  const memberFor=(ref:{assertionId:string;pieceId:string})=>all.find(m=>key(m.ref)===key(ref));
+  return <section className="photo-map-scene" aria-label="복원 맵">
+   <PhotoMapBoard declaration={photoMap} items={photoItems} unlocated={all.filter(m=>m.piece&&!placed.has(key(m.ref))).map(m=>m.ref)} evidence={displayEvidence} selectedRef={selected}
+    info={ref=>{const piece=memberFor(ref)?.piece;return {componentId:piece?.componentId??null,quantity:piece?.quantity??null,values:(piece?.readout as {values?:Record<string,unknown>}|undefined)?.values??{}};}}
+    labelFor={ref=>{const m=memberFor(ref),e=m&&entityById.get(m.entityId);if(!e)return '?';const label=name(e);return label==='종류 미확인'?'?':label;}}
+    onSelectRef={ref=>{const m=memberFor(ref);if(m)onSelect(m.ref);}} onEvidence={onEvidence}/>
+   <details className="photo-map-more"><summary>더 보기</summary>{surface}{more}</details>
+  </section>;
+ }
  return focused?<Modal title="전체 복원판 크게 보기" wide onClose={()=>changeFocus(false)}>{surface}</Modal>:surface;
 }
 

@@ -1,6 +1,7 @@
 import {jobProgress,patchProgress,unitProgress,updateUnitProgress,completedUnitState,resizeProgress,type JobProgressDocument} from './jobProgress';
 import {analysisBatches} from './analysisTask';
 import {isHostedReader} from '../shared/lightweightRecognition';
+import {SCAN_PHOTO_LIMIT} from '../shared/saveIntent';
 import {mkdir,readFile,readdir,rename,writeFile,unlink,open} from 'node:fs/promises';
 import type {AnalysisTask} from './analysisTask';import type {AnalysisResult} from '../shared/types';
 import path from 'node:path';import {randomUUID} from 'node:crypto';
@@ -39,7 +40,7 @@ export class AnalysisJobs {
  async load(id:string){return JSON.parse(await readFile(path.join(this.folder(),'tasks',id+'.json'),'utf8')) as {job:StoredJob;task:AnalysisTask};}
  async savePrepared(id:string,task:AnalysisTask){const f=path.join(this.folder(),'tasks',id+'.json'),current=await this.load(id);if(current.task.prepared.scanObservation)return current.task;const next={...current,task};await writeFile(f,JSON.stringify(next),{mode:0o600});await this.saveProgress(id,d=>{resizeProgress(d!,analysisBatches(task).length);return d!;});return task;}
  async update(id:string,changes:Partial<AnalysisJob>){const j=this.jobs.get(id);if(!j)throw Error('Missing job');Object.assign(j,changes,{timings:{...j.timings,...changes.timings},updatedAt:new Date().toISOString()});await this.save(j);}
- private batchPath(id:string,index:number,stage?:'low'){if(!/^[a-f0-9-]+$/.test(id)||!Number.isInteger(index)||index<0||index>5)throw Error('Invalid unit');return path.join(this.folder(),'units',id,index+(stage?'.low':'')+'.json');}
+ private batchPath(id:string,index:number,stage?:'low'){if(!/^[a-f0-9-]+$/.test(id)||!Number.isInteger(index)||index<0||index>=SCAN_PHOTO_LIMIT)throw Error('Invalid unit');return path.join(this.folder(),'units',id,index+(stage?'.low':'')+'.json');}
  async batchResult(id:string,index:number,stage?:'low'){try{return JSON.parse(await readFile(this.batchPath(id,index,stage),'utf8')) as {state:string;startedAt?:string;claim?:string;result?:AnalysisResult;timings?:Record<string,number>};}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return undefined;throw e;}}
  async claimBatch(id:string,index:number,stage?:'low'){const f=this.batchPath(id,index,stage);await mkdir(path.dirname(f),{recursive:true});const claim=randomUUID();try{const file=await open(f,'wx',0o600);try{await file.writeFile(JSON.stringify({state:'started',claim,startedAt:new Date().toISOString()}));}finally{await file.close();}if(!stage)await this.saveProgress(id,d=>{unitProgress(d!,index,'running');return d!;});return claim;}catch(e){if((e as NodeJS.ErrnoException).code==='EEXIST')return null;throw e;}}
  async updateUnitProgress(id:string,index:number,update:import('../shared/analysisJobs').ScanUnitProgressUpdate){await this.saveProgress(id,d=>{if(!d)throw Error('Missing job progress');updateUnitProgress(d,index,update);return d;});}

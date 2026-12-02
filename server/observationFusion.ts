@@ -5,6 +5,7 @@ import type {ScanBundleReceipt,ScanFusion,ScanMember} from '../shared/scanObserv
 import {observationOverlap} from '../shared/scanObservation';
 import {mapObservationRegion,validCropTransform} from '../shared/photoGeometry';
 import {PHOTO_OWNER,PHOTO_PUBLIC} from '../shared/recognition';
+import {photoMapFor} from '../shared/photoMapProjection';
 import type {PinnedScanObservation} from './scanObservation';
 const canonical=(v:any):string=>v===undefined?'undefined':JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
 const digest=(v:any)=>createHash('sha256').update(canonical(v)).digest('hex');
@@ -30,6 +31,11 @@ export function supportsGenericFusion(scan:PinnedScanObservation,results:Analysi
 export function projectGenericFusion(current:Session,pack:GamePack,scan:PinnedScanObservation,results:AnalysisResult[],bundle:ScanBundleReceipt):AnalysisResult{
  const owner=scan.plan.scope.ownerId??undefined,receipts=results.flatMap(r=>r.observationReceipts??[]),incoming=results.flatMap(r=>r.assertions),entries:Entry[]=[],members=new Map<string,Entry>();
  const sourceKey=(u:any)=>canonical([u.sourceEvidenceId,u.sourceSHA,u.readingTarget??u.areaId,scan.plan.scope,scan.plan.definitionSHA]);
+ // Photo-map games (TI4): each photo is its own view of a different part of the table (no stitching).
+ // An untargeted whole photo is then a root for its own pieces; same-photo crop/anchor dedupe is unchanged.
+ const independentViews=!!photoMapFor(scan.plan.gameId??pack.runtime?.source.gameId??pack.id);
+ const rootSources=new Set([sourceKey(scan.plan.units[0]),...(independentViews?scan.plan.units.filter(u=>!u.target).map(sourceKey):[])]);
+ const rootSource=(source:string|null)=>!!source&&rootSources.has(source);
  function entry(receipt:ObservationReceipt,o:ObservationReceipt['result']['observations'][number],u:any,index:number,field:string,piece:any,definition?:PhotoDefinition):Entry{
   const image=receipt.request.images[o.imageIndex],tr=receipt.transforms.find(t=>t.transformId===image?.transformId);
   if(receipt.sourceImageSHA&&receipt.sourceImageSHA!==u.sourceSHA)throw Error('관측 원본 SHA가 다릅니다.');
@@ -80,7 +86,7 @@ export function projectGenericFusion(current:Session,pack:GamePack,scan:PinnedSc
   const containsChild=(a:Entry,e:Entry)=>a.member.unitId!==e.member.unitId&&compatible(a,e)&&!!a.box&&!!e.box&&completeBox(e)&&contains(a.box,e.box);
   for(const child of entries.filter(e=>e.role==='crop'&&individual(e)&&completeBox(e)))if(new Set(aggregateCandidates.filter(a=>a.member.unitId!==child.member.unitId&&compatible(a,child)&&a.box&&child.box&&overlaps(a.box,child.box)).map(aggregateKey)).size>1)ambiguousChildren.add(key(child.member));
   const processedParents=new Set<string>();
-  for(const aggregate of aggregateCandidates.filter(e=>e.box&&e.source&&e.source===sourceKey(scan.plan.units[0]))){
+  for(const aggregate of aggregateCandidates.filter(e=>e.box&&rootSource(e.source))){
    const parentKey=aggregateKey(aggregate);if(processedParents.has(parentKey))continue;processedParents.add(parentKey);
    const aggCluster=available.find(es=>es.includes(aggregate)),baseId=aggCluster?matching.get(aggCluster):aggregate.piece.id,bp=baseId?baseById.get(baseId):null;if(baseId&&refinedBaseIds.has(baseId))continue;if(baseId&&deleted.has(baseId)||bp&&Object.keys(valuePaths(bp)).some(path=>locked(bp,path)))continue;
    const byUnit=new Map<string,Entry[]>();for(const child of entries)if(child.field===field&&child.role==='crop'&&child.member.unitId!==aggregate.member.unitId&&compatible(child,aggregate)&&individual(child)&&completeBox(child)&&child.box&&contains(aggregate.box!,child.box)&&!ambiguous.has(key(child.member))&&!ambiguousChildren.has(key(child.member)))byUnit.set(child.member.unitId,[...(byUnit.get(child.member.unitId)??[]),child]);
@@ -89,7 +95,7 @@ export function projectGenericFusion(current:Session,pack:GamePack,scan:PinnedSc
   // Refinement keeps the parent in immutable receipts, not in the editable identity competition.
   const editableAggregates=aggregateCandidates.filter(a=>!refined.has(key(a.member))&&!refinedBaseIds.has(aggregateKey(a)));
   const accepted=[...baseById.values()],used=new Set<string>();
-  const defer=(es:Entry[],related:string[]=[])=>{const missing=es.some(e=>!e.box),id='scan-group-'+digest([scan.plan.id,es.map(e=>e.member)]).slice(0,28);bundle.unresolvedGroups!.push({id,reason:missing?'missing-source-box':es.some(e=>!e.source||e.source!==sourceKey(scan.plan.units[0]))?'unregistered-view':'possible-same-object',members:es.map(e=>e.member),relatedPieceIds:related.sort()});bundle.links.push({members:es.map(e=>e.member),status:'unlinked',basis:'unlinked',conflicts:[],targetPieceId:null});};
+  const defer=(es:Entry[],related:string[]=[])=>{const missing=es.some(e=>!e.box),id='scan-group-'+digest([scan.plan.id,es.map(e=>e.member)]).slice(0,28);bundle.unresolvedGroups!.push({id,reason:missing?'missing-source-box':es.some(e=>!rootSource(e.source))?'unregistered-view':'possible-same-object',members:es.map(e=>e.member),relatedPieceIds:related.sort()});bundle.links.push({members:es.map(e=>e.member),status:'unlinked',basis:'unlinked',conflicts:[],targetPieceId:null});};
   for(const es of available){const representative=es.find(e=>e.role==='anchor')??es[0];if(refined.has(key(representative.member)))continue;const id=matching.get(es),existing=id?baseById.get(id):null;
    if(es.some(e=>ambiguousChildren.has(key(e.member))||e.role==='crop'&&!completeBox(e))){defer(es);continue;}
    if(id&&deleted.has(id)){defer(es,[id]);fusion.decisions.push({pieceId:id,fieldPath:'$exists',chosenMember:null,basis:'user-protected',alternativeMembers:es.map(e=>e.member),conflict:true});continue;}
@@ -99,8 +105,10 @@ export function projectGenericFusion(current:Session,pack:GamePack,scan:PinnedSc
     const related=retirements.filter(r=>retiredMatches.has(key(r.aggregateMember))).flatMap(r=>r.childMembers.flatMap(m=>{const receipt=history.find(r=>r.scanUnitId===m.unitId),id=receipt?.componentRefs[m.observationRef];return id&&baseById.has(id)?[id]:[];}));defer(es,[...new Set(related)]);continue;
    }
    const protectedAggregate=manualAggregates.find(a=>es.some(e=>compatible(a,e)&&!!a.box&&!!e.box&&inside(e.box.x+e.box.width/2,e.box.y+e.box.height/2,a.box)));if(protectedAggregate&&!existing){defer(es,[protectedAggregate.piece.id]);continue;}
-   const isRoot=representative.source===sourceKey(scan.plan.units[0]),isAnchor=representative.role==='anchor';
-   const competition=ambiguous.has(key(representative.member))&&!isAnchor||!existing&&[...baseById.values()].some(p=>p.componentId===representative.kind&&!oldEntries.some(e=>e.piece.id===p.id&&e.source===representative.source&&e.box&&representative.box&&!identity(e,representative)&&!contains(e.box,representative.box)));
+   const isRoot=rootSource(representative.source),isAnchor=representative.role==='anchor';
+   // Independent photos never compete with pieces another photo established.
+   const otherView=(p:any)=>independentViews&&oldEntries.some(e=>e.piece.id===p.id)&&oldEntries.every(e=>e.piece.id!==p.id||e.source!==representative.source);
+   const competition=ambiguous.has(key(representative.member))&&!isAnchor||!existing&&[...baseById.values()].some(p=>p.componentId===representative.kind&&!otherView(p)&&!oldEntries.some(e=>e.piece.id===p.id&&e.source===representative.source&&e.box&&representative.box&&!identity(e,representative)&&!contains(e.box,representative.box)));
    if(!existing&&(!isRoot&&!isAnchor||!representative.box&&!isAnchor||competition)){defer(es);continue;}
    // Different kinds never establish identity. A complete, nearly identical footprint only raises a local conflict.
    // Large boards beneath pieces and neighbors do not meet this source-space overlap criterion.

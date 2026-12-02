@@ -8,8 +8,8 @@
       "packVersion": "1.0.0-essentials-2.381e90234df2",
       "sourceSHA": "381e90234df217da06548c4d77c91bf1ff30f6d1f337182d0886de93a1118e4b",
       "photoDefinitionSHA": "4401fdf1b6dd19f6dddebcddf357b47f051521abc1db4395d688ec1d25dde2e4",
-      "spatialDefinitionSHA": "db445959063433ced143d5ddada81430167323d1535d89cf1ee04dd578125d63",
-      "researchFileSHA": "bc36adbe3a6841cac020d844ad8b18e1ad011f4c2a1ed48e5b2a2cbd0cfec57e",
+      "spatialDefinitionSHA": "60a7c0f2301c655b54eb2577cc29226ce7c7fc6922220fdca83bf82cc5128637",
+      "researchFileSHA": "0ce5b913ee18c39bab723750f42d79daef7021954957b0e39a0296501e455263",
       "schemaSHA256": "e06bdff82b822782a6408e6e11ded28dd27a567bdb25bb4cd59e0c041fdb98cd",
       "responseSchemaSHA": "5606ef6b9871b0af5530f3c90a01cad3ee343cb7eff94eb809528df7d1698001",
       "status": "ready",
@@ -17,7 +17,7 @@
       "frames": [
         {
           "id": "base",
-          "sourceSHA": "2a923586d03933111ed548e968de39d5814418227b23c7cfa559b38fa7f6c58a",
+          "sourceSHA": "abc399349b5d786d50279071b35f0514cc1a9f967ae92932524c00adb6a3ce08",
           "viewBox": [
             0,
             0,
@@ -233,35 +233,72 @@
                 "actions"
               ],
               "matchingBasis": "visible-action-name-or-round-card-identity; diagram-position-alone-insufficient",
-              "orientation": "등록 판의 좌상단→아래 행, 왼쪽→오른쪽 열. 촬영 화면 좌상단을 판의 좌상단으로 가정하지 않음.",
+              "orientation": "칸마다 인쇄된 행동 이름으로 주소를 정한다. 사진·판 방향과 무관하며 격자 번호로 바꿔 읽지 않음.",
               "requiresScopedFieldBinding": false,
               "addressing": {
-                "kind": "row-column",
-                "template": "agricola-base-actions-r{row}-c{column}",
-                "rows": [
+                "kind": "named-enumeration",
+                "entries": [
                   {
-                    "row": 1,
-                    "columnRanges": [
-                      [
-                        1,
-                        5
-                      ]
-                    ]
+                    "address": "agricola-action-farm-expansion",
+                    "slotId": "agricola-action-farm-expansion",
+                    "label": "Farm Expansion",
+                    "labelBasis": "slot.label"
                   },
                   {
-                    "row": 2,
-                    "columnRanges": [
-                      [
-                        1,
-                        5
-                      ]
-                    ]
+                    "address": "agricola-action-meeting-place",
+                    "slotId": "agricola-action-meeting-place",
+                    "label": "Meeting Place",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-grain-seeds",
+                    "slotId": "agricola-action-grain-seeds",
+                    "label": "Grain Seeds",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-farmland",
+                    "slotId": "agricola-action-farmland",
+                    "label": "Farmland",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-lessons",
+                    "slotId": "agricola-action-lessons",
+                    "label": "Lessons",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-day-laborer",
+                    "slotId": "agricola-action-day-laborer",
+                    "label": "Day Laborer",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-forest",
+                    "slotId": "agricola-action-forest",
+                    "label": "Forest",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-clay-pit",
+                    "slotId": "agricola-action-clay-pit",
+                    "label": "Clay Pit",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-reed-bank",
+                    "slotId": "agricola-action-reed-bank",
+                    "label": "Reed Bank",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-fishing",
+                    "slotId": "agricola-action-fishing",
+                    "label": "Fishing",
+                    "labelBasis": "slot.label"
                   }
-                ],
-                "address": "r{row}c{column}",
-                "labelTemplate": "행 {row} · 열 {column}",
-                "indexOrigin": "ID의 원래 번호 유지; 0부터인 배 좌표를 1부터로 재해석하지 않음.",
-                "validity": "목록의 행/열 범위만 유효. 외곽 직사각형의 빠진 셀을 추가하지 않음."
+                ]
               },
               "activation": {
                 "areaHiddenForPlayerCounts": [],
@@ -270,144 +307,144 @@
               },
               "addresses": [
                 {
-                  "address": "r1c1",
-                  "slotId": "agricola-base-actions-r1-c1",
+                  "address": "agricola-action-farm-expansion",
+                  "slotId": "agricola-action-farm-expansion",
                   "x": 42,
-                  "y": 335,
-                  "w": 70.4,
-                  "h": 58
+                  "y": 333,
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r1c2",
-                  "slotId": "agricola-base-actions-r1-c2",
-                  "x": 118.4,
-                  "y": 335,
-                  "w": 70.4,
-                  "h": 58
+                  "address": "agricola-action-meeting-place",
+                  "slotId": "agricola-action-meeting-place",
+                  "x": 42,
+                  "y": 355,
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r1c3",
-                  "slotId": "agricola-base-actions-r1-c3",
-                  "x": 194.8,
-                  "y": 335,
-                  "w": 70.4,
-                  "h": 58
+                  "address": "agricola-action-grain-seeds",
+                  "slotId": "agricola-action-grain-seeds",
+                  "x": 42,
+                  "y": 377,
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r1c4",
-                  "slotId": "agricola-base-actions-r1-c4",
-                  "x": 271.2,
-                  "y": 335,
-                  "w": 70.4,
-                  "h": 58
-                },
-                {
-                  "address": "r1c5",
-                  "slotId": "agricola-base-actions-r1-c5",
-                  "x": 347.6,
-                  "y": 335,
-                  "w": 70.4,
-                  "h": 58
-                },
-                {
-                  "address": "r2c1",
-                  "slotId": "agricola-base-actions-r2-c1",
+                  "address": "agricola-action-farmland",
+                  "slotId": "agricola-action-farmland",
                   "x": 42,
                   "y": 399,
-                  "w": 70.4,
-                  "h": 58
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r2c2",
-                  "slotId": "agricola-base-actions-r2-c2",
-                  "x": 118.4,
-                  "y": 399,
-                  "w": 70.4,
-                  "h": 58
+                  "address": "agricola-action-lessons",
+                  "slotId": "agricola-action-lessons",
+                  "x": 42,
+                  "y": 421,
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r2c3",
-                  "slotId": "agricola-base-actions-r2-c3",
-                  "x": 194.8,
-                  "y": 399,
-                  "w": 70.4,
-                  "h": 58
+                  "address": "agricola-action-day-laborer",
+                  "slotId": "agricola-action-day-laborer",
+                  "x": 42,
+                  "y": 443,
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r2c4",
-                  "slotId": "agricola-base-actions-r2-c4",
-                  "x": 271.2,
-                  "y": 399,
-                  "w": 70.4,
-                  "h": 58
+                  "address": "agricola-action-forest",
+                  "slotId": "agricola-action-forest",
+                  "x": 233,
+                  "y": 377,
+                  "w": 185,
+                  "h": 19
                 },
                 {
-                  "address": "r2c5",
-                  "slotId": "agricola-base-actions-r2-c5",
-                  "x": 347.6,
+                  "address": "agricola-action-clay-pit",
+                  "slotId": "agricola-action-clay-pit",
+                  "x": 233,
                   "y": 399,
-                  "w": 70.4,
-                  "h": 58
+                  "w": 185,
+                  "h": 19
+                },
+                {
+                  "address": "agricola-action-reed-bank",
+                  "slotId": "agricola-action-reed-bank",
+                  "x": 233,
+                  "y": 421,
+                  "w": 185,
+                  "h": 19
+                },
+                {
+                  "address": "agricola-action-fishing",
+                  "slotId": "agricola-action-fishing",
+                  "x": 233,
+                  "y": 443,
+                  "w": 185,
+                  "h": 19
                 }
               ],
-              "nameBasis": "existing-board-area-label; no new printed-name claim",
+              "nameBasis": "printed-action-space-name; board.json slot.label (BGG 실물 사진으로 순서·이름 확인, 2026-11-25)",
               "slotNameOverrides": [
                 {
-                  "slotId": "agricola-base-actions-r1-c1",
+                  "slotId": "agricola-action-forest",
                   "label": "Forest",
                   "sourcePointer": "/tableModel/actions/commonSpaces/0",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r1-c2",
+                  "slotId": "agricola-action-clay-pit",
                   "label": "Clay Pit",
                   "sourcePointer": "/tableModel/actions/commonSpaces/1",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r1-c3",
+                  "slotId": "agricola-action-reed-bank",
                   "label": "Reed Bank",
                   "sourcePointer": "/tableModel/actions/commonSpaces/2",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r1-c4",
+                  "slotId": "agricola-action-fishing",
                   "label": "Fishing",
                   "sourcePointer": "/tableModel/actions/commonSpaces/3",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r1-c5",
+                  "slotId": "agricola-action-day-laborer",
                   "label": "Day Laborer",
                   "sourcePointer": "/tableModel/actions/commonSpaces/4",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r2-c1",
+                  "slotId": "agricola-action-grain-seeds",
                   "label": "Grain Seeds",
                   "sourcePointer": "/tableModel/actions/commonSpaces/5",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r2-c2",
+                  "slotId": "agricola-action-farmland",
                   "label": "Farmland",
                   "sourcePointer": "/tableModel/actions/commonSpaces/6",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r2-c3",
+                  "slotId": "agricola-action-meeting-place",
                   "label": "Meeting Place",
                   "sourcePointer": "/tableModel/actions/commonSpaces/7",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r2-c4",
+                  "slotId": "agricola-action-lessons",
                   "label": "Lessons",
                   "sourcePointer": "/tableModel/actions/commonSpaces/8",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-base-actions-r2-c5",
+                  "slotId": "agricola-action-farm-expansion",
                   "label": "Farm Expansion",
                   "sourcePointer": "/tableModel/actions/commonSpaces/9",
                   "basis": "existing-tableModel-label"
@@ -433,35 +470,36 @@
                 "actions"
               ],
               "matchingBasis": "visible-action-name-or-round-card-identity; diagram-position-alone-insufficient",
-              "orientation": "등록 판의 좌상단→아래 행, 왼쪽→오른쪽 열. 촬영 화면 좌상단을 판의 좌상단으로 가정하지 않음.",
+              "orientation": "칸마다 인쇄된 행동 이름으로 주소를 정한다. 사진·판 방향과 무관하며 격자 번호로 바꿔 읽지 않음.",
               "requiresScopedFieldBinding": false,
               "addressing": {
-                "kind": "row-column",
-                "template": "agricola-two-player-action-tile-r{row}-c{column}",
-                "rows": [
+                "kind": "named-enumeration",
+                "entries": [
                   {
-                    "row": 1,
-                    "columnRanges": [
-                      [
-                        1,
-                        2
-                      ]
-                    ]
+                    "address": "agricola-action-2p-copse",
+                    "slotId": "agricola-action-2p-copse",
+                    "label": "Copse",
+                    "labelBasis": "slot.label"
                   },
                   {
-                    "row": 2,
-                    "columnRanges": [
-                      [
-                        1,
-                        2
-                      ]
-                    ]
+                    "address": "agricola-action-2p-resource-market",
+                    "slotId": "agricola-action-2p-resource-market",
+                    "label": "Resource Market",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-2p-animal-market",
+                    "slotId": "agricola-action-2p-animal-market",
+                    "label": "Animal Market",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-2p-modest-wish",
+                    "slotId": "agricola-action-2p-modest-wish",
+                    "label": "Modest Wish for Children",
+                    "labelBasis": "slot.label"
                   }
-                ],
-                "address": "r{row}c{column}",
-                "labelTemplate": "행 {row} · 열 {column}",
-                "indexOrigin": "ID의 원래 번호 유지; 0부터인 배 좌표를 1부터로 재해석하지 않음.",
-                "validity": "목록의 행/열 범위만 유효. 외곽 직사각형의 빠진 셀을 추가하지 않음."
+                ]
               },
               "activation": {
                 "areaHiddenForPlayerCounts": [
@@ -474,60 +512,60 @@
               },
               "addresses": [
                 {
-                  "address": "r1c1",
-                  "slotId": "agricola-two-player-action-tile-r1-c1",
+                  "address": "agricola-action-2p-copse",
+                  "slotId": "agricola-action-2p-copse",
                   "x": 42,
                   "y": 485,
                   "w": 185,
                   "h": 30
                 },
                 {
-                  "address": "r1c2",
-                  "slotId": "agricola-two-player-action-tile-r1-c2",
+                  "address": "agricola-action-2p-resource-market",
+                  "slotId": "agricola-action-2p-resource-market",
                   "x": 233,
                   "y": 485,
                   "w": 185,
                   "h": 30
                 },
                 {
-                  "address": "r2c1",
-                  "slotId": "agricola-two-player-action-tile-r2-c1",
+                  "address": "agricola-action-2p-animal-market",
+                  "slotId": "agricola-action-2p-animal-market",
                   "x": 42,
                   "y": 521,
                   "w": 185,
                   "h": 30
                 },
                 {
-                  "address": "r2c2",
-                  "slotId": "agricola-two-player-action-tile-r2-c2",
+                  "address": "agricola-action-2p-modest-wish",
+                  "slotId": "agricola-action-2p-modest-wish",
                   "x": 233,
                   "y": 521,
                   "w": 185,
                   "h": 30
                 }
               ],
-              "nameBasis": "existing-board-area-label; no new printed-name claim",
+              "nameBasis": "printed-action-space-name; board.json slot.label (BGG 실물 사진으로 순서·이름 확인, 2026-11-25)",
               "slotNameOverrides": [
                 {
-                  "slotId": "agricola-two-player-action-tile-r1-c1",
+                  "slotId": "agricola-action-2p-copse",
                   "label": "Copse",
                   "sourcePointer": "/tableModel/actions/twoPlayerVariant/spaces/0",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-two-player-action-tile-r1-c2",
+                  "slotId": "agricola-action-2p-resource-market",
                   "label": "Resource Market",
                   "sourcePointer": "/tableModel/actions/twoPlayerVariant/spaces/1",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-two-player-action-tile-r2-c1",
+                  "slotId": "agricola-action-2p-animal-market",
                   "label": "Animal Market",
                   "sourcePointer": "/tableModel/actions/twoPlayerVariant/spaces/2",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-two-player-action-tile-r2-c2",
+                  "slotId": "agricola-action-2p-modest-wish",
                   "label": "Modest Wish for Children",
                   "sourcePointer": "/tableModel/actions/twoPlayerVariant/spaces/3",
                   "basis": "existing-tableModel-label"
@@ -553,26 +591,24 @@
                 "actions"
               ],
               "matchingBasis": "visible-action-name-or-round-card-identity; diagram-position-alone-insufficient",
-              "orientation": "등록 판의 좌상단→아래 행, 왼쪽→오른쪽 열. 촬영 화면 좌상단을 판의 좌상단으로 가정하지 않음.",
+              "orientation": "칸마다 인쇄된 행동 이름으로 주소를 정한다. 사진·판 방향과 무관하며 격자 번호로 바꿔 읽지 않음.",
               "requiresScopedFieldBinding": false,
               "addressing": {
-                "kind": "row-column",
-                "template": "agricola-three-four-action-tile-r{row}-c{column}",
-                "rows": [
+                "kind": "named-enumeration",
+                "entries": [
                   {
-                    "row": 1,
-                    "columnRanges": [
-                      [
-                        1,
-                        2
-                      ]
-                    ]
+                    "address": "agricola-action-34-animal-market",
+                    "slotId": "agricola-action-34-animal-market",
+                    "label": "Animal Market",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-34-modest-wish",
+                    "slotId": "agricola-action-34-modest-wish",
+                    "label": "Modest Wish for Children",
+                    "labelBasis": "slot.label"
                   }
-                ],
-                "address": "r{row}c{column}",
-                "labelTemplate": "행 {row} · 열 {column}",
-                "indexOrigin": "ID의 원래 번호 유지; 0부터인 배 좌표를 1부터로 재해석하지 않음.",
-                "validity": "목록의 행/열 범위만 유효. 외곽 직사각형의 빠진 셀을 추가하지 않음."
+                ]
               },
               "activation": {
                 "areaHiddenForPlayerCounts": [
@@ -584,32 +620,32 @@
               },
               "addresses": [
                 {
-                  "address": "r1c1",
-                  "slotId": "agricola-three-four-action-tile-r1-c1",
+                  "address": "agricola-action-34-animal-market",
+                  "slotId": "agricola-action-34-animal-market",
                   "x": 42,
                   "y": 575,
                   "w": 185,
                   "h": 56
                 },
                 {
-                  "address": "r1c2",
-                  "slotId": "agricola-three-four-action-tile-r1-c2",
+                  "address": "agricola-action-34-modest-wish",
+                  "slotId": "agricola-action-34-modest-wish",
                   "x": 233,
                   "y": 575,
                   "w": 185,
                   "h": 56
                 }
               ],
-              "nameBasis": "existing-board-area-label; no new printed-name claim",
+              "nameBasis": "printed-action-space-name; board.json slot.label (BGG 실물 사진으로 순서·이름 확인, 2026-11-25)",
               "slotNameOverrides": [
                 {
-                  "slotId": "agricola-three-four-action-tile-r1-c1",
+                  "slotId": "agricola-action-34-animal-market",
                   "label": "Animal Market",
                   "sourcePointer": "/tableModel/actions/threeFourSupplementalTile/spaces/0",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-three-four-action-tile-r1-c2",
+                  "slotId": "agricola-action-34-modest-wish",
                   "label": "Modest Wish for Children",
                   "sourcePointer": "/tableModel/actions/threeFourSupplementalTile/spaces/1",
                   "basis": "existing-tableModel-label"
@@ -635,26 +671,36 @@
                 "actions"
               ],
               "matchingBasis": "visible-action-name-or-round-card-identity; diagram-position-alone-insufficient",
-              "orientation": "등록 판의 좌상단→아래 행, 왼쪽→오른쪽 열. 촬영 화면 좌상단을 판의 좌상단으로 가정하지 않음.",
+              "orientation": "칸마다 인쇄된 행동 이름으로 주소를 정한다. 사진·판 방향과 무관하며 격자 번호로 바꿔 읽지 않음.",
               "requiresScopedFieldBinding": false,
               "addressing": {
-                "kind": "row-column",
-                "template": "agricola-three-player-extension-r{row}-c{column}",
-                "rows": [
+                "kind": "named-enumeration",
+                "entries": [
                   {
-                    "row": 1,
-                    "columnRanges": [
-                      [
-                        1,
-                        4
-                      ]
-                    ]
+                    "address": "agricola-action-3p-grove",
+                    "slotId": "agricola-action-3p-grove",
+                    "label": "Grove",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-3p-resource-market",
+                    "slotId": "agricola-action-3p-resource-market",
+                    "label": "Resource Market",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-3p-hollow",
+                    "slotId": "agricola-action-3p-hollow",
+                    "label": "Hollow",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-3p-lessons",
+                    "slotId": "agricola-action-3p-lessons",
+                    "label": "Lessons",
+                    "labelBasis": "slot.label"
                   }
-                ],
-                "address": "r{row}c{column}",
-                "labelTemplate": "행 {row} · 열 {column}",
-                "indexOrigin": "ID의 원래 번호 유지; 0부터인 배 좌표를 1부터로 재해석하지 않음.",
-                "validity": "목록의 행/열 범위만 유효. 외곽 직사각형의 빠진 셀을 추가하지 않음."
+                ]
               },
               "activation": {
                 "areaHiddenForPlayerCounts": [
@@ -667,60 +713,60 @@
               },
               "addresses": [
                 {
-                  "address": "r1c1",
-                  "slotId": "agricola-three-player-extension-r1-c1",
+                  "address": "agricola-action-3p-grove",
+                  "slotId": "agricola-action-3p-grove",
                   "x": 42,
-                  "y": 655,
-                  "w": 89.5,
-                  "h": 61
+                  "y": 654,
+                  "w": 376,
+                  "h": 13.25
                 },
                 {
-                  "address": "r1c2",
-                  "slotId": "agricola-three-player-extension-r1-c2",
-                  "x": 137.5,
-                  "y": 655,
-                  "w": 89.5,
-                  "h": 61
+                  "address": "agricola-action-3p-resource-market",
+                  "slotId": "agricola-action-3p-resource-market",
+                  "x": 42,
+                  "y": 670.25,
+                  "w": 376,
+                  "h": 13.25
                 },
                 {
-                  "address": "r1c3",
-                  "slotId": "agricola-three-player-extension-r1-c3",
-                  "x": 233,
-                  "y": 655,
-                  "w": 89.5,
-                  "h": 61
+                  "address": "agricola-action-3p-hollow",
+                  "slotId": "agricola-action-3p-hollow",
+                  "x": 42,
+                  "y": 686.5,
+                  "w": 376,
+                  "h": 13.25
                 },
                 {
-                  "address": "r1c4",
-                  "slotId": "agricola-three-player-extension-r1-c4",
-                  "x": 328.5,
-                  "y": 655,
-                  "w": 89.5,
-                  "h": 61
+                  "address": "agricola-action-3p-lessons",
+                  "slotId": "agricola-action-3p-lessons",
+                  "x": 42,
+                  "y": 702.75,
+                  "w": 376,
+                  "h": 13.25
                 }
               ],
-              "nameBasis": "existing-board-area-label; no new printed-name claim",
+              "nameBasis": "printed-action-space-name; board.json slot.label (BGG 실물 사진으로 순서·이름 확인, 2026-11-25)",
               "slotNameOverrides": [
                 {
-                  "slotId": "agricola-three-player-extension-r1-c1",
+                  "slotId": "agricola-action-3p-grove",
                   "label": "Grove",
                   "sourcePointer": "/tableModel/actions/threePlayerExtension/spaces/0",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-three-player-extension-r1-c2",
+                  "slotId": "agricola-action-3p-hollow",
                   "label": "Hollow",
                   "sourcePointer": "/tableModel/actions/threePlayerExtension/spaces/1",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-three-player-extension-r1-c3",
+                  "slotId": "agricola-action-3p-resource-market",
                   "label": "Resource Market",
                   "sourcePointer": "/tableModel/actions/threePlayerExtension/spaces/2",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-three-player-extension-r1-c4",
+                  "slotId": "agricola-action-3p-lessons",
                   "label": "Lessons",
                   "sourcePointer": "/tableModel/actions/threePlayerExtension/spaces/3",
                   "basis": "existing-tableModel-label"
@@ -746,35 +792,48 @@
                 "actions"
               ],
               "matchingBasis": "visible-action-name-or-round-card-identity; diagram-position-alone-insufficient",
-              "orientation": "등록 판의 좌상단→아래 행, 왼쪽→오른쪽 열. 촬영 화면 좌상단을 판의 좌상단으로 가정하지 않음.",
+              "orientation": "칸마다 인쇄된 행동 이름으로 주소를 정한다. 사진·판 방향과 무관하며 격자 번호로 바꿔 읽지 않음.",
               "requiresScopedFieldBinding": false,
               "addressing": {
-                "kind": "row-column",
-                "template": "agricola-four-player-extension-r{row}-c{column}",
-                "rows": [
+                "kind": "named-enumeration",
+                "entries": [
                   {
-                    "row": 1,
-                    "columnRanges": [
-                      [
-                        1,
-                        3
-                      ]
-                    ]
+                    "address": "agricola-action-4p-copse",
+                    "slotId": "agricola-action-4p-copse",
+                    "label": "Copse",
+                    "labelBasis": "slot.label"
                   },
                   {
-                    "row": 2,
-                    "columnRanges": [
-                      [
-                        1,
-                        3
-                      ]
-                    ]
+                    "address": "agricola-action-4p-grove",
+                    "slotId": "agricola-action-4p-grove",
+                    "label": "Grove",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-4p-resource-market",
+                    "slotId": "agricola-action-4p-resource-market",
+                    "label": "Resource Market",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-4p-hollow",
+                    "slotId": "agricola-action-4p-hollow",
+                    "label": "Hollow",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-4p-lessons",
+                    "slotId": "agricola-action-4p-lessons",
+                    "label": "Lessons",
+                    "labelBasis": "slot.label"
+                  },
+                  {
+                    "address": "agricola-action-4p-traveling-players",
+                    "slotId": "agricola-action-4p-traveling-players",
+                    "label": "Traveling Players",
+                    "labelBasis": "slot.label"
                   }
-                ],
-                "address": "r{row}c{column}",
-                "labelTemplate": "행 {row} · 열 {column}",
-                "indexOrigin": "ID의 원래 번호 유지; 0부터인 배 좌표를 1부터로 재해석하지 않음.",
-                "validity": "목록의 행/열 범위만 유효. 외곽 직사각형의 빠진 셀을 추가하지 않음."
+                ]
               },
               "activation": {
                 "areaHiddenForPlayerCounts": [
@@ -787,88 +846,88 @@
               },
               "addresses": [
                 {
-                  "address": "r1c1",
-                  "slotId": "agricola-four-player-extension-r1-c1",
+                  "address": "agricola-action-4p-copse",
+                  "slotId": "agricola-action-4p-copse",
                   "x": 42,
-                  "y": 741,
-                  "w": 121.333333,
-                  "h": 39
+                  "y": 740,
+                  "w": 376,
+                  "h": 11.67
                 },
                 {
-                  "address": "r1c2",
-                  "slotId": "agricola-four-player-extension-r1-c2",
-                  "x": 169.333333,
-                  "y": 741,
-                  "w": 121.333333,
-                  "h": 39
-                },
-                {
-                  "address": "r1c3",
-                  "slotId": "agricola-four-player-extension-r1-c3",
-                  "x": 296.666667,
-                  "y": 741,
-                  "w": 121.333333,
-                  "h": 39
-                },
-                {
-                  "address": "r2c1",
-                  "slotId": "agricola-four-player-extension-r2-c1",
+                  "address": "agricola-action-4p-grove",
+                  "slotId": "agricola-action-4p-grove",
                   "x": 42,
-                  "y": 786,
-                  "w": 121.333333,
-                  "h": 39
+                  "y": 754.67,
+                  "w": 376,
+                  "h": 11.67
                 },
                 {
-                  "address": "r2c2",
-                  "slotId": "agricola-four-player-extension-r2-c2",
-                  "x": 169.333333,
-                  "y": 786,
-                  "w": 121.333333,
-                  "h": 39
+                  "address": "agricola-action-4p-resource-market",
+                  "slotId": "agricola-action-4p-resource-market",
+                  "x": 42,
+                  "y": 769.33,
+                  "w": 376,
+                  "h": 11.67
                 },
                 {
-                  "address": "r2c3",
-                  "slotId": "agricola-four-player-extension-r2-c3",
-                  "x": 296.666667,
-                  "y": 786,
-                  "w": 121.333333,
-                  "h": 39
+                  "address": "agricola-action-4p-hollow",
+                  "slotId": "agricola-action-4p-hollow",
+                  "x": 42,
+                  "y": 784,
+                  "w": 376,
+                  "h": 11.67
+                },
+                {
+                  "address": "agricola-action-4p-lessons",
+                  "slotId": "agricola-action-4p-lessons",
+                  "x": 42,
+                  "y": 798.67,
+                  "w": 376,
+                  "h": 11.67
+                },
+                {
+                  "address": "agricola-action-4p-traveling-players",
+                  "slotId": "agricola-action-4p-traveling-players",
+                  "x": 42,
+                  "y": 813.33,
+                  "w": 376,
+                  "h": 11.67
                 }
               ],
-              "nameBasis": "existing-board-area-label; no new printed-name claim",
+              "nameBasis": "printed-action-space-name; board.json slot.label (BGG 실물 사진으로 순서·이름 확인, 2026-11-25)",
               "slotNameOverrides": [
                 {
-                  "slotId": "agricola-four-player-extension-r1-c1",
+                  "slotId": "agricola-action-4p-copse",
                   "label": "Copse",
                   "sourcePointer": "/tableModel/actions/fourPlayerExtension/spaces/0",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-four-player-extension-r1-c2",
+                  "slotId": "agricola-action-4p-grove",
                   "label": "Grove",
                   "sourcePointer": "/tableModel/actions/fourPlayerExtension/spaces/1",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-four-player-extension-r1-c3",
+                  "slotId": "agricola-action-4p-hollow",
                   "label": "Hollow",
                   "sourcePointer": "/tableModel/actions/fourPlayerExtension/spaces/2",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-four-player-extension-r2-c1",
+                  "slotId": "agricola-action-4p-resource-market",
                   "label": "Resource Market",
                   "sourcePointer": "/tableModel/actions/fourPlayerExtension/spaces/3",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-four-player-extension-r2-c2",
+                  "slotId": "agricola-action-4p-lessons",
                   "label": "Lessons",
                   "sourcePointer": "/tableModel/actions/fourPlayerExtension/spaces/4",
                   "basis": "existing-tableModel-label"
                 },
                 {
-                  "slotId": "agricola-four-player-extension-r2-c3",
+                  "slotId": "agricola-action-4p-traveling-players",
                   "label": "Traveling Players",
                   "sourcePointer": "/tableModel/actions/fourPlayerExtension/spaces/5",
                   "basis": "existing-tableModel-label"
@@ -1818,7 +1877,7 @@
         "common": "Read only the selected authorized photo area and the supplied game/edition/board-frame contract. A reference drawing describes addresses, not the current occupants, initial setup, or expected inventory. Identify visible physical instances first; one object covering several cells remains one object. Return observed kind, whole-object source box, visible face, literal values and visible quantity even if location is unknown. Keep printed board symbols separate from movable pieces. Use only supplied frame/area/address names. Bind a location only when the actual board instance, variant and reading direction are established from visible landmarks or supplied saved/user registration. For repeated player boards return a local board instance, not a guessed person. Human owner IDs come only from request scope or an existing explicit binding, never colour or seat order. Record observed covered cells, rotation, visible stack order and object attachments separately; leave each unknown part null with a reason. A visible edge does not establish an unseen full footprint; partial coverage is marked partial. Do not infer hidden faces, covered values, roles, turn, phase, history, legal moves, score, missing inventory, or empty cells from a missing detection. Never change a read value to fit rules. Do not copy a value from a neighbouring object. Named free areas have no fixed internal cells. Inseparable groups keep unknown internal membership; do not duplicate a group and its same visible individual support. Return a candidate with evidence, unknowns and conflicts preserved. No action, automatic owner assignment, or implicit application to an existing save is requested.",
         "gameInstruction": "개인 농장의 방/밭 바닥, 가족·가축·작물·외양간, 실제 세워진 울타리를 별개 실물/층으로 읽는다. 행동 칸은 인쇄 이름으로 대응하고 가족과 누적 자원을 각각 기록한다. 라운드 카드 자리 번호가 카드 정체를 뜻하지 않는다. 시작 방·자원량을 현재 상태로 채우지 않는다."
       },
-      "definitionSHA": "3e3de8017dfb4d0f015fca88d6ae07ae3afae523035e05810c8bebd07e094ee7"
+      "definitionSHA": "b5e774c09d7c5f040a161cea3bc01cf3f2537d8abb4a49d137678a20c06414eb"
     },
     {
       "version": "spatial-definition-v1",
@@ -33586,8 +33645,8 @@
       "packVersion": "1.0.0-essentials-2.ad6dbe61fbe1",
       "sourceSHA": "ad6dbe61fbe18bec1a4e5109d25c8486054e1f7f0575cb205d6d26b1611fe48e",
       "photoDefinitionSHA": "ffd18a7d9f84d9a0680d8e6a591041a52a054b2eb695f1eaff44374ab7a57544",
-      "spatialDefinitionSHA": "8d265dd61f7268a85dc4284df556ce74d953f73acf94eff7f07beff6a8b9102e",
-      "researchFileSHA": "b5a059c4b9a622dec8a61368e540e77d8ed06cc6a78d26f36eee0361a8adf1f1",
+      "spatialDefinitionSHA": "1fd71e4c1fd6bffee19c960323111324e5be006f4d5255fb6713ff18aaeb7b06",
+      "researchFileSHA": "0718b435b310ba330633d4eb45ba5f558a28cff5e7c39950218786fbeb545769",
       "schemaSHA256": "e06bdff82b822782a6408e6e11ded28dd27a567bdb25bb4cd59e0c041fdb98cd",
       "responseSchemaSHA": "5606ef6b9871b0af5530f3c90a01cad3ee343cb7eff94eb809528df7d1698001",
       "status": "partial",
@@ -33595,7 +33654,7 @@
       "frames": [
         {
           "id": "base",
-          "sourceSHA": "a4bfb754ff3e493d9c789f99a625875e8d8601e4e22df47f6418169782db8a5e",
+          "sourceSHA": "5fa912c9c53b24710156ec28273bd0ffbd480a4d4ff4ebe3b4f772ba0a76e54c",
           "viewBox": [
             0,
             0,
@@ -34472,7 +34531,7 @@
         },
         {
           "id": "age-2",
-          "sourceSHA": "1eb8ce12d04678f251921e2693a8afa820c5058751bf5943ad28a0bd82a8f286",
+          "sourceSHA": "cfff4c7a44ad363a0e752015515b899e9191be613a9f825e1c45f31470d66bf6",
           "viewBox": [
             0,
             0,
@@ -35349,7 +35408,7 @@
         },
         {
           "id": "age-3",
-          "sourceSHA": "468440b306b9e301eb7e84040f6bc451faab30960f9b5d815b8d35fea2686b76",
+          "sourceSHA": "45b34fcad53ff865803b23176b9d43db1d07391d28997d240ab5913e994b729d",
           "viewBox": [
             0,
             0,
@@ -35531,7 +35590,7 @@
                 {
                   "address": "r4c1",
                   "slotId": "seven-wonders-duel-age-3-age3-r4-c1",
-                  "x": 243,
+                  "x": 201,
                   "y": 191,
                   "w": 70,
                   "h": 96
@@ -35539,7 +35598,7 @@
                 {
                   "address": "r4c2",
                   "slotId": "seven-wonders-duel-age-3-age3-r4-c2",
-                  "x": 327,
+                  "x": 369,
                   "y": 191,
                   "w": 70,
                   "h": 96
@@ -36248,7 +36307,7 @@
         "common": "Read only the selected authorized photo area and the supplied game/edition/board-frame contract. A reference drawing describes addresses, not the current occupants, initial setup, or expected inventory. Identify visible physical instances first; one object covering several cells remains one object. Return observed kind, whole-object source box, visible face, literal values and visible quantity even if location is unknown. Keep printed board symbols separate from movable pieces. Use only supplied frame/area/address names. Bind a location only when the actual board instance, variant and reading direction are established from visible landmarks or supplied saved/user registration. For repeated player boards return a local board instance, not a guessed person. Human owner IDs come only from request scope or an existing explicit binding, never colour or seat order. Record observed covered cells, rotation, visible stack order and object attachments separately; leave each unknown part null with a reason. A visible edge does not establish an unseen full footprint; partial coverage is marked partial. Do not infer hidden faces, covered values, roles, turn, phase, history, legal moves, score, missing inventory, or empty cells from a missing detection. Never change a read value to fit rules. Do not copy a value from a neighbouring object. Named free areas have no fixed internal cells. Inseparable groups keep unknown internal membership; do not duplicate a group and its same visible individual support. Return a candidate with evidence, unknowns and conflicts preserved. No action, automatic owner assignment, or implicit application to an existing save is requested.",
         "gameInstruction": "확인한 현재 시대 구조에서 카드 인스턴스·보이는 면·실제 덮임을 기록한다. 빈 자리로 아래 카드를 자동 공개하거나 규칙상 선택 가능성을 판정하지 않는다. 불가사의 아래 건설 카드는 별도 부착물이다. 군사 말과 군사 토큰/진보 토큰을 분리한다."
       },
-      "definitionSHA": "4c5873ef655f59379cfd6e18544955f4b6382c8edd87fd929d3dbf45b6404172"
+      "definitionSHA": "dd02b3d0bb3663ff27e4a757f15130a3f6afa340a8f29ecc58c867c98cf9eb47"
     },
     {
       "version": "spatial-definition-v1",

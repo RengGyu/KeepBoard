@@ -14,7 +14,8 @@ import { recordScanTiming } from './scanTiming';
 
 export type PhotoInput = { dataUrl: string; label?: string; width?: number; height?: number; sourceRegion?: Region };
 
-export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false }: { parallelUpload?:boolean;guidance?:string; onClose: () => void|Promise<void>; onCapture: (photo: PhotoInput) => Promise<Evidence|ScanUploadReady> }) {
+/** `simple`: shutter, count and finish only (photo-map table save). Upload errors, retry and drop stay visible. */
+export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false,simple=false }: { parallelUpload?:boolean;guidance?:string;simple?:boolean; onClose: () => void|Promise<void>; onCapture: (photo: PhotoInput) => Promise<Evidence|ScanUploadReady> }) {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const sampleCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -228,6 +229,14 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
   }
   const savedCount = transfers.entries.filter(e => e.state === 'saved').length;
   const failedCount = transfers.entries.filter(e => e.state === 'failed').length;
+  if (simple) return <Modal title="테이블 저장" onClose={() => void closeCamera()} wide>
+    <div className="camera-view"><video ref={video} playsInline muted autoPlay poster={BRAND_IMAGES.captureGuide}/><span className="camera-count" aria-live="polite">{count}/{SCAN_LIMIT}</span></div>
+    <div className="modal-body table-save-camera">
+      {failedCount > 0 && <div className="button-row"><button className="button secondary" disabled={transfers.active || finishing} onClick={() => void retryUploads()}>다시 보내기</button><button className="button text" disabled={transfers.active || finishing} onClick={omitFailedAndFinish}>{failedCount}장 빼고 완료</button></div>}
+      {error && <p className="inline-error" role="alert">{error}</p>}
+      <div className="button-row">{paused && count < SCAN_LIMIT && !finishing ? <button className="button secondary" onClick={() => void startCamera()}><Play size={17}/>다시 시작</button> : null}<button className="button primary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={17}/>사진 찍기</button><button className="button secondary" disabled={finishing} onClick={() => void closeCamera()}><Check size={17}/>{finishing ? '보내는 중…' : '완료'}</button></div>
+    </div>
+  </Modal>;
   return <Modal title="멈추고 선명하게 찍어 주세요" onClose={() => void closeCamera()} wide>
     {guidance&&<p className="small">{guidance}</p>}
     <div className="camera-view"><video ref={video} playsInline muted autoPlay poster={BRAND_IMAGES.captureGuide}/><div className="camera-guide" aria-hidden="true"/><span className="camera-count">확보 {count} / {SCAN_LIMIT}장</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '사진 확보 마침' : '일시정지'}</span>}</div>

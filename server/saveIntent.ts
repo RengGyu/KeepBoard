@@ -2,14 +2,14 @@ import {snapshotRestoration} from './restorationState';
 import {createHash,randomUUID} from 'node:crypto';
 import type {GamePack,Session,Snapshot} from '../shared/types';
 import {fieldScope,roomScopeKey} from '../shared/rooms';
-import type {SaveIntent} from '../shared/saveIntent';
+import {SCAN_PHOTO_LIMIT,type SaveIntent} from '../shared/saveIntent';
 import {canonicalJSON,photoDefinition} from './photoDefinitions';
 import {readingAreas} from '../shared/restoration';
 import {isHostedReader,type HostedReaderSelection} from '../shared/lightweightRecognition';
 const sha=(v:unknown)=>createHash('sha256').update(canonicalJSON(v)).digest('hex');
 export function intentForCommit(session:Session,pack:GamePack,raw:unknown,scopeKey='public'):SaveIntent{
  const r=raw as {reader:HostedReaderSelection;evidenceIds:string[];stages?:import('../shared/saveIntent').ReadingStages};
- if(!r||!isHostedReader(r.reader)||Object.keys(r).some(k=>!['reader','evidenceIds','stages'].includes(k))||Object.keys(r.reader).some(k=>!['kind','areaId','definitionSHA','frame','readingTarget','target','readMode','scene','stateTemplate'].includes(k))||!Array.isArray(r.evidenceIds)||!r.evidenceIds.length||r.evidenceIds.length>6||new Set(r.evidenceIds).size!==r.evidenceIds.length)throw Error('저장할 판독 대상과 사진을 확인하세요.');
+ if(!r||!isHostedReader(r.reader)||Object.keys(r).some(k=>!['reader','evidenceIds','stages'].includes(k))||Object.keys(r.reader).some(k=>!['kind','areaId','definitionSHA','frame','readingTarget','target','readMode','scene','stateTemplate'].includes(k))||!Array.isArray(r.evidenceIds)||!r.evidenceIds.length||r.evidenceIds.length>SCAN_PHOTO_LIMIT||new Set(r.evidenceIds).size!==r.evidenceIds.length)throw Error('저장할 판독 대상과 사진을 확인하세요.');
  if(r.stages!==undefined&&(r.stages!=='terra-low-high-v1'||r.reader.kind!=='terra-high-game-observation-v1'))throw Error('두 단계 판독 설정을 확인하세요.');
  if(r.reader.stateTemplate!==undefined&&r.reader.stateTemplate!==true&&r.reader.stateTemplate!=='observation-first'&&r.reader.stateTemplate!=='registered-structures')throw Error('상태 틀 선택을 확인하세요.');
  if(r.reader.readMode!==undefined&&!['values','cells','boxes'].includes(r.reader.readMode))throw Error('판독 모드를 확인하세요.');

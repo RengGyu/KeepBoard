@@ -17,17 +17,17 @@ test('slow serial uploads do not block subsequent stable captures; ending drains
  const queue=createScanUploadQueue<number,Evidence>(async index=>{ await new Promise<void>(resolve=>{pending.current={at:now+2000,resolve};}); return photo(`photo-${index}`); },snapshot=>{
    for(const entry of snapshot.entries)if(entry.state==='saved') {selector=settleScanFrame(selector,entry.id,true);batch=addSavedScanEvidence(batch,entry.result!);lastSavedAt=now;}
  });
- for(now=0;now<=13000;now+=250){
+ for(now=0;now<=21000;now+=250){
    if(pending.current && pending.current.at<=now){const complete=pending.current;pending.current=null;complete.resolve();await tick();}
-   if(captures.length===6)continue;
+   if(captures.length===10)continue;
    const sample=frame(captures.length);const step=stepScanSelector(selector,sample,now);selector=step.state;
    if(step.reason==='ready'){const index=captures.length;const id=queue.enqueue(index,20);selector=reserveScanFrame(selector,sample,id,now);captures.push(now);}
  }
  await queue.drain();
- assert.deepEqual(captures,[1000,3000,5000,7000,9000,11000]);
- assert.equal(lastSavedAt,13000);assert.equal(selector.accepted.length,6);assert.equal(selector.reserved?.length,0);
- assert.equal(queue.snapshot().retainedBytes,0);assert.equal(queue.snapshot().entries.length,6);assert.throws(()=>queue.enqueue(7,1),/6장/);
- const finished=finishScanBatch(batch);assert.deepEqual(finished.evidenceIds,Array.from({length:6},(_,i)=>`photo-${i}`));
+ assert.deepEqual(captures,[1000,3000,5000,7000,9000,11000,13000,15000,17000,19000]);
+ assert.equal(lastSavedAt,21000);assert.equal(selector.accepted.length,10);assert.equal(selector.reserved?.length,0);
+ assert.equal(queue.snapshot().retainedBytes,0);assert.equal(queue.snapshot().entries.length,10);assert.throws(()=>queue.enqueue(11,1),/10장/);
+ const finished=finishScanBatch(batch);assert.deepEqual(finished.evidenceIds,Array.from({length:10},(_,i)=>`photo-${i}`));
  assert.deepEqual(finishScanBatch(finished.batch).evidenceIds,[]);
  // Previous serialized contract: capture 1s, each 2s upload + 3s selector wait, final upload at 28s.
  assert.equal(1000+6*2000+5*3000,28000);
@@ -41,9 +41,9 @@ test('queued originals reserve duplicates/budget before upload, while stability 
  assert.equal(stepScanSelector(step.state,next,3000).reason,'ready');
  selector=settleScanFrame(selector,'pending',false);assert.equal(selector.reserved?.length,0);
  step=stepScanSelector(selector,first,4000);assert.equal(stepScanSelector(step.state,first,5000).reason,'ready');
- for(let i=0;i<6;i++)selector=reserveScanFrame(selector,frame(i),`p-${i}`,6000+i);
+ for(let i=0;i<10;i++)selector=reserveScanFrame(selector,frame(i),`p-${i}`,6000+i);
  assert.equal(stepScanSelector(selector,next,10000).reason,'budget');
- assert.throws(()=>reserveScanFrame(selector,next,'seventh',11000),/6장/);
+ assert.throws(()=>reserveScanFrame(selector,next,'eleventh',11000),/10장/);
 });
 
 test('failure retains exact original for retry, successful payloads are freed and capacity is bounded',async()=>{

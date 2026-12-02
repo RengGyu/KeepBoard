@@ -1,5 +1,6 @@
 // Pixel heuristics for selecting photographs, not object tracking or coverage estimation.
-export const SCAN_LIMIT = 6;
+import { SCAN_PHOTO_LIMIT } from '../shared/saveIntent';
+export const SCAN_LIMIT = SCAN_PHOTO_LIMIT;
 export const SCAN_SAMPLE_INTERVAL_MS = 250;
 export const SCAN_THRESHOLDS = {
   minMean: 35, maxMean: 225, maxClippedFraction: .78,
@@ -20,7 +21,7 @@ export const SCAN_REASON_LABELS: Record<ScanReason, string> = {
   flat: '판의 세부가 보이지 않아요 · 영역을 바꿔주세요', blur: '흐려요 · 초점이 맞도록 잠시 멈춰주세요',
   motion: '움직이는 중 · 잠시 멈춰주세요', settling: '안정된 장면을 기다리는 중…',
   cooldown: '저장했어요 · 다음 영역으로 천천히 이동하세요', duplicate: '이미 확보한 비슷한 장면이에요',
-  ready: '좋은 장면을 저장하고 있어요…', budget: '6장 확보 · 마치고 그림 보드에서 확인하세요',
+  ready: '좋은 장면을 저장하고 있어요…', budget: `${SCAN_PHOTO_LIMIT}장 확보 · 마치고 그림 보드에서 확인하세요`,
 };
 
 export interface ScanSelector {
@@ -114,13 +115,13 @@ export function stepScanSelector(state: ScanSelector, frame: ScanFrame, at: numb
 
 /** Call only after a successful persistence callback; a failed save consumes no budget or fingerprint. */
 export function acceptScanFrame(state: ScanSelector, frame: ScanFrame, at: number): ScanSelector {
-  if (state.accepted.length >= SCAN_LIMIT) throw new Error('이번 스캔은 최대 6장까지 저장할 수 있습니다.');
+  if (state.accepted.length >= SCAN_LIMIT) throw new Error('이번 스캔은 최대 ' + SCAN_LIMIT + '장까지 저장할 수 있습니다.');
   return { ...state, accepted: [...state.accepted, frame.fingerprint], lastAcceptedAt: at, stableSince: null };
 }
 
 /** Reserve at local capture time so pending originals count toward budget/duplicates without waiting for upload. */
 export function reserveScanFrame(state: ScanSelector, frame: ScanFrame, id: string, at: number): ScanSelector {
-  if (state.accepted.length + (state.reserved?.length ?? 0) >= SCAN_LIMIT) throw new Error('이번 스캔은 최대 6장입니다.');
+  if (state.accepted.length + (state.reserved?.length ?? 0) >= SCAN_LIMIT) throw new Error(`이번 스캔은 최대 ${SCAN_LIMIT}장입니다.`);
   return { ...state, reserved: [...(state.reserved ?? []), { id, fingerprint: frame.fingerprint }], lastCapturedAt: at, stableSince: null };
 }
 export function settleScanFrame(state: ScanSelector, id: string, saved: boolean): ScanSelector {

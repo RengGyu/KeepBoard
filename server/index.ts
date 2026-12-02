@@ -1,4 +1,4 @@
-import {finalPhotoStage} from '../shared/saveIntent';
+import {finalPhotoStage,SCAN_PHOTO_LIMIT} from '../shared/saveIntent';
 import type {AnalysisJob} from '../shared/analysisJobs';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
 import {isRestorationState} from '../shared/restorationScene';
@@ -413,7 +413,7 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   app.post('/api/sessions/:id/upload-batch',async(req,res)=>{
     const manifest=await queued(req.params.id,async()=>{
       const {session,pack}=await sessionFor(req.params.id),body=req.body??{};if(body.expectedCaptureEpoch!==session.captureEpoch)throw new HttpError('촬영 단계가 바뀌었어요.',409);
-      if(!Array.isArray(body.items)||!body.items.length||body.items.length>6)throw new HttpError('전송할 사진 최대 6장을 확인하세요.');
+      if(!Array.isArray(body.items)||!body.items.length||body.items.length>SCAN_PHOTO_LIMIT)throw new HttpError(`전송할 사진 최대 ${SCAN_PHOTO_LIMIT}장을 확인하세요.`);
       body.items=body.items.map((i:any)=>({...i,scope:i.scope??'public'}));
       const old=(await batches.load(session.id,body.runId))?.value;
       for(const item of body.items){
@@ -556,7 +556,7 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
     res.json({jobId:job.id,units});
   });
   app.post('/api/sessions/:id/analysis-jobs',async(req,res)=>{
-    const body=req.body??{};if(typeof body.requestId!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(body.requestId)||!Array.isArray(body.evidenceIds)||body.evidenceIds.length<1||body.evidenceIds.length>6||body.evidenceIds.some((id:unknown)=>typeof id!=='string')||new Set(body.evidenceIds).size!==body.evidenceIds.length||!['capture','restore'].includes(body.purpose??'capture')||body.instruction!==undefined&&(typeof body.instruction!=='string'||body.instruction.length>2000))throw new HttpError('사진 읽기 작업과 원본을 확인하세요.');
+    const body=req.body??{};if(typeof body.requestId!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(body.requestId)||!Array.isArray(body.evidenceIds)||body.evidenceIds.length<1||body.evidenceIds.length>SCAN_PHOTO_LIMIT||body.evidenceIds.some((id:unknown)=>typeof id!=='string')||new Set(body.evidenceIds).size!==body.evidenceIds.length||!['capture','restore'].includes(body.purpose??'capture')||body.instruction!==undefined&&(typeof body.instruction!=='string'||body.instruction.length>2000))throw new HttpError('사진 읽기 작업과 원본을 확인하세요.');
     if(body.ownerId!==undefined&&typeof body.ownerId!=='string')throw new HttpError('개인 영역을 확인하세요.');
     const auth=analyzeRequest(req,body);
     const job=await queued(req.params.id,async()=>{

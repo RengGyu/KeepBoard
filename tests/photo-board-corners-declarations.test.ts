@@ -3,11 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import declarations from "../gamepacks/policies/photo-board-corners.json";
-import spatialIndex from "../game-photo-definitions/spatial/index.json";
+import spatialIndexJson from "../game-photo-definitions/spatial/index.json";
 import { templatesForRequest } from "../shared/userBoardTemplates";
 import { makeBoardDecision } from "../shared/userBoardProjection";
 import { spatialFixture } from "./fixtures/spatial/builders";
 import type { BoardQuestion } from "../shared/userBoardTypes";
+import type { SpatialDefinition } from "../shared/spatialDefinition";
+
+const spatialIndex = spatialIndexJson as unknown as { definitions: SpatialDefinition[] };
 
 type ExpectedDeclaration = readonly [
   string,
@@ -51,7 +54,8 @@ test("frozen first ten physical regions retain the original five and only group 
   assert.equal(newDeclarations.length, 10);
   assert.equal(
     digest(declarations.slice(0, 5)),
-    "467b96bf5fea219ea7e419f884f21bd105cf75561c0147bea79432c4e0a7be93",
+    // 17회차: 아그리콜라 board.json 변경으로 farmyard frameSHA만 2a923586… → abc39934…로 갱신(그 외 동일).
+    "7737cf10ce41f2353d55ee63fa946ffa7dadc46167478d357804927719e15423",
   );
   assert.deepEqual(
     newDeclarations.map((d) => d.id),

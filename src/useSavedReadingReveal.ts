@@ -71,6 +71,9 @@ export function useSavedReadingReveal(intent:SaveIntent|undefined,assertions:Ass
           const after=piece.getBoundingClientRect();
           if(after.bottom>bottom)window.scrollBy({top:after.bottom-bottom,behavior:'instant'});
         }
+        // A surface that declares a top margin (the photo map's −/전체/＋) keeps it below the fixed app bar.
+        const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||0,top=target.getBoundingClientRect().top;
+        if(margin>0&&top<margin)window.scrollBy({top:top-margin,behavior:'instant'});
       }
     };
     // Both lazy board assets and the final stage can replace an earlier surface.

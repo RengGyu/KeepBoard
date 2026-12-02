@@ -27,7 +27,7 @@ export function createScanUploadQueue<T, R>(upload: (payload: T) => Promise<R>, 
     snapshot,
     enqueue(payload: T, bytes: number): string {
       if (stopped) throw new Error('종료한 사진 전송입니다.');
-      if (entries.length >= SCAN_LIMIT) throw new Error('이번 촬영은 최대 6장입니다.');
+      if (entries.length >= SCAN_LIMIT) throw new Error(`이번 촬영은 최대 ${SCAN_LIMIT}장입니다.`);
       if (!Number.isFinite(bytes) || bytes < 0 || bytes + snapshot().retainedBytes > maxBytes) throw new Error('사진 전송 대기 공간이 찼어요. 전송이 끝난 뒤 다시 촬영해 주세요.');
       const id = `upload-${++sequence}`; entries.push({ id, state: 'pending', bytes, payload }); notify(); void pump(); return id;
     },

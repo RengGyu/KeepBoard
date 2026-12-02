@@ -28,13 +28,15 @@ import {activeAnalysisJob,type AnalysisJob} from '../shared/analysisJobs';
 import { useEffect, useRef, useState } from 'react';
 import {useSavedReadingReveal} from './useSavedReadingReveal';
 import {restoredReadingIntent} from '../shared/saveIntent';
+import {photoMapFor} from '../shared/photoMapProjection';
+import './table-save.css';
 import { ArrowLeft, Camera, Check, Hexagon, ImagePlus, LockKeyhole, MoreHorizontal, NotebookPen, Plus, Save, Users } from 'lucide-react';
 import type { AIStatus, Assertion, Evidence, SessionView, Value } from '../shared/types';
 import { confirmed } from '../shared/catanSummary';
 import { api, readPhoto,type ScanUploadTicket,type ScanUploadReady } from './api';
 import {GameEssentials} from './GameEssentials';
 import {PhysicalPreservation} from './PreservationControls';
-import {photoReadingNotices} from './photoReadingNotice';
+import {photoReadingNotices,photoMapUnreadPhotos} from './photoReadingNotice';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
 import { PlayersDialog } from './Dialogs';
@@ -85,12 +87,17 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const personalCatan = view.pack.id === 'catan-base' && !!ownerId;
   const personalRummikub = view.pack.id === 'rummikub' && !!ownerId;
   const generic= view.pack.runtime?.support.recording==='generic';
+  // Photo-map games (TI4): one "테이블 저장" entry — public scene, up to the photo limit, save and read start on "완료".
+  const photoMapGame=!!photoMapFor(view.pack.runtime?.source.gameId??view.pack.id);
   // Photo-only screens do not mount the drawing organizer; keep their upload/retry tools reachable.
   const organizeRecordTools=generic&&drawing;
   // Only owners who actually set a PIN are locked; without one, scanning and editing start right away.
   const privateLocked=!!ownerId&&!!view.privacy?.protectedOwnerIds.includes(ownerId)&&!view.privacy?.unlockedOwnerIds.includes(ownerId);
   const [editingPlayers, setEditingPlayers] = useState(false);
   const [cameraRun, setCameraRun] = useState<RunningCapture | null>(null);
+  // Photo-map: "완료" registers the photos, then this flag runs the existing Save once from a fresh render (no stale closure).
+  const [autoSave,setAutoSave]=useState(false);
+  const [tableSaveRequested,setTableSaveRequested]=useState(false);
   const [captureAreaId,setCaptureAreaId]=useState('');
   const [localCaptureAreaId,setLocalCaptureAreaId]=useState('');
   // Turn and memo stay one tap away on narrow screens (the board and save come first); the wide layout keeps them open beside the board.
@@ -139,7 +146,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   },[session.id,drawing]);
   const [pendingRead,setPendingRead]=useState<Pick<BatchReadout,'context'|'evidenceIds'|'captureTarget'|'reader'|'readingMode'>|null>(null);
   const scopedPending=pendingRead?.context.sessionId===session.id&&pendingRead.context.ownerId===ownerId?pendingRead:null;
-  useEffect(()=>{setPhotoToolsOpen(null);setCaptureAreaId('');setLocalCaptureAreaId('');setLocalTask(undefined);setLocalInputMode('original');setPendingRead(null);setFrame(null);setFramePhoto(null);setGapCorrection(undefined);},[session.id,ownerId]);
+  useEffect(()=>{setPhotoToolsOpen(null);setCaptureAreaId('');setLocalCaptureAreaId('');setLocalTask(undefined);setLocalInputMode('original');setPendingRead(null);setFrame(null);setFramePhoto(null);setGapCorrection(undefined);setAutoSave(false);},[session.id,ownerId]);
   const [lastScan, setLastScan] = useState<BatchReadout | null>(null);
   const analysisInFlight = useRef(new Set<string>());
   const saveReadClaims=useRef(new Set<string>()),saveInFlight=useRef(false);
@@ -283,14 +290,14 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     setLastScan(null);
     const profile=captureProfile(view.pack),area=captureAreas(view.pack,capturedOwner).find(a=>a.id===(scoped?localCaptureAreaId:captureAreaId));
     const mayRead=drawing&&explicitRead,mode=drawing?readerMode:'existing',reader=resolveReader(mode,useFrame,fullPhoto&&!detailTarget.current);
-    return {reader,readingMode:mode, guidance:profile?`${view.pack.title} · ${area?.name??'전체'}: ${captureGuideText(view.pack,area)}`:undefined,...(profile&&area?{captureTarget:{version:1 as const,gameId:profile.gameId,sourceSHA:profile.sourceSHA,areaId:area.id}}:{}),batch: createScanBatch({ id: globalThis.crypto?.randomUUID?.() || `scan-${Date.now()}-${Math.random().toString(36).slice(2)}`, sessionId: session.id, captureEpoch: session.captureEpoch, ownerId: capturedOwner, purpose, instruction: '', aiEnabled: mayRead&&(hostedMode?hostedAvailable:scoped?localEnabled&&(!localTask||localInputMode!=='catan-atlas'||useFrame):!!status?.configured&&canRecognizePhotos(view.pack,capturedOwner)) }) };
+    return {reader,readingMode:mode, guidance:profile&&!photoMapGame?`${view.pack.title} · ${area?.name??'전체'}: ${captureGuideText(view.pack,area)}`:undefined,...(profile&&area?{captureTarget:{version:1 as const,gameId:profile.gameId,sourceSHA:profile.sourceSHA,areaId:area.id}}:{}),batch: createScanBatch({ id: globalThis.crypto?.randomUUID?.() || `scan-${Date.now()}-${Math.random().toString(36).slice(2)}`, sessionId: session.id, captureEpoch: session.captureEpoch, ownerId: capturedOwner, purpose, instruction: '', aiEnabled: mayRead&&(hostedMode?hostedAvailable:scoped?localEnabled&&(!localTask||localInputMode!=='catan-atlas'||useFrame):!!status?.configured&&canRecognizePhotos(view.pack,capturedOwner)) }) };
   }
   function openCamera(options?: { ownerId?: string; purpose?: 'capture' | 'restore' }) {
     setCameraRun(newCaptureRun(options ? options.ownerId : ownerId, options?.purpose));
   }
   async function saveRunPhoto(run: RunningCapture, input: PhotoInput): Promise<Evidence|ScanUploadReady> {
     const context = run.batch.context;
-    if (run.batch.finished || run.batch.evidenceIds.length >= SCAN_LIMIT) throw new Error('마쳤거나 6장을 확보한 스캔입니다. 새 스캔을 시작해 주세요.');
+    if (run.batch.finished || run.batch.evidenceIds.length >= SCAN_LIMIT) throw new Error(`마쳤거나 ${SCAN_LIMIT}장을 확보한 스캔입니다. 새 스캔을 시작해 주세요.`);
     if(isHostedMode(run.readingMode as ReaderMode)){
       run.photoIds??=new Map();let clientPhotoId=run.photoIds.get(input);if(!clientPhotoId){clientPhotoId='photo-'+run.photoIds.size;run.photoIds.set(input,clientPhotoId);}
       const ready=run.staged?.get(clientPhotoId);if(ready)return ready;
@@ -388,6 +395,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     run.batch = finished.batch;
     setCameraRun(current => current === run ? null : current);
     if (!run.batch.evidenceIds.length) return;
+    if (photoMapGame) setAutoSave(true);
     if (finished.evidenceIds.length) await analyzeBatch({ reader:run.reader,readingMode:run.readingMode,captureTarget:run.captureTarget,context: run.batch.context, evidenceIds:finished.evidenceIds });
     else setLastScan(null);
   };
@@ -473,8 +481,28 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const owner = ownerId ? session.players.find(player => player.id === ownerId) : undefined;
   const editable = !privateLocked && !readonlyPublic;
   const capture = () => fire(flush(PHOTO_INPUT_SAVE_OPTIONS).then(() => openCamera()));
+  const tableSave=photoMapGame&&generic&&drawing&&editable;
+  const tableReading=!!visibleJob&&activeAnalysisJob(visibleJob);
+  // From a private tab the button first returns to the public board, then opens the camera there.
+  function startTableSave(){
+    if(!tableSave||locked||cameraRun||gallery||tableReading)return;
+    if(ownerId){setTableSaveRequested(true);fire(changeOwner(undefined).catch(reason=>{setTableSaveRequested(false);throw reason;}));return;}
+    capture();
+  }
+  useEffect(()=>{if(!tableSaveRequested||ownerId||locked||cameraRun)return;setTableSaveRequested(false);capture();},[tableSaveRequested,ownerId,locked,cameraRun]);
+  useEffect(()=>{if(!autoSave||!photoMapGame||cameraRun||gallery||locked)return;setAutoSave(false);fire(saveBoard());},[autoSave,photoMapGame,cameraRun,gallery,locked]);
   const failedEvidenceIds=[...(lastScan?.state==='failed'&&lastScan.context.sessionId===session.id&&lastScan.context.ownerId===ownerId&&lastScan.context.captureEpoch===session.captureEpoch?lastScan.evidenceIds:[]),...(visibleJob?.state==='failed'&&visibleJob.sessionId===session.id&&visibleJob.ownerId===ownerId&&visibleJob.captureEpoch===session.captureEpoch?visibleJob.evidenceIds:[])];
   const photoNotices=photoReadingNotices({pack:view.pack,assertions:session.assertions,evidence:recordPhotos(session,ownerId),ownerId,failedEvidenceIds});
+  const readingDone=scanProgress&&visibleJob&&scanProgress.jobId===visibleJob.id?scanProgress.units.filter(u=>['completed','failed','interrupted'].includes(u.state)).length:undefined;
+  const readingTotal=scanProgress&&visibleJob&&scanProgress.jobId===visibleJob.id?scanProgress.total:visibleJob?.evidenceIds?.length;
+  // 사진 맵 게임: 읽기가 실패했거나 실물이 하나도 남지 않은 사진만 "못 읽음"으로 센다(빈 속성은 세지 않음).
+  const unreadMapPhotos=photoMapGame&&!ownerId&&!tableReading?photoMapUnreadPhotos({assertions:session.assertions,evidence:recordPhotos(session,ownerId),ownerId,attemptedEvidenceIds:visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.evidenceIds??[]:[],failedEvidenceIds}):[];
+  const unreadPhotos=unreadMapPhotos.length;
+  const tableSaveBar=<section className="table-save" aria-label="테이블 저장">
+    <button type="button" className="button primary table-save-button" disabled={locked||!!cameraRun||!!gallery||tableReading} onClick={startTableSave}><Camera size={22} aria-hidden="true"/>테이블 저장</button>
+    {tableReading&&!ownerId&&<p className="table-save-status" role="status">{readingDone!==undefined&&readingTotal?`읽는 중 ${readingDone}/${readingTotal}`:'읽는 중'}</p>}
+    {unreadPhotos>0&&<p className="table-save-status"><button type="button" className="button text small-button table-save-unread" onClick={()=>setPhoto({evidence:unreadMapPhotos[0]})}>{unreadPhotos}장 못 읽음</button> · <button type="button" className="button text small-button" disabled={locked} onClick={startTableSave}>다시 찍기</button></p>}
+  </section>;
   // Phone dock: the panels under the board open from one row of chips, one at a time, instead of
   // stacking full-width disclosure rows. It drives the existing <details> elements, so their state stays theirs.
   const dockItems = [
@@ -508,11 +536,11 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
 
   const hasExistingRecord=session.assertions.some(a=>a.ownerId===ownerId);
   const originalPhotos=drawing&&hasExistingRecord?<details className="restoration-original-photos"><summary>원사진 보기</summary><PhotoRecordPanel view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/></details>:<PhotoRecordPanel view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>;
-  const firstCapture=generic&&drawing&&editable&&!hasPhotos&&!gallery&&!cameraRun&&!session.assertions.some(a=>a.status==='accepted'&&a.ownerId===ownerId&&(componentRecord(a)?.pieces.length??0)>0);
+  const firstCapture=!photoMapGame&&generic&&drawing&&editable&&!hasPhotos&&!gallery&&!cameraRun&&!session.assertions.some(a=>a.status==='accepted'&&a.ownerId===ownerId&&(componentRecord(a)?.pieces.length??0)>0);
   const photoActions=<div className="cw-photo-actions"><button className="button secondary small-button" aria-label={captureLabel} disabled={locked} onClick={capture}><Camera size={18}/><span>{view.pack.id === 'rummikub' ? personalRummikub ? '받침대' : '판 찍기' : captureLabel}</span></button><button className="button secondary small-button" aria-label={uploadLabel} disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/><span>{view.pack.id === 'rummikub' ? '사진' : uploadLabel}</span></button></div>;
   const photoTools = editable ? <>
         <div className="cw-photo-bar" role="group" aria-label="사진 찍기와 읽기">{photoActions}
-        <PhotoCaptureGuide pack={view.pack} ownerId={ownerId} areaId={scoped?hostedMode&&!ownerId&&!localCaptureAreaId?'':localArea?.id??localCaptureAreaId:captureAreaId} onChange={scoped?id=>{setLocalCaptureAreaId(id);setLocalTask(undefined);setLocalInputMode('original');}:setCaptureAreaId} disabled={locked||!!cameraRun}/>
+        {!photoMapGame&&<PhotoCaptureGuide pack={view.pack} ownerId={ownerId} areaId={scoped?hostedMode&&!ownerId&&!localCaptureAreaId?'':localArea?.id??localCaptureAreaId:captureAreaId} onChange={scoped?id=>{setLocalCaptureAreaId(id);setLocalTask(undefined);setLocalInputMode('original');}:setCaptureAreaId} disabled={locked||!!cameraRun}/>}
         {drawing&&<LightweightReaderControls registeredStructuresAvailable={registeredStructuresAvailable} stateTemplateReading={stateTemplateReading} onStateTemplateReading={setStateTemplateReading} sceneReading={sceneReading} onSceneReading={setSceneReading} sceneProtocol={sceneProtocol} onSceneProtocol={setSceneProtocol} terraAvailable={terraAvailable} terraReason={terra?.reason} claudeAvailable={claudeAvailable} claudeReason={claude&&'reason' in claude?claude.reason:undefined} lunaAvailable={lunaAvailable} lunaReason={luna?.reason} mode={readerMode} geminiAvailable={geminiAvailable} geminiReason={gemini&&'reason' in gemini?gemini.reason:undefined} geminiModel={gemini?.identity&&'model' in gemini.identity?gemini.identity.model:undefined} onMode={mode=>{setReaderMode(mode);setLocalTask(undefined);setLocalInputMode('original');}} numericScope={numericScope} task={localTask} onTask={task=>{setLocalTask(task);setLocalInputMode('original');}} numberCapability={numberCapability} inputMode={localInputMode} onInputMode={setLocalInputMode} available={localAvailable} availabilityMessage={readers?'로컬 판독기가 준비되지 않았어요. 기존 AI 설정은 바꾸지 않았어요.':'로컬 판독기에 연결할 수 없어요.'} busy={locked||!!visibleJob&&activeAnalysisJob(visibleJob)} hasDefinition={!!definition} definitionLoading={definitionLoading} definitionError={definitionError} showReadButton={view.pack.id!=='rummikub'} supportedArea={supportedLocalArea} hasPhotos={readingPhotos.length>0} onRead={()=>fire(readStoredPhotos())} onFrame={canUseCatanFrame?()=>fire(prepareFrame()):undefined} frameConfirmed={!!currentFrame} existingAvailable={!!status?.configured&&canRecognizePhotos(view.pack,ownerId)}/>}</div>
         {drawing&&scopedPending&&<section className="panel" aria-label="사진 상태 확인"><p>이 {scopedPending.evidenceIds.length}장은 같은 멈춘 판을 찍은 사진인가요?</p><div className="button-row"><button className="button primary" disabled={locked} onClick={()=>fire(analyzeBatch(scopedPending,true))}>네, 함께 읽기</button><button className="button secondary" disabled={locked} onClick={()=>fire(analyzeBatch({...scopedPending,context:{...scopedPending.context,id:newClientId()},evidenceIds:scopedPending.evidenceIds.slice(-1)}))}>마지막 한 장만 읽기</button><button className="button text" onClick={()=>setPendingRead(null)}>지금은 사진만 보관</button></div></section>}
         {visibleJob&&<p className="scan-readout" role="status">{jobConnectionLost&&activeAnalysisJob(visibleJob)?jobAutoPaused?'자동 상태 확인을 멈췄어요. 서버 작업은 계속될 수 있어요.':'상태를 확인하지 못했어요. 서버 작업은 계속될 수 있어요.':numericJobMessage(visibleJob)||analysisJobMessage(visibleJob)}{jobConnectionLost&&<button className="button text small-button" onClick={()=>jobPolling.current?.refresh()}>상태 다시 확인</button>}</p>}
@@ -520,7 +548,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {gallery&&gallery.run.batch.context.ownerId===ownerId && <div className="scan-readout" role="status"><span>{gallery.phase === 'reading' ? '사진을 준비하고 있어요…' : `사진 전송 ${gallery.snapshot.entries.filter(e => e.state === 'saved').length}/${gallery.snapshot.entries.length + gallery.unread.length}${gallery.phase === 'failed' ? ' · 보내지 못한 사진이 남아 있어요.' : ' · 보내는 중…'}`}</span>{gallery.phase === 'failed' && <><button className="button text small-button" disabled={busy || uploading} onClick={() => void retryGallery(galleryRef.current!)}>전송 다시 시도</button><button className="button text small-button" disabled={busy || uploading} onClick={() => void omitGalleryFailures(galleryRef.current!)}>실패한 사진 빼고 마치기</button></>}</div>}
         {drawing&&lastScan && lastScan.context.ownerId === ownerId && (view.pack.id !== 'rummikub' || rummikubReadoutMessage(lastScan.state, lastScan.candidateCount)) && <p role="status" className={`scan-readout ${lastScan.state}`}>{view.pack.id === 'rummikub' ? rummikubReadoutMessage(lastScan.state, lastScan.candidateCount) : lastScan.state === 'analyzing' ? '사진을 읽고 있어요…' : lastScan.state === 'failed' ? (lastScan.error||'사진 읽기에 실패했어요. 원본은 남아 있어요.') : lastScan.state === 'manual' ? (lastScan.readingMode!=='existing'?((lastScan.readingMode==='gemini'||lastScan.readingMode==='luna')?'선택한 판독기를 사용할 수 없어 사진만 보관했어요.':lastScan.reader&&'task' in lastScan.reader&&lastScan.reader.task&&lastScan.reader.inputMode==='catan-atlas'?'사진을 보관했어요. 새 원본의 기준점을 확인한 뒤 숫자만 읽기를 눌러 주세요.':'로컬 판독기를 사용할 수 없어 사진만 보관했어요.'):!canRecognizePhotos(view.pack,ownerId) ? '이 영역은 사진 판독 미지원으로 원본만 보관했어요.' : 'AI가 연결되지 않아 사진만 보관했어요.') : generic ? lastScan.candidateCount ? view.session.assertions.some(a=>a.status==='candidate'&&a.ownerId===ownerId&&a.evidenceIds.some(id=>lastScan.evidenceIds.includes(id))) ? '사진 후보를 확인하고 적용해 주세요.' : '사진에서 읽은 내용을 바로 적용했어요. 필요한 부분만 고쳐 주세요.' : '확인할 수 있는 후보가 없어요. 원본은 보관했어요.' : personalCatan ? '카드 목록과 보유 수량을 확인해 주세요.' : '그림을 확인하고 다른 곳만 고쳐 주세요.'}{lastScan.state === 'failed' && <button className="button text small-button" disabled={locked} onClick={() => fire(analyzeBatch({...lastScan,context:{...lastScan.context,id:newClientId()}}))}>다시 읽기</button>}</p>}
   </> : null;
-  const organizationExtras=<>{photoTools}<section className="cw-context"><QuickContext onStartTurn={id=>fire(startTurn(id))} key={ownerId||'public'} view={view} ownerId={ownerId} busy={busy||working} mutate={mutate} onReadyToSave={save=>{contextSave.current=save;}}/></section>{TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}</>;
+  const organizationExtras=<>{photoMapGame&&drawing&&hasExistingRecord&&originalPhotos}{photoTools}<section className="cw-context"><QuickContext onStartTurn={id=>fire(startTurn(id))} key={ownerId||'public'} view={view} ownerId={ownerId} busy={busy||working} mutate={mutate} onReadyToSave={save=>{contextSave.current=save;}}/></section>{TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}</>;
   const boardScopeKey = ownerId ?? 'public';
   const boardQuestions = privateLocked ? [] : questionsForSession(session,boardScopeKey);
   const boardPartition = boardQuestions.length ? restorationScenesForView(session,view.pack).find(p => p.scopeKey === boardScopeKey) : undefined;
@@ -548,14 +576,15 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   });
   const genericBoard=<>{view.pack.id !== 'rummikub' ? <GameEssentials correctionTarget={gapCorrection} onContext={()=>{setContextOpen(true);requestAnimationFrame(()=>{const target=ownerTabs.current?.closest('.correction-workspace')?.querySelector('.cw-context');for(let p=target?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true;target?.scrollIntoView({block:'nearest',behavior:'smooth'});});}} key={`essentials:${ownerId??'public'}`} organization={organizeRecordTools?organizationExtras:undefined} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save=>{essentialsSave.current=save;}} onEvidence={(evidence,region)=>setPhoto({evidence,region})} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined}/> : drawing&&<PhysicalPreservation key={`preservation:${ownerId??'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeRestore={flush} onReadyToSave={save=>{preservationSave.current=save;}}/>}</>;
   return <div ref={workspace} className={`correction-workspace${view.pack.id === 'rummikub' ? ' rummikub-session' : generic ? ' board-record-session' : ''}${ownerId ? ' is-private' : ' is-public'}`}>
-    <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p><span>{view.pack.title}</span><span>{drawing?'그림 복원':'사진 기록'}</span><span>{session.players.length}명</span><span className="cw-saved">{savedLabel}</span></p></div>
-      <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" aria-label="플레이어 이름과 색" disabled={locked} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); fire(flush().then(() => setEditingPlayers(true))); }}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard && view.pack.id !== 'rummikub' && !generic && <button className="button text small-button cw-new-board" aria-label="새 보드 만들기" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details>{!readonlyPublic&&<button className="button primary small-button cw-save-top" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button>}</div>
+    <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p>{!photoMapGame&&<><span>{view.pack.title}</span><span>{drawing?'그림 복원':'사진 기록'}</span><span>{session.players.length}명</span></>}<span className="cw-saved">{savedLabel}</span></p></div>
+      <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" aria-label="플레이어 이름과 색" disabled={locked} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); fire(flush().then(() => setEditingPlayers(true))); }}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard && view.pack.id !== 'rummikub' && !generic && <button className="button text small-button cw-new-board" aria-label="새 보드 만들기" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details>{!readonlyPublic&&!photoMapGame&&<button className="button primary small-button cw-save-top" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button>}</div>
     </header>
     {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
-    <div className="cw-scope-row"><div ref={ownerTabs} className="owner-tabs" role="tablist" aria-label="누구의 기록"><button role="tab" aria-selected={!ownerId} className={`owner-tab-public${!ownerId ? ' active' : ''}`} disabled={locked} onClick={() => fire(changeOwner(undefined))}><Hexagon size={16}/>공용 보드</button><span className="owner-tabs-divider" role="presentation"><LockKeyhole size={13} aria-hidden="true"/>개인</span>{session.players.filter(player=>!view.roomAccess||player.id===view.roomAccess.playerId).map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><PlayerPiece color={player.color} game={view.pack.id} size={24}/><span className="owner-tab-name">{view.roomAccess?'내 보드 · ':''}{player.name}</span>{currentPlayer === player.id && <CurrentTurnMark/>}{view.privacy?.protectedOwnerIds.includes(player.id) && <LockKeyhole size={13} aria-label="비밀번호 보호"/>}</button>)}</div>
-      <BoardState view={view} ownerId={ownerId}/></div>
+    <div className="cw-scope-row"><div ref={ownerTabs} className="owner-tabs" role="tablist" aria-label="누구의 기록"><button role="tab" aria-selected={!ownerId} className={`owner-tab-public${!ownerId ? ' active' : ''}`} disabled={locked} onClick={() => fire(changeOwner(undefined))}><Hexagon size={16}/>공용 보드</button><span className="owner-tabs-divider" role="presentation"><LockKeyhole size={13} aria-hidden="true"/>{!photoMapGame&&'개인'}</span>{session.players.filter(player=>!view.roomAccess||player.id===view.roomAccess.playerId).map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><PlayerPiece color={player.color} game={view.pack.id} size={24}/><span className="owner-tab-name">{view.roomAccess?'내 보드 · ':''}{player.name}</span>{currentPlayer === player.id && <CurrentTurnMark/>}{view.privacy?.protectedOwnerIds.includes(player.id) && <LockKeyhole size={13} aria-label="비밀번호 보호"/>}</button>)}</div>
+      <BoardState view={view} ownerId={ownerId} knownOnly={photoMapGame}/></div>
     {view.roomAccess&&<div className="room-bar"><span className="small muted">참가 {session.players.length}/{session.room!.capacity} · {session.players.map(p=>p.name).join(' · ')}</span>{view.roomAccess.role==='host'&&<button className="button secondary small-button" onClick={()=>setShowInvite(true)}>초대</button>}{!readonlyPublic&&snapshot&&<button className="button text small-button" disabled={locked} onClick={()=>fire((async()=>{await flush();await mutate(()=>api.resume(session.id,ownerId?'owner':'public',ownerId),'저장본을 열었어요');})())}>저장본 열기</button>}</div>}
     {ownerId&&<PrivatePin key={`${ownerId}:${privateLocked}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeChange={flush}/>}
+    {tableSave&&tableSaveBar}
     {!privateLocked&&!firstCapture&&!(drawing&&hasExistingRecord&&generic)&&originalPhotos}
     {!organizeRecordTools&&TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}
     {readonlyPublic && photoBoardQuestions}
@@ -566,18 +595,18 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&view.pack.id !== 'rummikub' && !generic && !hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label="첫 사진 찍기"><Camera className="capture-start-mark" size={22} aria-hidden="true"/><div><h2>{personalRummikub ? '내 받침대를 한 장 찍어 두세요' : personalCatan ? '내 카드를 한 장 찍어 두세요' : '판을 위에서 한 장 찍어 주세요'}</h2><p>{personalRummikub ? '숫자와 색이 보이게 찍어 주세요.' : personalCatan ? '손패와 개인 카드가 보이게 찍어 주세요.' : generic?'사진을 남기고 상태는 직접 기록해요.':'판 전체가 들어오게 찍으면 그림으로 바꿔 고칠 수 있어요.'}</p></div></section>}
         {firstCapture&&<><div className="cw-photo-bar cw-first-photo" role="group" aria-label="첫 사진 찍기">{photoActions}</div>{originalPhotos}</>}
         {drawing&&personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
-        {scanProgress&&visibleJob&&!visibleJob.photoStage&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
+        {!photoMapGame&&scanProgress&&visibleJob&&!visibleJob.photoStage&&(activeAnalysisJob(visibleJob)||['failed','interrupted'].includes(visibleJob.state))&&<ScanProgressPreview view={view} progress={scanProgress} ownerId={ownerId} jobId={visibleJob.id}/>}
         {drawing&&!generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
         {photoBoardQuestions}
         {drawing?nativeBoard:hasExistingRecord&&<details className="photo-legacy-drawing"><summary>기존 기록·그림 보기</summary>{nativeBoard}</details>}
         {drawing?genericBoard:hasExistingRecord&&<details className="photo-legacy-records"><summary>기존 상세 기록</summary>{genericBoard}</details>}
         <UnplacedSlotReview assertions={session.assertions} pack={view.pack} evidence={session.evidence} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>
-        {drawing&&generic&&editable&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
-        {drawing&&hasExistingRecord&&generic&&originalPhotos}
+        {drawing&&generic&&editable&&!photoMapGame&&!(visibleJob&&activeAnalysisJob(visibleJob))&&<PhotoReadingNotices key={`${session.id}:${ownerId??'public'}`} notices={photoNotices} disabled={locked} onRetake={()=>{detailTarget.current=null;capture();}}/>}
+        {drawing&&hasExistingRecord&&generic&&!photoMapGame&&originalPhotos}
         {!wide && !organizeRecordTools && <div className="board-dock" ref={dockRoot} role="toolbar" aria-label="보드 아래 메뉴">{dockItems.filter(item => dockKeys.split(',').includes(item.key)).map(({ key, label, Icon }) => <button type="button" key={key} className="dock-chip" aria-expanded={dockOpen === key} onClick={() => toggleDock(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}</div>}
         {/* On a phone the board leads; the scan tools sit right under it. */}
         {!wide && !organizeRecordTools && photoTools && <details className="cw-mobile-photo-tools" open={photoToolsOpen??(!snapshot&&!readingKey)} onToggle={event=>setPhotoToolsOpen(event.currentTarget.open)}><summary><Camera size={18}/>스캔·사진{visibleJob&&activeAnalysisJob(visibleJob)&&<span role="status">읽는 중…</span>}{visibleJob?.state==='failed'&&<span role="status">읽기 확인 필요</span>}</summary>{photoTools}</details>}
-        <ScanObservationResults view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>
+        {!photoMapGame&&<ScanObservationResults view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>}
         {!drawing&&<PhotoPreservation view={view} ownerId={ownerId} busy={busy||working} mutate={mutate} onReadyToSave={save=>{preservationSave.current=save;}}/>}
       </div>
       <aside className="cw-side" hidden={organizeRecordTools} aria-label="사진과 차례·메모">
@@ -588,7 +617,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {drawing&&view.pack.id==='catan-base'&&!personalCatan && !view.roomAccess && <CatanOverview key={`assets:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
       </aside>
     </div>}
-    {!readonlyPublic&&<footer className={'quick-save'+(photoStage?' has-photo-stage':'')}><p role={photoStage?'status':undefined} data-photo-stage={photoStage}>{stagedLabel||savedLabel}</p><button className="button primary quick-save-button" disabled={locked} onClick={() => fire(saveBoard())}><span className="quick-save-label"><Save size={18}/>저장</span>{saveFeedback > 0 && <span key={saveFeedback} className="quick-save-done" aria-hidden="true"><Check size={18}/>저장됨</span>}</button></footer>}
+    {!readonlyPublic&&(!photoMapGame||photoStage)&&<footer className={'quick-save'+(photoStage?' has-photo-stage':'')}><p role={photoStage?'status':undefined} data-photo-stage={photoStage}>{stagedLabel||savedLabel}</p>{!photoMapGame&&<button className="button primary quick-save-button" disabled={locked} onClick={() => fire(saveBoard())}><span className="quick-save-label"><Save size={18}/>저장</span>{saveFeedback > 0 && <span key={saveFeedback} className="quick-save-done" aria-hidden="true"><Check size={18}/>저장됨</span>}</button>}</footer>}
     {showInvite&&<RoomInvite id={session.id} onClose={()=>setShowInvite(false)}/>}
     {editingPlayers && view.roomAccess && <RoomProfile view={view} onClose={()=>setEditingPlayers(false)} onSave={(name,color)=>mutate(()=>api.roomMe(session.id,{name,color}),'이름과 색을 바꿨어요')}/>}
     {editingPlayers && !view.roomAccess && <PlayersDialog game={view.pack.id} players={session.players} onClose={() => setEditingPlayers(false)} onSave={players => mutate(() => api.update(session.id, { players }), '플레이어 이름과 색을 바꿨어요')}/>}
@@ -597,7 +626,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       const files = Array.from(event.target.files || []); event.target.value = ''; if (!files.length) return;
       await addGalleryFiles(files);
     }}/>
-    {cameraRun && <CameraDialog parallelUpload={isHostedMode(cameraRun.readingMode as ReaderMode)} guidance={cameraRun.guidance} key={cameraRun.batch.context.id} onClose={() => finishCaptureRun(cameraRun)} onCapture={input => saveRunPhoto(cameraRun, input)}/>}
+    {cameraRun && <CameraDialog simple={photoMapGame} parallelUpload={isHostedMode(cameraRun.readingMode as ReaderMode)} guidance={cameraRun.guidance} key={cameraRun.batch.context.id} onClose={() => finishCaptureRun(cameraRun)} onCapture={input => saveRunPhoto(cameraRun, input)}/>}
     {canUseCatanFrame&&framePhoto&&definition&&<CatanPhotoFrame photo={framePhoto.photo} sourceSHA={framePhoto.sha} definitionSHA={definition.definitionSHA} initial={currentFrame?.sourceEvidenceId===framePhoto.photo.id?currentFrame:undefined} validate={f=>validatePhotoFrame(f,{evidenceId:framePhoto.photo.id,sourceSHA:framePhoto.sha,definitionSHA:definition.definitionSHA})} onClose={()=>setFramePhoto(null)} onConfirm={f=>{setFrame(f);setFramePhoto(null);}}/>}
     {photo && <PhotoDialog evidence={photo.evidence} region={photo.region} onClose={() => setPhoto(null)} onReread={mayRereadRegion&&!photo.evidence.sourceEvidenceId&&photo.evidence.captureEpoch===session.captureEpoch&&photo.evidence.ownerId===ownerId&&photo.evidence.scope===(ownerId?'player':'public')?input=>rereadRegion(photo.evidence,input):undefined} onCrop={editable?async input => { await mutate(() => api.evidence(session.id, { ...input, scope: photo.evidence.scope, ownerId: photo.evidence.ownerId, sourceEvidenceId: photo.evidence.id }), '확대한 사진을 추가했어요'); }:undefined}/>}
     {(busy || working || uploading) && <div className="mutation-indicator" role="status"><Busy label={lastScan?.state === 'analyzing' ? '사진을 읽고 있어요' : uploading || cameraRun ? '사진을 보내고 있어요' : '저장하고 있어요'}/></div>}
@@ -623,7 +652,7 @@ function QuickContext({ view, ownerId, busy, mutate, onReadyToSave, onStartTurn 
 }
 
 /** The board's key state in one line: whose turn, where in the turn, and what still waits for a decision. Read-only; editing stays in its own controls. */
-export function BoardState({ view, ownerId }: { view: SessionView; ownerId?: string }) {
+export function BoardState({ view, ownerId, knownOnly = false }: { view: SessionView; ownerId?: string; knownOnly?: boolean }) {
   const { session, pack } = view;
   const text = (key: string) => { const value = confirmed(session, key)?.value; return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''; };
   const playerId = text('currentPlayer'), player = session.players.find(p => p.id === playerId);
@@ -632,8 +661,8 @@ export function BoardState({ view, ownerId }: { view: SessionView; ownerId?: str
   const phaseValue = phaseKey ? text(phaseKey) : '', phase = pack.fields.find(f => f.key === phaseKey)?.options?.find(o => o.value === phaseValue)?.label ?? phaseValue;
   const candidates = session.assertions.filter(a => a.status === 'candidate' && a.ownerId === ownerId).length;
   const items: [string, string, boolean][] = [];
-  if (pack.fields.some(f => f.key === 'currentPlayer' || f.key === 'turn')) items.push(['차례', turn || '모름', !turn]);
-  if (phaseKey) items.push(['단계', phase || '모름', !phase]);
+  if (pack.fields.some(f => f.key === 'currentPlayer' || f.key === 'turn') && (turn || !knownOnly)) items.push(['차례', turn || '모름', !turn]);
+  if (phaseKey && (phase || !knownOnly)) items.push(['단계', phase || '모름', !phase]);
   if (candidates) items.push(['확인할 후보', `${candidates}개`, false]);
   if (!items.length) return null;
   return <dl className="board-state" aria-label="지금 상태">{items.map(([label, value, unknown]) => <div key={label} className={unknown ? 'is-unknown' : undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;

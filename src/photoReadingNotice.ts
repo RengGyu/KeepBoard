@@ -40,3 +40,18 @@ export function photoReadingNotices({pack,assertions,evidence,ownerId,failedEvid
  const totals=new Map<string,{unread:number;total:number}>();for(const claim of claims.values()){if(sourceHashes.get(claim.evidenceId)?.size!==1)continue;const n=totals.get(claim.evidenceId)??{unread:0,total:0};n.total++;if(claim.unread)n.unread++;totals.set(claim.evidenceId,n);}
  const failed=new Set(failedEvidenceIds);return [...photos.values()].flatMap(photo=>{const count=totals.get(photo.id)??{unread:0,total:0},failure=failed.has(photo.id);return failure||count.total>0&&count.unread*2>count.total?[{key:JSON.stringify([ownerId??null,photo.captureEpoch,photo.id]),evidenceId:photo.id,...count,failed:failure}]:[];});
 }
+
+export interface PhotoMapUnreadInput {assertions:readonly Assertion[];evidence:readonly Evidence[];ownerId?:string;attemptedEvidenceIds?:readonly string[];failedEvidenceIds?:readonly string[]}
+/**
+ * 사진 맵 게임(TI4)의 "N장 못 읽음": 읽기가 실패했거나, 읽었는데 기록에 남은 실물이 하나도 없는 사진만 센다.
+ * 빈 속성(행성 이름 등)은 세지 않는다. 부분 사진(원사진에서 자른 것)은 원사진 쪽으로 센다.
+ */
+export function photoMapUnreadPhotos({assertions,evidence,ownerId,attemptedEvidenceIds=[],failedEvidenceIds=[]}:PhotoMapUnreadInput):Evidence[]{
+ const latest=new Map<string,Assertion>();for(const a of assertions)if(a.status==='accepted'&&(a.ownerId??null)===(ownerId??null))latest.set(a.field,a);
+ const withPieces=new Set<string>(),read=new Set(attemptedEvidenceIds),failed=new Set(failedEvidenceIds);
+ for(const a of latest.values()){
+  for(const p of pieces(a)){if(typeof p?.evidenceId==='string')withPieces.add(p.evidenceId);for(const id of Array.isArray(p?.evidenceIds)?p.evidenceIds:[])withPieces.add(id);}
+  for(const r of a.observationReceipts??[])for(const image of r?.request?.images??[])if(typeof image?.evidenceId==='string')read.add(image.evidenceId);
+ }
+ return evidence.filter(e=>e.kind==='photo'&&!e.sourceEvidenceId&&(e.ownerId??null)===(ownerId??null)&&(failed.has(e.id)||read.has(e.id)&&!withPieces.has(e.id)));
+}

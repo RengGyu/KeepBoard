@@ -47,9 +47,9 @@ const assets = [
     asset: asset0,
     assetPath: "public/game-art/real-boards/agricola/board.json",
     assetSHA:
-      "2a923586d03933111ed548e968de39d5814418227b23c7cfa559b38fa7f6c58a",
+      "abc399349b5d786d50279071b35f0514cc1a9f967ae92932524c00adb6a3ce08",
     contentSHA:
-      "27dbf16889c6861a5075db84a9ab2c041a7a39cd824f2f4ba4723b4cc1ece527",
+      "733f412eec26c2df553fd71d4af6f8c6f82cd0ad75071f62165054d22386d68a",
   },
   {
     asset: asset1,
@@ -258,27 +258,27 @@ const assets = [
     asset: asset26,
     assetPath: "public/game-art/real-boards/seven-wonders-duel/board.json",
     assetSHA:
-      "a4bfb754ff3e493d9c789f99a625875e8d8601e4e22df47f6418169782db8a5e",
+      "5fa912c9c53b24710156ec28273bd0ffbd480a4d4ff4ebe3b4f772ba0a76e54c",
     contentSHA:
-      "6d83570321b14583130105b5747ef44ccae7149c7b46482eeafee6fcc09dbf0b",
+      "92c427a2579ca5cb1be20488fda04d1b8228f5a79d245845cf0388b3072d24eb",
   },
   {
     asset: asset27,
     assetPath:
       "public/game-art/real-boards/seven-wonders-duel/variants/board-age-2.json",
     assetSHA:
-      "1eb8ce12d04678f251921e2693a8afa820c5058751bf5943ad28a0bd82a8f286",
+      "cfff4c7a44ad363a0e752015515b899e9191be613a9f825e1c45f31470d66bf6",
     contentSHA:
-      "e463ec48dff5669ef3cb8deb2fc0c7c13d4ad7626a2a90bb4ef11749fe4f439f",
+      "199d6ad397a8d51ffba5019a8da333efa05b1954660498b412bb37e176e262ce",
   },
   {
     asset: asset28,
     assetPath:
       "public/game-art/real-boards/seven-wonders-duel/variants/board-age-3.json",
     assetSHA:
-      "468440b306b9e301eb7e84040f6bc451faab30960f9b5d815b8d35fea2686b76",
+      "45b34fcad53ff865803b23176b9d43db1d07391d28997d240ab5913e994b729d",
     contentSHA:
-      "6f184b710a84c4468e7260f05e4b9440ab052b5953b8a599dac0583f1bee1e0d",
+      "a9a258cbe2d9fe04a8f18e4688a81b8fd303d8738dfa5d4fd4e5155a0c30846c",
   },
   {
     asset: asset29,

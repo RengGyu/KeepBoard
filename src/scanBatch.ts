@@ -12,7 +12,7 @@ export function addSavedScanEvidence(batch: ScanBatch, evidence: Evidence): Scan
   if (batch.finished) throw new Error('마친 스캔에는 사진을 추가할 수 없습니다.');
   if (evidence.kind !== 'photo' || evidence.ownerId !== batch.context.ownerId || evidence.scope !== (batch.context.ownerId ? 'player' : 'public') || evidence.captureEpoch !== batch.context.captureEpoch) throw new Error('이번 스캔의 소유자·촬영 단계와 맞지 않는 사진입니다. 원본은 보관되며 자동 분석에서 제외합니다.');
   if (batch.evidenceIds.includes(evidence.id)) return batch;
-  if (batch.evidenceIds.length >= SCAN_LIMIT) throw new Error('이번 스캔은 최대 6장입니다.');
+  if (batch.evidenceIds.length >= SCAN_LIMIT) throw new Error(`이번 스캔은 최대 ${SCAN_LIMIT}장입니다.`);
   return { ...batch, evidenceIds: [...batch.evidenceIds, evidence.id] };
 }
 
