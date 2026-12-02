@@ -1,20 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Jua&display=swap');
 
-/* KeepBoard — game-client chrome: deep blue brand bands with hex texture, a vivid blue action,
-   and one colour per kind of information. Player and terrain colours belong to the pieces. */
+/* KeepBoard — cartoon game lobby: morning-sky blues, a sunny yellow highlight and one colour per
+   kind of information. Player and terrain colours belong to the pieces. */
 :root{
-  --bg:#eef3fa;--surface:#fff;--surface-2:#f2f6fc;--surface-3:#e2e9f4;
-  --line:#dfe6f1;--line-2:#c7d2e3;
-  --ink:#14213d;--ink-2:#34425e;--muted:#5d6b82;--faint:#8794ab;
-  --primary:#1f6feb;--primary-hover:#1557c0;
-  --accent:#1f6feb;--accent-hover:#1557c0;--accent-press:#0f3f8f;--accent-soft:#e3efff;--accent-ink:#1557c0;
-  --sun:#ffc629;--sun-soft:#fff6d6;--sun-ink:#7a5200;--teal:#0fa38a;--teal-soft:#dff7f1;--pink:#e5487d;--pink-soft:#fde6ee;--violet:#7b5cf0;--violet-soft:#ece7ff;--navy:#0d1b3e;--navy-2:#14295c;
+  --bg:#eaf6ff;--surface:#fff;--surface-2:#f1f8ff;--surface-3:#dcedfb;
+  --line:#d3e6f6;--line-2:#b5d2ea;
+  --ink:#16305c;--ink-2:#2f4a75;--muted:#5b7192;--faint:#8aa0bd;
+  --primary:#2b7bea;--primary-hover:#1f67cc;
+  --accent:#2b7bea;--accent-hover:#1f67cc;--accent-press:#174f9e;--accent-soft:#e1efff;--accent-ink:#1d63c6;
+  --sun:#ffc935;--sun-soft:#fff6d6;--sun-ink:#7a5200;--teal:#0fa38a;--teal-soft:#dff7f1;--pink:#e5487d;--pink-soft:#fde6ee;--violet:#7b5cf0;--violet-soft:#ece7ff;--navy:#16305c;--navy-2:#1d3d73;
+  --jelly:inset 0 -4px 0 #0000002e,inset 0 2px 0 #ffffff59;--display:'Jua','Noto Sans KR',sans-serif;
   --hex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16Zm0 64 28 16v32M28 64 0 80v32' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E");
   --ok:#08705f;--ok-soft:#dff7f1;
   --danger:#d93a2b;--danger-soft:#fdeceb;--danger-ink:#b3261e;
   --radius-s:8px;--radius:12px;--radius-l:16px;
   --shadow-1:0 1px 2px #14213d12;--shadow-2:0 10px 26px #14213d17;--shadow-3:0 24px 64px #0d1b3e40;
   --ease:cubic-bezier(.2,.8,.2,1);
+  --pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 34'%3E%3Cpath d='M14 20v12' stroke='%238a94a6' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M8.5 9h11l-1.8 8.5h-7.4Z' fill='%23e5484d' stroke='%2316305c' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cellipse cx='14' cy='18.6' rx='7.6' ry='2.8' fill='%23c2343f' stroke='%2316305c' stroke-width='1.3'/%3E%3Cellipse cx='14' cy='8.4' rx='8.6' ry='4.6' fill='%23ff6b6b' stroke='%2316305c' stroke-width='1.3'/%3E%3Cellipse cx='11' cy='6.8' rx='3' ry='1.4' fill='%23fff' fill-opacity='.75'/%3E%3C/svg%3E");
   --sidebar:0px;
   --coral:var(--accent);--coral-hover:var(--accent-hover);--paper:var(--surface);--sage:var(--surface-2);
   font-family:'DM Sans','Noto Sans KR',system-ui,sans-serif;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);
@@ -22,7 +24,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg)}
+body{margin:0;background:linear-gradient(180deg,#8fd3ff 0,#c4e8ff 380px,var(--bg) 640px) no-repeat,var(--bg)}
 button,input,textarea,select{font:inherit;color:inherit}
 button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
@@ -522,30 +524,21 @@ svg{flex-shrink:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-/* ===== Game-client theme ===== */
-.primary{box-shadow:0 2px 0 #0f3f8f}
+/* ===== Cartoon lobby theme =====
+   Morning sky, floating HUD bar, jelly buttons, save-slot cards and a push pin for what was kept.
+   Font sizes come from the base rules above; only the display face (Jua) changes here.
+   Every loop or entrance stops under reduced motion. */
 .primary:not(:disabled):active{background:var(--accent-press)}
-.app-bar{background:linear-gradient(90deg,var(--navy) 0%,var(--navy-2) 100%);border-bottom:0;color:#fff;backdrop-filter:none}
-.app-bar .brand,.app-bar .brand-icon{color:#fff}
-.brand-icon>span{background:var(--sun)}
-.app-nav>button{color:#c9d5ee}
-.app-nav>button:hover{color:#fff}
-.app-nav>button.active{color:#fff;border-bottom-color:var(--sun)}
-.app-new.primary{background:var(--sun);color:var(--navy);box-shadow:0 2px 0 #c99500}
-.app-new.primary:not(:disabled):hover{background:#ffd75e}
 
-/* Home hero band */
-.home-head{position:relative;isolation:isolate;overflow:hidden;align-items:center;padding:32px 36px;border-radius:20px;color:#fff;margin-bottom:24px;
-  background:var(--hex),radial-gradient(120% 150% at 85% 20%,#2f8cff 0%,#1450b8 40%,var(--navy) 100%);box-shadow:var(--shadow-2)}
+/* Home hero structure (the photo, copy and stats sit inside it). */
+.home-head{position:relative;isolation:isolate;overflow:hidden;margin-bottom:24px}
 .home-head-copy{position:relative;z-index:1;max-width:560px}
-.home-head .eyebrow{color:#9fc4ff}
-.home-head h1{color:#fff;font-size:36px;margin-top:4px;text-shadow:0 3px 0 #0b2a6b}
-.home-head p{color:#dbe7ff}
+.home-head h1{font-size:36px;margin-top:4px}
 .home-stats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
-.stat-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px 8px 11px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff26;font-size:14px;color:#c9d9f7;box-shadow:inset 3px 0 0 var(--chip)}
-.stat-chip b{font-size:18px;color:#fff;font-family:'DM Sans',sans-serif}
+.stat-chip{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.stat-chip b{font-size:18px}
 .stat-all{--chip:var(--sun)}.stat-saved{--chip:#36d6b4}
-.home-games{position:absolute;top:18px;right:18px;z-index:2;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#0d1b3ecc;border:1px solid #ffffff2e;color:#fff;backdrop-filter:blur(4px);box-shadow:0 6px 16px #07143355}
+.home-games{position:absolute;z-index:2;display:grid;place-items:center}
 .joystick-mark{display:block;overflow:visible}
 .js-base{fill:currentColor}
 .js-stick{stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
@@ -553,62 +546,41 @@ svg{flex-shrink:0}
 .js-button{fill:var(--sun);stroke:currentColor;stroke-width:1.2}
 .home-games:hover .js-ball,.home-games:hover .js-stick{transform:rotate(14deg)}
 .js-ball,.js-stick{transform-origin:13px 15.5px;transition:transform .2s var(--ease)}
-.home-games b{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:var(--sun);color:var(--navy);font-size:13px;line-height:1;font-family:'DM Sans',sans-serif;box-shadow:0 0 0 2px var(--navy)}
-.home-example{background:#fff;color:var(--navy);box-shadow:0 2px 0 #0b2a6b}
-.home-example:not(:disabled):hover{background:var(--sun)}
+.home-games b{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:13px;line-height:1}
+.home-head-photo{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.home-head-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.home-head-photo::after{content:'';position:absolute;inset:0}
+/* Kept for the unmounted HomeBoardStory illustration. */
 .home-head-art{position:absolute;right:28px;top:50%;width:min(40%,360px);transform:translateY(-50%) rotate(-6deg);z-index:0}
 .home-head-art::before{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(closest-side,#7cc4ff66,transparent);z-index:-1}
 .home-head-art img{width:100%;filter:drop-shadow(0 16px 20px #071433aa)}
 
-/* Board cards */
-.filter-tabs{background:#fff;border:1px solid var(--line)}
-.filter-tabs button.active{background:var(--accent);color:#fff;box-shadow:0 2px 0 #0f3f8f}
+/* Board list details the theme below does not restyle. */
 .filter-tabs button.active>span{color:#dbe7ff}
-.session-card{border-color:var(--line)}
-.session-card:hover{border-color:var(--accent);box-shadow:0 12px 28px #1f6feb1f}
-.session-card-image{background:radial-gradient(circle at 50% 42%,#3aa0d8 0%,#155a8a 70%,#0d3a63 100%)}
-.session-status{font-weight:700}
-.session-status.is-saved{background:var(--teal-soft);color:var(--ok)}
 .session-status.is-recording{background:var(--sun);color:var(--sun-ink)}
-.session-go{color:var(--accent)}
 .session-card-meta>span:not(.dot-divider){background:var(--violet-soft);color:#5a3fd0}
 .empty-mark{background:var(--accent-soft);color:var(--accent)}
-.toast{background:var(--navy)}
 .toast>svg{color:var(--sun)}
 
-@media(max-width:760px){
-  .home-head{padding:22px 20px 20px;border-radius:16px}
-  .home-head h1{font-size:30px}
-  .home-head-art{position:relative;right:auto;top:auto;transform:rotate(-6deg);width:68%;margin:-6px auto -4px;order:-1}
-  .home-head{flex-direction:column;align-items:stretch}
-  .home-example{width:100%}
-}
-
-/* ===== Brand scenes (approved cartoon images) ===== */
-.home-head.has-photo{min-height:380px;padding:44px 48px;background:var(--navy)}
-.home-head-photo{position:absolute;inset:0;z-index:-1;overflow:hidden}
-.home-head-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% 46%;animation:hero-settle 1.4s var(--ease) both}
-.home-head-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d1b3ef5 0%,#0d1b3ee6 30%,#0d1b3ea6 44%,#0d1b3e40 60%,#0d1b3e00 74%),linear-gradient(0deg,#0d1b3e4d,#0d1b3e00 34%)}
-.home-head.has-photo .home-head-copy{max-width:520px}
-.home-head.has-photo .stat-chip{background:#0d1b3e8c;backdrop-filter:blur(4px)}
-@keyframes hero-settle{from{transform:scale(1.06)}to{transform:scale(1)}}
-.empty.board-empty.has-photo{padding:0;text-align:left;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-2)}
+/* Empty boards and first capture (approved cartoon images). */
+.empty.board-empty.has-photo{padding:0;text-align:left;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;background:var(--surface);overflow:hidden}
 .empty-photo{display:block;width:100%;height:auto;aspect-ratio:16/10;min-height:280px;max-height:420px;object-fit:cover;object-position:60% 72%}
 .empty-copy{padding:30px 34px}
 .empty-copy h3{font-size:22px;margin-bottom:8px}
 .empty-copy p{margin:0 0 20px;max-width:none}
 .empty.has-photo .empty-actions{justify-content:flex-start}
-.capture-start{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;padding:16px 20px 16px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:inset 4px 0 0 var(--sun),var(--shadow-1);animation:fade-up .3s var(--ease)}
-.capture-start img{width:150px;height:150px;object-fit:cover;border-radius:12px}
+.capture-start{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;padding:16px 20px 16px 16px;background:var(--surface);animation:fade-up .3s var(--ease)}
+.capture-start img{width:150px;height:150px;object-fit:cover}
 .capture-start h2{font-size:20px;margin-bottom:4px}
 .capture-start p{font-size:15px;color:var(--muted);margin-bottom:14px}
 .camera-view video{background:#0d1b3e}
+
 @media(max-width:760px){
-  .home-head.has-photo{min-height:0;padding:0 20px 22px;flex-direction:column;align-items:stretch}
-  .home-head-photo{position:relative;inset:auto;z-index:0;height:210px;margin:0 -20px 4px;order:-1}
-  .home-head-photo img{object-position:50% 38%}
-  .home-head-photo::after{background:linear-gradient(180deg,#0d1b3e00 52%,#0d1b3e 100%)}
-  .home-head.has-photo .home-head-copy{max-width:none}
+  .home-head{flex-direction:column;align-items:stretch}
+  .home-head h1{font-size:30px}
+  .home-head-art{position:relative;right:auto;top:auto;transform:rotate(-6deg);width:68%;margin:-6px auto -4px;order:-1}
+  .home-example{width:100%}
+  .home-head-photo{position:relative;inset:auto;z-index:0;order:-1}
   .empty.board-empty.has-photo{grid-template-columns:1fr}
   .empty-photo{min-height:0;max-height:none;aspect-ratio:auto;height:200px;object-position:62% 70%}
   .empty-copy{padding:20px}
@@ -620,4 +592,119 @@ svg{flex-shrink:0}
   .capture-start h2{font-size:18px}
 }
 @media(max-width:420px){.capture-start>div{display:contents}.capture-start h2{grid-column:2;margin:0}.capture-start p{grid-column:1/-1;margin-bottom:0}}
-@media(prefers-reduced-motion:reduce){.home-head-photo img{animation:none}}
+.app-shell{padding-top:10px}
+.main-content{position:relative;z-index:1}
+
+/* App bar: a floating rounded HUD instead of a full-width band. */
+.app-bar{top:10px;margin:0 max(12px,calc((100vw - 1360px)/2 + 20px)) 0;padding:0 10px 0 18px;height:60px;border-radius:999px;background:#ffffffe6;color:var(--ink);border:0;box-shadow:0 8px 24px #2b7bea29,0 0 0 3px #ffffffb3;backdrop-filter:blur(10px)}
+.app-bar .brand,.app-bar .brand-icon{color:var(--ink)}
+.brand{font-family:var(--display);font-weight:400;letter-spacing:0}
+.brand-icon{color:var(--primary)!important;animation:hop 6s 1.2s var(--ease) infinite}
+.brand-icon>span{background:var(--sun)}
+@keyframes hop{0%,82%,100%{transform:none}88%{transform:translateY(-5px) rotate(-10deg)}94%{transform:translateY(0) rotate(4deg)}}
+.app-nav{gap:4px;align-self:center}
+.app-nav>button{color:var(--ink-2);border:0;border-radius:999px;min-height:44px;white-space:nowrap}
+.app-nav>button:hover{color:var(--ink);background:var(--surface-2)}
+.app-nav>button.active{color:var(--primary);background:var(--accent-soft);border-bottom:0}
+.app-new.primary{background:var(--sun);color:var(--ink);border-radius:999px;box-shadow:var(--jelly),0 3px 0 #d79f00}
+.app-new.primary:not(:disabled):hover{background:#ffd75c}
+
+/* Jelly buttons with a springy press. */
+.button{border-radius:999px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .15s,box-shadow .15s}
+.primary{box-shadow:var(--jelly),0 3px 0 var(--accent-press)}
+.secondary{border:2px solid var(--line-2)}
+.button:not(:disabled):hover{transform:translateY(-2px)}
+.button:not(:disabled):active{transform:translateY(1px) scale(.96)}
+
+/* Hero: the art is the stage; copy sits in a speech bubble that overlaps it. */
+.home{padding-top:30px}
+.home-head.has-photo{background:transparent;border-radius:30px;box-shadow:0 18px 40px #2b7bea33,0 0 0 6px #fff;min-height:420px;padding:36px;align-items:flex-end;color:var(--ink)}
+.home-head-photo img{object-position:62% 46%;animation:stage-float 7s ease-in-out infinite}
+.home-head-photo::after{background:linear-gradient(0deg,#16305c40,#16305c00 45%)}
+/* Cartoon stage dressing: a cloud hem along the bottom and one cloud drifting across the sky. */
+.home-head.has-photo::before{content:'';position:absolute;z-index:0;left:0;right:0;bottom:-2px;height:46px;pointer-events:none;
+  background:radial-gradient(circle at 50% 100%,#fff 0 34px,transparent 35px) 0 100%/96px 46px repeat-x,radial-gradient(circle at 50% 100%,#fff 0 22px,transparent 23px) 48px 100%/96px 30px repeat-x}
+.home-head.has-photo::after{content:'';position:absolute;z-index:0;top:26px;left:0;width:200px;height:64px;pointer-events:none;opacity:.92;
+  background:radial-gradient(34px 22px at 50px 40px,#fff 60%,transparent 62%),radial-gradient(50px 30px at 100px 34px,#fff 60%,transparent 62%),radial-gradient(36px 22px at 150px 42px,#fff 60%,transparent 62%);
+  filter:drop-shadow(0 4px 0 #16305c26);animation:cloud-drift 38s linear infinite}
+@keyframes cloud-drift{from{transform:translateX(-220px)}to{transform:translateX(1400px)}}
+@keyframes stage-float{0%,100%{transform:scale(1.04) translateY(0)}50%{transform:scale(1.04) translateY(-6px)}}
+.home-head.has-photo .home-head-copy{max-width:470px;background:#fff;border-radius:26px;padding:22px 26px 24px;box-shadow:0 12px 30px #16305c33;animation:bubble-in .6s cubic-bezier(.34,1.56,.64,1) both}
+.home-head.has-photo .home-head-copy::after{content:'';position:absolute;left:44px;bottom:-14px;width:28px;height:28px;background:#fff;border-radius:0 0 8px 0;transform:rotate(45deg);z-index:-1}
+@keyframes bubble-in{0%{opacity:0;transform:translateY(20px) scale(.92)}100%{opacity:1;transform:none}}
+.home-head .eyebrow{color:var(--primary);font-weight:700}
+.home-head h1{font-family:var(--display);font-weight:400;letter-spacing:0;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+.home-head p{color:var(--ink-2)}
+.home-head.has-photo .stat-chip{background:var(--surface-2);border:0;color:var(--ink-2);box-shadow:inset 0 -3px 0 var(--chip);backdrop-filter:none;border-radius:999px;padding:8px 14px}
+.stat-chip b{color:var(--ink);font-family:var(--display);font-weight:400}
+.home-example{background:var(--sun);color:var(--ink);border-radius:999px;box-shadow:var(--jelly),0 4px 0 #d79f00;animation:idle-bob 2.6s 1s ease-in-out infinite}
+.home-example:not(:disabled):hover{background:#ffd75c}
+@keyframes idle-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.home-games{top:20px;right:20px;width:56px;height:56px;border-radius:20px;background:#fff;color:var(--primary);border:0;box-shadow:0 8px 18px #16305c40;backdrop-filter:none}
+.home-games{--js-ball:#ff6b8b}
+.home-games .js-ball,.home-games .js-stick{animation:stick-wiggle 4s 1s ease-in-out infinite}
+@keyframes stick-wiggle{0%,60%,100%{transform:none}70%{transform:rotate(-18deg)}80%{transform:rotate(16deg)}90%{transform:rotate(-6deg)}}
+.home-games b{background:var(--primary);color:#fff;box-shadow:0 0 0 3px #fff;font-family:var(--display);font-weight:400}
+
+/* Filters: pill switch. */
+.filter-tabs{background:#fff;border:0;border-radius:999px;box-shadow:0 6px 16px #2b7bea1f}
+.filter-tabs button{border-radius:999px}
+.filter-tabs button.active{background:var(--primary);color:#fff;box-shadow:var(--jelly)}
+.search-box{border:2px solid var(--line);border-radius:999px;background:#fff}
+
+/* Board cards as save slots: thick white frame, soft sky shadow, springy hover. */
+.session-card{overflow:visible;border:0;border-radius:26px;background:#fff;box-shadow:0 0 0 6px #fff,0 14px 30px #2b7bea24;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.session-card:hover{box-shadow:0 0 0 6px #fff,0 20px 40px #2b7bea38}
+.session-card:has(.session-open:not(:disabled)):hover{transform:translateY(-6px) rotate(-.8deg)}
+.session-card-image{border-radius:20px 20px 0 0;background:linear-gradient(180deg,#8fd3ff,#4aa8e8)}
+.session-status{border-radius:999px;font-weight:700;box-shadow:0 3px 0 #16305c26}
+.session-status.is-saved{background:#e3fbef;color:#167a4b}
+.session-card h3{font-family:var(--display);font-weight:400;letter-spacing:0}
+.session-go{color:var(--primary)}
+.session-delete{border:0;box-shadow:0 3px 8px #16305c26}
+
+/* Empty boards and capture: rounded panels in the same lobby language. */
+.empty.board-empty.has-photo{border:0;border-radius:30px;box-shadow:0 0 0 6px #fff,0 18px 40px #2b7bea29}
+.empty-copy h3{font-family:var(--display);font-weight:400;letter-spacing:0}
+.capture-start{border:0;border-radius:26px;box-shadow:0 0 0 5px #fff,0 12px 28px #2b7bea24}
+.capture-start img{border-radius:20px}
+.capture-start h2{font-family:var(--display);font-weight:400;letter-spacing:0}
+
+/* Workspace chrome only; the board canvas keeps its own colours. */
+.cw-title h1{font-family:var(--display);font-weight:400;letter-spacing:0}
+.correction-workspace .owner-tabs{border-bottom:0;gap:6px;padding:4px 0}
+.correction-workspace .owner-tabs>button{border-radius:999px;border-bottom:0;min-height:46px;margin:0}
+.correction-workspace .owner-tabs>button.active{background:#fff;color:var(--primary);box-shadow:0 4px 12px #2b7bea29}
+.quick-context,.simple-assets{border:0!important;border-radius:22px!important;box-shadow:0 10px 24px #2b7bea1f}
+.toast{background:var(--ink);border-radius:999px}
+.board-event.has-photo{border:0;border-radius:24px;box-shadow:0 0 0 5px #fff,0 18px 40px #16305c40}
+
+/* Classic pin-board details: a push pin holds what was kept. */
+.session-card:has(.session-status.is-saved):not(:has(.restore-board))::before,.board-event.has-photo::before,.capture-start::before{
+  content:'';position:absolute;z-index:3;width:28px;height:34px;pointer-events:none;background:var(--pin) center/contain no-repeat;filter:drop-shadow(1px 3px 0 #16305c33)}
+.session-card:has(.session-status.is-saved):not(:has(.restore-board))::before{top:-16px;left:calc(50% - 14px);animation:pin-in .5s .25s cubic-bezier(.34,1.56,.64,1) both}
+.board-event.has-photo::before{top:-18px;left:calc(50% - 14px)}
+.board-event-save.has-photo::before{animation:pin-in .55s .35s cubic-bezier(.34,1.56,.64,1) both}
+.board-event-reopen.has-photo::before{animation:pin-out .6s .45s ease-in both}
+@keyframes pin-in{0%{opacity:0;transform:translate(10px,-18px) rotate(24deg)}70%{opacity:1;transform:translateY(2px) scaleY(.9)}100%{opacity:1;transform:none}}
+@keyframes pin-out{0%{transform:none}35%{transform:translateY(3px) scaleY(.9)}100%{opacity:0;transform:translate(14px,-26px) rotate(30deg)}}
+.capture-start{position:relative;overflow:visible}
+.capture-start img{align-self:start;border:5px solid #fff;border-radius:12px;transform:rotate(-3deg);box-shadow:0 6px 14px #16305c2e}
+.capture-start::before{top:4px;left:79px}
+
+@media(max-width:760px){
+  .app-bar{top:8px;margin:0 10px;height:56px;padding:0 6px 0 14px;gap:2px}
+  .app-nav>button{padding:0 8px}
+  .home{padding-top:18px;overflow-x:clip}
+  .home-head.has-photo{padding:0 0 4px;min-height:0;background:transparent;box-shadow:none;border-radius:0;overflow:visible;align-items:stretch}
+  .home-head.has-photo::before{display:none}
+  .home-head.has-photo::after{top:18px;z-index:1}
+  .home-head.has-photo .home-head-copy{z-index:2}
+  .home-head-photo{margin:0;height:220px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 5px #fff,0 14px 30px #2b7bea33}
+  .home-head-photo::after{background:none}
+  .home-head.has-photo .home-head-copy{margin:-34px 12px 0;padding:18px 18px 20px;max-width:none}
+  .home-head.has-photo .home-head-copy::after{display:none}
+  .home-games{top:14px;right:14px}
+  .capture-start::before{top:0;left:46px}
+}
+@media(prefers-reduced-motion:reduce){.session-card::before,.board-event.has-photo::before,.home-games .js-ball,.home-games .js-stick,.home-head.has-photo::after,.brand-icon,.home-head-photo img,.home-head.has-photo .home-head-copy,.home-example,.home-games{animation:none}}
