@@ -57,7 +57,7 @@ export function GamePicker({ packs, value, onChange, disabled = false, initialOp
         <input ref={input} type="search" inputMode="search" enterKeyHint="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} placeholder="게임 이름 검색 (초성도 가능)" aria-label="게임 이름 검색" aria-controls={listId} aria-describedby={countId}/>
         {query && <button type="button" className="icon-button game-picker-clear" aria-label="검색어 지우기" onClick={() => { setQuery(''); input.current?.focus(); }}><X size={18}/></button>}
       </div>
-      <p id={countId} className="game-picker-count" aria-live="polite">{query ? `‘${query}’ 검색 결과 ${results.length}개` : `전체 ${packs.length}개`}</p>
+      <p id={countId} className="game-picker-count" aria-live="polite">{query ? `‘${query}’ 검색 결과 ${results.length}개` : ''}</p>
       {results.length ? <ul id={listId} className="game-picker-list" role="listbox" aria-label="게임 목록" onKeyDown={onListKey}>
         {results.map(pack => <li key={pack.id} role="none">
           <button type="button" role="option" aria-selected={pack.id === value} className={`game-picker-option ${pack.id === value ? 'selected' : ''}`} onClick={() => choose(pack.id)}>

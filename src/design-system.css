@@ -1,37 +1,37 @@
-/* KeepBoard design system — loaded last.
-   A calm record-keeping tool: neutral grey canvas, white grouped sections, one blue for the single
-   main action and current selection. Player, terrain and card colours belong to the pieces.
-   References: Toss TDS (grouped sections, full-width bottom CTA, plain copy), Apple HIG
-   (tab bar for top-level areas, sheets with a grabber), BG Stats (neutral, native-feeling records). */
+/* KeepBoard design system — loaded last. Direction: DESIGN.md ("종이 테이블 위의 장난감 블록").
+   Cream paper table, the board is the hero, pressable things are blocks with a solid edge,
+   tools come out of one toolbox button. One blue for the single main action and the current choice.
+   References: Townscaper (toy blocks, one small palette), Dorfromantik (cream table, board first). */
 :root:root{
   /* colour */
-  --bg:#f2f4f6;--surface:#fff;--surface-2:#f2f4f6;--surface-3:#e5e8eb;
-  --line:#e5e8eb;--line-2:#d1d6db;
-  --ink:#191f28;--ink-2:#333d4b;--muted:#6b7684;--faint:#8b95a1;
+  --bg:#f5efe4;--surface:#fffcf6;--surface-2:#efe7d9;--surface-3:#e6dccb;
+  --line:#ebe2d2;--line-2:#d9ccb6;--edge:#e3d7c3;--edge-2:#d3c4ab;--warm-shadow:0 6px 16px rgba(80,60,30,.08);
+  --ink:#2a2520;--ink-2:#4a4239;--muted:#7d7265;--faint:#9a8f81;
   --primary:#1f6feb;--primary-hover:#1a62d6;
-  --accent:#1f6feb;--accent-hover:#1a62d6;--accent-press:#1656bd;--accent-soft:#e8f1fe;--accent-ink:#1656bd;--on-accent:#fff;
+  --accent:#1f6feb;--accent-hover:#1a62d6;--accent-press:#1656bd;--accent-edge:#1656bd;--accent-soft:#e3edfb;--accent-ink:#1656bd;--on-accent:#fff;
   --sun:#1f6feb;--sun-hover:#1a62d6;--sun-press:#1656bd;--sun-soft:#fff4d6;--sun-ink:#7a5200;
-  --navy:#191f28;--navy-2:#333d4b;
-  --ok:#0b7d5a;--ok-soft:#e3f5ee;--danger:#e5303c;--danger-soft:#fdeced;--danger-ink:#c5222e;
+  --navy:#2a2520;--navy-2:#4a4239;
+  --ok:#2f9e5b;--ok-soft:#e4f3e8;--danger:#e5303c;--danger-soft:#fdeced;--danger-ink:#c5222e;
   --teal:#0b7d5a;--teal-soft:#e3f5ee;
   --hex:none;--jelly:none;
   /* board workspace palette (correction-workspace.css) */
-  --color-paper:#f2f4f6;--color-paper-2:#fff;--color-paper-3:#f2f4f6;--color-ink:#191f28;--color-ink-2:#333d4b;--color-muted:#6b7684;
-  --color-rule:#e5e8eb;--color-field-edge:#8b95a1;--color-accent:#1f6feb;--color-accent-ink:#1656bd;--color-accent-soft:#e8f1fe;--color-focus:#1f6feb;
-  --elev-2:0 8px 28px #191f2814;
+  --color-paper:#f5efe4;--color-paper-2:#fffcf6;--color-paper-3:#efe7d9;--color-ink:#2a2520;--color-ink-2:#4a4239;--color-muted:#7d7265;
+  --color-rule:#ebe2d2;--color-field-edge:#9a8f81;--color-accent:#1f6feb;--color-accent-ink:#1656bd;--color-accent-soft:#e3edfb;--color-focus:#1f6feb;
+  --elev-2:0 8px 28px rgba(80,60,30,.1);
   /* type: one family, six sizes */
   --display:var(--font-body);
   --text-2xs:11px;--text-xs:13px;--text-sm:14px;--text-md:15px;--text-base:16px;--text-lg:18px;--text-xl:20px;--text-2xl:26px;
   /* shape */
-  --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:20px;--radius-s:8px;--radius:12px;--radius-l:16px;
+  --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:20px;--r-block:14px;--r-card:20px;--radius-s:8px;--radius:12px;--radius-l:16px;
   --control-r:12px;--chip-r:10px;--card-r:16px;--panel-r:20px;
-  --shadow-1:none;--shadow-2:0 8px 28px #191f2814;--shadow-3:0 20px 56px #191f2829;
+  --shadow-1:none;--shadow-2:0 8px 28px rgba(80,60,30,.1);--shadow-3:0 20px 56px rgba(60,45,20,.18);
   --panel-shadow:none;--readout-shadow:none;--elev-1:none;--tabbar-shadow:transparent;
   /* motion */
-  --ease-out:cubic-bezier(.2,.8,.2,1);--dur-1:.12s;--dur-2:.2s;--dur-3:.28s;
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.3,1.45,.5,1);--dur-1:.12s;--dur-2:.2s;--dur-3:.28s;
 }
-html,body{background:var(--bg)}
-body{background-image:none}
+html,body{background-color:var(--bg)}
+/* Paper grain: a faint warm fibre texture under everything (one small tile). */
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 :root .app-shell{padding-top:0}
 :root h1,:root h2,:root h3,:root h4{letter-spacing:-.01em}
 
@@ -54,7 +54,7 @@ body{background-image:none}
 :root ::selection{background:#1f6feb33}
 
 /* ---------- App bar: full width, quiet ---------- */
-:root .app-bar{top:0;margin:0;height:56px;padding:0 max(16px,calc((100vw - 1200px)/2 + 24px));border-radius:0;background:#ffffffeb;color:var(--ink);border:0;border-bottom:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
+:root .app-bar{top:0;margin:0;height:56px;padding:0 max(16px,calc((100vw - 1200px)/2 + 24px));border-radius:0;background:rgba(245,239,228,.88);color:var(--ink);border:0;border-bottom:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
 :root .app-bar .brand,:root .app-bar .brand-icon{color:var(--ink)}
 :root .brand{font-family:var(--font-body);font-weight:700;font-size:19px;letter-spacing:-.02em}
 :root .brand-icon{color:var(--accent)!important;animation:none}
@@ -65,7 +65,7 @@ body{background-image:none}
 :root .app-new.primary{border-radius:var(--control-r)}
 
 /* ---------- Tab bar (phones): white, hairline, tinted icon only ---------- */
-:root .tab-bar{background:#ffffffeb;border-top:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
+:root .tab-bar{background:rgba(245,239,228,.92);border-top:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
 :root .tab-bar button{color:var(--faint);font-size:var(--text-2xs);font-weight:600;border-radius:var(--r-sm)}
 :root .tab-bar button svg{padding:2px 0;background:none!important}
 :root .tab-bar button.active,:root .tab-bar button[aria-current=page]{color:var(--ink)}
@@ -102,7 +102,7 @@ body{background-image:none}
 /* Filters and search: segmented control */
 :root .filter-tabs{background:var(--surface-3);border:0;border-radius:var(--r-sm);padding:3px}
 :root .filter-tabs button{border-radius:9px;color:var(--ink-2);box-shadow:none}
-:root .filter-tabs button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #191f281f;font-weight:700}
+:root .filter-tabs button.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 0 var(--edge);font-weight:700}
 :root .filter-tabs button.active>span{color:var(--muted)}
 :root .search-box{border-width:1px;border-color:var(--line-2);border-radius:var(--control-r);background:var(--surface)}
 
@@ -120,7 +120,7 @@ body{background-image:none}
 :root .modal{border-radius:var(--r-lg);box-shadow:var(--shadow-3)}
 :root .modal-header{border-bottom:0}
 :root .modal-header h2{font-size:var(--text-lg);font-weight:700}
-:root .modal-backdrop{background:#191f2866;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .modal-backdrop{background:rgba(42,37,32,.42);-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---------- Session ---------- */
 :root .cw-title h1{font-weight:700;letter-spacing:-.02em}
@@ -128,18 +128,18 @@ body{background-image:none}
 :root .se-inspector,:root .simple-editor .se-inspector{box-shadow:var(--shadow-2)}
 :root .capture-start{background:var(--surface);border:0;box-shadow:none}
 /* The board sits on a light, plain well so its colours read true. */
-:root .se-board{background:#e9eef3!important;box-shadow:none}
-:root .se-board-bg{fill:#e9eef3}
+:root .se-board{background:var(--surface-2)!important;box-shadow:none}
+:root .se-board-bg{fill:#efe7d9}
 /* Under-board switcher: a segmented control, not dark pills. */
 :root .board-dock{gap:0;margin:12px 0 0;padding:3px;background:var(--surface-3);border-radius:var(--r-sm);overflow-x:auto}
 :root .dock-chip{flex:1 0 auto;justify-content:center;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink-2)}
-:root .dock-chip[aria-expanded=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #191f281f}
+:root .dock-chip[aria-expanded=true]{background:var(--surface);color:var(--ink);box-shadow:0 2px 0 var(--edge)}
 :root .cw-mobile-photo-tools[open],:root .correction-workspace .cw-context[open],:root .correction-workspace .cw-side>.catan-overview.simple-assets{border-radius:var(--r-md)!important;box-shadow:none!important}
 /* Collapsible rows read as list cells. */
 :root .restoration-original-photos>summary,:root .restoration-test-tools>summary,:root .restoration-scene-overview>summary{font-size:var(--text-sm);font-weight:600;color:var(--ink-2);min-height:44px;display:flex;align-items:center}
 /* Status lines: tinted rows, no side stripe. */
 :root .scan-readout{box-shadow:none!important;background:var(--surface-2);border-radius:var(--r-sm)}
-:root .toast{background:#191f28f2;color:#fff;border-radius:var(--r-sm);box-shadow:var(--shadow-2)}
+:root .toast{background:#2a2520f2;color:#fff;border-radius:var(--r-sm);box-shadow:var(--shadow-2)}
 
 /* Phone held sideways: the board needs the height more than the app bar does. */
 @media(max-height:500px) and (orientation:landscape){
@@ -185,7 +185,7 @@ body{background-image:none}
 
 /* ---------- Signature details ---------- */
 /* Pull to refresh: the same die as the loader; it turns with the pull and rolls while refreshing. */
-:root .ptr{box-shadow:0 6px 18px #191f2826}
+:root .ptr{box-shadow:0 3px 0 var(--edge),var(--warm-shadow)}
 :root .ptr:not(.is-refreshing) .board-loader-die{animation:none}
 :root .ptr.is-refreshing svg{animation:none}
 :root .ptr.is-refreshing .board-loader-die{animation:board-dice-roll .9s cubic-bezier(.4,0,.25,1) infinite}
@@ -228,10 +228,10 @@ body{background-image:none}
 :root:has(.board-event) .toast{position:fixed;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;animation:none}
 /* The session save bar stays under sheets and dialogs (it used to float over the camera). */
 :root .correction-workspace .quick-save{z-index:50}
-:root .camera-view{background:#191f28}
+:root .camera-view{background:#221e1a}
 :root .modal>p.small{margin:0;padding:0 16px 10px;color:var(--muted);line-height:1.5}
 
-/* ── 3차: 위계 — 중요한 것 하나를 크게, 나머지는 낮추고, 조작은 내용 위의 다른 층으로 ── */
+/* ── Hierarchy: one big thing per screen, the rest lowered, controls on a layer above content ── */
 
 /* Game box tile: boards without a photo show a small box (lid + first letter), tinted per game. */
 :root .box-tile{--box-bg:#e8f1fe;--box-ink:#1656bd;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:24%;background:var(--box-bg);color:var(--box-ink);overflow:hidden}
@@ -303,10 +303,10 @@ body{background-image:none}
 
 @media(max-width:760px){
   /* Board tools float over the board's lower edge as a glass capsule and stay above the save bar. */
-  :root .correction-workspace .se-toolbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;align-self:center;width:max-content;max-width:calc(100% - 24px);margin:-64px auto 16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 0 0 .5px rgba(25,31,40,.08),0 8px 24px rgba(25,31,40,.14)}
+  :root .correction-workspace .se-toolbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;align-self:center;width:max-content;max-width:calc(100% - 24px);margin:-64px auto 16px;background:var(--surface);box-shadow:0 4px 0 var(--edge),0 10px 24px rgba(80,60,30,.16)}
   :root .correction-workspace .scene-editor>p.small.muted{order:3;margin:0;padding:0 16px 4px;text-align:center;font-size:var(--text-xs);color:var(--faint)}
   /* Save bar: no hard edge; the board fades under it. */
-  :root .correction-workspace .quick-save{border-top:0;padding-top:20px;background:linear-gradient(to top,var(--bg) 62%,rgba(242,244,246,0))}
+  :root .correction-workspace .quick-save{border-top:0;padding-top:20px;background:linear-gradient(to top,var(--bg) 62%,rgba(245,239,228,0))}
   :root .correction-workspace .quick-save>p{color:var(--muted);font-weight:500}
 }
 
@@ -351,3 +351,91 @@ body{background-image:none}
 :root .correction-workspace .game-essentials>details{margin:0}
 :root .correction-workspace .game-essentials>details+details{box-shadow:inset 0 1px 0 var(--line)}
 :root .correction-workspace .game-essentials>details>summary{min-height:52px;font-size:var(--text-base);font-weight:600;color:var(--ink)}
+
+/* ════════ Blocks (DESIGN.md): pressable things have a solid edge and sink when pressed ════════ */
+:root .button.primary,:root .button.secondary{transition:transform .08s var(--ease-out),box-shadow .08s var(--ease-out),background-color var(--dur-1)}
+:root .button.primary{background:var(--accent);box-shadow:0 4px 0 var(--accent-edge)}
+:root .button.secondary{background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--edge)}
+:root .button.small-button.primary{box-shadow:0 3px 0 var(--accent-edge)}
+:root .button.small-button.secondary{box-shadow:0 3px 0 var(--edge)}
+:root .button.primary:not(:disabled):active{transform:translateY(3px);background:var(--accent);box-shadow:0 1px 0 var(--accent-edge)}
+:root .button.secondary:not(:disabled):active{transform:translateY(3px);background:var(--surface);box-shadow:0 1px 0 var(--edge)}
+:root .button.primary:disabled,:root .button.secondary:disabled{box-shadow:none}
+:root .home-actions .button.primary{margin-bottom:4px}
+@media(hover:hover) and (pointer:fine){:root .button.secondary:not(:disabled):hover{background:#fff}}
+
+/* Cards are blocks too: face + 3px edge + one warm shadow. A list is one block with rows. */
+:root .session-card,:root .home-recent .session-list,:root .archive-tab .session-list,:root .correction-workspace .game-essentials,:root .game-picker-trigger{box-shadow:0 3px 0 var(--edge),var(--warm-shadow)}
+:root .home-recent .session-card,:root .archive-tab .session-card{box-shadow:none}
+:root .session-card.is-hero{box-shadow:0 4px 0 var(--edge),var(--warm-shadow);transition:transform .08s var(--ease-out),box-shadow .08s var(--ease-out)}
+:root .session-card.is-hero:has(.session-open:not(:disabled):active){transform:translateY(3px);box-shadow:0 1px 0 var(--edge),var(--warm-shadow)}
+:root .home-recent .session-card:has(.session-open:not(:disabled):active),:root .archive-tab .session-card:has(.session-open:not(:disabled):active){transform:none}
+:root .home-recent .session-open:not(:disabled):active,:root .archive-tab .session-open:not(:disabled):active{background:var(--surface-2)}
+:root .session-card.is-hero .session-open::after{box-shadow:0 3px 0 #14110e}
+
+/* Game box: light lid face on top, coloured front, a darker lip at the bottom. The lid lifts on press. */
+:root .box-tile{box-shadow:inset 0 -3px 0 rgba(60,40,10,.12)}
+:root .box-tile-lid{background:rgba(255,255,255,.55);box-shadow:0 1.5px 0 rgba(60,40,10,.12);transition:transform .12s var(--ease-out)}
+:root .session-open:not(:disabled):active .box-tile-lid{transform:translateY(-2px)}
+
+/* Tab bar: the chosen tab's icon sits on a small block. */
+:root .tab-bar button>svg{box-sizing:content-box;padding:4px 10px;border-radius:10px;transition:background-color var(--dur-2),box-shadow var(--dur-2)}
+:root .tab-bar button.active>svg{background:var(--surface);box-shadow:0 2px 0 var(--edge)}
+
+/* Segmented tracks are pressed into the paper; the thumb is a block. */
+:root .filter-tabs,:root .board-dock{background:var(--surface-3)}
+:root .filter-tabs::before,:root .board-dock::before{box-shadow:0 2px 0 var(--edge)}
+
+/* ════════ Toolbox (DESIGN.md §도구 상자): one button on the board; tools come out when opened ════════ */
+:root .se-tools-toggle{display:none}
+@media(max-width:760px){
+  :root .se-tools-toggle{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 16px 0 13px;border:0;border-radius:var(--r-block);background:var(--surface);color:var(--ink);font-size:var(--text-md);font-weight:700;box-shadow:0 4px 0 var(--edge),0 8px 18px rgba(80,60,30,.14);transition:transform .08s var(--ease-out),box-shadow .08s var(--ease-out),background-color var(--dur-2),color var(--dur-2)}
+  :root .se-tools-toggle:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge),0 4px 10px rgba(80,60,30,.12)}
+  :root .se-tools-toggle svg{transition:transform .3s var(--ease-spring)}
+  :root .se-toolbar.is-open .se-tools-toggle{background:var(--ink);color:#fff;box-shadow:0 4px 0 #14110e;padding:0;width:44px;justify-content:center}
+  :root .se-toolbar.is-open .se-tools-toggle svg{transform:rotate(90deg)}
+  :root .se-toolbar.is-open .se-tools-toggle span{display:none}
+  /* Closed: only the toolbox, plus whatever needs you now (반영, a tool that is switched on). */
+  :root .correction-workspace .se-toolbar:not(.is-open){align-self:flex-start;margin-left:16px;padding:0;gap:8px;background:none;box-shadow:none}
+  :root .correction-workspace .se-toolbar:not(.is-open)>.se-segment,
+  :root .correction-workspace .se-toolbar:not(.is-open) .se-actions>.button.secondary:not([aria-pressed=true]):not([aria-expanded=true]){display:none}
+  :root .correction-workspace .se-toolbar:not(.is-open) .se-actions>.button{box-shadow:0 4px 0 var(--edge);background:var(--surface);min-height:44px}
+  :root .correction-workspace .se-toolbar:not(.is-open) .se-actions>.button.primary{background:var(--accent);box-shadow:0 4px 0 var(--accent-edge)}
+  :root .correction-workspace .se-toolbar:not(.is-open)+p.small.muted{display:none}
+  /* Open: the tray is a paper block; tools pop up one after another. */
+  :root .correction-workspace .se-toolbar.is-open{padding:6px;border-radius:20px}
+  :root .se-toolbar.is-open>.se-segment,:root .se-toolbar.is-open .se-actions>*{animation:tool-pop .34s var(--ease-spring) backwards}
+  :root .se-toolbar.is-open>.se-segment{animation-delay:30ms}
+  :root .se-toolbar.is-open .se-actions>:nth-child(1){animation-delay:60ms}
+  :root .se-toolbar.is-open .se-actions>:nth-child(2){animation-delay:90ms}
+  :root .se-toolbar.is-open .se-actions>:nth-child(3){animation-delay:120ms}
+  :root .se-toolbar.is-open .se-actions>:nth-child(4){animation-delay:150ms}
+  :root .se-toolbar.is-open .se-actions>:nth-child(5){animation-delay:180ms}
+}
+@keyframes tool-pop{from{opacity:0;transform:translateY(12px) scale(.6)}to{opacity:1;transform:none}}
+
+/* ════════ Slight 3D: things land on the table, the board is set down ════════ */
+@keyframes block-land{from{opacity:0;transform:perspective(700px) translateY(-12px) rotateX(16deg)}to{opacity:1;transform:none}}
+@keyframes board-place{from{opacity:0;transform:perspective(1000px) translateY(14px) rotateX(18deg) scale(.96)}to{opacity:1;transform:none}}
+:root .home-hero>.session-card,:root .home-actions,:root .home-recent,:root .archive-tab .session-list{animation:block-land .46s var(--ease-out) backwards;transform-origin:50% 0}
+:root .home-actions{animation-delay:60ms}
+:root .home-recent{animation-delay:110ms}
+:root .correction-workspace .se-stage{animation:board-place .56s var(--ease-out) backwards;transform-origin:50% 100%}
+
+@media(prefers-reduced-motion:reduce){
+  :root .home-hero>.session-card,:root .home-actions,:root .home-recent,:root .archive-tab .session-list,:root .correction-workspace .se-stage,
+  :root .se-toolbar.is-open>.se-segment,:root .se-toolbar.is-open .se-actions>*{animation:none}
+  :root .button.primary,:root .button.secondary,:root .se-tools-toggle,:root .se-tools-toggle svg,:root .box-tile-lid{transition:none}
+}
+:root .home-actions .button.primary,:root .empty-actions .button.primary{box-shadow:0 4px 0 var(--accent-edge)}
+:root .home-actions .button.primary:not(:disabled):active{box-shadow:0 1px 0 var(--accent-edge)}
+:root .cw-board-extras>.restoration-original-photos>summary{box-shadow:0 3px 0 var(--edge);transition:transform .08s var(--ease-out),box-shadow .08s var(--ease-out)}
+:root .cw-board-extras>.restoration-original-photos>summary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+@media(max-width:760px){
+  /* Open tray wraps instead of scrolling: every tool is in reach at once. */
+  :root .correction-workspace .se-toolbar.is-open{flex-wrap:wrap;width:auto;max-width:calc(100% - 24px);margin-inline:12px;overflow:visible;gap:8px 6px;padding:8px 8px 12px}
+  :root .correction-workspace .se-toolbar.is-open .se-actions{flex-wrap:wrap;gap:8px 6px}
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button{min-height:44px;padding:0 14px}
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button[aria-label]{width:44px;padding:0}
+}
+:root .game-picker-count:empty{display:none}

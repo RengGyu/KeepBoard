@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Image as ImageIcon, Map as MapIcon, Plus, Trash2, Undo2, X, List as ListIcon } from 'lucide-react';
+import { Image as ImageIcon, Map as MapIcon, Plus, ToyBrick, Trash2, Undo2, X, List as ListIcon } from 'lucide-react';
 import type { Assertion, Evidence, Player } from '../shared/types';
 import {
   coastalEdge, harborPoint, CATAN_NUMBERS, CATAN_TOPOLOGY, HEX_CORNERS, SCENE_KINDS, SCENE_KIND_LABELS,
@@ -81,6 +81,7 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
   const [base, setBase] = useState(incoming);
   const listRef = useRef<HTMLDetailsElement>(null);
   const [listOpen, setListOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [history, setHistory] = useState<History>({ stack: [incoming.scene], key: null, at: 0 });
   const scene = history.stack[history.stack.length - 1];
   const dirty = serialize(scene) !== serialize(base.scene);
@@ -280,7 +281,9 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
     if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !['INPUT','TEXTAREA','SELECT'].includes((event.target as HTMLElement).tagName)) { event.preventDefault(); undo(); }
     if (event.key === 'Escape') { closeAdd(); setMoveMode(false); setSelectedId(null); setSelection([]); }
   }}>
-    <div className="se-toolbar">
+    <div className={`se-toolbar${toolsOpen ? ' is-open' : ''}`}>
+      {/* Phones: one toolbox button; the tools below come out when it is opened (DESIGN.md). */}
+      <button type="button" className="se-tools-toggle" aria-expanded={toolsOpen} aria-label={toolsOpen ? '도구 닫기' : '도구 열기'} onClick={() => setToolsOpen(open => !open)}>{toolsOpen ? <X size={18} aria-hidden="true"/> : <ToyBrick size={18} aria-hidden="true"/>}<span>도구</span></button>
       <div className="se-segment" role="tablist" aria-label="보기">
         <button role="tab" aria-selected={view === 'board'} className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}><MapIcon size={14}/>{catalogOnly ? '목록' : '그림'}</button>
         <button role="tab" aria-selected={view === 'photo'} className={view === 'photo' ? 'active' : ''} disabled={!photos.length} onClick={() => setView('photo')}><ImageIcon size={14}/>원본</button>
