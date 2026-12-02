@@ -187,3 +187,51 @@ body{background-image:none}
   :root .correction-workspace .quick-save{display:none}
   :root .correction-workspace{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---------- Signature details ---------- */
+/* Pull to refresh: the same die as the loader; it turns with the pull and rolls while refreshing. */
+:root .ptr{box-shadow:0 6px 18px #191f2826}
+:root .ptr:not(.is-refreshing) .board-loader-die{animation:none}
+:root .ptr.is-refreshing svg{animation:none}
+:root .ptr.is-refreshing .board-loader-die{animation:board-dice-roll .9s cubic-bezier(.4,0,.25,1) infinite}
+
+/* Segmented controls: one thumb slides under the choice instead of each button lighting up. */
+:root .filter-tabs{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);isolation:isolate}
+:root .filter-tabs::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--surface);box-shadow:0 1px 3px #191f281f,0 0 0 .5px #191f280d;transform:translateX(calc(var(--seg,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+:root .filter-tabs:has(>button:nth-child(2).active){--seg:1}
+:root .filter-tabs:has(>button:nth-child(3).active){--seg:2}
+:root .filter-tabs button,:root .filter-tabs button.active{background:transparent;box-shadow:none;transition:color .2s}
+:root .board-dock{position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+:root .board-dock::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--dock-n,3));border-radius:9px;background:var(--surface);box-shadow:0 1px 3px #191f281f;opacity:0;transform:translateX(calc(var(--seg,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+:root .board-dock:has(>.dock-chip:nth-child(2):last-child){--dock-n:2}
+:root .board-dock:has(>.dock-chip[aria-expanded=true]){--on:1}
+:root .board-dock:has(>.dock-chip[aria-expanded=true])::before{opacity:1}
+:root .board-dock:has(>.dock-chip:nth-child(2)[aria-expanded=true]){--seg:1}
+:root .board-dock:has(>.dock-chip:nth-child(3)[aria-expanded=true]){--seg:2}
+:root .dock-chip,:root .dock-chip[aria-expanded=true]{background:transparent;box-shadow:none}
+:root .dock-chip[aria-expanded=true]{color:var(--ink);font-weight:700}
+
+/* Tab bar: the chosen icon gives a small nod, like a key that clicks. */
+:root .tab-bar button.active svg,:root .tab-bar button[aria-current=page] svg{animation:tab-nod .36s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tab-nod{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:none}}
+
+/* Owner tabs: the underline grows from the centre of the tab you touched. */
+:root .owner-tabs>button{transition:color .2s}
+
+/* Toast: rises out of a soft blur. */
+:root .toast{animation:toast-rise .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toast-rise{from{opacity:0;transform:translate(-50%,10px) scale(.97);filter:blur(4px)}to{opacity:1;transform:translate(-50%,0);filter:none}}
+
+/* Numbers that are compared line up. */
+:root .session-card-meta time,:root .se-pick-numbers,:root .counts-grid input,:root .catan-facts b{font-variant-numeric:tabular-nums}
+
+@media(prefers-reduced-motion:reduce){
+  :root .filter-tabs::before,:root .board-dock::before{transition:none}
+  :root .tab-bar button svg,:root .toast{animation:none}
+}
+/* One confirmation at a time: while the box card plays, the plain toast stays for screen readers only. */
+:root:has(.board-event) .toast{position:fixed;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;animation:none}
+/* The session save bar stays under sheets and dialogs (it used to float over the camera). */
+:root .correction-workspace .quick-save{z-index:50}
+:root .camera-view{background:#191f28}
+:root .modal>p.small{margin:0;padding:0 16px 10px;color:var(--muted);line-height:1.5}

@@ -3,8 +3,6 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Camera, Check, Crop, Pause, Play, RotateCcw } from 'lucide-react';
 import type { Evidence } from '../shared/types';
 import { Modal } from './ui';
-import { CaptureHelp } from './BoardFeedback';
-import { BRAND_IMAGES } from './brandImages';
 import { reserveScanFrame, settleScanFrame, analyzeScanFrame, emptyScanSelector, resetScanDwell, SCAN_LIMIT, SCAN_REASON_LABELS, SCAN_SAMPLE_INTERVAL_MS, stepScanSelector, manualCaptureGuidance, type ScanFrame } from './scanQuality';
 import {CAPTURE_RELEASE_GUIDANCE} from './PhotoCaptureGuide';
 import {sourceCropPixels} from './photoRegionReread';
@@ -230,9 +228,8 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
   const failedCount = transfers.entries.filter(e => e.state === 'failed').length;
   return <Modal title="멈추고 선명하게 찍어 주세요" onClose={() => void closeCamera()} wide>
     {guidance&&<p className="small">{guidance}</p>}
-    <div className="camera-view"><video ref={video} playsInline muted autoPlay poster={BRAND_IMAGES.captureGuide}/><div className="camera-guide" aria-hidden="true"/><span className="camera-count">확보 {count} / {SCAN_LIMIT}장</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '사진 확보 마침' : '일시정지'}</span>}</div>
+    <div className="camera-view"><video ref={video} playsInline muted autoPlay/><div className="camera-guide" aria-hidden="true"/><span className="camera-count">확보 {count} / {SCAN_LIMIT}장</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '사진 확보 마침' : '일시정지'}</span>}</div>
     <div className="modal-body">
-      <CaptureHelp/>
       <p className="scan-guidance">{CAPTURE_RELEASE_GUIDANCE}</p>
       <p className="camera-status" role="status" aria-live="polite">{status}</p>
       {count > 0 && <><p className="camera-status" role="status">사진 전송 {savedCount}/{count}{transfers.active ? ' · 보내는 중…' : failedCount ? ` · ${failedCount}장 실패` : ' · 완료'}</p><div className="scan-thumbnails" aria-label="이번 스캔에서 확보한 사진">{transfers.entries.map((entry, index) => { const preview = capturePreviews.current.get(entry.id); return <div key={entry.id}>{preview?.url && <img src={preview.url} alt={`확보한 사진 ${index + 1}`}/>}<span>{index + 1} · {entry.state === 'saved' ? '전송됨' : entry.state === 'failed' ? '전송 실패' : '전송 중'}</span></div>; })}</div></>}
@@ -240,7 +237,6 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
       {error && <p className="inline-error" role="alert">{error}</p>}
       <div className="button-row"><button className="button secondary" disabled={finishing || count >= SCAN_LIMIT} onClick={() => paused ? void startCamera() : pauseCamera()}>{paused ? <Play size={17}/> : <Pause size={17}/>} {paused ? '다시 시작' : '일시정지'}</button><button className="button primary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={17}/>{savingPhoto ? '확보 중…' : '사진 찍기'}</button></div>
       <label className="muted small scan-manual-note"><input type="checkbox" checked={automatic} disabled={finishing || count >= SCAN_LIMIT} onChange={event => { automaticRef.current = event.target.checked; setAutomatic(event.target.checked); selector.current = resetScanDwell(selector.current); }}/> 움직이며 자동으로 찍기 (선택)</label>
-      <p className="muted small">빛 반사와 손 가림을 피하고, 필요한 영역마다 선명한 사진 한 장이면 돼요.</p>
       <button className="button secondary full" disabled={finishing} onClick={() => void closeCamera()}><Check size={17}/>{finishing ? '사진 전송 마무리 중…' : '촬영 마치고 사진 확인'}</button>
     </div>
   </Modal>;

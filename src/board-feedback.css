@@ -55,3 +55,34 @@
 @keyframes board-event-photo{0%{transform:scale(1.08)}60%,100%{transform:scale(1)}}
 @media(max-width:600px){.board-event.has-photo{top:66px;bottom:auto;right:10px;width:168px;height:auto;transform-origin:85% 0}.board-event-label{font-size:var(--text-sm)}.board-capture-help.has-photo img{width:96px;height:96px;flex-basis:96px}}
 @media(prefers-reduced-motion:reduce){.board-event.has-photo,.board-event.has-photo img{animation:none}}
+
+/* Save / reopen: a hand-drawn box. Save: the lid drops, then a check is drawn. Reopen: the lid lifts and three pieces hop out.
+   The card itself enters from a soft blur and leaves on its own; nothing on the board is covered for long. */
+.board-event{position:fixed;z-index:80;top:calc(16px + env(safe-area-inset-top,0px));left:0;right:0;margin:0 auto;width:max-content;height:auto;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:999px;background:#191f28f2;color:#fff;box-shadow:0 10px 30px #191f2833;font-size:var(--text-sm);font-weight:600;letter-spacing:-.01em;pointer-events:none;user-select:none;animation:be-card 2200ms cubic-bezier(.2,.8,.2,1) both}
+.board-event .be-box{width:40px;height:40px;flex:none;overflow:visible;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.be-base{fill:#ffffff1f}
+.be-seam{stroke-opacity:.45}
+.be-lid{transform-box:fill-box;transform-origin:50% 100%}
+.be-lid>path:first-child{fill:#2a323e}
+.be-check{stroke:#5ee1a8;stroke-width:3;stroke-dasharray:22;stroke-dashoffset:22}
+.be-piece{stroke:none}
+.be-piece-a{fill:#ff6b6b}.be-piece-b{fill:#5aa2ff}.be-piece-c{fill:#ffcd4a}
+.board-event-label{white-space:nowrap}
+/* save */
+.board-event-save .be-lid{animation:be-lid-drop 420ms 120ms cubic-bezier(.3,1.4,.5,1) both}
+.board-event-save .be-pieces{animation:be-pieces-in 360ms both}
+.board-event-save .be-check{animation:be-check 260ms 520ms ease-out forwards}
+/* reopen */
+.board-event-reopen .be-lid{animation:be-lid-lift 420ms 80ms cubic-bezier(.2,.8,.2,1) both}
+.board-event-reopen .be-check{display:none}
+.board-event-reopen .be-piece{transform-box:fill-box;transform-origin:center;animation:be-hop 520ms cubic-bezier(.3,1.5,.5,1) both}
+.board-event-reopen .be-piece-a{animation-delay:260ms;--hx:-6px}.board-event-reopen .be-piece-b{animation-delay:310ms;--hx:0px}.board-event-reopen .be-piece-c{animation-delay:360ms;--hx:6px}
+@keyframes be-card{0%{opacity:0;transform:translateY(-8px) scale(.96);filter:blur(4px)}10%,84%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes be-lid-drop{from{transform:translateY(-9px) rotate(-14deg)}to{transform:none}}
+@keyframes be-lid-lift{from{transform:none}to{transform:translate(4px,-10px) rotate(16deg)}}
+@keyframes be-pieces-in{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+@keyframes be-check{to{stroke-dashoffset:0}}
+@keyframes be-hop{0%{transform:translateY(4px);opacity:0}55%{transform:translate(var(--hx),-12px);opacity:1}100%{transform:translate(var(--hx),-8px)}}
+@media(max-width:760px){.board-event{top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.board-event,.board-event *{animation-duration:1ms!important;animation-delay:0ms!important}.be-check{stroke-dashoffset:0}}
+.board-event .board-event-label{position:static;inset:auto;transform:none;margin:0;padding:0;background:none;border:0;box-shadow:none;color:#fff;font-size:var(--text-sm);font-weight:600}

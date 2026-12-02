@@ -7,7 +7,7 @@ import type { Mutate } from './Fields';
 import { Busy, Empty, formatDate } from './ui';
 import {sessionSummary,type SessionSummary} from '../shared/sessionSummary';
 import {GameCover} from './GameCover';
-import {BoardEvent} from './BoardFeedback';
+import {BoardEvent, LoaderMark} from './BoardFeedback';
 import {prepareWorkspace} from './workspacePreparation';
 
 import {withTransition} from './viewTransition';
@@ -25,10 +25,24 @@ const TABS: { id: Tab; label: string; Icon: typeof House }[] = [{ id: 'home', la
 const readFilter = (): Filter => { const value = new URLSearchParams(location.search).get('filter'); return value === 'saved' || value === 'trash' ? value : 'all'; };
 const readTab = (): Tab => { const tab = new URLSearchParams(location.search).get('tab'); return tab === 'archive' || tab === 'games' ? tab : 'home'; };
 
+/** How people say when they last touched a board: 방금 전, 12분 전, 오늘 오후 9:40, 어제, 3일 전, then the date. */
+function whenTouched(iso: string, now = Date.now()) {
+  const at = new Date(iso), minutes = Math.round((now - at.getTime()) / 60000);
+  if (!Number.isFinite(minutes)) return formatDate(iso);
+  if (minutes < 1) return '방금 전';
+  if (minutes < 60) return `${minutes}분 전`;
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(new Date(now)) - day(at)) / 86400000);
+  if (days === 0) return `오늘 ${at.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}`;
+  if (days === 1) return '어제';
+  if (days < 7) return `${days}일 전`;
+  return at.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+}
+
 function SessionCard({ session, pack, busy, manage, onOpen, onRestore, onDelete }: { session: SessionSummary; pack?: GameCatalogEntry; busy: boolean; manage: boolean; onOpen: () => void; onRestore: () => void; onDelete: () => void }) {
   const saved = session.saved;
   const swipeable = !session.deletedAt && !session.room;
-  return <article className="session-card" data-session={session.id} data-swipe={swipeable ? '' : undefined}>{swipeable && <span className="swipe-action" aria-hidden="true"><Trash2 size={20}/>삭제</span>}<button type="button" className="session-open" disabled={busy || !!session.deletedAt} onClick={onOpen}><div className="session-card-image">{session.thumbnail ? <img src={session.thumbnail} alt="" loading="lazy" width={320} height={240}/> : <div className="session-card-cover" aria-hidden="true"><GameCover gameId={session.gamePackId}/></div>}{saved && <span className="session-status is-saved"><Check size={13} aria-hidden="true"/>저장됨</span>}</div><div className="session-card-body"><h3>{session.name}</h3><p className="session-card-meta">{pack?.title || session.gamePackId}{session.example && <span>예시</span>}<time dateTime={session.updatedAt}>{formatDate(session.updatedAt)}</time></p></div></button>{session.deletedAt ? <button type="button" className="button secondary small-button restore-board" disabled={busy} onClick={onRestore}><Undo2 size={15}/>복원</button> : manage && !session.room ? <button type="button" className="icon-button session-delete" aria-label={`${session.name} 삭제`} disabled={busy} onClick={onDelete}><Trash2 size={16}/></button> : null}</article>;
+  return <article className="session-card" data-session={session.id} data-swipe={swipeable ? '' : undefined}>{swipeable && <span className="swipe-action" aria-hidden="true"><Trash2 size={20}/>삭제</span>}<button type="button" className="session-open" disabled={busy || !!session.deletedAt} onClick={onOpen}><div className="session-card-image">{session.thumbnail ? <img src={session.thumbnail} alt="" loading="lazy" width={320} height={240}/> : <div className="session-card-cover" aria-hidden="true"><GameCover gameId={session.gamePackId}/></div>}{saved && <span className="session-status is-saved"><Check size={13} aria-hidden="true"/>저장됨</span>}</div><div className="session-card-body"><h3>{session.name}</h3><p className="session-card-meta">{pack?.title || session.gamePackId}{session.example && <span>예시</span>}<time dateTime={session.updatedAt} title={formatDate(session.updatedAt)}>{whenTouched(session.updatedAt)}</time></p></div></button>{session.deletedAt ? <button type="button" className="button secondary small-button restore-board" disabled={busy} onClick={onRestore}><Undo2 size={15}/>복원</button> : manage && !session.room ? <button type="button" className="icon-button session-delete" aria-label={`${session.name} 삭제`} disabled={busy} onClick={onDelete}><Trash2 size={16}/></button> : null}</article>;
 }
 
 export default function App() {
@@ -201,7 +215,7 @@ export default function App() {
     {toast && !deleteUndo.length && <div className="toast" role="status"><Check size={17}/>{toast}</div>}
     {reopenFeedback > 0 && <BoardEvent key={reopenFeedback} kind="reopen"/>}
     {busy && !view && <div className="mutation-indicator" role="status"><Busy/></div>}
-    {!view && <div className="ptr" ref={pullIndicator} aria-hidden="true"><Hexagon size={22} strokeWidth={2.6}/></div>}
+    {!view && <div className="ptr" ref={pullIndicator} aria-hidden="true"><LoaderMark size={26}/></div>}
     {!view && <nav className="tab-bar" aria-label="하단 메뉴">{TABS.map(({ id, label, Icon }) => <button type="button" key={id} className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}><Icon size={22} aria-hidden="true"/><span>{label}</span></button>)}</nav>}
   </div>;
 }

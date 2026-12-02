@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
 import './board-feedback.css';
 import { BRAND_IMAGES } from './brandImages';
 
@@ -49,12 +48,19 @@ export function CurrentTurnMark() {
 
 // Mount on a successful event, keyed by its event counter; never mount for pending or failed work.
 // The visible toast/status owns the announcement, so this card stays decorative.
+// Drawn by hand for KeepBoard's one idea: the board goes into its box (save) and comes back out (reopen).
 export function BoardEvent({ kind }: { kind: 'save' | 'reopen' }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => { const timer = setTimeout(() => setVisible(false), 2200); return () => clearTimeout(timer); }, []);
   if (!visible) return null;
-  return <div className={`board-event board-event-${kind} has-photo`} aria-hidden="true">
-    <img src={BRAND_IMAGES.saveBox} alt="" width={720} height={720} decoding="async"/>
-    <span className="board-event-label"><b className="board-event-check-dot"><Check size={14} strokeWidth={3}/></b>{kind === 'save' ? '상자에 담았어요' : '그대로 꺼냈어요'}</span>
+  return <div className={`board-event board-event-${kind}`} aria-hidden="true">
+    <svg className="be-box" viewBox="0 0 48 48" width="40" height="40" focusable="false">
+      <g className="be-pieces"><circle className="be-piece be-piece-a" cx="17" cy="24" r="3.2"/><circle className="be-piece be-piece-b" cx="24" cy="21" r="3.2"/><circle className="be-piece be-piece-c" cx="31" cy="24" r="3.2"/></g>
+      <path className="be-base" d="M9 25h30v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3Z"/>
+      <path className="be-seam" d="M9 30h30"/>
+      <g className="be-lid"><path d="M7 19h34v6H7Z"/><path className="be-lid-tab" d="M20 19v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g>
+      <path className="be-check" d="m18 33 4.5 4L31 29"/>
+    </svg>
+    <span className="board-event-label">{kind === 'save' ? '상자에 담았어요' : '그대로 꺼냈어요'}</span>
   </div>;
 }
