@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Image as ImageIcon, Map as MapIcon, Plus, ToyBrick, Trash2, Undo2, X, List as ListIcon } from 'lucide-react';
+import { Image as ImageIcon, Map as MapIcon, Plus, SquareDashedMousePointer, ToyBrick, Trash2, Undo2, X, List as ListIcon } from 'lucide-react';
 import type { Assertion, Evidence, Player } from '../shared/types';
 import {
   coastalEdge, harborPoint, CATAN_NUMBERS, CATAN_TOPOLOGY, HEX_CORNERS, SCENE_KINDS, SCENE_KIND_LABELS,
@@ -289,7 +289,7 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
         <button role="tab" aria-selected={view === 'photo'} className={view === 'photo' ? 'active' : ''} disabled={!photos.length} onClick={() => setView('photo')}><ImageIcon size={14}/>원본</button>
       </div>
       <div className="se-actions">
-        <button className="button secondary small-button" aria-pressed={multiple} onClick={() => { closeAdd(); setMultiple(!multiple); setSelection([]); setInlineNumberIds([]); setSelectedId(null); setMoveMode(false); }}>{multiple ? '선택 마침' : '여러 개 선택'}</button>
+        <button className="button secondary small-button" aria-pressed={multiple} onClick={() => { closeAdd(); setMultiple(!multiple); setSelection([]); setInlineNumberIds([]); setSelectedId(null); setMoveMode(false); }}><SquareDashedMousePointer size={15}/>{multiple ? '선택 마침' : '여러 개 선택'}</button>
         <button className="button secondary small-button" onClick={beginAdd}><Plus size={15}/>추가</button>
         {!(catalogOnly && view === 'board') && <button className="button secondary small-button se-list-toggle" aria-expanded={listOpen} onClick={() => { const list = listRef.current; if (list) list.open = !list.open; }}><ListIcon size={15}/>부품</button>}
         <button className="button secondary small-button" onClick={undo} disabled={history.stack.length < 2 || saving} aria-label="되돌리기"><Undo2 size={15}/></button>

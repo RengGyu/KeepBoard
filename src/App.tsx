@@ -8,6 +8,7 @@ import { Busy, Empty, formatDate } from './ui';
 import {sessionSummary,type SessionSummary} from '../shared/sessionSummary';
 import {GameCover} from './GameCover';
 import {BoxTile} from './BoxTile';
+import {HomeScene} from './HomeScene';
 import {BoardEvent, LoaderMark} from './BoardFeedback';
 import {prepareWorkspace} from './workspacePreparation';
 
@@ -191,6 +192,7 @@ export default function App() {
       {conflict&&view&&<div className="room-conflict" role="status"><p>다른 창에서 바뀌었어요. 편집 중인 초안은 유지했어요.</p><button className="button secondary small-button" onClick={()=>fire((async()=>{const next=await prepareWorkspace(await api.session(view.session.id));selectRoomScope(next,ownerId);setConflict(false);receive(next);setRoomReload(n=>n+1);setReopenFeedback(n=>n+1);})())}>초안 버리고 최신 기록 보기</button></div>}
       {loading ? <div className="skeleton" role="status" aria-label="보드를 불러오고 있어요"><span className="sk sk-title"/><div className="sk-row"><span className="sk sk-button"/><span className="sk sk-button"/></div><span className="sk sk-heading"/>{[0, 1, 2].map(index => <div className="sk-card" key={index}><span className="sk sk-thumb"/><div><span className="sk sk-line"/><span className="sk sk-line short"/></div></div>)}</div> : view ? <Suspense fallback={<Busy/>}><SessionWorkspace key={`${view.session.id}:${roomReload}:${ownerId||'public'}:${view.privacy?.unlockedOwnerIds.join(',')||'locked'}`} view={view} busy={busy} status={status} mutate={mutate} onBack={back} onNewBoard={() => setDialog('create')} ownerId={ownerId} setOwnerId={setOwnerId} onToast={showToast} onReadyToLeave={save => { leaveWorkspace.current = save; }}/></Suspense> : tab === 'home' ? <div className="home home-tab">
         <h1 className="page-title">보드게임 기록</h1>
+        <HomeScene/>
         {heroSession && <section className="home-hero" aria-label="이어서 하기">{card(heroSession, true)}</section>}
         <div className="home-actions">
           <button type="button" className="button primary" disabled={busy || !packs.length} onClick={() => setDialog('create')}><Plus size={18}/>새 보드</button>

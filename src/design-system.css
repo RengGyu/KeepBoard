@@ -240,7 +240,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 :root .box-tile[data-tone="3"]{--box-bg:#fde8e6;--box-ink:#ad3329}
 :root .box-tile[data-tone="4"]{--box-bg:#eee8fd;--box-ink:#5236bd}
 :root .box-tile[data-tone="5"]{--box-bg:#e0f3f2;--box-ink:#0c6767}
-:root .box-tile-lid{position:absolute;inset:0 0 auto;height:30%;background:rgba(25,31,40,.07);box-shadow:inset 0 -1.5px 0 rgba(25,31,40,.09)}
 :root .box-tile b{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1}
 
 /* Home: the board to pick up again is the one big thing. */
@@ -254,7 +253,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 :root .session-card.is-hero .session-open:active::after{transform:translateX(3px)}
 :root .session-card.is-hero .session-card-body{padding-right:72px}
 :root .session-card.is-hero .box-tile b{font-size:72px}
-:root .session-card.is-hero .box-tile-lid{height:26%}
 :root .session-card.is-hero .session-card-image img{object-fit:cover;padding:0}
 
 /* One blue action; joining by code is a quiet text button under it. */
@@ -374,9 +372,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 :root .session-card.is-hero .session-open::after{box-shadow:0 3px 0 #14110e}
 
 /* Game box: light lid face on top, coloured front, a darker lip at the bottom. The lid lifts on press. */
-:root .box-tile{box-shadow:inset 0 -3px 0 rgba(60,40,10,.12)}
-:root .box-tile-lid{background:rgba(255,255,255,.55);box-shadow:0 1.5px 0 rgba(60,40,10,.12);transition:transform .12s var(--ease-out)}
-:root .session-open:not(:disabled):active .box-tile-lid{transform:translateY(-2px)}
 
 /* Tab bar: the chosen tab's icon sits on a small block. */
 :root .tab-bar button>svg{box-sizing:content-box;padding:4px 10px;border-radius:10px;transition:background-color var(--dur-2),box-shadow var(--dur-2)}
@@ -439,3 +434,93 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   :root .correction-workspace .se-toolbar.is-open .se-actions>.button[aria-label]{width:44px;padding:0}
 }
 :root .game-picker-count:empty{display:none}
+
+/* ════════ Game layer (DESIGN.md "게임 감성") ════════ */
+:root:root{--display-game:'Do Hyeon',var(--font-body)}
+
+/* Block title face for titles and main buttons only. Do Hyeon has one weight; never fake-bold it. */
+:root .brand,:root .home-recent-head h2,:root .session-card.is-hero h3,:root .modal-header h2,:root .cw-title h1,
+:root .game-essentials>header h3,:root .page-title,:root .empty-copy h3,:root .capture-start h2,
+:root .home-actions .button.primary,:root .quick-save-button,:root .button.primary.full,:root .app-new{font-family:var(--display-game);font-weight:400;letter-spacing:0}
+:root .brand{font-size:23px}
+:root .session-card.is-hero h3{font-size:27px;line-height:1.15}
+:root .home-recent-head h2{font-size:23px}
+:root .modal-header h2{font-size:26px}
+:root .cw-title h1{font-size:26px;line-height:1.15}
+:root .game-essentials>header h3{font-size:21px}
+:root .home-actions .button.primary{font-size:21px}
+:root .quick-save-button,:root .button.primary.full{font-size:19px}
+
+/* Hex tile: tone per game, light top face, solid edge underneath. */
+:root .box-tile{--tile:#5b8fd9;--tile-top:#7fa9e6;--tile-edge:#3f6fb5;--tile-ink:#fff;position:absolute;inset:0;display:grid;place-items:center;padding:0;background:var(--surface-2);overflow:visible}
+:root .box-tile[data-tone="1"]{--tile:#79a35f;--tile-top:#97bd7b;--tile-edge:#5a8045}
+:root .box-tile[data-tone="2"]{--tile:#d9a443;--tile-top:#e8bf68;--tile-edge:#ad7f2c}
+:root .box-tile[data-tone="3"]{--tile:#cf6a50;--tile-top:#e08a71;--tile-edge:#a64d37}
+:root .box-tile[data-tone="4"]{--tile:#8a74c9;--tile-top:#a594dc;--tile-edge:#6853a6}
+:root .box-tile[data-tone="5"]{--tile:#4f9e9a;--tile-top:#6fbbb6;--tile-edge:#367a76}
+:root .box-tile-hex{position:absolute;width:78%;height:auto;max-height:86%;overflow:visible;transition:transform .14s var(--ease-spring)}
+:root .bt-edge{fill:var(--tile-edge)}:root .bt-face{fill:var(--tile)}:root .bt-top{fill:var(--tile-top)}
+:root .box-tile b{position:relative;margin-top:-6%;color:var(--tile-ink);font-family:var(--display-game);font-weight:400;font-size:24px;line-height:1;text-shadow:0 1.5px 0 var(--tile-edge)}
+:root .session-open:not(:disabled):active .box-tile-hex,:root .game-picker-option:active .box-tile-hex{transform:translateY(-3px)}
+:root .home-recent .box-tile b,:root .archive-tab .box-tile b{font-size:21px}
+:root .home-recent .session-card-image:has(.box-tile),:root .archive-tab .session-card-image:has(.box-tile){background:none;overflow:visible}
+:root .home-recent .box-tile,:root .archive-tab .box-tile{background:none}
+/* Hero without a photo: one big tile on a little patch of table. */
+:root .session-card.is-hero .box-tile{background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='48' viewBox='0 0 42 48'%3E%3Cpath d='M21 1 41 12.5v23L21 47 1 35.5v-23Z' fill='none' stroke='%23e3d7c3' stroke-width='1.5'/%3E%3C/svg%3E") center/42px 48px}
+:root .session-card.is-hero .box-tile-hex{width:auto;height:76%}
+:root .session-card.is-hero .box-tile b{font-size:58px}
+/* Game picker: tiles without a frame. */
+:root .game-picker-box{position:relative;inset:auto;background:none}
+:root .game-picker-box .box-tile-hex{width:100%;max-height:none}
+:root .game-picker-box b{font-size:17px}
+:root .game-picker-option .game-picker-box b{font-size:15px}
+
+/* Continue = a dark hex play piece. */
+:root .session-card.is-hero .session-open::after{width:46px;height:50px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 50'%3E%3Cpath d='M23 5 44 17v21L23 50 2 38V17Z' fill='%2314110e'/%3E%3Cpath d='M23 1 44 13v21L23 46 2 34V13Z' fill='%232a2520'/%3E%3Cpath d='M19 16v15l12-7.5Z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;bottom:14px}
+
+/* Home village scene. */
+:root .home-scene{margin:-12px -16px -22px;pointer-events:none}
+:root .home-scene svg{display:block;width:100%;height:auto;overflow:visible}
+:root .hs-edge{fill:rgba(90,66,30,.28)}
+:root .hs-field .hs-face{fill:#dfb35c}:root .hs-field .hs-top{fill:#e9c579}
+:root .hs-forest .hs-face{fill:#6f9a5c}:root .hs-forest .hs-top{fill:#86b071}
+:root .hs-meadow .hs-face{fill:#9fc27a}:root .hs-meadow .hs-top{fill:#b4d291}
+:root .hs-village .hs-face{fill:#d7c5a2}:root .hs-village .hs-top{fill:#e4d6b8}
+:root .hs-water .hs-face{fill:#7fb3c9}:root .hs-water .hs-top{fill:#97c5d8}
+:root .hs-trees path{fill:#3f6b3a}
+:root .hs-wall{fill:#fffaf0}:root .hs-roof{fill:#c9573f}
+:root .hs-rows{fill:none;stroke:#c99a45;stroke-width:1.4;stroke-linecap:round}
+@keyframes hs-drop{from{opacity:0;transform:translateY(-14px)}60%{opacity:1}to{opacity:1;transform:none}}
+:root .hs-tile{animation:hs-drop .5s var(--ease-spring) backwards}
+
+/* The board lies on the table: no frame, only a soft shadow under the island. */
+:root .se-board{background:transparent!important}
+:root .se-board-bg{fill:transparent}
+:root .correction-workspace .se-stage{background:transparent}
+
+/* Hotbar (Townscaper palette): square slots, icon over a short name. */
+@media(max-width:760px){
+  :root .correction-workspace .se-toolbar.is-open{flex-wrap:nowrap;align-items:stretch;gap:6px;padding:6px;border-radius:18px;overflow-x:auto}
+  :root .correction-workspace .se-toolbar.is-open .se-tools-toggle{align-self:center;min-height:56px;width:40px;border-radius:12px}
+  :root .correction-workspace .se-toolbar.is-open>.se-segment{display:flex;gap:4px;padding:3px;border-radius:14px;background:var(--surface-3)}
+  :root .correction-workspace .se-toolbar.is-open .se-segment>button,
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button{flex-direction:column;justify-content:center;gap:3px;width:auto;min-width:52px;min-height:56px;padding:4px 6px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.1;white-space:nowrap}
+  :root .correction-workspace .se-toolbar.is-open .se-segment>button svg,:root .correction-workspace .se-toolbar.is-open .se-actions>.button svg{width:20px;height:20px}
+  :root .correction-workspace .se-toolbar.is-open .se-segment>button.active{background:var(--surface);box-shadow:0 2px 0 var(--edge);color:var(--ink)}
+  :root .correction-workspace .se-toolbar.is-open .se-actions{flex-wrap:nowrap;gap:6px}
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button[aria-label]{min-width:48px}
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button.secondary{background:var(--surface-2);box-shadow:0 3px 0 var(--edge)}
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 3px 0 #14110e}
+}
+
+/* Selected tab: its icon sits on a small hex. */
+:root .tab-bar button>svg{padding:5px 11px;border-radius:0;background:none!important;box-shadow:none!important}
+:root .tab-bar button.active>svg{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M11 4h22l9 14-9 14H11L2 18Z' fill='%23e3d7c3'/%3E%3Cpath d='M11 1h22l9 14-9 14H11L2 15Z' fill='%23fffcf6'/%3E%3C/svg%3E") center/contain no-repeat!important}
+
+@media(prefers-reduced-motion:reduce){:root .hs-tile{animation:none}:root .box-tile-hex{transition:none}}
+@media(max-width:760px){
+  :root .correction-workspace .se-toolbar.is-open .se-segment>button,
+  :root .correction-workspace .se-toolbar.is-open .se-actions>.button{min-width:48px;max-width:60px;padding:4px 4px;font-size:11px;white-space:normal;text-align:center;word-break:keep-all}
+  :root .correction-workspace .se-toolbar.is-open{gap:5px;padding:5px}
+  :root .correction-workspace .se-toolbar.is-open .se-actions{gap:5px}
+}
