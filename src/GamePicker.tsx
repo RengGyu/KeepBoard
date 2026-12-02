@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { GameCatalogEntry } from '../shared/gameEssentials';
 import { filterCatalog, supportLabel } from './gamePickerModel';
+import { BoxTile } from './BoxTile';
 import './game-picker.css';
 
 /**
@@ -42,6 +43,7 @@ export function GamePicker({ packs, value, onChange, disabled = false, initialOp
 
   return <div className={`game-picker ${open ? 'open' : ''}`} onKeyDown={onKey}>
     <button ref={trigger} type="button" className="game-picker-trigger" aria-expanded={open} aria-controls={panelId} disabled={disabled || !packs.length} onClick={() => open ? close(false) : setOpen(true)}>
+      {selected && <BoxTile className="game-picker-box" title={selected.title} gameId={selected.id}/>}
       <span className="game-picker-label">게임 선택</span>
       <span className="game-picker-current">
         <strong>{selected ? selected.title : packs.length ? '게임을 골라 주세요' : '게임 목록을 불러오지 못했어요'}</strong>
@@ -59,7 +61,7 @@ export function GamePicker({ packs, value, onChange, disabled = false, initialOp
       {results.length ? <ul id={listId} className="game-picker-list" role="listbox" aria-label="게임 목록" onKeyDown={onListKey}>
         {results.map(pack => <li key={pack.id} role="none">
           <button type="button" role="option" aria-selected={pack.id === value} className={`game-picker-option ${pack.id === value ? 'selected' : ''}`} onClick={() => choose(pack.id)}>
-            <span className="game-picker-option-text"><strong>{pack.title}</strong><small>{pack.edition}</small></span>
+            <BoxTile className="game-picker-box" title={pack.title} gameId={pack.id}/><span className="game-picker-option-text"><strong>{pack.title}</strong><small>{pack.edition}</small></span>
             <span className={`game-picker-badge ${drawingEnabled(pack) ? 'native' : 'manual'}`}>{supportLabel(pack)}</span>
             {pack.id === value && <Check size={18} className="game-picker-check" aria-hidden="true"/>}
           </button>

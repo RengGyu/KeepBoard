@@ -157,13 +157,8 @@ body{background-image:none}
   :root .session-card-body{flex:1;min-width:0;padding:12px 44px 12px 14px}
 }
 /* Session: collapsible rows as one grouped list; keep the bottom save bar off the board tools. */
-:root .restoration-original-photos,:root .restoration-test-tools{margin:0;background:var(--surface);border-radius:0}
-:root .restoration-original-photos:first-of-type{border-radius:var(--r-sm) var(--r-sm) 0 0}
-:root .restoration-original-photos+.restoration-test-tools{border-top:1px solid var(--line);border-radius:0 0 var(--r-sm) var(--r-sm)}
-:root .restoration-original-photos>summary,:root .restoration-test-tools>summary{padding:0 40px 0 14px}
 :root .correction-workspace{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media(max-height:500px) and (orientation:landscape){
-  :root .restoration-original-photos>summary,:root .restoration-test-tools>summary{min-height:36px}
   :root .correction-heading{padding-block:0}
 }
 /* Under-board panels: one surface, no box inside a box; the switcher above already names it. */
@@ -235,3 +230,124 @@ body{background-image:none}
 :root .correction-workspace .quick-save{z-index:50}
 :root .camera-view{background:#191f28}
 :root .modal>p.small{margin:0;padding:0 16px 10px;color:var(--muted);line-height:1.5}
+
+/* ── 3차: 위계 — 중요한 것 하나를 크게, 나머지는 낮추고, 조작은 내용 위의 다른 층으로 ── */
+
+/* Game box tile: boards without a photo show a small box (lid + first letter), tinted per game. */
+:root .box-tile{--box-bg:#e8f1fe;--box-ink:#1656bd;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:24%;background:var(--box-bg);color:var(--box-ink);overflow:hidden}
+:root .box-tile[data-tone="1"]{--box-bg:#e4f5ea;--box-ink:#17703d}
+:root .box-tile[data-tone="2"]{--box-bg:#fdf1d6;--box-ink:#8a5700}
+:root .box-tile[data-tone="3"]{--box-bg:#fde8e6;--box-ink:#ad3329}
+:root .box-tile[data-tone="4"]{--box-bg:#eee8fd;--box-ink:#5236bd}
+:root .box-tile[data-tone="5"]{--box-bg:#e0f3f2;--box-ink:#0c6767}
+:root .box-tile-lid{position:absolute;inset:0 0 auto;height:30%;background:rgba(25,31,40,.07);box-shadow:inset 0 -1.5px 0 rgba(25,31,40,.09)}
+:root .box-tile b{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1}
+
+/* Home: the board to pick up again is the one big thing. */
+:root .home-hero{margin:0}
+:root .session-card.is-hero{border-radius:22px}
+:root .session-eyebrow{display:block;font-size:var(--text-sm);font-weight:700;color:var(--accent);letter-spacing:-.01em}
+:root .session-card.is-hero h3{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.25;-webkit-line-clamp:1}
+:root .session-card.is-hero .session-card-meta{font-size:var(--text-md)}
+:root .session-card.is-hero .session-open{position:relative}
+:root .session-card.is-hero .session-open::after{content:'';position:absolute;right:16px;bottom:18px;width:40px;height:40px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform var(--dur-2) var(--ease-out)}
+:root .session-card.is-hero .session-open:active::after{transform:translateX(3px)}
+:root .session-card.is-hero .session-card-body{padding-right:72px}
+:root .session-card.is-hero .box-tile b{font-size:72px}
+:root .session-card.is-hero .box-tile-lid{height:26%}
+:root .session-card.is-hero .session-card-image img{object-fit:cover;padding:0}
+
+/* One blue action; joining by code is a quiet text button under it. */
+:root .home-actions{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:0 0 -8px}
+:root .home-actions .button.primary{min-height:54px;font-size:var(--text-lg);font-weight:700;border-radius:14px}
+:root .home-actions .home-join{align-self:center;min-height:44px;padding:0 12px;background:none;color:var(--muted);font-size:var(--text-md);font-weight:600}
+:root .home-recent-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 4px 10px}
+:root .home-recent-head h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.025em}
+:root .home-more{min-height:44px;color:var(--muted);font-size:var(--text-md);font-weight:600;text-decoration:none}
+
+@media(max-width:760px){
+  :root .session-card.is-hero .session-open{flex-direction:column;align-items:stretch;min-height:0}
+  :root .session-card.is-hero .session-card-image{width:auto;height:auto;flex:none;margin:8px 8px 0;border-radius:16px;aspect-ratio:2/1}
+  :root .session-card.is-hero .session-card-body{padding:14px 72px 18px 18px;gap:4px}
+
+  /* The rest: one grouped list with inset dividers and a chevron, not a stack of cards. */
+  :root .home-recent .session-list{gap:0;background:var(--surface);border-radius:var(--r-lg);overflow:hidden}
+  :root .home-recent .session-card{border-radius:0;background:transparent}
+  :root .home-recent .session-open{min-height:76px;align-items:stretch;position:relative}
+  :root .home-recent .session-card-image{width:52px;height:52px;flex-basis:52px;margin:12px 0 12px 16px;align-self:center;border-radius:12px}
+  :root .home-recent .session-card-body{justify-content:center;padding:12px 44px 12px 14px;gap:2px}
+  :root .home-recent .session-card+.session-card .session-card-body{box-shadow:inset 0 1px 0 var(--line)}
+  :root .home-recent .session-open::after{content:'';position:absolute;right:20px;top:50%;width:8px;height:8px;margin-top:-4px;border-right:2px solid var(--line-2);border-top:2px solid var(--line-2);transform:rotate(45deg)}
+  :root .home-recent .session-card h3{font-size:var(--text-base);-webkit-line-clamp:1}
+  :root .home-recent .box-tile b{font-size:20px}
+  /* Saved mark on a small thumbnail: a green dot with a tick (the word stays for screen readers). */
+  :root .session-card:not(.is-hero) .session-status{top:auto;left:auto;right:3px;bottom:3px;width:18px;height:18px;padding:0;gap:0;justify-content:center;font-size:0;border-radius:50%;background:#16a34a;color:#fff}
+  :root .session-card:not(.is-hero) .session-status svg{width:11px;height:11px;stroke-width:3.2}
+}
+
+/* Session header: the board's name is the title; game · tier · players are one quiet line. */
+:root .cw-title h1{font-size:22px;font-weight:800;letter-spacing:-.03em}
+:root .cw-title p{gap:0}
+:root .cw-title p>span+span:not(.cw-saved)::before{content:'·';padding:0 6px;color:var(--faint)}
+
+/* Photo extras: small pills in one row; the test-only one is dashed so it never looks like a feature. */
+:root .cw-board-extras{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:4px 0 0}
+:root .cw-board-extras:empty{display:none}
+:root .cw-board-extras>section{flex:1 0 100%}
+:root .cw-board-extras>details{flex:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none}
+:root .cw-board-extras>details[open]{flex:1 0 100%}
+:root .cw-board-extras>details>summary{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 32px 0 14px;border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:var(--text-md);font-weight:600}
+:root .cw-board-extras>details>summary::after{right:14px;width:6px;height:6px;margin-top:-5px;border-width:0 1.6px 1.6px 0}
+:root .cw-board-extras>.restoration-test-tools>summary{background:none;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--muted)}
+:root .cw-board-extras>details[open]>:not(summary){margin-top:8px}
+
+@media(max-width:760px){
+  /* Board tools float over the board's lower edge as a glass capsule and stay above the save bar. */
+  :root .correction-workspace .se-toolbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;align-self:center;width:max-content;max-width:calc(100% - 24px);margin:-64px auto 16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 0 0 .5px rgba(25,31,40,.08),0 8px 24px rgba(25,31,40,.14)}
+  :root .correction-workspace .scene-editor>p.small.muted{order:3;margin:0;padding:0 16px 4px;text-align:center;font-size:var(--text-xs);color:var(--faint)}
+  /* Save bar: no hard edge; the board fades under it. */
+  :root .correction-workspace .quick-save{border-top:0;padding-top:20px;background:linear-gradient(to top,var(--bg) 62%,rgba(242,244,246,0))}
+  :root .correction-workspace .quick-save>p{color:var(--muted);font-weight:500}
+}
+
+/* Sheets: the title leads; secondary options read as a quiet link row. */
+:root .modal-header h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
+:root .room-options>summary{min-height:44px;color:var(--muted);font-size:var(--text-md);font-weight:600}
+
+/* Game picker: each game carries its box, so the list scans by colour and letter, not by reading. */
+:root .game-picker-box{position:relative;inset:auto;flex:none;width:44px;height:44px;padding-top:10px;border-radius:12px}
+:root .game-picker-box b{font-size:18px}
+:root .game-picker-trigger:has(.game-picker-box){grid-template-columns:auto 1fr auto;grid-template-areas:'box label chevron' 'box current chevron';column-gap:12px}
+:root .game-picker-trigger>.game-picker-box{grid-area:box;width:48px;height:48px}
+:root .game-picker-option .game-picker-box{width:36px;height:36px;padding-top:8px;border-radius:10px}
+:root .game-picker-option .game-picker-box b{font-size:15px}
+
+/* Archive uses the same grouped list as home. */
+@media(max-width:760px){
+  :root .archive-tab .session-list{gap:0;background:var(--surface);border-radius:var(--r-lg);overflow:hidden}
+  :root .archive-tab .session-card{border-radius:0;background:transparent}
+  :root .archive-tab .session-open{min-height:76px;align-items:stretch}
+  :root .archive-tab .session-card-image{width:52px;height:52px;flex-basis:52px;margin:12px 0 12px 16px;align-self:center;border-radius:12px}
+  :root .archive-tab .session-card-body{justify-content:center;padding:12px 44px 12px 14px;gap:2px}
+  :root .archive-tab .session-card+.session-card .session-card-body{box-shadow:inset 0 1px 0 var(--line)}
+  :root .archive-tab .session-card h3{font-size:var(--text-base);-webkit-line-clamp:1}
+  :root .archive-tab .box-tile b,:root .home-recent .box-tile b{font-size:20px}
+}
+
+/* Phone held sideways: photo pills shrink so the board starts sooner. */
+@media(max-height:500px) and (orientation:landscape){
+  :root .cw-board-extras{margin:0 0 4px}
+  :root .cw-board-extras>details>summary{min-height:36px;font-size:var(--text-sm)}
+}
+@media(max-width:760px){
+  :root .archive-tab .session-open{position:relative}
+  :root .archive-tab .session-card:not(:has(.session-delete,.restore-board)) .session-open::after{content:'';position:absolute;right:20px;top:50%;width:8px;height:8px;margin-top:-4px;border-right:2px solid var(--line-2);border-top:2px solid var(--line-2);transform:rotate(45deg)}
+}
+
+/* Records under the board: a titled grouped list (bold heading, rows split by hairlines), no outline. */
+:root .correction-workspace .game-essentials{border:0;border-radius:var(--r-lg);background:var(--surface);padding:16px 16px 4px}
+:root .game-essentials>header h3,:root .quick-context h3,:root .rt-heading h3,:root .scene-workspace>.section-heading :is(h2,h3),:root .private-pin h3{font-family:var(--font-body);font-size:var(--text-lg);font-weight:800;letter-spacing:-.025em}
+:root .correction-workspace .game-essentials>header{margin-bottom:4px}
+:root .correction-workspace .game-essentials>details{margin:0}
+:root .correction-workspace .game-essentials>details+details{box-shadow:inset 0 1px 0 var(--line)}
+:root .correction-workspace .game-essentials>details>summary{min-height:52px;font-size:var(--text-base);font-weight:600;color:var(--ink)}

@@ -442,8 +442,11 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       <BoardState view={view} ownerId={ownerId}/></div>
     {view.roomAccess&&<div className="room-bar"><span className="small muted">참가 {session.players.length}/{session.room!.capacity} · {session.players.map(p=>p.name).join(' · ')}</span>{view.roomAccess.role==='host'&&<button className="button secondary small-button" onClick={()=>setShowInvite(true)}>초대</button>}{!readonlyPublic&&snapshot&&<button className="button text small-button" disabled={locked} onClick={()=>fire((async()=>{await flush();await mutate(()=>api.resume(session.id,ownerId?'owner':'public',ownerId),'저장본을 열었어요');})())}>저장본 열기</button>}</div>}
     {ownerId&&<PrivatePin key={`${ownerId}:${privateLocked}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeChange={flush}/>}
+    {/* Photo extras sit in one row of small pills above the board; an open one takes the full width. */}
+    <div className="cw-board-extras">
     {!privateLocked&&(drawing&&hasExistingRecord?<details className="restoration-original-photos"><summary>원사진 보기</summary><PhotoRecordPanel view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/></details>:<PhotoRecordPanel view={view} ownerId={ownerId} onEvidence={(evidence,region)=>setPhoto({evidence,region})}/>)}
     {TEST_ONLY_CLIPBOARD_PHOTO_PASTE&&editable&&<details className="restoration-test-tools"><summary>개발용 사진 붙여넣기</summary><ClipboardPhotoPaste enabled={TEST_ONLY_CLIPBOARD_PHOTO_PASTE} disabled={locked||!!cameraRun||!!gallery} onFiles={addGalleryFiles}/></details>}
+    </div>
     {readonlyPublic?<RoomPublicBoard view={view}/>:!privateLocked&&<div className="cw-grid">
       <div className="cw-main">
         {owner && <p className="cw-private-note"><LockKeyhole size={15} aria-hidden="true"/><span><b>{owner.name}</b>의 개인 기록이에요. 본인만 보는 내용은 공용 보드에 나오지 않아요.</span></p>}
