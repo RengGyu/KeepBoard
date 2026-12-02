@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Image as ImageIcon, Map as MapIcon, Plus, Trash2, Undo2, X } from 'lucide-react';
+import { Image as ImageIcon, Map as MapIcon, Plus, SquareCheckBig, Trash2, Undo2, X } from 'lucide-react';
 import type { Assertion, Evidence, Player } from '../shared/types';
 import {
   coastalEdge, harborPoint, CATAN_NUMBERS, CATAN_TOPOLOGY, HEX_CORNERS, SCENE_KINDS, SCENE_KIND_LABELS,
@@ -241,8 +241,8 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
         <button role="tab" aria-selected={view === 'photo'} className={view === 'photo' ? 'active' : ''} disabled={!photos.length} onClick={() => setView('photo')}><ImageIcon size={14}/>원본</button>
       </div>
       <div className="se-actions">
-        <button className="button secondary small-button" aria-pressed={multiple} onClick={() => { closeAdd(); setMultiple(!multiple); setSelection([]); setInlineNumberIds([]); setSelectedId(null); setMoveMode(false); }}>{multiple ? '선택 마침' : '여러 개 선택'}</button>
-        <button className="button secondary small-button" onClick={beginAdd}><Plus size={15}/>추가</button>
+        <button className="button secondary small-button" aria-pressed={multiple} aria-label={multiple ? '선택 마침' : '여러 개 선택'} title={multiple ? '선택 마침' : '여러 개 선택'} onClick={() => { closeAdd(); setMultiple(!multiple); setSelection([]); setInlineNumberIds([]); setSelectedId(null); setMoveMode(false); }}><SquareCheckBig size={16}/><span className="se-action-label">{multiple ? '선택 마침' : '여러 개'}</span></button>
+        <button className="button secondary small-button" aria-label="부품 추가" title="부품 추가" onClick={beginAdd}><Plus size={16}/><span className="se-action-label">추가</span></button>
         <button className="button secondary small-button" onClick={undo} disabled={history.stack.length < 2 || saving} aria-label="되돌리기"><Undo2 size={15}/></button>
         {(dirty || forceSave) && <button className="button primary small-button" onClick={() => void save().catch(() => {})} disabled={busy || saving}>반영</button>}
       </div>
@@ -259,7 +259,7 @@ export function SceneEditor({ value, onSave, players, busy, evidence = [], onEvi
         {adding && draft && !catalogOnly && boardSlotTypes(draft.kind).length > 0 && <div className="se-move-banner">추가할 자리를 누르세요.</div>}
         {view === 'board' && catalog && (!targetKind || catalogOnly) ? <div className="se-catalog">{groups.length ? groups.map(group => <GroupButton game={game} key={group.key} group={group} players={players} selected={group.ids.some(id => selectedIds.includes(id))} onClick={() => selectGroup(group)}/>) : <p>사진을 추가하거나 필요한 부품만 놓아 주세요.</p>}</div> : view === 'board' ? <BoardView game={game} svgRef={svgRef} scene={previewScene} players={players} selectedId={adding ? draft?.id ?? null : selectedId} selectedIds={adding && draft ? [draft.id] : selectedIds} selectedHex={null} targetKind={targetKind} drag={drag} dragComponent={dragComponent} onBeginDrag={beginDrag} onSelect={id => selectComponent(id)} onTarget={location => { if (Date.now() - lastDragEnd.current < 250) return; if (adding) finishAdd(location); else if (selected) placeComponent(selected.id, location); }} onHex={() => { if (!multiple && !adding) { setSelectedId(null); setMoveMode(false); } }} onBackground={() => { if (!multiple && !adding) { setSelectedId(null); setMoveMode(false); } }}/>
           : photo && <PhotoView photo={photo} photos={photos} scene={scene} selected={selected} drawing={false} onPhoto={setPhotoId} onSelect={id => selectComponent(id)} onRegion={() => {}}/>}
-        <p className="se-hint">{multiple ? '부품을 누르면 선택하거나 해제해요.' : view === 'photo' ? catalogOnly ? '사진의 표시를 눌러 같은 카드를 고쳐요.' : '표시된 부품을 누르면 그림과 같은 부품을 고칠 수 있어요.' : catalogOnly ? '카드를 눌러 종류와 수량을 고쳐요.' : '부품을 눌러 고치거나, 끌어서 자리를 바꿔요.'}</p>
+        {multiple && <p className="se-hint">부품을 누르면 선택하거나 해제해요.</p>}
       </div>
       <aside ref={panelRef} className="se-inspector" aria-label={adding ? '부품 추가' : '선택한 부품'}>
         {adding ? <div className="se-form"><header className="se-form-head"><h4>{draft ? `${pieceName(draft.kind)} 추가` : '무엇을 추가할까요?'}</h4><button className="icon-button" aria-label="추가 취소" onClick={closeAdd}><X size={18}/></button></header>

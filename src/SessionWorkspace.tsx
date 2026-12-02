@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Hexagon, ImagePlus, LockKeyhole, Save, Users } from 'lucide-react';
+import { ArrowLeft, Camera, Check, Blocks, Dice5, Flag, Hammer, HandCoins, Handshake, Hexagon, ImagePlus, LockKeyhole, NotebookPen, Play, Save, SkipForward, Trophy, Users, VenetianMask, Wheat, type LucideIcon } from 'lucide-react';
 import type { AIStatus, Assertion, Evidence, SessionView, Value } from '../shared/types';
 import { confirmed } from '../shared/catanSummary';
 import { api, readPhoto } from './api';
 import { CatanOverview } from './CatanOverview';
 import { SceneWorkspace } from './SceneWorkspace';
 import { PlayersDialog } from './Dialogs';
-import { OwnerColors } from './SceneEditor';
 import { CameraDialog, PhotoDialog, type PhotoInput } from './Capture';
 import { fire, type Mutate } from './Fields';
 import { addSavedScanEvidence, createScanBatch, finishScanBatch, type ScanBatch, type ScanRunContext } from './scanBatch';
@@ -140,21 +139,20 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
 
   const captureLabel = personalCatan ? '손패 스캔' : '판 스캔';
   const uploadLabel = personalCatan ? '개인 사진 추가' : '사진 추가';
-  const savedLabel = snapshot ? `마지막 저장 ${formatDate(snapshot.createdAt)}` : '아직 저장 전';
   const currentPlayer = confirmed(session, 'currentPlayer')?.value;
   const hasPhotos = session.evidence.some(item => item.kind !== 'note' && (ownerId ? item.ownerId === ownerId : !item.ownerId));
   return <div className="correction-workspace">
-    <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><h1>{session.name}</h1><p>{view.pack.title} · {session.players.length}명 · {savedLabel}</p></div>
+    <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><h1>{session.name}</h1><p><span>{view.pack.title}</span><span aria-label={`${session.players.length}명`}><Users size={13} aria-hidden="true"/>{session.players.length}</span><span className={snapshot ? 'cw-saved' : 'cw-unsaved'}>{snapshot ? <><Check size={13} aria-hidden="true"/><span className="sr-only">마지막 저장 </span>{formatDate(snapshot.createdAt)}</> : '저장 전'}</span></p></div>
       <div className="cw-actions">{!privateLocked && <><button className="button secondary small-button" aria-label={captureLabel} disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={18}/><span>{captureLabel}</span></button><button className="button secondary small-button" aria-label={uploadLabel} disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/><span>{uploadLabel}</span></button></>}<button className="button secondary small-button" aria-label="플레이어 이름과 색" disabled={locked} onClick={() => fire(flush().then(() => setEditingPlayers(true)))}><Users size={18}/><span>플레이어</span></button><button className="button primary small-button cw-save-top" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button></div>
     </header>
     {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
-    <div className="owner-tabs" role="tablist" aria-label="누구의 기록"><button role="tab" aria-selected={!ownerId} className={!ownerId ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(undefined))}><Hexagon size={16}/>공용 보드</button>{session.players.map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><PlayerPiece color={player.color} game={view.pack.id} size={24}/>{player.name}{currentPlayer === player.id && <CurrentTurnMark/>}{view.privacy?.protectedOwnerIds.includes(player.id) && <LockKeyhole size={13} aria-label="비밀번호 보호"/>}</button>)}</div>
+    <div className="owner-tabs" role="tablist" aria-label="누구의 기록"><button role="tab" aria-selected={!ownerId} className={!ownerId ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(undefined))}><Hexagon size={16}/>공용</button>{session.players.map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><PlayerPiece color={player.color} game={view.pack.id} size={24}/>{player.name}{currentPlayer === player.id && <CurrentTurnMark/>}{view.privacy?.protectedOwnerIds.includes(player.id) && <LockKeyhole size={13} aria-label="비밀번호 보호"/>}</button>)}</div>
     {ownerId&&<PrivatePin key={`${ownerId}:${privateLocked}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeChange={flush}/>}
     {!privateLocked&&<div className="cw-grid">
       <div className="cw-main">
         {gallery && <div className="scan-readout" role="status"><span>{gallery.phase === 'reading' ? '사진을 준비하고 있어요…' : `사진 전송 ${gallery.snapshot.entries.filter(e => e.state === 'saved').length}/${gallery.snapshot.entries.length + gallery.unread.length}${gallery.phase === 'failed' ? ' · 보내지 못한 사진이 남아 있어요.' : ' · 보내는 중…'}`}</span>{gallery.phase === 'failed' && <><button className="button text small-button" disabled={busy || uploading} onClick={() => void retryGallery(galleryRef.current!)}>전송 다시 시도</button><button className="button text small-button" disabled={busy || uploading} onClick={() => void omitGalleryFailures(galleryRef.current!)}>실패한 사진 빼고 마치기</button></>}</div>}
         {lastScan && lastScan.context.ownerId === ownerId && <p role="status" className={`scan-readout ${lastScan.state}`}>{lastScan.state === 'analyzing' ? '사진을 읽고 있어요…' : lastScan.state === 'failed' ? '사진은 남아 있어요. 다시 읽거나 직접 고칠 수 있어요.' : lastScan.state === 'manual' ? personalCatan ? '개인 사진을 추가했어요. 보유 수량을 확인해 주세요.' : '사진을 추가했어요. 그림에 부품을 놓아 주세요.' : personalCatan ? '카드 목록과 보유 수량을 확인해 주세요.' : '그림을 확인하고 다른 곳만 고쳐 주세요.'}{lastScan.state === 'failed' && <button className="button text small-button" disabled={locked} onClick={() => void analyzeBatch(lastScan)}>다시 읽기</button>}</p>}
-        {!hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label="첫 사진 찍기"><img src={BRAND_IMAGES.captureGuide} alt="" width={900} height={900} loading="lazy" decoding="async"/><div><h2>{personalCatan ? '내 카드를 한 장 찍어 두세요' : '판을 위에서 한 장 찍어 주세요'}</h2><p>{personalCatan ? '손패와 개인 자료는 나만 보는 기록으로 남아요.' : '휴대폰을 판과 평행하게 들고 전체가 들어오게 찍으면, 그림으로 바꿔 고칠 수 있어요.'}</p><div className="button-row"><button className="button primary" disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={18}/>{captureLabel}</button><button className="button secondary" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/>{uploadLabel}</button></div></div></section>}
+        {!hasPhotos && !gallery && !cameraRun && <section className="capture-start" aria-label={personalCatan ? '내 카드 찍기' : '판 위에서 찍기'}><img src={BRAND_IMAGES.captureGuide} alt="판 위에서 휴대폰을 평행하게 들고 찍는 모습" width={900} height={900} loading="lazy" decoding="async"/><div><div className="button-row"><button className="button primary" disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={18}/>{captureLabel}</button><button className="button secondary" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={18}/>{uploadLabel}</button></div></div></section>}
         {personalCatan && <CatanOverview key={`assets:${ownerId}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
         <SceneWorkspace key={`scene:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save => { editorSave.current = save; }} onEvidence={(evidence, region) => setPhoto({ evidence, region })}/>
       </div>
@@ -163,7 +161,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         {!personalCatan && <CatanOverview key={`assets:${ownerId || 'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onOwner={id => fire(changeOwner(id))} onReadyToSave={save => { assetSave.current = save; }}/>}
       </aside>
     </div>}
-    <footer className="quick-save"><p>{snapshot ? savedLabel : '모르는 내용은 비워둬도 괜찮아요.'}</p><button className="button primary" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button></footer>
+    <footer className="quick-save" aria-label="주요 동작">{!privateLocked && <><button className="button secondary" disabled={locked} onClick={() => fire(flush().then(() => openCamera()))}><Camera size={22}/><span>{captureLabel}</span></button><button className="button secondary" disabled={locked} onClick={() => upload.current?.click()}><ImagePlus size={22}/><span>{uploadLabel}</span></button></>}<button className="button secondary" disabled={locked} onClick={() => fire(flush().then(() => setEditingPlayers(true)))}><Users size={22}/><span>플레이어</span></button><button className="button primary" disabled={locked} onClick={() => fire(saveBoard())}><Save size={22}/><span>저장</span></button></footer>
     {editingPlayers && <PlayersDialog players={session.players} onClose={() => setEditingPlayers(false)} onSave={players => mutate(() => api.update(session.id, { players }), '플레이어 이름과 색을 바꿨어요')}/>}
 
     <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event => {
@@ -184,6 +182,11 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   </div>;
 }
 
+const PHASE_ICONS: Record<string, LucideIcon> = { await_roll: Dice5, production: Wheat, robber_move: VenetianMask, robber_steal: HandCoins, trade: Handshake, build: Hammer, action: Blocks, end_turn: SkipForward, setup: Flag, finished: Trophy };
+// Off the main turn loop: the 7/robber branch and the before/after-game bookends.
+const sidePhase = (value: string) => /robber|seven/.test(value) || value === 'setup' || value === 'finished';
+
+// Turn HUD: players in turn order with the current and next seat marked, the phase as steps, one memo line.
 function QuickContext({ view, ownerId, busy, mutate, onReadyToSave, onStartTurn }: { onStartTurn: (id: string) => void; view: SessionView; ownerId?: string; busy: boolean; mutate: Mutate; onReadyToSave: (save: SaveDraft) => void }) {
   const { session, pack } = view;
   const current = String(confirmed(session, 'currentPlayer')?.value ?? '');
@@ -199,5 +202,24 @@ function QuickContext({ view, ownerId, busy, mutate, onReadyToSave, onStartTurn 
     if (!ownerId && phase !== currentPhase) answers.push({ field: 'turn.phase', value: phase || null });
     await mutate(() => api.update(session.id, { answers, ...(note !== savedNote ? { notes: { [ownerId || 'public']: note } } : {}) })); edits.current = { player: false, phase: false, note: false };
   } : null); return () => onReadyToSave(null); });
-  return <section className="quick-context"><h3>{ownerId ? '내 메모' : '차례·메모'}</h3>{!ownerId && <div className="two-columns"><div inert={busy}><OwnerColors label="누구 차례인가요?" game={pack.id} players={session.players} value={player || null} onChange={id => { edits.current.player = true; setPlayer(id || ''); }}/></div><label>어디까지 했나요?<select value={phase} disabled={busy} onChange={event => { edits.current.phase = true; setPhase(event.target.value); }}><option value="">모름 / 메모로 남기기</option>{pack.fields.find(f => f.key === 'turn.phase')?.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label></div>}{!ownerId && pack.id === 'catan-base' && <button className="button text small-button" disabled={busy || !player} onClick={() => onStartTurn(player)}>새 차례 시작</button>}<label>짧은 메모 <span className="muted">선택</span><textarea rows={2} value={note} disabled={busy} onChange={event => { edits.current.note = true; setNote(event.target.value); }} placeholder={ownerId ? '내 카드나 이어갈 때 필요한 개인 메모' : '예: 파랑이 자원 받을 차례. 카드는 작은 봉투에.'}/></label></section>;
+  const phases = pack.fields.find(f => f.key === 'turn.phase')?.options ?? [];
+  const seat = session.players.findIndex(p => p.id === player);
+  const next = seat >= 0 && session.players.length > 1 ? session.players[(seat + 1) % session.players.length].id : '';
+  const choosePlayer = (id: string) => { edits.current.player = true; setPlayer(id); };
+  const choosePhase = (value: string) => { edits.current.phase = true; setPhase(value); };
+  const memo = <label className="turn-memo"><NotebookPen size={17} aria-hidden="true"/><span className="sr-only">{ownerId ? '내 메모' : '짧은 메모'}</span><textarea rows={1} value={note} disabled={busy} onChange={event => { edits.current.note = true; setNote(event.target.value); }} placeholder={ownerId ? '내 메모' : '메모'}/></label>;
+  if (ownerId) return <section className="quick-context turn-hud" aria-label="내 메모">{memo}</section>;
+  return <section className="quick-context turn-hud" aria-label="차례와 메모">
+    <div className="turn-head"><h3>차례</h3>{pack.id === 'catan-base' && <button className="button primary small-button turn-start" disabled={busy || !player} onClick={() => onStartTurn(player)}><Play size={15} fill="currentColor"/>새 차례</button>}</div>
+    <div className="turn-players" role="radiogroup" aria-label={player ? '누구 차례인가요?' : '누구 차례인가요? 모름'} inert={busy}>
+      {session.players.map(p => <button key={p.id} type="button" role="radio" aria-checked={player === p.id} className={player === p.id ? 'is-turn' : p.id === next ? 'is-next' : ''} title={player === p.id ? '다시 누르면 모름' : undefined} onClick={() => choosePlayer(player === p.id ? '' : p.id)}><PlayerPiece color={p.color} game={pack.id} size={24}/><span>{p.name}</span>{player === p.id ? <CurrentTurnMark/> : p.id === next && <small>다음</small>}</button>)}
+    </div>
+    {phases.length > 0 && <div className="turn-phase" role="radiogroup" aria-label="어디까지 했나요?" inert={busy}>
+      {[phases.filter(o => !sidePhase(o.value)), phases.filter(o => sidePhase(o.value))].map((group, row) => group.length > 0 && <div key={row} className={row ? 'turn-side' : 'turn-steps'}>
+        {group.map(option => { const Icon = PHASE_ICONS[option.value]; return <button key={option.value} type="button" role="radio" aria-checked={phase === option.value} aria-label={option.label} title={option.label} className={`${phase === option.value ? 'active' : ''} ${/robber|seven/.test(option.value) ? 'is-branch' : ''}`} onClick={() => choosePhase(phase === option.value ? '' : option.value)}>{Icon ? <Icon size={17}/> : <b>{option.value === 'seven_discard' ? '7' : phases.indexOf(option) + 1}</b>}</button>; })}
+      </div>)}
+      <p className="turn-phase-label" aria-live="polite">{phases.find(o => o.value === phase)?.label ?? '단계 모름'}</p>
+    </div>}
+    {memo}
+  </section>;
 }

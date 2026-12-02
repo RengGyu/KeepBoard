@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { SessionView, Value } from '../shared/types';
+import { ArrowLeftRight, Layers, Pencil, Star } from 'lucide-react';
+import type { Player, SessionView, Value } from '../shared/types';
 import { CATAN_TOPOLOGY, COASTAL_EDGES, coastalEdge, harborPoint } from '../shared/scene';
 import { canonicalBoard, confirmed, factValue, inspectTrade, objectValue, playerSummary, RESOURCE_NAMES, RESOURCES, tradeRemaining, type KnownNumber, type Resource, type TradeRecord } from '../shared/catanSummary';
 import { CountsEditor, fire, type Mutate } from './Fields';
@@ -9,6 +10,9 @@ import { CurrentTurnMark } from './BoardFeedback';
 import './catan-workspace.css';
 
 const showNumber = (n: KnownNumber) => n.status === 'conflict' ? '확인 필요' : n.value !== null ? String(n.value) : n.status === 'partial' ? `확인 ${n.known}` : '모름';
+// Badge form: a number, "4+" when only part is known, "!" for a conflict, "?" when unknown.
+const badgeNumber = (n: KnownNumber) => n.status === 'conflict' ? '!' : n.value !== null ? String(n.value) : n.status === 'partial' ? `${n.known}+` : '?';
+const Stat = ({ icon: Icon, label, n }: { icon: typeof Star; label: string; n: KnownNumber }) => <span className={`player-stat ${n.status === 'conflict' ? 'is-conflict' : ''}`} title={`${label} ${showNumber(n)}`}><Icon size={14} aria-hidden="true"/><span className="sr-only">{label} </span>{badgeNumber(n)}</span>;
 export function CatanOverview({ view, ownerId, busy, mutate, onOwner, onReadyToSave }: { view: SessionView; ownerId?: string; busy: boolean; mutate: Mutate; onOwner: (id?: string) => void; onPreserve?: () => void; onReadyToSave?: (save: (() => Promise<void>) | null) => void }) {
   const { session, pack } = view;
   const [tradePlayer, setTradePlayer] = useState<string | null>(null);
@@ -26,26 +30,39 @@ export function CatanOverview({ view, ownerId, busy, mutate, onOwner, onReadyToS
   const hiddenField = pack.fields.find(f => f.key === 'player.score.hiddenVictoryPoints');
   const hiddenFact = ownerId ? session.assertions.filter(a => a.field === hiddenField?.key && a.ownerId === ownerId).at(-1) : undefined;
   return <section className="catan-overview simple-assets" aria-label={ownerId ? '개인 보유 정보' : '플레이어 카드와 말'}>
-    {own && ownerId ? <div className="catan-owner-assets"><h3>{session.players.find(p => p.id === ownerId)?.name} 보유 정보</h3><p className="small muted">개인 점수 {showNumber(own.totalScore)} · 자원 {showNumber(own.resourceTotal)}장</p>
+    {own && ownerId ? <div className="catan-owner-assets"><div className="owner-assets-head"><h3>{session.players.find(p => p.id === ownerId)?.name}</h3><Stat icon={Star} label="개인 점수" n={own.totalScore}/><Stat icon={Layers} label="자원 카드" n={own.resourceTotal}/><button className="icon-button" aria-label="교역 비율 보기" title="교역 비율" disabled={busy} onClick={() => setTradePlayer(ownerId)}><ArrowLeftRight size={18}/></button></div>
       {own.resourceTotal.status === 'conflict' && <p role="status" className="inline-error">자원 합계 {own.resources.value}장 · 별도 총수 {String(confirmed(session, 'player.resources.total', ownerId)?.value)}장<button className="button text small-button" disabled={busy} onClick={() => fire(setField('player.resources.total', own.resources.value, ownerId))}>합계로 맞추기</button></p>}
       {own.totalScore.status === 'conflict' && <p role="status" className="inline-error">개발 카드 승점과 별도 기록이 달라요. 카드 수량을 기준으로 표시해요.<button className="button text small-button" disabled={busy} onClick={() => fire(setField('player.score.hiddenVictoryPoints', null, ownerId))}>카드 수량으로 맞추기</button></p>}
       {counts('player.resources.counts', '자원 카드', 'resource')}
-      {counts('player.development.handCounts', '개발 카드 · 비공개 승점 포함', 'development')}
-      <button className="button text small-button" disabled={busy} onClick={() => setTradePlayer(ownerId)}>교역 비율 보기</button>
-      <details><summary>남은 말·기타 보유 기록 +</summary>
+      {counts('player.development.handCounts', '개발 카드', 'development')}
+      <details><summary>남은 말·기타 기록 +</summary>
         <PrivateCount key={`${ownerId}:resource-total`} label="별도로 확인한 자원 총수" value={confirmed(session, 'player.resources.total', ownerId)?.value ?? null} busy={busy} forceSave={false} onSave={value => setField('player.resources.total', value, ownerId)} onReadyToSave={save => { if (save) saves.current.set('resource-total', save); else saves.current.delete('resource-total'); }}/>
         {counts('player.pieces.remaining', '남은 말', 'pieces')}
         {hiddenField && hiddenFact && <PrivateCount key={`${ownerId}:${hiddenField.key}`} label="별도로 기록한 비공개 승점" value={hiddenFact.value} busy={busy} forceSave={hiddenFact.status !== 'accepted'} onSave={value => setField(hiddenField.key, value, ownerId)} onReadyToSave={save => { if (save) saves.current.set(hiddenField.key, save); else saves.current.delete(hiddenField.key); }}/>}
       </details>
-    </div> : <details><summary>플레이어 보기 +</summary><div className="catan-players">{session.players.map(p => { const info = playerSummary(session, p.id); return <article key={p.id}><button className="catan-player-name" onClick={() => onOwner(p.id)}><PlayerPiece color={p.color} game="catan-base" size={26}/><strong>{p.name} 보유 정보</strong>{confirmed(session, 'currentPlayer')?.value === p.id && <CurrentTurnMark/>}</button><p>자원 {showNumber(info.resourceTotal)}장 · 공개 점수 {showNumber(info.publicScore)}</p><PublicTotal view={view} playerId={p.id} busy={busy} onSave={value => setField('player.resources.total', value, p.id)} onReadyToSave={save => { const key = `resource-total:${p.id}`; if (save) saves.current.set(key, save); else saves.current.delete(key); }}/><button className="button text small-button" onClick={() => setTradePlayer(p.id)}>교역 비율 보기</button></article>; })}</div></details>}
+    </div> : <><h3 className="panel-title">플레이어</h3><ul className="player-rows">{session.players.map(p => <PlayerRow key={p.id} view={view} player={p} busy={busy} isTurn={confirmed(session, 'currentPlayer')?.value === p.id} onOpen={() => onOwner(p.id)} onTrade={() => setTradePlayer(p.id)} onSave={value => setField('player.resources.total', value, p.id)} onReadyToSave={save => { if (save) saves.current.set(`resource-total:${p.id}`, save); else saves.current.delete(`resource-total:${p.id}`); }}/>)}</ul></>}
     {tradePlayer && <TradeDialog key={tradePlayer} viewerOwner={ownerId} view={view} playerId={tradePlayer} busy={busy} onClose={() => setTradePlayer(null)} onSave={value => setField('turn.trade', value)}/>}
   </section>;
+}
+
+function PlayerRow({ view, player, busy, isTurn, onOpen, onTrade, onSave, onReadyToSave }: { view: SessionView; player: Player; busy: boolean; isTurn: boolean; onOpen: () => void; onTrade: () => void; onSave: (value: Value) => Promise<void>; onReadyToSave: (save: (() => Promise<void>) | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const info = playerSummary(view.session, player.id);
+  return <li className={isTurn ? 'is-turn' : ''}>
+    <button className="player-row-name" onClick={onOpen} aria-label={`${player.name} 보유 정보 열기`}><PlayerPiece color={player.color} game="catan-base" size={24}/><strong>{player.name}</strong>{isTurn && <CurrentTurnMark/>}</button>
+    <Stat icon={Layers} label="자원 카드" n={info.resourceTotal}/>
+    <Stat icon={Star} label="공개 점수" n={info.publicScore}/>
+    <button className="icon-button" aria-label={`${player.name} 교역 비율 보기`} title="교역 비율" onClick={onTrade}><ArrowLeftRight size={17}/></button>
+    <button className="icon-button" aria-label={`${player.name} 공개 자원 총수 고치기`} aria-expanded={editing} title="공개 총수 고치기" onClick={() => setEditing(!editing)}><Pencil size={16}/></button>
+    {/* Stays mounted while closed so a photo candidate is still saved with the board. */}
+    <div className="player-row-edit" hidden={!editing}><PublicTotal view={view} playerId={player.id} busy={busy} onSave={onSave} onReadyToSave={onReadyToSave}/></div>
+  </li>;
 }
 
 function PublicTotal({ view, playerId, busy, onSave, onReadyToSave }: { view: SessionView; playerId: string; busy: boolean; onSave: (value: Value) => Promise<void>; onReadyToSave: (save: (() => Promise<void>) | null) => void }) {
   const accepted = confirmed(view.session, 'player.resources.total', playerId);
   const candidate = view.session.assertions.filter(a => a.field === 'player.resources.total' && a.ownerId === playerId && a.status !== 'accepted' && (!accepted || a.updatedAt > accepted.updatedAt)).at(-1);
-  return <details><summary>공개 총수 고치기 +</summary><PrivateCount label={candidate ? '공개 자원 총수 · 사진 후보' : '공개 자원 총수'} value={(candidate || accepted)?.value ?? null} busy={busy} forceSave={!!candidate} onSave={onSave} onReadyToSave={onReadyToSave}/></details>;
+  return <PrivateCount label={candidate ? '공개 자원 총수 · 사진 후보' : '공개 자원 총수'} value={(candidate || accepted)?.value ?? null} busy={busy} forceSave={!!candidate} onSave={onSave} onReadyToSave={onReadyToSave}/>;
 }
 
 function PrivateCount({ label, value, busy, forceSave, onSave, onReadyToSave }: { label: string; value: Value; busy: boolean; forceSave: boolean; onSave: (value: Value) => Promise<void>; onReadyToSave: (save: (() => Promise<void>) | null) => void }) {

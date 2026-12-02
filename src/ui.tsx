@@ -43,11 +43,10 @@ export function PlayerPiece({ color, game, size = 22 }: { color?: string; game?:
   return <span className="player-piece" aria-hidden="true">{art}</span>;
 }
 export function Busy({ label = '처리하고 있어요', announce = false }: { label?: string; announce?: boolean }) { return <span className="busy" role={announce ? 'status' : undefined}><LoaderMark size={20}/>{label}</span>; }
-export function Empty({ title, children, action, scene }: { title: string; children: ReactNode; action?: ReactNode; scene?: EmptyScene }) {
-  const context = scene ?? (title.includes('검색') ? 'search' : title.includes('삭제') ? 'trash' : /보드|저장한 판|첫 번째 판/.test(title) ? 'boards' : 'quiet');
-  // A first, empty collection gets the illustrated empty table; search/trash keep the small line art.
-  if (context === 'boards') return <div className="empty board-empty has-photo"><img className="empty-photo" src={BRAND_IMAGES.emptyTable} alt="" width={1400} height={933} loading="lazy" decoding="async"/><div className="empty-copy"><h3>{title}</h3><p>{children}</p>{action}</div></div>;
-  return <div className="empty board-empty"><div className="empty-mark"><EmptyBoardArt scene={context}/></div><h3>{title}</h3><p>{children}</p>{action}</div>;
+export function Empty({ title, children, action, scene = 'quiet' }: { title: string; children?: ReactNode; action?: ReactNode; scene?: EmptyScene }) {
+  // An empty board collection is the illustrated empty table plus its actions; the picture says what the title would.
+  if (scene === 'boards') return <div className="empty board-empty has-photo"><img className="empty-photo" src={BRAND_IMAGES.emptyTable} alt="" width={1400} height={933} loading="lazy" decoding="async"/><div className="empty-copy"><h3 className="sr-only">{title}</h3>{children && <p>{children}</p>}{action}</div></div>;
+  return <div className="empty board-empty"><div className="empty-mark"><EmptyBoardArt scene={scene}/></div><h3>{title}</h3>{children && <p>{children}</p>}{action}</div>;
 }
 export function SectionHeading({ number, title, description, children }: { number?: string; title: string; description?: string; children?: ReactNode }) {
   return <div className="section-heading"><div>{number && <span className="eyebrow">{number}</span>}<h2>{title}</h2>{description && <p>{description}</p>}</div>{children}</div>;
