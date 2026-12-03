@@ -124,12 +124,15 @@ export function RestorationSceneView({scene,pack,assertions,evidence,players=[],
  </section>;
  const surface=<ReadableCardNames pack={pack} members={display.parts.flatMap(part=>part.members.flatMap(m=>m.piece?[{ref:m.ref,piece:m.piece,requestedPropertyIds:requestedFaceProperties(assertions.find(a=>a.id===m.ref.assertionId),m.piece.id)}]:[]))} selected={selected} onSelect={onSelect} busy={busy}>{sceneSurface}</ReadableCardNames>;
  const photoMap=photoMapFor(pack.runtime?.source.gameId??pack.id);
- if(photoMap&&!focused){
+ // 핀 층은 게임별 자료가 필요 없다: 선언된 게임이거나 상자 전용으로 읽은 기록이면 사진 위 핀으로 보여 준다.
+ const boxRead=assertions.some(a=>(a.observationReceipts??[]).some(r=>r.request.readMode==='boxes'));
+ if((photoMap||boxRead)&&!focused){
   const all=display.parts.flatMap(p=>p.members),key=(r:{assertionId:string;pieceId:string})=>r.assertionId+'\u0000'+r.pieceId;
-  const photoItems=all.flatMap(m=>m.drawing?.position.space==='photo'?[m.drawing as PhotoLayoutItem]:[]),placed=new Set(photoItems.map(key));
+  const photoAt=(m:typeof all[number])=>m.drawing?.position.space==='photo'?m.drawing.position:null;
+  const pinItems=all.filter(m=>m.piece).map(m=>({assertionId:m.ref.assertionId,pieceId:m.ref.pieceId,evidenceId:photoAt(m)?.evidenceId??m.piece!.evidenceId??null,box:photoAt(m)?.box??m.piece!.region??null}));
   const memberFor=(ref:{assertionId:string;pieceId:string})=>all.find(m=>key(m.ref)===key(ref));
   return <section className="photo-map-scene" aria-label="복원 맵">
-   <PhotoMapBoard declaration={photoMap} items={photoItems} unlocated={all.filter(m=>m.piece&&!placed.has(key(m.ref))).map(m=>m.ref)} evidence={displayEvidence} selectedRef={selected}
+   <PhotoMapBoard declaration={photoMap} items={pinItems} evidence={displayEvidence} selectedRef={selected}
     info={ref=>{const piece=memberFor(ref)?.piece;return {componentId:piece?.componentId??null,quantity:piece?.quantity??null,values:(piece?.readout as {values?:Record<string,unknown>}|undefined)?.values??{}};}}
     labelFor={ref=>{const m=memberFor(ref),e=m&&entityById.get(m.entityId);if(!e)return '?';const label=name(e);return label==='종류 미확인'?'?':label;}}
     onSelectRef={ref=>{const m=memberFor(ref);if(m)onSelect(m.ref);}} onEvidence={onEvidence}/>

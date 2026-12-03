@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import React from 'react';import {readFileSync} from 'node:fs';import {register} from 'node:module';
 import {renderToStaticMarkup} from 'react-dom/server';
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);(globalThis as any).window??={addEventListener(){},removeEventListener(){}};
-const {PhotoMapBoard,occupantChipText,unsureLabel}=await import('../src/PhotoMapBoard');const {Modal}=await import('../src/ui');
+const {HexPhotoMapBoard:PhotoMapBoard,occupantChipText,unsureLabel}=await import('../src/HexPhotoMapBoard');const {Modal}=await import('../src/ui');
 const {PieceSheet}=await import('../src/PieceSheet');const {GameDetailFields}=await import('../src/readouts/GameDetailFields');
 const {photoMapUnreadPhotos}=await import('../src/photoReadingNotice');
 const {default:SessionWorkspace}=await import('../src/SessionWorkspace');const {api}=await import('../src/api');

@@ -11,7 +11,7 @@ import type {ObservationBox} from './lightweightRecognition';
 export interface PhotoMapItem {assertionId:string;pieceId:string;evidenceId:string;box:ObservationBox}
 export interface PhotoMapPieceInfo {componentId:string|null;quantity:number|null;values:Record<string,unknown>}
 export interface CatalogueTile {id:string;type:string;planets:string[];anomaly?:string[];wormhole?:string[];faction?:string}
-export interface PhotoMapDeclaration {gameId:string;areaId:string;lattice:'hex';tileComponentId:string;occupantComponentIds:string[];standingComponentIds?:string[];origin:{tileId:string;label:string};catalogue:{assetPath:string;assetSHA:string;pointer:string;tiles:CatalogueTile[]}}
+export interface PhotoMapDeclaration {gameId:string;areaId:string;lattice:'hex';tileComponentId:string;occupantComponentIds:string[];standingComponentIds?:string[];/** 자리마다 색·종류별 한 줄(개수)로 읽는 구성물. 없으면 낱개로 읽는다. */groupedComponentIds?:string[];/** 옆 숫자 목록에 색별로 세는 구성물. */countColumns?:{componentId:string;label:string}[];origin:{tileId:string;label:string};catalogue:{assetPath:string;assetSHA:string;pointer:string;tiles:CatalogueTile[]}}
 export interface HexMapTile {item:PhotoMapItem;q:number;r:number;x:number;y:number;tile:CatalogueTile|null}
 export interface HexMapOccupant {item:PhotoMapItem;q:number;r:number;residual:number}
 export interface HexMap {evidenceId:string;fit:HexLatticeFit;tiles:HexMapTile[];occupants:HexMapOccupant[];

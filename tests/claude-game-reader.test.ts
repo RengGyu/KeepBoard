@@ -63,3 +63,45 @@ test('Claude may carry the board state template like Terra high, since it sends 
  assert.ok(plan.request.stateTemplate);
  const body=buildClaudeGameBody(plan.request,definition,png,'image/png');assert.ok(JSON.stringify(body.output_config.format.schema).includes('stateTemplate'));
 });
+
+test('a nullable enum becomes anyOf: structured outputs reject enum values under a type list (HTTP 400, round 19)',()=>{
+ assert.deepEqual(anthropicSchema({type:['string','null'],enum:['window','draft',null]}),{anyOf:[{type:'string',enum:['window','draft']},{type:'null'}]});
+ // Without an enum, or without null, the node is unchanged.
+ assert.deepEqual(anthropicSchema({type:['integer','null']}),{type:['integer','null']});
+ assert.deepEqual(anthropicSchema({type:'string',enum:['f','b']}),{type:'string',enum:['f','b']});
+ // Nested under properties and items, and a property that is itself called "enum" or "type" stays a property.
+ assert.deepEqual(anthropicSchema({type:'object',properties:{enum:{type:['integer','null'],enum:[1,null]},type:{type:'string'}}}),{type:'object',properties:{enum:{anyOf:[{type:'integer',enum:[1]},{type:'null'}]},type:{type:'string'}}});
+});
+
+// 사용자 결정 2026-12-03: 상자 전용 읽기는 사진마다 두 번 읽어 합친다.
+async function boxFixture(){
+ const sharp=(await import('sharp')).default,{catalogPacks,withRestoration}=await import('../gamepacks/catalog'),{effectiveRecognitionPack}=await import('../shared/recognition'),{photoDefinition}=await import('../server/photoDefinitions');
+ const {publicSceneTarget}=await import('../shared/restoration'),{prepareHostedObservation}=await import('../server/hostedObservation'),{compactTerraKinds,LEAN_TERRA_PROFILE}=await import('../server/ai/terraCompact');
+ const photo=await sharp({create:{width:1000,height:1000,channels:3,background:'#fff'}}).png().toBuffer(),pack=effectiveRecognitionPack(withRestoration(catalogPacks.find(p=>p.id==='sagrada')!)),definition=photoDefinition(pack),target:any=publicSceneTarget(pack);
+ const e:any={id:'p',scope:'public',kind:'photo',captureEpoch:'c',capturedAt:'now',url:'/mock',label:''},key=async()=>'sk-ant-test-0000000000000000';
+ const plan=await prepareHostedObservation({pack,selection:{kind:'claude-game-observation-v1',definitionSHA:definition.definitionSHA,areaId:target.areaIds[0],readingTarget:target,readMode:'boxes'},taskId:'t',captureEpoch:'c',evidence:[e],reader:new ClaudeGameReader({key}) as any,readImage:async()=>({data:photo,mimeType:'image/png'})});
+ const k=compactTerraKinds(plan.request,definition,LEAN_TERRA_PROFILE).find(k=>k.id==='dice')!,item=(x:number)=>({k:k.k,b:[x,100,x+100,200],f:'f',q:1,u:'s',a:[],x:k.properties.map(p=>p.p),ar:null});
+ const answers=(list:(number[]|number)[])=>{let n=0;return {calls:()=>n,fetch:(async()=>{const a=list[Math.min(n++,list.length-1)];return typeof a==='number'?new Response('{"type":"error","error":{"type":"overloaded_error","message":"x"}}',{status:a,headers:{'content-type':'application/json'}}):new Response(sse(JSON.stringify({v:3,items:a.map(item)})),{status:200,headers:{'content-type':'text/event-stream'}});}) as typeof fetch};};
+ const read=async(list:(number[]|number)[],identity=CLAUDE_IDENTITY)=>{const a=answers(list),out=await new ClaudeGameReader({key,fetch:a.fetch,identity}).read(plan.request,plan.definition,photo,'image/png');return {out,calls:a.calls()};};
+ return {read,plan};
+}
+test('a boxes reading asks twice and merges: seen by both stays once, seen by one is kept',async()=>{
+ const f=await boxFixture(),{out,calls}=await f.read([[0,300],[302,600]]);
+ assert.equal(calls,2);assert.deepEqual(out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300,600]);
+ assert.equal(new Set(out.raw.observations.map(o=>o.ref)).size,3);assert.equal(out.raw.completion,'complete');
+ assert.equal((out.hostedWire!.providerResponse as any).messages.length,2,'both original answers are kept');
+});
+test('when one of the two readings fails the other is used, without a retry; when both fail the read fails',async()=>{
+ const f=await boxFixture(),{out,calls}=await f.read([529,[0,300]]);
+ assert.equal(calls,2);assert.equal(out.raw.observations.length,2);assert.equal((out.timings as any).readsCompleted,1);
+ await assert.rejects(f.read([529,529]),/Claude 판독 요청이 실패/);
+});
+test('an identity pinned before this decision still reads once',async()=>{
+ const f=await boxFixture(),{reads,...old}=CLAUDE_IDENTITY;assert.equal(reads,2);
+ assert.equal((await f.read([[0,300],[600]],old as typeof CLAUDE_IDENTITY)).calls,1);
+});
+test('a reading with board areas is not doubled',async()=>{
+ const f=await observableFixture();let calls=0;
+ await new ClaudeGameReader({key:async()=>'sk-ant-test-0000000000000000',fetch:(async()=>{calls++;return new Response(sse(JSON.stringify(f.wire)),{status:200,headers:{'content-type':'text/event-stream'}});}) as typeof fetch}).read(f.request,f.definition,png,'image/png');
+ assert.equal(calls,1);
+});

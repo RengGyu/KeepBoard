@@ -16,7 +16,7 @@ const out={
  note:'18회차: 손으로 그린 칸 자산 없이 사진에서 맵을 만든다. lattice 구성물의 상자 중심으로 격자를 맞추고(shared/hexLatticeFit.ts), occupant 구성물은 아래쪽 중심이 놓인 칸에 넣는다. 위치는 모두 추정이다. 선언이 없는 게임·영역은 원사진 위 실제 위치로 표시한다.',
  maps:[{
   gameId:'twilight-imperium-4',areaId:'galaxy',lattice:'hex',
-  tileComponentId:'systems',occupantComponentIds:['units','command'],standingComponentIds:['units'],
+  tileComponentId:'systems',occupantComponentIds:['units','command'],standingComponentIds:['units'],groupedComponentIds:['units','cards'],countColumns:[{componentId:'command',label:'명령'},{componentId:'trade',label:'교역품'}],
   origin:{tileId:'18',label:'Mecatol Rex'},
   catalogue:{assetPath:TI4,assetSHA:sha(bytes),pointer:'/tableModel/printedFacts/systems',tiles},
  }],

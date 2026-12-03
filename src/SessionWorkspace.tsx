@@ -61,7 +61,7 @@ const TEST_ONLY_CLIPBOARD_PHOTO_PASTE=typeof import.meta.env!=='undefined'&&impo
 
 type ReaderMode='existing'|'local'|'gemini'|'luna'|'terra'|'claude';
 const isHostedMode=(mode:ReaderMode|undefined)=>mode==='gemini'||mode==='luna'||mode==='terra'||mode==='claude';
-const templateCapableMode=(mode:ReaderMode)=>mode==='terra'||mode==='claude';
+const templateCapableMode=(mode:ReaderMode)=>mode==='terra';
 // Keep a stalled capability lookup from holding a photo-only save indefinitely.
 async function capabilitiesForSave(pending:Promise<LocalReaderCapabilities|null>){
   let timeout:ReturnType<typeof setTimeout>|undefined;
@@ -283,7 +283,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     const {area,supported,readingTarget}=selectPhotoReadingArea(view.pack,def,{ownerId,areaId:localCaptureAreaId,publicScene:isHostedMode(mode)});
     if(!area||!supported)return undefined;
     const framed=mode==='local'&&useFrame&&canUseCatanFrame&&currentFrame?{frame:currentFrame}:{};
-    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(templateCapableMode(mode)?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto,registration?.defaultEnabled)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='claude'?'claude-game-observation-v1':mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
+    // Claude는 모든 게임을 똑같이 상자 전용으로 읽는다: 판 규칙·칸 주소·상태 틀을 보내지 않는다(19회차 사용자 결정).
+    if(mode==='claude')return {...(readingTarget?{readingTarget}:{}),readMode:'boxes',kind:'claude-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id};
+    return isHostedMode(mode)?{...sceneReadingSelection(sceneReading,sceneProtocol),...(templateCapableMode(mode)?stateTemplateReadingSelection(selectedTemplateMode(selectedTemplateReading,registeredStructuresAvailable,fullPhoto,registration?.defaultEnabled)):{}),...(readingTarget?{readingTarget}:{}),kind:mode==='terra'?'terra-high-game-observation-v1':mode==='luna'?'luna-game-observation-v1':'gemini-game-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,...framed}:{kind:'local-observation-v1',definitionSHA:def.definitionSHA,areaId:area.id,inputMode:localTask?localInputMode:'original',...(localTask?{task:localTask}:{}),...framed};
   }
   const resolveReaderRef=useRef(resolveReader);resolveReaderRef.current=resolveReader;
   function newCaptureRun(capturedOwner: string | undefined, purpose: 'capture' | 'restore' = 'capture', useFrame=false,explicitRead=false,fullPhoto=true): RunningCapture {

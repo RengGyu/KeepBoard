@@ -6,13 +6,17 @@ import type {Evidence,GamePack,Session} from '../../shared/types';
 import type {PhotoTransform} from '../../shared/photoGeometry';
 import {buildTerraGameBody,completeItemsPrefix,decodeTerraPayload,TERRA_HIGH_IDENTITY} from './terraGameReader';
 import {parseModelJSON} from './response';
+import {mergeReads,type ReadItem} from '../../shared/mergeReads';
+import {pixelBoxPayload,pixelBoxPrompt,sentPhoto,type SentPhoto} from './claudePixelBoxes';
 
 /**
  * Claude (Anthropic) reader. It sends the same validated Terra v7 prompt and schema, so the
  * request contract, landmark sentences and decoder stay identical; only the provider envelope differs.
  * No automatic model substitution: a refusal or failure keeps the original and existing records.
  */
-export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000};
+export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2};
+/** 픽셀 좌표는 상자 전용 읽기에만 쓴다. 다른 읽기 방식의 요청은 예전 그대로다. */
+const pixelBoxes=(request:ObservationRequest,identity:ClaudeReaderIdentity)=>!!identity.boxWire&&request.readMode==='boxes';
 
 const object=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 // Structured outputs reject these JSON Schema keywords; the decoder already validates the same ranges.
@@ -20,12 +24,17 @@ const UNSUPPORTED=new Set(['minimum','maximum','exclusiveMinimum','exclusiveMaxi
 export function anthropicSchema(raw:unknown):unknown{
  if(Array.isArray(raw))return raw.map(anthropicSchema);
  if(!object(raw))return raw;
+ // Enum values under a type list that includes null are rejected (HTTP 400): say the same as "one of the values, or null".
+ if(Array.isArray(raw.type)&&raw.type.includes('null')&&Array.isArray(raw.enum)){
+  const {type,enum:values,...rest}=raw,types=type.filter((t:unknown)=>t!=='null');
+  return {anyOf:[anthropicSchema({...rest,type:types.length===1?types[0]:types,enum:values.filter((v:unknown)=>v!==null)}),{type:'null'}]};
+ }
  return Object.fromEntries(Object.entries(raw).filter(([k])=>!UNSUPPORTED.has(k)).map(([k,v])=>[k,k==='properties'&&object(v)?Object.fromEntries(Object.entries(v).map(([p,s])=>[p,anthropicSchema(s)])):anthropicSchema(v)]));
 }
 
-export function buildClaudeGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,identity:ClaudeReaderIdentity=CLAUDE_IDENTITY){
+export function buildClaudeGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const terra=buildTerraGameBody(request,definition,image,mimeType,identity.adapterVersion,{},TERRA_HIGH_IDENTITY) as any;
- const prompt:string=terra.input[0].content.find((c:any)=>c.type==='input_text').text,schema=anthropicSchema(terra.text.format.schema) as Record<string,unknown>;
+ const original:string=terra.input[0].content.find((c:any)=>c.type==='input_text').text,prompt=pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original,schema=anthropicSchema(terra.text.format.schema) as Record<string,unknown>;
  return {
   model:identity.model,max_tokens:identity.maxOutputTokens,thinking:{type:'adaptive' as const},
   output_config:{effort:identity.effort,format:{type:'json_schema' as const,schema}},
@@ -44,9 +53,21 @@ export function claudeResponsePayload(message:unknown):{payload:unknown;truncate
  return {payload:parseModelJSON(text),truncated:false};
 }
 
-export function decodeClaudeGameObservation(message:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[]=[],identity:ClaudeReaderIdentity=CLAUDE_IDENTITY){
+export function decodeClaudeGameObservation(message:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[]=[],identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const {payload,truncated}=claudeResponsePayload(message);
- return decodeTerraPayload(payload,request,definition,transforms,identity.adapterVersion,message,truncated);
+ return decodeTerraPayload(pixelBoxes(request,identity)?pixelBoxPayload(payload,size):payload,request,definition,transforms,identity.adapterVersion,message,truncated);
+}
+
+/** 두 답에서 앞 답을 그대로 두고, 앞 답이 놓친 물건의 줄만 뒤 답에서 더한 하나의 답으로 해석한다. 원래 답 둘 다 남긴다. */
+export function decodeMergedClaudeReads(messages:readonly unknown[],request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[],identity:ClaudeReaderIdentity,size:{width:number;height:number}){
+ const parts=messages.map(m=>claudeResponsePayload(m)),itemsOf=(p:unknown)=>object(p)&&Array.isArray(p.items)?p.items as unknown[]:null;
+ if(parts.some(p=>!itemsOf(p.payload)))throw Error('Claude 응답에 판독 결과가 없습니다. 원본은 유지됩니다.');
+ const runs=messages.map((m,run)=>decodeClaudeGameObservation(m,request,definition,transforms,identity,size).raw.observations.map((o):ReadItem&{run:number;index:number}=>{
+  const colour=Object.entries(o.properties).find(([id,v])=>/color/i.test(id)&&v.state==='observed')?.[1];
+  return {id:run+':'+o.ref,run,index:Number(o.ref.split('-')[1])-1,kind:o.componentId,color:colour?.state==='observed'&&typeof colour.value==='string'?colour.value.trim().toLowerCase():null,box:o.bbox};}));
+ const extra=mergeReads(runs).filter(i=>i.run>0).map(i=>itemsOf(parts[i.run].payload)![i.index]),first=itemsOf(parts[0].payload)!;
+ const payload={...(parts[0].payload as object),items:[...first,...extra].slice(0,512)};
+ return decodeTerraPayload(pixelBoxPayload(payload,size),request,definition,transforms,identity.adapterVersion,{type:'merged-reads',messages},parts.every(p=>p.truncated));
 }
 
 export function extractAnthropicKey(value:string):string{
@@ -82,8 +103,21 @@ export class ClaudeGameReader{
   return {native:message as unknown,timings:{...timings,readerMs:performance.now()-start}};
  }
  async read(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,transforms:PhotoTransform[]=[],onRows?:ObservationProgressCallback){
-  const read=await this.invoke(request,image,mimeType,buildClaudeGameBody(request,definition,image,mimeType,this.identity),onRows);
-  const decodeStartedAt=Date.now(),decoded=decodeClaudeGameObservation(read.native,request,definition,transforms,this.identity);
+  const sent:SentPhoto=pixelBoxes(request,this.identity)?await sentPhoto(image,mimeType):{data:image,mimeType,...request.images[0]};
+  const ask=()=>this.invoke(request,image,mimeType,buildClaudeGameBody(request,definition,sent.data,sent.mimeType,this.identity,sent),onRows);
+  if(pixelBoxes(request,this.identity)&&this.identity.reads===2){
+   // 같은 요청 둘을 동시에 보낸다. 재시도가 아니다: 하나가 실패하면 나머지 하나만 쓰고, 둘 다 실패하면 실패다.
+   const both=await Promise.allSettled([ask(),ask()]),done=both.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
+   if(!done.length)throw (both[0] as PromiseRejectedResult).reason;
+   const decodeStartedAt=Date.now(),usable=done.flatMap(r=>{try{decodeClaudeGameObservation(r.native,request,definition,transforms,this.identity,sent);return [r.native];}catch{return [];}});
+   if(!usable.length)decodeClaudeGameObservation(done[0].native,request,definition,transforms,this.identity,sent);
+   const decoded=usable.length===1?decodeClaudeGameObservation(usable[0],request,definition,transforms,this.identity,sent):decodeMergedClaudeReads(usable,request,definition,transforms,this.identity,sent);
+   const timings={...done[0].timings,readerMs:Math.max(...done.map(r=>r.timings.readerMs)),readsCompleted:usable.length,decodeStartedAt,readerDoneAt:Date.now()};
+   onRows?.(decoded.raw.observations.length,{timings});
+   return {...decoded,timings};
+  }
+  const read=await ask();
+  const decodeStartedAt=Date.now(),decoded=decodeClaudeGameObservation(read.native,request,definition,transforms,this.identity,sent);
   onRows?.(decoded.raw.observations.length,{timings:{...read.timings,decodeStartedAt,readerDoneAt:Date.now()}});
   return {...decoded,timings:{...read.timings,decodeStartedAt,readerDoneAt:Date.now()}};
  }

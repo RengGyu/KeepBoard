@@ -6,7 +6,7 @@ import { Modal } from './ui';
 import { CaptureHelp } from './BoardFeedback';
 import { BRAND_IMAGES } from './brandImages';
 import { reserveScanFrame, settleScanFrame, analyzeScanFrame, emptyScanSelector, resetScanDwell, SCAN_LIMIT, SCAN_REASON_LABELS, SCAN_SAMPLE_INTERVAL_MS, stepScanSelector, manualCaptureGuidance, type ScanFrame } from './scanQuality';
-import {CAPTURE_RELEASE_GUIDANCE} from './PhotoCaptureGuide';
+import {CAPTURE_CLOSER_HINT,CAPTURE_RELEASE_GUIDANCE} from './PhotoCaptureGuide';
 import {sourceCropPixels} from './photoRegionReread';
 
 import { createScanUploadQueue, type UploadSnapshot } from './scanUploads';
@@ -232,6 +232,7 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
   if (simple) return <Modal title="테이블 저장" onClose={() => void closeCamera()} wide>
     <div className="camera-view"><video ref={video} playsInline muted autoPlay poster={BRAND_IMAGES.captureGuide}/><span className="camera-count" aria-live="polite">{count}/{SCAN_LIMIT}</span></div>
     <div className="modal-body table-save-camera">
+      <p className="capture-closer-hint">{CAPTURE_CLOSER_HINT}</p>
       {failedCount > 0 && <div className="button-row"><button className="button secondary" disabled={transfers.active || finishing} onClick={() => void retryUploads()}>다시 보내기</button><button className="button text" disabled={transfers.active || finishing} onClick={omitFailedAndFinish}>{failedCount}장 빼고 완료</button></div>}
       {error && <p className="inline-error" role="alert">{error}</p>}
       <div className="button-row">{paused && count < SCAN_LIMIT && !finishing ? <button className="button secondary" onClick={() => void startCamera()}><Play size={17}/>다시 시작</button> : null}<button className="button primary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={17}/>사진 찍기</button><button className="button secondary" disabled={finishing} onClick={() => void closeCamera()}><Check size={17}/>{finishing ? '보내는 중…' : '완료'}</button></div>
@@ -242,6 +243,7 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
     <div className="camera-view"><video ref={video} playsInline muted autoPlay poster={BRAND_IMAGES.captureGuide}/><div className="camera-guide" aria-hidden="true"/><span className="camera-count">확보 {count} / {SCAN_LIMIT}장</span>{paused && <span className="camera-paused">{count >= SCAN_LIMIT ? '사진 확보 마침' : '일시정지'}</span>}</div>
     <div className="modal-body">
       <CaptureHelp/>
+      <p className="capture-closer-hint">{CAPTURE_CLOSER_HINT}</p>
       <p className="scan-guidance">{CAPTURE_RELEASE_GUIDANCE}</p>
       <p className="camera-status" role="status" aria-live="polite">{status}</p>
       {count > 0 && <><p className="camera-status" role="status">사진 전송 {savedCount}/{count}{transfers.active ? ' · 보내는 중…' : failedCount ? ` · ${failedCount}장 실패` : ' · 완료'}</p><div className="scan-thumbnails" aria-label="이번 스캔에서 확보한 사진">{transfers.entries.map((entry, index) => { const preview = capturePreviews.current.get(entry.id); return <div key={entry.id}>{preview?.url && <img src={preview.url} alt={`확보한 사진 ${index + 1}`}/>}<span>{index + 1} · {entry.state === 'saved' ? '전송됨' : entry.state === 'failed' ? '전송 실패' : '전송 중'}</span></div>; })}</div></>}

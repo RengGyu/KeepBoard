@@ -1,5 +1,7 @@
 import type {GamePack} from '../shared/types';
 import {captureAreas,captureProfile,type CaptureArea} from '../shared/photoCapture';
+/** 사용자 결정(2026-12-03): 모든 게임의 촬영 화면에 두는 안내 한 줄. 모양은 UI 세션 몫이다. */
+export const CAPTURE_CLOSER_HINT='가까이서 찍을수록 잘 읽어요.';
 export const CAPTURE_RELEASE_GUIDANCE='찍을 부분은 크게 · 작은 숫자는 선명하게 · 빛 반사는 피해 주세요.';
 /** User copy only; the profile's machine instructions and scope remain exact. */
 export function captureGuideText(pack:GamePack,area?:CaptureArea){

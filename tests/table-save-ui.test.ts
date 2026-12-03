@@ -82,7 +82,8 @@ test('A3: the photo-map camera shows only shutter, count and "완료"; upload er
   const all=nodes(ui.tree),labels=all.filter(n=>n.type==='button').map(text);
   assert.equal(ui.tree.props.title,'테이블 저장');assert.deepEqual(labels,['사진 찍기','완료']);
   assert(!all.some(n=>n.type==='input'),'no auto-capture checkbox');assert.equal(text(find(ui.tree,n=>n.props?.className==='camera-count')),'0/10');
-  assert(!all.some(n=>n.type==='p'&&!String(n.props.className).includes('inline-error')),'no guidance, tip or status sentences');
+  // 사용자 결정 2026-12-03: "가까이서 찍기" 한 줄만 허용. 다른 안내·상태 문장은 여전히 0개다.
+  assert.deepEqual(all.filter(n=>n.type==='p'&&!String(n.props.className).includes('inline-error')).map(text),['가까이서 찍을수록 잘 읽어요.']);
  }finally{ui.dispose();globalThis.document=previous;}
 });
 
