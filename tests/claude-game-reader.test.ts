@@ -80,9 +80,11 @@ async function boxFixture(){
  const photo=await sharp({create:{width:1000,height:1000,channels:3,background:'#fff'}}).png().toBuffer(),pack=effectiveRecognitionPack(withRestoration(catalogPacks.find(p=>p.id==='sagrada')!)),definition=photoDefinition(pack),target:any=publicSceneTarget(pack);
  const e:any={id:'p',scope:'public',kind:'photo',captureEpoch:'c',capturedAt:'now',url:'/mock',label:''},key=async()=>'sk-ant-test-0000000000000000';
  const plan=await prepareHostedObservation({pack,selection:{kind:'claude-game-observation-v1',definitionSHA:definition.definitionSHA,areaId:target.areaIds[0],readingTarget:target,readMode:'boxes'},taskId:'t',captureEpoch:'c',evidence:[e],reader:new ClaudeGameReader({key}) as any,readImage:async()=>({data:photo,mimeType:'image/png'})});
- const k=compactTerraKinds(plan.request,definition,LEAN_TERRA_PROFILE).find(k=>k.id==='dice')!,item=(x:number)=>({k:k.k,b:[x,100,x+100,200],f:'f',q:1,u:'s',a:[],x:k.properties.map(p=>p.p),ar:null});
- const answers=(list:(number[]|number)[])=>{let n=0;return {calls:()=>n,fetch:(async()=>{const a=list[Math.min(n++,list.length-1)];return typeof a==='number'?new Response('{"type":"error","error":{"type":"overloaded_error","message":"x"}}',{status:a,headers:{'content-type':'application/json'}}):new Response(sse(JSON.stringify({v:3,items:a.map(item)})),{status:200,headers:{'content-type':'text/event-stream'}});}) as typeof fetch};};
- const read=async(list:(number[]|number)[],identity=CLAUDE_IDENTITY)=>{const a=answers(list),out=await new ClaudeGameReader({key,fetch:a.fetch,identity}).read(plan.request,plan.definition,photo,'image/png');return {out,calls:a.calls()};};
+ const k=compactTerraKinds(plan.request,definition,LEAN_TERRA_PROFILE).find(k=>k.id==='dice')!,kinds=compactTerraKinds(plan.request,definition,LEAN_TERRA_PROFILE),item=(x:number)=>({k:k.k,b:[x,100,x+100,200],f:'f',q:1,u:'s',a:[],x:k.properties.map(p=>p.p),ar:null});
+ // 20회차: 답 양식은 판독기 정보(listWire)를 따른다. 종류별 양식이면 종류마다 칸이 있고 줄에 k·u가 없다.
+ const wire=(xs:number[],identity:typeof CLAUDE_IDENTITY)=>identity.listWire?{v:4,kinds:Object.fromEntries(kinds.map(kind=>['k'+kind.k,kind.k===k.k?xs.map(x=>({q:1,b:[x,100,x+100,200],f:'f',a:[],x:k.properties.map(p=>p.p),ar:'?'})):[]]))}:{v:3,items:xs.map(item)};
+ const answers=(list:(number[]|number)[],identity:typeof CLAUDE_IDENTITY)=>{let n=0;return {calls:()=>n,fetch:(async()=>{const a=list[Math.min(n++,list.length-1)];return typeof a==='number'?new Response('{"type":"error","error":{"type":"overloaded_error","message":"x"}}',{status:a,headers:{'content-type':'application/json'}}):new Response(sse(JSON.stringify(wire(a,identity))),{status:200,headers:{'content-type':'text/event-stream'}});}) as typeof fetch};};
+ const read=async(list:(number[]|number)[],identity=CLAUDE_IDENTITY)=>{const a=answers(list,identity),out=await new ClaudeGameReader({key,fetch:a.fetch,identity}).read(plan.request,plan.definition,photo,'image/png');return {out,calls:a.calls()};};
  return {read,plan};
 }
 test('a boxes reading asks twice and merges: seen by both stays once, seen by one is kept',async()=>{
@@ -99,6 +101,11 @@ test('when one of the two readings fails the other is used, without a retry; whe
 test('an identity pinned before this decision still reads once',async()=>{
  const f=await boxFixture(),{reads,...old}=CLAUDE_IDENTITY;assert.equal(reads,2);
  assert.equal((await f.read([[0,300],[600]],old as typeof CLAUDE_IDENTITY)).calls,1);
+});
+test('an identity pinned before the per-kind answer form still sends and reads the flat form, twice',async()=>{
+ const f=await boxFixture(),{listWire,...old}=CLAUDE_IDENTITY;assert.equal(listWire,'by-kind-v1');
+ const {out,calls}=await f.read([[0,300],[302,600]],old as typeof CLAUDE_IDENTITY);
+ assert.equal(calls,2);assert.deepEqual(out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300,600]);
 });
 test('a reading with board areas is not doubled',async()=>{
  const f=await observableFixture();let calls=0;

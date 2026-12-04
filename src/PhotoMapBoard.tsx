@@ -11,6 +11,8 @@ const sameRef=(a:Ref|undefined,b:Ref)=>!!a&&a.assertionId===b.assertionId&&a.pie
 const PANEL=340,ZOOM_MAX=4;
 /** 확실하지 않은 이름: "?"는 한 번만. */
 export const unsureLabel=(label:string)=>label==='?'||label.endsWith(' ?')?label:label+' ?';
+/** 묶음 줄(개수 2 이상)의 이름표: 개수가 이미 보이면 그대로, 아니면 "×n"을 붙인다. */
+export const countLabel=(label:string,quantity:number|null|undefined)=>quantity&&quantity>=2&&!new RegExp('(^|[^0-9])'+quantity+'([^0-9]|$)').test(label)?label+' ×'+quantity:label;
 
 /**
  * 되돌리기 화면의 맵(19회차 핀 층). 읽은 물건을 사진 속 그 자리(상자 가운데)에 꽂는다. 칸에 배정하지 않는다.
@@ -53,7 +55,7 @@ export function PhotoMapBoard({declaration,items,evidence,info,labelFor,selected
       return <section className="photo-map-panel" key={evidenceId} data-photo-panel={evidenceId} style={{width:PANEL*zoom}}>
        <div className="photo-map-photo" style={{aspectRatio:`${ratio} / 1`}}>
         <img src={photo.url} alt="" loading="lazy"/>
-        {pins.map(p=><button type="button" key={p.assertionId+p.pieceId} data-pin="" data-drawing-piece={p.pieceId} data-assertion-id={p.assertionId} aria-label={labelFor(p)} className={'photo-map-marker'+(sameRef(selectedRef,p)?' selected':'')} style={{left:+(p.x*100).toFixed(3)+'%',top:+(p.y*100).toFixed(3)+'%'}} onClick={()=>select(p)}><span>{labelFor(p)}</span></button>)}
+        {pins.map(p=>{const n=info(p).quantity,text=countLabel(labelFor(p),n);return <button type="button" key={p.assertionId+p.pieceId} data-pin="" data-drawing-piece={p.pieceId} data-assertion-id={p.assertionId} data-count={n&&n>=2?n:undefined} aria-label={text} className={'photo-map-marker'+(sameRef(selectedRef,p)?' selected':'')} style={{left:+(p.x*100).toFixed(3)+'%',top:+(p.y*100).toFixed(3)+'%'}} onClick={()=>select(p)}><span>{text}</span></button>;})}
        </div>
        {onEvidence&&<button type="button" className="photo-map-original" onClick={()=>onEvidence(photo)}>원사진</button>}
       </section>;})}

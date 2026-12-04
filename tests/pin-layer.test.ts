@@ -45,3 +45,13 @@ test('common pin code names no game and no game piece',()=>{
  for(const word of ["'command'","'trade'",'명령','교역품','TI4','은하'])assert.ok(!src.includes(word),word);
  assert.ok(photoMapDeclarations.every(d=>(d.countColumns??[]).every(c=>c.componentId&&c.label)));
 });
+
+// 20회차: 묶음 줄(개수 2 이상)은 이름표에 개수가 보여야 한다. 이미 보이면 그대로 둔다. 구조만 바꾼다.
+const {countLabel}=await import('../src/PhotoMapBoard');
+test('a pin for a counted row shows its count once',()=>{
+ assert.equal(countLabel('울타리',3),'울타리 ×3');assert.equal(countLabel('울타리',1),'울타리');assert.equal(countLabel('울타리',null),'울타리');
+ assert.equal(countLabel('울타리 ×3',3),'울타리 ×3');assert.equal(countLabel('울타리 3개',3),'울타리 3개');assert.equal(countLabel('빨강 13',3),'빨강 13 ×3');
+ const html=render(null,[item('p','g',box(0,0.4)),item('q','g',box(0.5,0.4))],(r:any)=>({componentId:'x',quantity:r.pieceId==='p'?4:1,values:{}}));
+ assert.match(html,/data-drawing-piece="p"[^>]*data-count="4"[^>]*><span>이름 p ×4<\/span>/);
+ assert.match(html,/data-drawing-piece="q"[^>]*><span>이름 q<\/span>/);assert.ok(!/data-drawing-piece="q"[^>]*data-count/.test(html));
+});

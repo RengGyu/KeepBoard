@@ -23,16 +23,22 @@ export async function sentPhoto(image:Buffer,mimeType:string):Promise<SentPhoto>
  if(!turned&&size.width===width&&size.height===height)return {data:image,mimeType,width,height};
  return {data:await sharp(image).rotate().resize({...size,fit:'fill'}).jpeg({quality:92}).toBuffer(),mimeType:'image/jpeg',...size};
 }
-const BOX_SENTENCE='Box each whole object as b:[ymin,xmin,ymax,xmax] in coordinates 0..1000 with ymin<ymax and xmin<xmax, or b:null when uncertain.';
+export const BOX_SENTENCE='Box each whole object as b:[ymin,xmin,ymax,xmax] in coordinates 0..1000 with ymin<ymax and xmin<xmax, or b:null when uncertain.';
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 
 /** kinds: 요청에 적힌 종류 코드 순서(구성물 ID 정렬 순서). */
-export function pixelBoxPrompt(prompt:string,request:ObservationRequest,{width,height}:{width:number;height:number}):string{
+/** 픽셀 상자를 쓸 수 있는 요청인지 확인한다. 아니면 어긋난 상자를 주지 않고 실패한다. */
+export function checkPixelBoxRequest(prompt:string,request:ObservationRequest,{width,height}:{width:number;height:number}):void{
  if(request.readMode!=='boxes')throw Error('픽셀 상자는 상자 전용 읽기에서만 씁니다.');
  if(!fits(width,height))throw Error('사진을 판독 한도(긴 변 2576px, 28px 칸 4784개) 안으로 줄여서 보내세요.');
  if(!prompt.includes(BOX_SENTENCE))throw Error('상자 좌표 지시문 변환을 확인하세요.');
+}
+/** 상자 문장. uncertain은 확실하지 않을 때 적는 값이다(예전 양식 b:null, 종류별 양식 b:[]). */
+export const pixelBoxSentence=({width,height}:{width:number;height:number},uncertain='b:null')=>`Box each whole object as b:[x1,y1,x2,y2] in whole pixels of this ${width}x${height} photograph (x runs right from 0 to ${width}, y runs down from 0 to ${height}) with x1<x2 and y1<y2, or ${uncertain} when uncertain.`;
+export function pixelBoxPrompt(prompt:string,request:ObservationRequest,{width,height}:{width:number;height:number}):string{
+ checkPixelBoxRequest(prompt,request,{width,height});
  const kinds=[...request.allowedComponents].sort(),map=photoMapFor(request.gameId),tile=map?kinds.indexOf(map.tileComponentId):-1,grouped=tile<0?[]:(map!.groupedComponentIds??[]).map(id=>kinds.indexOf(id)).filter(k=>k>=0);
- return prompt.replace(BOX_SENTENCE,`Box each whole object as b:[x1,y1,x2,y2] in whole pixels of this ${width}x${height} photograph (x runs right from 0 to ${width}, y runs down from 0 to ${height}) with x1<x2 and y1<y2, or b:null when uncertain.`)
+ return prompt.replace(BOX_SENTENCE,pixelBoxSentence({width,height}))
   +'\nWork through the kinds one at a time in the order of their codes k. List every visible object of that kind across the whole photograph, including edges, overlapped objects and small pieces, before starting the next kind. Many similar objects still get one row each. After the last kind, check once more for kinds with visible objects not yet listed and add them. Do not stop early and do not list only examples.'
   +(grouped.length?`\nOnly for kinds k=${JSON.stringify(grouped)}: objects of the same colour and type lying on the same tile (an object of kind k=${tile}) are written as ONE row with u=g, q=the visible count and a box around just those objects. Objects on another tile, of another colour or of another type are separate rows, and objects that are not on any tile get one row each. This replaces the one-row-per-object rule for these kinds only.`:'');
 }

@@ -8,13 +8,15 @@ import {buildTerraGameBody,completeItemsPrefix,decodeTerraPayload,TERRA_HIGH_IDE
 import {parseModelJSON} from './response';
 import {mergeReads,type ReadItem} from '../../shared/mergeReads';
 import {pixelBoxPayload,pixelBoxPrompt,sentPhoto,type SentPhoto} from './claudePixelBoxes';
+import {LIST_WIRE,usesListWire,byKindPrompt,byKindSchema,flattenByKind,byKindPrefix,type ListWireViolation} from './claudeListWire';
+import {compactTerraKinds} from './terraCompact';
 
 /**
  * Claude (Anthropic) reader. It sends the same validated Terra v7 prompt and schema, so the
  * request contract, landmark sentences and decoder stay identical; only the provider envelope differs.
  * No automatic model substitution: a refusal or failure keeps the original and existing records.
  */
-export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2};
+export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2,listWire:LIST_WIRE};
 /** 픽셀 좌표는 상자 전용 읽기에만 쓴다. 다른 읽기 방식의 요청은 예전 그대로다. */
 const pixelBoxes=(request:ObservationRequest,identity:ClaudeReaderIdentity)=>!!identity.boxWire&&request.readMode==='boxes';
 
@@ -34,7 +36,9 @@ export function anthropicSchema(raw:unknown):unknown{
 
 export function buildClaudeGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const terra=buildTerraGameBody(request,definition,image,mimeType,identity.adapterVersion,{},TERRA_HIGH_IDENTITY) as any;
- const original:string=terra.input[0].content.find((c:any)=>c.type==='input_text').text,prompt=pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original,schema=anthropicSchema(terra.text.format.schema) as Record<string,unknown>;
+ const original:string=terra.input[0].content.find((c:any)=>c.type==='input_text').text,byKind=usesListWire(request,identity);
+ const prompt=byKind?byKindPrompt(original,request,size):pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original;
+ const schema=anthropicSchema(byKind?byKindSchema(terra.text.format.schema,compactTerraKinds(request,definition,identity.adapterVersion as any)):terra.text.format.schema) as Record<string,unknown>;
  return {
   model:identity.model,max_tokens:identity.maxOutputTokens,thinking:{type:'adaptive' as const},
   output_config:{effort:identity.effort,format:{type:'json_schema' as const,schema}},
@@ -43,31 +47,42 @@ export function buildClaudeGameBody(request:ObservationRequest,definition:PhotoD
 }
 
 /** Parsed payload and truncation flag from a final Messages API response. A refusal never becomes facts. */
-export function claudeResponsePayload(message:unknown):{payload:unknown;truncated:boolean}{
+export function claudeResponsePayload(message:unknown,prefix:(text:string)=>unknown|null=completeItemsPrefix):{payload:unknown;truncated:boolean}{
  if(!object(message)||message.type!=='message'||!Array.isArray(message.content))throw Error('Claude 응답이 완료되지 않았습니다. 원본은 유지됩니다.');
  if(message.stop_reason==='refusal')throw Error('Claude가 이 사진 판독을 거절했습니다. 원본과 기존 기록은 유지됩니다.');
  const text=message.content.filter((b:any)=>b?.type==='text').map((b:any)=>String(b.text)).join('');
  if(!text)throw Error('Claude 응답에 판독 결과가 없습니다. 원본은 유지됩니다.');
- if(message.stop_reason==='max_tokens'){const payload=completeItemsPrefix(text);if(payload===null)throw Error('Claude 응답이 완료되지 않았습니다. 원본은 유지됩니다.');return {payload,truncated:true};}
+ if(message.stop_reason==='max_tokens'){const payload=prefix(text);if(payload===null)throw Error('Claude 응답이 완료되지 않았습니다. 원본은 유지됩니다.');return {payload,truncated:true};}
  if(message.stop_reason!=='end_turn')throw Error('Claude 응답이 완료되지 않았습니다. 원본은 유지됩니다.');
  return {payload:parseModelJSON(text),truncated:false};
 }
 
+/** 답을 평평한 줄 목록으로: 종류별 양식이면 되돌리고, 양식이 막는 것의 위반을 함께 돌려준다. 상자는 아직 보낸 그대로다. */
+function flatPayload(message:unknown,request:ObservationRequest,definition:PhotoDefinition,identity:ClaudeReaderIdentity):{payload:unknown;truncated:boolean;violations:ListWireViolation[]}{
+ if(!usesListWire(request,identity))return {...claudeResponsePayload(message),violations:[]};
+ const {payload,truncated}=claudeResponsePayload(message,byKindPrefix);
+ return {...flattenByKind(payload,compactTerraKinds(request,definition,identity.adapterVersion as any),truncated),truncated};
+}
 export function decodeClaudeGameObservation(message:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[]=[],identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
- const {payload,truncated}=claudeResponsePayload(message);
- return decodeTerraPayload(pixelBoxes(request,identity)?pixelBoxPayload(payload,size):payload,request,definition,transforms,identity.adapterVersion,message,truncated);
+ const {payload,truncated,violations}=flatPayload(message,request,definition,identity);
+ const decoded=decodeTerraPayload(pixelBoxes(request,identity)?pixelBoxPayload(payload,size):payload,request,definition,transforms,identity.adapterVersion,message,truncated);
+ decoded.hostedWire.deferred.push(...violations);
+ return decoded;
 }
 
 /** 두 답에서 앞 답을 그대로 두고, 앞 답이 놓친 물건의 줄만 뒤 답에서 더한 하나의 답으로 해석한다. 원래 답 둘 다 남긴다. */
 export function decodeMergedClaudeReads(messages:readonly unknown[],request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[],identity:ClaudeReaderIdentity,size:{width:number;height:number}){
- const parts=messages.map(m=>claudeResponsePayload(m)),itemsOf=(p:unknown)=>object(p)&&Array.isArray(p.items)?p.items as unknown[]:null;
+ const parts=messages.map(m=>flatPayload(m,request,definition,identity)),itemsOf=(p:unknown)=>object(p)&&Array.isArray(p.items)?p.items as unknown[]:null;
  if(parts.some(p=>!itemsOf(p.payload)))throw Error('Claude 응답에 판독 결과가 없습니다. 원본은 유지됩니다.');
  const runs=messages.map((m,run)=>decodeClaudeGameObservation(m,request,definition,transforms,identity,size).raw.observations.map((o):ReadItem&{run:number;index:number}=>{
   const colour=Object.entries(o.properties).find(([id,v])=>/color/i.test(id)&&v.state==='observed')?.[1];
   return {id:run+':'+o.ref,run,index:Number(o.ref.split('-')[1])-1,kind:o.componentId,color:colour?.state==='observed'&&typeof colour.value==='string'?colour.value.trim().toLowerCase():null,box:o.bbox};}));
  const extra=mergeReads(runs).filter(i=>i.run>0).map(i=>itemsOf(parts[i.run].payload)![i.index]),first=itemsOf(parts[0].payload)!;
  const payload={...(parts[0].payload as object),items:[...first,...extra].slice(0,512)};
- return decodeTerraPayload(pixelBoxPayload(payload,size),request,definition,transforms,identity.adapterVersion,{type:'merged-reads',messages},parts.every(p=>p.truncated));
+ const decoded=decodeTerraPayload(pixelBoxPayload(payload,size),request,definition,transforms,identity.adapterVersion,{type:'merged-reads',messages},parts.every(p=>p.truncated));
+ // 줄 번호는 합친 뒤 달라지므로, 위반은 몇 번째 답의 것인지와 함께 남긴다.
+ decoded.hostedWire.deferred.push(...parts.flatMap((p,run)=>p.violations.map(v=>({...v,ref:'read-'+(run+1)+':'+v.ref}))));
+ return decoded;
 }
 
 export function extractAnthropicKey(value:string):string{
