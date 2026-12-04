@@ -2,11 +2,14 @@
 // Two answers are merged by the app's own decodeMergedClaudeReads, not by a copy. Both rules are reported for every set:
 //   count rule (round 20): tools/photo-map/pinScore.ts scoreCounts, every game against single objects
 //   old rule (round 19):   scorePins on box centres, the tile-grouped truth where the game file declares grouping
-// usage: npx tsx docs/goal-twentieth/scripts/score.mts <baseline|v20> [--json=out.json] [--detail]
-//   baseline = the round 19 saved answers (flat form), v20 = the new per-kind answers. Both use the round 20 ground truth.
+// usage: npx tsx docs/goal-twentieth/scripts/score.mts <baseline|v20|a|b|c> [--json=out.json] [--detail]
+//   baseline = the round 19 saved answers (flat form) · v20 = the first per-kind form (pilot, rejected for TI4)
+//   a = rows only (by-kind-v2) · b = note, total, rows (by-kind-count-v1) · c = rows only at effort xhigh (amendment 1)
+//   All use the round 20 ground truth. Photos not read in an arm are reported as failed sets.
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';
 const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail');
-if(!['baseline','v20'].includes(arm))throw Error('usage: score.mts <baseline|v20> [--json=out.json] [--detail]');
+const ARMS:Record<string,{suffix:string;listWire?:string;effort:string}>={baseline:{suffix:'',effort:'high'},v20:{suffix:'-v20',listWire:'by-kind-v1',effort:'high'},a:{suffix:'-v20a',listWire:'by-kind-v2',effort:'high'},b:{suffix:'-v20b',listWire:'by-kind-count-v1',effort:'high'},c:{suffix:'-v20c',listWire:'by-kind-v2',effort:'xhigh'}};
+if(!ARMS[arm])throw Error('usage: score.mts <baseline|v20|a|b|c> [--json=out.json] [--detail]');
 globalThis.fetch=async()=>{throw Error('no network in replay');};
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..'),home=process.env.HOME!,root=path.join(home,'KeepBoard-private/round20'),old=path.join(home,'KeepBoard-private/round19'),L=(p:string)=>import(pathToFileURL(path.join(repo,p)).href);
 const {default:Anthropic}=await import('@anthropic-ai/sdk') as any;
@@ -37,14 +40,14 @@ for(const name of Object.keys(seals).sort()){
  const pack=effectiveRecognitionPack(withRestoration(catalogPacks.find((p:any)=>p.id===truth.game))),sent=await sentPhoto(image,mimeType);
  const map=photoMapFor(truth.game),grouped=map?.groupedComponentIds??[],judged=grouped.length?groupByTile(truth.objects,grouped,map.tileComponentId):truth.objects;
  const required=truth.objects.filter((t:any)=>!t.optional&&t.kind!=='other'),neededKinds=[...new Set(required.map((t:any)=>t.kind))].sort() as string[];
- const base=arm==='baseline'?path.join(old,'reads',seals[name].wasSplit,name+'--product'):path.join(root,'reads',name+'--product-v20');
+ const base=arm==='baseline'?path.join(old,'reads',seals[name].wasSplit,name+'--product'):path.join(root,'reads',name+'--product'+ARMS[arm].suffix);
  const runs:any[]=[],reads:any[]=[];
  for(const suffix of ['','--r2','--r3']){
   const dir=base+suffix,native=await fs.readFile(path.join(dir,'native.sse')).catch(()=>null),outcome=JSON.parse(await fs.readFile(path.join(dir,'outcome.json'),'utf8').catch(()=>'null'));
   // A failed reading stays a failure: every set that needs it fails too.
   if(!native||outcome?.ok!==true){runs.push(null);reads.push(outcome?{failed:outcome.error??'no answer saved',ms:outcome.ms}:{failed:'not read'});continue;}
   const plan=JSON.parse(await fs.readFile(path.join(dir,'plan.json'),'utf8'));
-  if(plan.reader.model!=='claude-sonnet-5-5'||plan.reader.effort!==CLAUDE_IDENTITY.effort||plan.reader.boxWire!==CLAUDE_IDENTITY.boxWire||(arm==='v20')!==(plan.reader.listWire==='by-kind-v1'))throw Error('answer was not read with the expected product reader: '+dir);
+  if(plan.reader.model!=='claude-sonnet-5-5'||plan.reader.effort!==ARMS[arm].effort||plan.reader.boxWire!==CLAUDE_IDENTITY.boxWire||plan.reader.listWire!==ARMS[arm].listWire)throw Error('answer was not read with the expected reader: '+dir);
   const msg=await message(native,plan.reader);
   runs.push({plan,native,msg});reads.push({ms:outcome?.ms??null,...usageOf(native.toString('utf8')),stop:msg.stop_reason});
  }
@@ -70,14 +73,18 @@ for(const name of Object.keys(seals).sort()){
   const {rows,notes}=read,c=scoreCounts(truth.objects,rows),o=scorePins(judged,rows),missing=new Set(c.missing);
   const tally=(key:(t:any)=>string)=>{const t:any={};for(const obj of required){const k=key(obj);(t[k]??=[0,0])[1]++;if(!missing.has(obj.id))t[k][0]++;}return t;};
   const rowKinds:Record<string,number>={};for(const r of rows)rowKinds[r.kind]=(rowKinds[r.kind]??0)+1;
+  // A structure written as one object: a row counted 1 whose box holds the centres of two or more required objects of its kind (a pile drawn as one box is one object).
+  const holds=(r:any,t:any)=>{const x=t.box.x+t.box.width/2,y=t.box.y+t.box.height/2;return x>=r.box.x&&x<=r.box.x+r.box.width&&y>=r.box.y&&y<=r.box.y+r.box.height;};
+  const structureRows=rows.filter((r:any)=>r.count<2&&r.box&&required.filter((t:any)=>t.kind===r.kind&&holds(r,t)).length>=2).length;
   sets[set]={count:{hits:c.hits,required:c.required,hitRate:c.hitRate,wrong:c.wrong,weight:c.weight,wrongRate:c.wrongRate,overflow:c.overflow,stray:c.stray,duplicate:c.duplicate,excluded:c.excluded,unplaced:c.unplaced,pass:PASS(c),byKind:tally(t=>t.kind),bySize:tally(t=>sizeBin(t,sent.width,sent.height))},
    old:{hits:o.hits,required:o.required,hitRate:o.hitRate,wrong:o.wrong,pins:o.pins,wrongRate:o.wrongRate,pass:PASS(o)},
-   rows:rows.length,countedRows:rows.filter((r:any)=>r.count>=2).length,rowKinds,
+   rows:rows.length,countedRows:rows.filter((r:any)=>r.count>=2).length,structureRows,totalMismatch:notes.filter((d:any)=>d.reason==='kind-count-mismatch').length,rowKinds,
    // G1: a kind that has required objects but not one row. G2: a group row with no count (also what the per-kind form reports as a missing count).
    skippedKinds:neededKinds.filter(k=>!rowKinds[k]),uncountedGroups:rows.filter((r:any)=>r.uncountedGroup).length+notes.filter((d:any)=>d.reason==='row-count-missing').length,formNotes:notes.map((d:any)=>d.reason)};
   if(detail)for(const r of rows){const v=c.rows[r.id];if(v&&(v.wrong||(!v.hits&&!v.excluded)))console.log('  ',name,set,r.id,r.kind,'x'+r.count,JSON.stringify(v),r.point&&[r.point.x.toFixed(3),r.point.y.toFixed(3)].join(','));}
  }
  out.photos[name]={game:truth.game,recordOnly:RECORD_ONLY.includes(name),required:required.length,requiredOldRule:judged.filter((t:any)=>!t.optional&&t.kind!=='other').length,oldRuleJudgedBy:grouped.length?'tile groups':'single objects',optional:truth.objects.filter((t:any)=>t.optional).length,neededKinds,reads,sets,
+  minPairHits:PAIRS.every(k=>sets[k])?Math.min(...PAIRS.map(k=>sets[k].count.hits)):null,maxPairWrongRate:PAIRS.every(k=>sets[k])?Math.max(...PAIRS.map(k=>sets[k].count.wrongRate??0)):null,
   allPairsPass:PAIRS.every(k=>sets[k]?.count.pass),allSinglesPass:SINGLES.every(k=>sets[k]?.count.pass),allPairsPassOldRule:PAIRS.every(k=>sets[k]?.old.pass)};
 }
 // Gates over what was read. A set that could not be formed counts as not passing.
@@ -88,6 +95,9 @@ out.gates={
  G3:{photos:photos.filter(([,p])=>!p.recordOnly).map(([n,p])=>({photo:n,pass:p.allPairsPass}))},
  singlesOnly:{photos:photos.map(([n,p])=>({photo:n,pass:p.allSinglesPass}))},
 };
+// Gates over the photos that were read in this arm are also given, for a pilot that reads only some photos.
+const readPhotos=photos.filter(([,p])=>p.reads.some((r:any)=>!r.failed||r.failed!=='not read'));
+out.readPhotos=readPhotos.map(([n])=>n);
 out.gates.G1.pass=!out.gates.G1.skippedReads.length&&singleReads.length===30;out.gates.G2.pass=out.gates.G2.uncountedGroups===0&&singleReads.every(([, ,s])=>!!s);out.gates.G3.pass=out.gates.G3.photos.every((p:any)=>p.pass);
 const usage=photos.flatMap(([,p])=>p.reads).filter((r:any)=>!r.failed);
 out.cost={reads:usage.length,input:usage.reduce((n:number,r:any)=>n+r.input,0),output:usage.reduce((n:number,r:any)=>n+r.output,0),thinking:usage.reduce((n:number,r:any)=>n+r.thinking,0),meanMs:usage.length?Math.round(usage.reduce((n:number,r:any)=>n+(r.ms??0),0)/usage.length):null};
@@ -95,11 +105,12 @@ out.cost.usd=+(out.cost.input*2/1e6+out.cost.output*10/1e6).toFixed(3);
 const text=JSON.stringify(out,null,1)+'\n';if(jsonOut)await fs.writeFile(jsonOut,text);
 const pct=(v:number|null)=>v===null?'-':(100*v).toFixed(1)+'%';
 for(const [name,p] of photos){
- console.log(name+(p.recordOnly?' (record only)':''),'required',p.required,'| old rule',p.requiredOldRule,p.oldRuleJudgedBy,'| pairs pass:',p.allPairsPass,'| singles pass:',p.allSinglesPass,'| old-rule pairs pass:',p.allPairsPassOldRule);
- for(const [set,s] of Object.entries<any>(p.sets))console.log('   ',set.padEnd(6),s?`count ${s.count.hits}/${s.count.required} ${pct(s.count.hitRate)} wrong ${s.count.wrong}/${s.count.weight} ${pct(s.count.wrongRate)}${s.count.pass?' PASS':''} | old ${s.old.hits}/${s.old.required} wrong ${s.old.wrong}/${s.old.pins}${s.old.pass?' PASS':''} | rows ${s.rows} counted ${s.countedRows} skipped ${JSON.stringify(s.skippedKinds)} uncounted ${s.uncountedGroups} ${JSON.stringify(s.count.byKind)}`:'failed');
- console.log('    reads',p.reads.map((r:any)=>r.failed?'failed':`think ${r.thinking} out ${r.output} ${r.ms}ms`).join(' · '));
+ if(!out.readPhotos.includes(name))continue;
+ console.log(name+(p.recordOnly?' (record only)':''),'required',p.required,'| min pair',p.minPairHits,'max pair wrong',p.maxPairWrongRate===null?'-':(100*p.maxPairWrongRate).toFixed(1)+'%','|','| old rule',p.requiredOldRule,p.oldRuleJudgedBy,'| pairs pass:',p.allPairsPass,'| singles pass:',p.allSinglesPass,'| old-rule pairs pass:',p.allPairsPassOldRule);
+ for(const [set,s] of Object.entries<any>(p.sets))console.log('   ',set.padEnd(6),s?`count ${s.count.hits}/${s.count.required} ${pct(s.count.hitRate)} wrong ${s.count.wrong}/${s.count.weight} ${pct(s.count.wrongRate)}${s.count.pass?' PASS':''} | old ${s.old.hits}/${s.old.required} wrong ${s.old.wrong}/${s.old.pins}${s.old.pass?' PASS':''} | rows ${s.rows} counted ${s.countedRows} structure ${s.structureRows} skipped ${JSON.stringify(s.skippedKinds)} uncounted ${s.uncountedGroups} total-mismatch ${s.totalMismatch} ${JSON.stringify(s.count.byKind)}`:'failed');
+ console.log('    reads',p.reads.map((r:any)=>r.failed?'failed':`in ${r.input} think ${r.thinking} out ${r.output} ${r.ms}ms`).join(' · '));
 }
-console.log('G1 no skipped kind:',out.gates.G1.pass,JSON.stringify(out.gates.G1.skippedReads));
+console.log('G1 no skipped kind:',out.gates.G1.pass,JSON.stringify(out.gates.G1.skippedReads.filter((r:any)=>out.readPhotos.includes(r.photo))),'(photos read:',out.readPhotos.length+')');
 console.log('G2 no uncounted group:',out.gates.G2.pass,'uncounted',out.gates.G2.uncountedGroups,'in',out.gates.G2.readsWithOne,'reads');
 console.log('G3 eight zone photos, all three pairs:',out.gates.G3.pass,JSON.stringify(out.gates.G3.photos.filter((p:any)=>!p.pass).map((p:any)=>p.photo)));
 console.log('photos passing on every single answer:',out.gates.singlesOnly.photos.filter((p:any)=>p.pass).length,'/',photos.length);

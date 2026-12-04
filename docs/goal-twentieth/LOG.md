@@ -118,3 +118,25 @@
 3. 판독 스크립트의 반복 실행은 첫 실패에서 멈추게 한다(이번에 거절된 요청을 2번 더 보냈다).
 4. 합치기는 묶음 한 줄과 낱개 여러 줄을 같은 물건으로 보지 못한다(이번에 고치지 않기로 한 것).
 5. 글자 값(색·종류)이 `format-invalid`로 버려지는 문제는 그대로다(19회차 5번).
+
+## 보정 1: 변형 A·B·C 판독 전에 고정한 것 (2026-12-04, 감독 2차 지시, 누적 요청 119회)
+규칙: [PREREG.md](PREREG.md) 끝의 "보정 1". 코드 커밋 `ffbb694`(양식 줄이기, 세는 변형, 합치기 규칙, 기본 판독기는 19회차 양식).
+
+| 파일 | SHA-256 |
+|---|---|
+| `docs/goal-twentieth/PREREG.md` (보정 1 포함) | `1dcb7109b25e0a253a8c5d4d7438df0068602076563870f638c7f6fbb5324fa0` (예전 `a23b29ef…`, 본문은 그대로 두고 끝에 덧붙임) |
+| `docs/goal-twentieth/scripts/read.mts` | `ee7b3e0c45dd2fdb45345a05ea722a03cb47083609974960752c16c7528935f2` |
+| `docs/goal-twentieth/scripts/run.sh` | `390a5fe10a378b6f7b15304d00cdf07311223ab4149efc8eabc82ac37059dd28` |
+| `docs/goal-twentieth/scripts/score.mts` | `21c0befb2a2d8f9319c5107ed6990abac469a6a41ff53fdb3289c11860c4978c` |
+| `tools/photo-map/pinScore.ts` (채점기, 그대로) | `6dc4a1a7c11879dc481f48ccde2f593d10f2769c82320adb2cbbbbcf8970dc68` |
+| `shared/mergeReads.ts` (합치기, 바뀜) | `d7242a032b3af2a3b79d91428e2fa37b429edc9d569211762b0a9c1d1331f54d` (예전 `cff99512…`) |
+| `server/ai/claudeListWire.ts` | `90da1c4ab201cd031f276794ba9b9e4b5acff62ad90a4315f18ef67961ee420e` |
+| `server/ai/claudeGameReader.ts` | `37bc57443f0e23e2ff6037d7fa9368b074be7a975bfbce3e9fdfdad4dff1731d` |
+| `~/KeepBoard-private/round20/SEALS.json` (정답, 그대로) | `515d918649367cbb77719b89c74031bbf9f85dfa141b35c2a6e1a58daf8e363a` |
+
+- 문서 확인: `$ref`·`$defs`는 지원된다(재귀와 바깥 `$ref`만 안 됨). effort `xhigh`는 Sonnet 5.5에서 유효하다(다섯 단계, 기본 `high`). 주소는 위 "문서 확인" 절과 같다.
+- 양식 크기(TI4, 종류 5개): 거절된 첫 양식 4,443자 → A·C 1,026자, B 1,766자. either-or 0개, optional 0개는 그대로다.
+- 기준선 다시 확인: 고친 채점 스크립트로 19회차 답을 다시 돌려 숫자 1,750개가 모두 같았다(`~/KeepBoard-private/round20/scores/baseline-amend1.json`, SHA-256 `0e82db5582c6b77b03cff5ea1e1e553495f1dab473180c32cd66de85b029eb11`. 새 칸이 생겨 파일 SHA만 다르다). 고르는 규칙의 기준선 값: 아그리콜라 봉인 세 짝 최저 32/47, TI4 봉인 27/39.
+- 기준선의 "구조물을 한 줄로 적은 줄" 수(한 번씩): 아그리콜라 봉인 9·5·9, TI4 봉인 3·4·3, 스플렌더 봉인 1·1·0, TI4 개발 0·0·1, 나머지 0.
+- 예전 판독기 정보(19회차 양식)로 만든 요청은 여전히 고치기 전 코드와 바이트까지 같다.
+- 관련 시험 85개 통과(합치기 시험은 먼저 쓰고 3개 실패를 본 뒤 통과시켰다. 양식 시험은 구현과 함께 다시 썼다).
