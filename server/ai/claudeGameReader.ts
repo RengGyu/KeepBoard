@@ -8,7 +8,7 @@ import {buildTerraGameBody,completeItemsPrefix,decodeTerraPayload,TERRA_HIGH_IDE
 import {parseModelJSON} from './response';
 import {mergeReads,type ReadItem} from '../../shared/mergeReads';
 import {pixelBoxPayload,pixelBoxPrompt,sentPhoto,type SentPhoto} from './claudePixelBoxes';
-import {LIST_WIRE,usesListWire,byKindPrompt,byKindSchema,flattenByKind,byKindPrefix,type ListWireViolation} from './claudeListWire';
+import {LIST_WIRE_COUNTED,usesListWire,byKindPrompt,byKindSchema,flattenByKind,byKindPrefix,type ListWireViolation} from './claudeListWire';
 import {compactTerraKinds} from './terraCompact';
 
 /**
@@ -16,7 +16,7 @@ import {compactTerraKinds} from './terraCompact';
  * request contract, landmark sentences and decoder stay identical; only the provider envelope differs.
  * No automatic model substitution: a refusal or failure keeps the original and existing records.
  */
-export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2,listWire:LIST_WIRE};
+export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2};
 /** 픽셀 좌표는 상자 전용 읽기에만 쓴다. 다른 읽기 방식의 요청은 예전 그대로다. */
 const pixelBoxes=(request:ObservationRequest,identity:ClaudeReaderIdentity)=>!!identity.boxWire&&request.readMode==='boxes';
 
@@ -37,8 +37,8 @@ export function anthropicSchema(raw:unknown):unknown{
 export function buildClaudeGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const terra=buildTerraGameBody(request,definition,image,mimeType,identity.adapterVersion,{},TERRA_HIGH_IDENTITY) as any;
  const original:string=terra.input[0].content.find((c:any)=>c.type==='input_text').text,byKind=usesListWire(request,identity);
- const prompt=byKind?byKindPrompt(original,request,size):pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original;
- const schema=anthropicSchema(byKind?byKindSchema(terra.text.format.schema,compactTerraKinds(request,definition,identity.adapterVersion as any)):terra.text.format.schema) as Record<string,unknown>;
+ const prompt=byKind?byKindPrompt(original,request,size,identity.listWire):pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original;
+ const schema=anthropicSchema(byKind?byKindSchema(terra.text.format.schema,compactTerraKinds(request,definition,identity.adapterVersion as any),identity.listWire):terra.text.format.schema) as Record<string,unknown>;
  return {
   model:identity.model,max_tokens:identity.maxOutputTokens,thinking:{type:'adaptive' as const},
   output_config:{effort:identity.effort,format:{type:'json_schema' as const,schema}},
@@ -60,8 +60,8 @@ export function claudeResponsePayload(message:unknown,prefix:(text:string)=>unkn
 /** 답을 평평한 줄 목록으로: 종류별 양식이면 되돌리고, 양식이 막는 것의 위반을 함께 돌려준다. 상자는 아직 보낸 그대로다. */
 function flatPayload(message:unknown,request:ObservationRequest,definition:PhotoDefinition,identity:ClaudeReaderIdentity):{payload:unknown;truncated:boolean;violations:ListWireViolation[]}{
  if(!usesListWire(request,identity))return {...claudeResponsePayload(message),violations:[]};
- const {payload,truncated}=claudeResponsePayload(message,byKindPrefix);
- return {...flattenByKind(payload,compactTerraKinds(request,definition,identity.adapterVersion as any),truncated),truncated};
+ const counted=identity.listWire===LIST_WIRE_COUNTED,{payload,truncated}=claudeResponsePayload(message,text=>byKindPrefix(text,counted));
+ return {...flattenByKind(payload,compactTerraKinds(request,definition,identity.adapterVersion as any),{counted,partial:truncated}),truncated};
 }
 export function decodeClaudeGameObservation(message:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[]=[],identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const {payload,truncated,violations}=flatPayload(message,request,definition,identity);
@@ -74,11 +74,16 @@ export function decodeClaudeGameObservation(message:unknown,request:ObservationR
 export function decodeMergedClaudeReads(messages:readonly unknown[],request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[],identity:ClaudeReaderIdentity,size:{width:number;height:number}){
  const parts=messages.map(m=>flatPayload(m,request,definition,identity)),itemsOf=(p:unknown)=>object(p)&&Array.isArray(p.items)?p.items as unknown[]:null;
  if(parts.some(p=>!itemsOf(p.payload)))throw Error('Claude 응답에 판독 결과가 없습니다. 원본은 유지됩니다.');
- const runs=messages.map((m,run)=>decodeClaudeGameObservation(m,request,definition,transforms,identity,size).raw.observations.map((o):ReadItem&{run:number;index:number}=>{
-  const colour=Object.entries(o.properties).find(([id,v])=>/color/i.test(id)&&v.state==='observed')?.[1];
-  return {id:run+':'+o.ref,run,index:Number(o.ref.split('-')[1])-1,kind:o.componentId,color:colour?.state==='observed'&&typeof colour.value==='string'?colour.value.trim().toLowerCase():null,box:o.bbox};}));
- const extra=mergeReads(runs).filter(i=>i.run>0).map(i=>itemsOf(parts[i.run].payload)![i.index]),first=itemsOf(parts[0].payload)!;
- const payload={...(parts[0].payload as object),items:[...first,...extra].slice(0,512)};
+ // 묶음 줄의 개수는 종류별 양식에서만 합치기에 넘긴다. 예전 양식의 답은 예전과 똑같이 합쳐진다.
+ const counts=usesListWire(request,identity);
+ const runs=messages.map((m,run)=>{const decoded=decodeClaudeGameObservation(m,request,definition,transforms,identity,size),units=decoded.hostedWire.physicalUnits??{};
+  return decoded.raw.observations.map((o):ReadItem&{run:number;index:number}=>{
+   const colour=Object.entries(o.properties).find(([id,v])=>/color/i.test(id)&&v.state==='observed')?.[1];
+   return {id:run+':'+o.ref,run,index:Number(o.ref.split('-')[1])-1,kind:o.componentId,color:colour?.state==='observed'&&typeof colour.value==='string'?colour.value.trim().toLowerCase():null,box:o.bbox,...(counts&&units[o.ref]==='group'&&typeof o.quantity==='number'&&o.quantity>=2?{count:o.quantity}:{})};});});
+ const merged=mergeReads(runs),first=itemsOf(parts[0].payload)!;
+ // 앞 답의 줄 가운데 합치기가 남긴 것(예전 양식은 전부)에, 뒤 답에서 더할 줄을 붙인다. 앞 답에서 어떤 관측도 되지 못한 줄은 그대로 둔다.
+ const droppedFirst=new Set(runs[0].filter(i=>!merged.includes(i)).map(i=>i.index));
+ const payload={...(parts[0].payload as object),items:[...first.filter((_,index)=>!droppedFirst.has(index)),...merged.filter(i=>i.run>0).map(i=>itemsOf(parts[i.run].payload)![i.index])].slice(0,512)};
  const decoded=decodeTerraPayload(pixelBoxPayload(payload,size),request,definition,transforms,identity.adapterVersion,{type:'merged-reads',messages},parts.every(p=>p.truncated));
  // 줄 번호는 합친 뒤 달라지므로, 위반은 몇 번째 답의 것인지와 함께 남긴다.
  decoded.hostedWire.deferred.push(...parts.flatMap((p,run)=>p.violations.map(v=>({...v,ref:'read-'+(run+1)+':'+v.ref}))));

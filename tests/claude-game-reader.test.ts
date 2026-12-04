@@ -102,9 +102,9 @@ test('an identity pinned before this decision still reads once',async()=>{
  const f=await boxFixture(),{reads,...old}=CLAUDE_IDENTITY;assert.equal(reads,2);
  assert.equal((await f.read([[0,300],[600]],old as typeof CLAUDE_IDENTITY)).calls,1);
 });
-test('an identity pinned before the per-kind answer form still sends and reads the flat form, twice',async()=>{
- const f=await boxFixture(),{listWire,...old}=CLAUDE_IDENTITY;assert.equal(listWire,'by-kind-v1');
- const {out,calls}=await f.read([[0,300],[302,600]],old as typeof CLAUDE_IDENTITY);
+test('the default reader sends the round 19 flat form; a reader pinned to the per-kind form sends and reads that form, twice',async()=>{
+ const f=await boxFixture();assert.equal(CLAUDE_IDENTITY.listWire,undefined);
+ const {out,calls}=await f.read([[0,300],[302,600]],{...CLAUDE_IDENTITY,listWire:'by-kind-v2'});
  assert.equal(calls,2);assert.deepEqual(out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300,600]);
 });
 test('a reading with board areas is not doubled',async()=>{
