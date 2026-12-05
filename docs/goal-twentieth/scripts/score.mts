@@ -2,15 +2,16 @@
 // Two answers are merged by the app's own decodeMergedClaudeReads, not by a copy. Both rules are reported for every set:
 //   count rule (round 20): tools/photo-map/pinScore.ts scoreCounts, every game against single objects
 //   old rule (round 19):   scorePins on box centres, the tile-grouped truth where the game file declares grouping
-// usage: npx tsx docs/goal-twentieth/scripts/score.mts <baseline|v20|a|b|c|d> [--json=out.json] [--detail] [--baseline=baseline.json]
+// usage: npx tsx docs/goal-twentieth/scripts/score.mts <baseline|v20|a|b|c|d> [--json=out.json] [--detail] [--baseline=baseline.json] [--truthRoot=dir]
 //   baseline = the round 19 saved answers (flat form) · v20 = the first per-kind form (pilot, rejected for TI4)
 //   a = rows only (by-kind-v2) · b = note, total, rows (by-kind-count-v1) · c = rows only at effort xhigh (amendment 1)
 //   d = singles first at effort xhigh (by-kind-single-v1, amendment 2)
 //   Amendment 2 judges a photo by its single answers: each of the three must reach 90% in place with at most 5% wrong. Merged pairs are kept for reference.
 //   --baseline=<a saved baseline score> adds G4 of amendment 2: photos whose three merged pairs all passed in the baseline must pass on every single answer here.
+//   --truthRoot=<dir holding SEALS.json and truth/> scores against an earlier copy of the ground truth, for reference only (amendment 2 keeps the copy from before its corrections in truth-amend1/).
 //   All use the round 20 ground truth. Photos not read in an arm are reported as failed sets.
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';
-const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail'),baselineFile=process.argv.find(a=>a.startsWith('--baseline='))?.slice(11)??'';
+const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail'),baselineFile=process.argv.find(a=>a.startsWith('--baseline='))?.slice(11)??'',truthRootArg=process.argv.find(a=>a.startsWith('--truthRoot='))?.slice(12)??'';
 const ARMS:Record<string,{suffix:string;listWire?:string;effort:string}>={baseline:{suffix:'',effort:'high'},v20:{suffix:'-v20',listWire:'by-kind-v1',effort:'high'},a:{suffix:'-v20a',listWire:'by-kind-v2',effort:'high'},b:{suffix:'-v20b',listWire:'by-kind-count-v1',effort:'high'},c:{suffix:'-v20c',listWire:'by-kind-v2',effort:'xhigh'},d:{suffix:'-v20d',listWire:'by-kind-single-v1',effort:'xhigh'}};
 if(!ARMS[arm])throw Error('usage: score.mts <baseline|v20|a|b|c|d> [--json=out.json] [--detail]');
 globalThis.fetch=async()=>{throw Error('no network in replay');};
@@ -22,7 +23,8 @@ const {catalogPacks,withRestoration}=await L('gamepacks/catalog.ts');const {effe
 const {mapObservationRegion}=await L('shared/photoGeometry.ts');const {photoMapFor}=await L('shared/photoMapProjection.ts');
 const {scorePins,scoreCounts,groupByTile}=await L('tools/photo-map/pinScore.ts');
 const sha=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
-const seals=JSON.parse(await fs.readFile(path.join(root,'SEALS.json'),'utf8'));
+const truthRoot=truthRootArg?path.resolve(truthRootArg):root;
+const seals=JSON.parse(await fs.readFile(path.join(truthRoot,'SEALS.json'),'utf8'));
 /** Known limits, recorded only (PREREG G3): the whole-table TI4 photo and the Space Base photo with tucked cards. */
 const RECORD_ONLY=['twilight-imperium-4-3788023-large','space-base-9713898-large'];
 const SETS:[string,number[]][]=[['1',[0]],['2',[1]],['3',[2]],['1+2',[0,1]],['1+3',[0,2]],['2+3',[1,2]],['1+2+3',[0,1,2]]],PAIRS=['1+2','1+3','2+3'],SINGLES=['1','2','3'];
@@ -35,9 +37,9 @@ async function message(native:Buffer,identity:any){
  const client=new Anthropic({apiKey:'offline',maxRetries:0,fetch:async()=>new Response(native,{status:200,headers:{'content-type':'text/event-stream'}})});
  return client.messages.stream({model:identity.model,max_tokens:16,messages:[{role:'user',content:'offline'}]}).finalMessage();
 }
-const out:any={version:'round20-score-v1',arm,recordOnly:RECORD_ONLY,photos:{}};
+const out:any={version:'round20-score-v1',arm,...(truthRootArg?{truthRoot:path.basename(truthRoot)}:{}),recordOnly:RECORD_ONLY,photos:{}};
 for(const name of Object.keys(seals).sort()){
- const bytes=await fs.readFile(path.join(root,'truth',name+'.truth.json'));if(sha(bytes)!==seals[name].truthSHA)throw Error('truth changed after recording: '+name);
+ const bytes=await fs.readFile(path.join(truthRoot,'truth',name+'.truth.json'));if(sha(bytes)!==seals[name].truthSHA)throw Error('truth changed after recording: '+name);
  const truth=JSON.parse(bytes.toString()),image=await fs.readFile(truth.photo),mimeType=truth.photo.endsWith('.webp')?'image/webp':truth.photo.endsWith('.png')?'image/png':'image/jpeg';
  if(sha(image)!==truth.sha256)throw Error('photo changed: '+name);
  const pack=effectiveRecognitionPack(withRestoration(catalogPacks.find((p:any)=>p.id===truth.game))),sent=await sentPhoto(image,mimeType);
