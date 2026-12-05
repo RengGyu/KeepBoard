@@ -61,10 +61,11 @@ export function scorePins(truth:readonly TruthObject[],pins:readonly Pin[]):PinS
  * - 묶음 줄(count=n≥2, 상자 있음): 가운데가 줄 상자 안에 있는 같은 종류(색이 다르지 않은) 필수 정답이 후보다. 한 상자로 그린 더미 정답은 줄의 핀 점이 그 안이어도 후보다.
  * - 낱개 줄을 먼저 짝짓고(지금과 같은 수), 묶음 줄은 남은 정답에서 가장 많이 짝짓는다. 인정 = 짝지은 수.
  * - 남은 수는 틀린 표시다. 단 같은 종류 더미 정답이나 optional 정답 위의 몫은 양쪽 비율에서 뺀다.
+ * - 보정 2: 묶음 상자 안에 같은 종류 필수 정답이 하나도 없으면 낱개 핀과 같은 규칙이다. 핀 점이 다른 물건 위면 틀린 표시 1, 나머지 수는 빗나감(무게에는 들어가고 틀린 표시는 아님)이다.
  * 게임 이름·칸·격자를 모른다. 정답은 모두 낱개 기준이다(타일별 묶음으로 바꾸지 않는다).
  */
 export interface CountRow extends Pin {box:{x:number;y:number;width:number;height:number}|null;/** 한 줄이 나타내는 물건 수. 2 이상이면 묶음 줄. */count:number}
-export interface CountScore {required:number;hits:number;missing:string[];/** 표시 무게 합: 낱개 1, 묶음 n. optional·더미 위의 몫은 뺀다. */weight:number;wrong:number;/** 묶음 줄의 넘친 수(틀린 표시에 이미 들어 있다). */overflow:number;stray:number;duplicate:number;excluded:number;unplaced:number;hitRate:number|null;wrongRate:number|null;rows:Record<string,{count:number;hits:number;wrong:number;excluded:number}>}
+export interface CountScore {required:number;hits:number;missing:string[];/** 표시 무게 합: 낱개 1, 묶음 n. optional·더미 위의 몫은 뺀다. */weight:number;wrong:number;/** 묶음 줄의 넘친 수(틀린 표시에 이미 들어 있다). */overflow:number;stray:number;duplicate:number;excluded:number;unplaced:number;hitRate:number|null;wrongRate:number|null;rows:Record<string,{count:number;hits:number;wrong:number;excluded:number;stray:number}>}
 
 export function scoreCounts(truth:readonly TruthObject[],rows:readonly CountRow[]):CountScore{
  const required=truth.filter(t=>!t.optional&&t.kind!=='other'),centre=(t:TruthObject)=>({x:t.box.x+t.box.width/2,y:t.box.y+t.box.height/2});
@@ -83,16 +84,19 @@ export function scoreCounts(truth:readonly TruthObject[],rows:readonly CountRow[
  const matched=new Map<CountRow,number>();for(const i of owner.values())matched.set(slots[i].row,(matched.get(slots[i].row)??0)+1);
  const out:CountScore={required:required.length,hits:0,missing:required.filter(t=>!owner.has(t)).map(t=>t.id),weight:0,wrong:0,overflow:0,stray:0,duplicate:0,excluded:0,unplaced:0,hitRate:null,wrongRate:null,rows:{}};
  for(const r of rows){
-  const hits=matched.get(r)??0,result=out.rows[r.id]={count:r.count,hits,wrong:0,excluded:0};
+  const hits=matched.get(r)??0,result=out.rows[r.id]={count:r.count,hits,wrong:0,excluded:0,stray:0};
   if(single(r)){
    if(hits){out.hits++;out.weight++;}
    else if(truth.some(t=>t.optional&&fits(t,r))){result.excluded=1;out.excluded++;}
-   else{out.weight++;if(required.some(t=>fits(t,r)))out.duplicate++;else if(truth.some(t=>inside(t,r.point))){result.wrong=1;out.wrong++;}else out.stray++;}
+   else{out.weight++;if(required.some(t=>fits(t,r)))out.duplicate++;else if(truth.some(t=>inside(t,r.point))){result.wrong=1;out.wrong++;}else{result.stray=1;out.stray++;}}
   }else if(grouped(r)){
    const left=r.count-hits,pile=truth.some(t=>!!t.group&&covers(t,r)),optional=truth.filter(t=>t.optional&&t.kind===r.kind&&colourFits(t.color,r.color));
    const excluded=pile||optional.some(t=>inside(t,r.point))?left:Math.min(left,optional.filter(t=>within(r.box,centre(t))).length);
-   result.excluded=excluded;result.wrong=left-excluded;
-   out.hits+=hits;out.excluded+=excluded;out.wrong+=result.wrong;out.overflow+=result.wrong;out.weight+=r.count-excluded;
+   const rest=left-excluded;result.excluded=excluded;
+   if(required.some(t=>covers(t,r))){result.wrong=rest;out.overflow+=rest;}
+   // 상자 안에 같은 종류 정답이 없다: 낱개 핀처럼 다른 물건 위면 틀린 표시 1, 나머지는 빗나감.
+   else if(rest>0){result.wrong=truth.some(t=>inside(t,r.point)&&!(t.kind===r.kind&&colourFits(t.color,r.color)))?1:0;result.stray=rest-result.wrong;}
+   out.hits+=hits;out.excluded+=excluded;out.wrong+=result.wrong;out.stray+=result.stray;out.weight+=r.count-excluded;
   }else out.unplaced++;
  }
  out.hitRate=out.required?out.hits/out.required:null;out.wrongRate=out.weight?out.wrong/out.weight:null;

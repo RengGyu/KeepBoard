@@ -85,16 +85,22 @@ test('a count below the objects that are there leaves the rest missing, without 
  const r=scoreCounts(cubes(3),[row('g','goods',box(0.08,0.08,0.32,0.12),2)]);
  assert.deepEqual([r.hits,r.wrong,r.weight,r.missing.length],[2,0,2,1]);
 });
-test('a counted row over nothing of its kind is wrong for its whole count, never more',()=>{
+// 보정 2: 묶음 상자 안에 같은 종류 정답이 하나도 없으면 낱개 핀과 같은 규칙이다. 다른 물건 위면 틀린 표시 1, 아니면 빗나감이고, 나머지 수는 빗나감이다.
+test('a counted row with nothing of its kind in its box follows the single-pin rule: wrong once when it sits on another object, otherwise stray',()=>{
  const r=scoreCounts([obj('x','cards',box(0.1,0.1,0.3,0.3))],[row('g','goods',box(0.15,0.15,0.2,0.2),4)]);
- assert.deepEqual([r.hits,r.wrong,r.weight],[0,4,4]);
+ assert.deepEqual([r.hits,r.wrong,r.stray,r.overflow,r.weight],[0,1,3,0,4]);assert.equal(r.wrongRate,1/4);
  const empty=scoreCounts([obj('x','cards',box(0.7,0.7))],[row('g','goods',box(0.1,0.1,0.2,0.2),2)]);
- assert.deepEqual([empty.wrong,empty.weight],[2,2]);
+ assert.deepEqual([empty.wrong,empty.stray,empty.weight],[0,2,2]);assert.equal(empty.wrongRate,0);
+});
+test('a counted row that does hold objects of its kind is still wrong by the excess, also when those objects are already taken',()=>{
+ assert.deepEqual((r=>[r.hits,r.wrong,r.stray,r.overflow])(scoreCounts(cubes(1),[row('g','goods',box(0.08,0.08,0.32,0.12),3)])),[1,2,0,2]);
+ const truth=cubes(2),taken=scoreCounts(truth,[row('g','goods',box(0.08,0.08,0.22,0.12),2),...truth.map((t,i)=>row('s'+i,'goods',t.box))]);
+ assert.deepEqual([taken.hits,taken.wrong,taken.stray],[2,2,0]);
 });
 test('objects of another kind or a different known colour in the box are not credited',()=>{
  const truth=[...cubes(2,{color:'red'}),obj('d','dice',box(0.3,0.1,0.08,0.08))];
  assert.deepEqual((r=>[r.hits,r.wrong])(scoreCounts(truth,[row('g','goods',box(0.08,0.08,0.34,0.12),3,'red')])),[2,1]);
- assert.deepEqual((r=>[r.hits,r.wrong])(scoreCounts(truth,[row('g','goods',box(0.08,0.08,0.34,0.12),2,'blue')])),[0,2]);
+ assert.deepEqual((r=>[r.hits,r.wrong,r.stray])(scoreCounts(truth,[row('g','goods',box(0.08,0.08,0.34,0.12),2,'blue')])),[0,1,1]);
 });
 test('single rows are matched first and a counted row gets what is left, so objects reported twice cost the excess',()=>{
  const truth=cubes(3),singles=truth.map((t,i)=>row('s'+i,'goods',t.box));
@@ -121,5 +127,5 @@ test('a counted row without a box is unplaced; a count below two is a single row
 });
 test('per-row results say how each row was counted',()=>{
  const r=scoreCounts(cubes(3),[row('g','goods',box(0.08,0.08,0.32,0.12),5),row('s','dice',box(0.5,0.5,0.1,0.1))]);
- assert.deepEqual(r.rows.g,{count:5,hits:3,wrong:2,excluded:0});assert.deepEqual(r.rows.s,{count:1,hits:0,wrong:0,excluded:0});
+ assert.deepEqual(r.rows.g,{count:5,hits:3,wrong:2,excluded:0,stray:0});assert.deepEqual(r.rows.s,{count:1,hits:0,wrong:0,excluded:0,stray:1});
 });

@@ -13,6 +13,7 @@ const key=async()=>'sk-ant-test-0000000000000000';
 type Identity=typeof CLAUDE_IDENTITY;
 const {listWire:_default,...FLAT}=CLAUDE_IDENTITY as Identity&{listWire?:string};
 /** 19회차 양식(평평한 줄 목록), 새 양식(줄만), 새 양식(적고·세고·줄), 거절된 첫 양식. */
+const SINGLES={...(FLAT as Identity),listWire:'by-kind-single-v1',effort:'xhigh',reads:undefined} as Identity;
 const OLD_IDENTITY=FLAT as Identity,ROWS:Identity={...OLD_IDENTITY,listWire:'by-kind-v2'},COUNTED:Identity={...OLD_IDENTITY,listWire:'by-kind-count-v1'},RETIRED:Identity={...OLD_IDENTITY,listWire:'by-kind-v1'};
 const message=(text:string,stop='end_turn')=>({id:'msg_test',type:'message',role:'assistant',model:CLAUDE_IDENTITY.model,content:[{type:'text',text}],stop_reason:stop,stop_sequence:null,usage:{input_tokens:1,output_tokens:1}});
 const sse=(text:string)=>{
@@ -42,7 +43,7 @@ const listNotes=(out:any)=>out.hostedWire.deferred.filter((d:any)=>d.property===
 
 test('the reader identity pins the list form, and only a boxes reading with pixel boxes uses it',async()=>{
  const f=await fixture();
- for(const identity of [ROWS,COUNTED,RETIRED])assert.ok(usesListWire(f.plan.request,identity));
+ for(const identity of [ROWS,COUNTED,RETIRED,SINGLES])assert.ok(usesListWire(f.plan.request,identity));
  assert.ok(!usesListWire(f.plan.request,OLD_IDENTITY));
  assert.ok(!usesListWire({...f.plan.request,readMode:undefined},ROWS));
  assert.ok(!usesListWire(f.plan.request,{...ROWS,boxWire:undefined}));
@@ -70,7 +71,7 @@ test('the row is written once and every kind points to it; q is a required whole
 });
 
 test('the form stays inside the documented structured-output limits: no optional key and no either-or type anywhere',async()=>{
- for(const game of ['sagrada','twilight-imperium-4','agricola','catan-base'])for(const identity of [ROWS,COUNTED]){
+ for(const game of ['sagrada','twilight-imperium-4','agricola','catan-base'])for(const identity of [ROWS,COUNTED,SINGLES]){
   const f=await fixture(game),schema=f.body(identity).output_config.format.schema,json=JSON.stringify(schema);
   assert.ok(!json.includes('"anyOf"'),game+' anyOf');assert.ok(!json.includes('"null"'),game+' null type');assert.ok(!/"type":\[/.test(json),game+' type list');
   const walk=(s:any)=>{if(!s||typeof s!=='object')return;if(s.type==='object'){assert.deepEqual(s.required,Object.keys(s.properties),game);assert.equal(s.additionalProperties,false);}for(const v of Object.values(s))walk(v);};
@@ -89,7 +90,7 @@ test('the request explains the new form with general rules only',async()=>{
  assert.ok(!p.includes('After the last kind, check once more'),'a closed list cannot be reopened, so the old closing check is gone');
  assert.match(p,/1000x1000 photograph/);
  const {catalogPacks}=await import('../gamepacks/catalog'),flat=text(f.body(OLD_IDENTITY));
- for(const identity of [ROWS,COUNTED]){
+ for(const identity of [ROWS,COUNTED,SINGLES]){
   const added=text(f.body(identity)).split('\n').filter(line=>!flat.includes(line)).join('\n');
   for(const pack of catalogPacks as any[])if(pack.id!=='sagrada')assert.ok(!added.includes(pack.id),'new wording names no game: '+pack.id);
  }
@@ -228,4 +229,50 @@ test('the per-kind form is built from the same row the flat form uses',()=>{
  const perKind={...flat,properties:{...flat.properties,items:{type:'array',items:{anyOf:[0,1].map(k=>({...flat.properties.items.items,properties:{...flat.properties.items.items.properties,k:{type:'integer',enum:[k]},x:{type:'array',items:{type:'integer',enum:[k]}}}}))}}}};
  const two:any=byKindSchema(perKind,[{k:0},{k:1}] as any);
  assert.deepEqual(Object.keys(two.$defs),['row','row1']);assert.deepEqual(two.properties.kinds.properties.k1,{type:'array',items:{$ref:'#/$defs/row1'}});
+});
+
+// 보정 2: 낱개 우선 변형(by-kind-single-v1). 따로 상자를 칠 수 있으면 닿아 있어도 한 줄씩, 포개져 못 칠 때만 한 줄에 개수. 모든 게임이 같은 규칙이다.
+test('the singles-first variant asks for one row per piece and a counted row only for stacked or overlapping pieces, with no game-specific grouping',async()=>{
+ for(const game of ['sagrada','twilight-imperium-4']){
+  const f=await fixture(game),body=f.body(SINGLES),p=text(body);
+  assert.deepEqual(body.output_config.format.schema,f.body(ROWS).output_config.format.schema,'same answer form as the rows variant');
+  assert.equal(body.output_config.effort,'xhigh');
+  assert.match(p,/Every piece that can be boxed by itself gets its own row with q=1, also when pieces lie side by side or touch each other/);
+  assert.match(p,/Only when pieces are stacked or overlap so that they cannot be boxed one by one, write them as one row and put the number of visible pieces in q/);
+  assert.match(p,/surrounds exactly one piece/);
+  assert.ok(!p.includes('Only for kinds'),'the tile grouping sentence is not sent in this variant');
+  assert.ok(!p.includes('that touch each other as one row'));assert.ok(!p.includes('unless they touch'));assert.ok(!p.includes('touch or overlap; then q'));
+  assert.match(p,/\{"v":4,"kinds":\{"k0":\[/);
+ }
+ const f=await fixture(),out=f.decode(f.answer({dice:[f.row('dice',0),f.row('dice',300,3)]}),SINGLES);
+ assert.deepEqual(out.raw.observations.map(o=>o.quantity),[1,3]);
+});
+// 예전 판독기 정보(20회차 A·B·C와 거절된 첫 양식)로 만든 요청문은 낱개 우선 변형을 넣기 전(커밋 281c104)과 같다.
+// 평평한 양식의 요청문에 없는 줄만 모아 해시를 고정한다. 저장된 54개 판독의 요청 전체와 답 해석은 두 코드로 따로 대조했다(docs/goal-twentieth/LOG.md).
+test('readers pinned to the earlier per-kind forms still send the wording they sent before the singles-first variant',async()=>{
+ const {createHash}=await import('node:crypto');
+ const PINNED:Record<string,Record<string,string>>={
+  sagrada:{'by-kind-v2':'09ebf4af3d3463212614e017f548379d08c9f4912cdc263268ccb5da802d8d1d','by-kind-count-v1':'3e9ac5c265a531114943891e1419ca2ff40f2a675ce6650202a30449c0079b3f','by-kind-v1':'09ebf4af3d3463212614e017f548379d08c9f4912cdc263268ccb5da802d8d1d'},
+  'twilight-imperium-4':{'by-kind-v2':'1749eb0dbdf0b1e5594548ade11e05921bbbdf8c62636ac4476c041166c37384','by-kind-count-v1':'c308e4549bab75d996bb04c56e088bfd872881b7b8dc11870efce31f2c85b209','by-kind-v1':'1749eb0dbdf0b1e5594548ade11e05921bbbdf8c62636ac4476c041166c37384'}};
+ for(const [game,wires] of Object.entries(PINNED)){
+  const f=await fixture(game),flat=text(f.body(OLD_IDENTITY)).split('\n');
+  for(const [listWire,expected] of Object.entries(wires)){
+   const p=text(f.body({...OLD_IDENTITY,listWire} as Identity)),added=p.split('\n').filter(line=>!flat.includes(line)).join('\n');
+   assert.equal(createHash('sha256').update(added).digest('hex'),expected,game+' '+listWire);
+   // effort만 다른 변형 C는 같은 요청문과 양식을 보낸다.
+   assert.equal(text(f.body({...OLD_IDENTITY,listWire,effort:'xhigh'} as Identity)),p);
+   assert.ok(!p.includes('Every piece that can be boxed by itself'),'the singles-first wording is only in its own variant');
+  }
+  // 낱개 우선 변형의 답도 A·C와 같은 모양이라 같은 해석기를 지난다. 예전 변형의 답은 예전 그대로 읽힌다.
+  const rows={[game==='sagrada'?'dice':'units']:[f.row(game==='sagrada'?'dice':'units',0),f.row(game==='sagrada'?'dice':'units',300,4)]};
+  const seen=(identity:Identity,payload:unknown)=>f.decode(payload,identity).raw.observations.map(o=>[o.componentId,o.quantity,Math.round(o.bbox!.x*1000)]);
+  assert.deepEqual(seen(SINGLES,f.answer(rows)),seen(ROWS,f.answer(rows)));assert.deepEqual(seen(RETIRED,f.answer(rows)),seen(ROWS,f.answer(rows)));assert.deepEqual(seen(COUNTED,f.counted(rows)),seen(ROWS,f.answer(rows)));
+ }
+});
+test('a reader pinned to one reading sends one request and uses that answer as it is, without merging',async()=>{
+ const f=await fixture();let n=0;
+ const answer=JSON.stringify(f.answer({dice:[f.row('dice',0),f.row('dice',300,3,{b:[0,100,400,200]})]}));
+ const read=await new ClaudeGameReader({key,identity:SINGLES,fetch:(async()=>{n++;return new Response(sse(answer),{status:200,headers:{'content-type':'text/event-stream'}});}) as typeof fetch}).read(f.plan.request,f.plan.definition,f.photo,'image/png');
+ assert.equal(n,1);assert.deepEqual(read.raw.observations.map(o=>o.quantity),[1,3]);
+ assert.equal((read.hostedWire!.providerResponse as any).type,'message','the single answer is kept as the provider response, not a merged pair');
 });

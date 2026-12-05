@@ -1,7 +1,7 @@
 #!/bin/bash
 # Reads the given photos three times each in one variant, one request at a time, and stops at the first failure
 # (a rejected request is never sent again; the other variants are run by their own call of this script).
-# usage: KEEPBOARD_ANTHROPIC_API_KEY_FILE=... docs/goal-twentieth/scripts/run.sh <a|b|c> "<purpose>" <photo> [<photo>...]
+# usage: KEEPBOARD_ANTHROPIC_API_KEY_FILE=... docs/goal-twentieth/scripts/run.sh <a|b|c|d> "<purpose>" <photo> [<photo>...]
 variant="$1"; purpose="$2"; shift 2
 here="$(cd "$(dirname "$0")" && pwd)"
 for photo in "$@"; do

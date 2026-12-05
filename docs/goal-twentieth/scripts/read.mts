@@ -1,13 +1,13 @@
 // Paid: ONE Claude reading of one round-20 development photo in one variant of the per-kind answer form (PREREG.md amendment 1). Retries 0. Refuses to read the same variant+photo+run twice.
-// usage: KEEPBOARD_ANTHROPIC_API_KEY_FILE=... npx tsx docs/goal-twentieth/scripts/read.mts <a|b|c> <photo> <1|2|3> "<purpose>" [--dry]
-//   a = rows only (by-kind-v2) · b = note, total, rows (by-kind-count-v1) · c = rows only at effort xhigh
+// usage: KEEPBOARD_ANTHROPIC_API_KEY_FILE=... npx tsx docs/goal-twentieth/scripts/read.mts <a|b|c|d> <photo> <1|2|3> "<purpose>" [--dry]
+//   a = rows only (by-kind-v2) · b = note, total, rows (by-kind-count-v1) · c = rows only at effort xhigh · d = singles first at effort xhigh (by-kind-single-v1, amendment 2)
 // The request is what the app would send for a boxes reading with that reader; the app sends it twice at once, here each run is one request so pairs can be formed afterwards.
-// Every request is written to the shared ledger (~/KeepBoard-private/round19/calls.json) before it is sent. This turn may send at most 45.
+// Every request is written to the shared ledger (~/KeepBoard-private/round19/calls.json) before it is sent. The third turn (amendment 2) may send at most 32.
 // A failed reading exits with code 2, so a loop (run.sh) stops at the first failure and never sends the same rejected request again.
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash,randomUUID} from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';
-const [variant,name,run,purpose,flag]=process.argv.slice(2),dry=flag==='--dry',LIMIT=45;
-const VARIANTS:Record<string,{listWire:string;effort:string}>={a:{listWire:'by-kind-v2',effort:'high'},b:{listWire:'by-kind-count-v1',effort:'high'},c:{listWire:'by-kind-v2',effort:'xhigh'}};
-if(!VARIANTS[variant]||!name||!['1','2','3'].includes(run)||!purpose)throw Error('usage: read.mts <a|b|c> <photo> <1|2|3> "<purpose>" [--dry]');
+const [variant,name,run,purpose,flag]=process.argv.slice(2),dry=flag==='--dry',LIMIT=32,TURN=3;
+const VARIANTS:Record<string,{listWire:string;effort:string}>={a:{listWire:'by-kind-v2',effort:'high'},b:{listWire:'by-kind-count-v1',effort:'high'},c:{listWire:'by-kind-v2',effort:'xhigh'},d:{listWire:'by-kind-single-v1',effort:'xhigh'}};
+if(!VARIANTS[variant]||!name||!['1','2','3'].includes(run)||!purpose)throw Error('usage: read.mts <a|b|c|d> <photo> <1|2|3> "<purpose>" [--dry]');
 const CONDITION='product-v20'+variant;
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..'),home=process.env.HOME!,root=path.join(home,'KeepBoard-private/round20'),ledger=path.join(home,'KeepBoard-private/round19/calls.json');
 const sha=(b:Buffer)=>createHash('sha256').update(b).digest('hex'),L=(p:string)=>import(pathToFileURL(path.join(repo,p)).href);
@@ -31,8 +31,8 @@ let used=0;
 const reader=new ClaudeGameReader({identity,...(dry?{key:async()=>'offline'}:{}),fetch:(async(url:any,init:any)=>{
  if(used)throw Error('one request only');used++;
  const led=JSON.parse(await fs.readFile(ledger,'utf8'));
- if(led.filter((c:any)=>c.round===20&&c.turn===2).length>=LIMIT)throw Error('round 20 second-turn request limit reached: '+LIMIT);
- led.push({n:led.length+1,round:20,turn:2,variant,game:truth.game,photo:name,split:'dev20',condition:CONDITION+(run==='1'?'':' repeat '+run),purpose,time:new Date().toISOString()});await fs.writeFile(ledger,JSON.stringify(led,null,1)+'\n');
+ if(led.filter((c:any)=>c.round===20&&c.turn===TURN).length>=LIMIT)throw Error('round 20 third-turn request limit reached: '+LIMIT);
+ led.push({n:led.length+1,round:20,turn:TURN,variant,game:truth.game,photo:name,split:'dev20',condition:CONDITION+(run==='1'?'':' repeat '+run),purpose,time:new Date().toISOString()});await fs.writeFile(ledger,JSON.stringify(led,null,1)+'\n');
  const r=await fetch(url,init);await write('http',{status:r.status,call:led.length});
  const body=Buffer.from(await r.arrayBuffer());
  if(r.ok){await fs.writeFile(path.join(dir,'native.sse'),body);return new Response(body,{status:r.status,headers:{'content-type':r.headers.get('content-type')??'text/event-stream'}});}
