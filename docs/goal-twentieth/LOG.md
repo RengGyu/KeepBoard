@@ -325,7 +325,7 @@
 - 기본 판독기: 19회차 양식 그대로 둔다.
 
 ## 확인 3 (2026-12-05, 코드 커밋 `1ddb7bf` 그대로)
-- 관련 시험 6개 파일 89개 통과(`claude-list-wire` 22, `pin-score`, `claude-game-reader`, `claude-pixel-boxes`, `merge-reads`, `pin-layer`).
+- 관련 시험 6개 파일 89개 통과(`claude-list-wire` 21, `pin-score`, `claude-game-reader`, `claude-pixel-boxes`, `merge-reads`, `pin-layer`).
 - 전체 `npm test`: 2,137개 중 통과 2,136, 실패 0, 건너뜀 1(약 13.5분). `npm run build`: 통과.
 - 기본 판독기는 바꾸지 않았으므로 다시 돌릴 것이 없다. 예전 판독기 정보의 요청·해석이 그대로인 것은 위 "보정 2" 절에 적었다.
 - 규칙 문서(보정 2 포함), 채점기, 채점·판독 스크립트, 정답의 SHA는 판독 뒤에도 위 표와 같다.
