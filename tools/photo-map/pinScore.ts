@@ -8,12 +8,8 @@ export interface TruthObject {id:string;kind:string;box:{x:number;y:number;width
 export interface Pin {id:string;kind:string|null;color:string|null;point:{x:number;y:number}|null}
 export interface PinScore {required:number;hits:number;missing:string[];pins:number;wrong:number;stray:number;duplicate:number;excluded:number;unplaced:number;hitRate:number|null;wrongRate:number|null;verdicts:Record<string,'hit'|'wrong'|'stray'|'duplicate'|'excluded'|'unplaced'>}
 
-const COLOURS:[string,RegExp][]=[
- ['yellow',/yellow|gold|노랑|노란|금색|황금|황색/],['white',/white|clear|transparent|ivory|흰|하양|하얀|백색|투명/],['black',/black|onyx|검정|검은|흑색/],
- ['red',/\bred|crimson|빨강|빨간|적색|붉은/],['blue',/blue|파랑|파란|청색|하늘|남색/],['green',/green|teal|초록|녹색|연두|청록/],['purple',/purple|violet|magenta|보라|자주/],
- ['pink',/pink|pearl|분홍|핑크|진주/],['brown',/brown|갈색|밤색/],['orange',/orange|주황/],['grey',/gr[ae]y|silver|회색|은색/],['natural',/natural|wood|\btan\b|beige|나무|원목|베이지/]];
-/** 색 글자를 색 낱말 묶음으로. 모르는 표현이면 빈 묶음. */
-export function colourTokens(text:string|null|undefined){const s=(text??'').toLowerCase();return new Set(COLOURS.filter(([,re])=>re.test(s)).map(([id])=>id));}
+import {colourTokens} from '../../shared/colourWords';
+export {colourTokens};
 /** 조명에 따라 서로 바꿔 읽기 쉬운 이웃 색. 정답 색마다 함께 받아 주는 색이다. */
 const NEAR:Record<string,string[]>={natural:['brown'],orange:['red'],brown:['red']};
 function colourFits(truth:string|undefined,pin:string|null){

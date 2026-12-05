@@ -10,6 +10,9 @@ import {mergeReads,type ReadItem} from '../../shared/mergeReads';
 import {pixelBoxPayload,pixelBoxPrompt,sentPhoto,type SentPhoto} from './claudePixelBoxes';
 import {LIST_WIRE_COUNTED,usesListWire,byKindPrompt,byKindSchema,flattenByKind,byKindPrefix,type ListWireViolation} from './claudeListWire';
 import {compactTerraKinds} from './terraCompact';
+import {bareVisibleText} from './bareVisibleText';
+import {colourName} from '../../shared/colourWords';
+import {observationPropertyValueEnum} from '../../shared/lightweightRecognition';
 
 /**
  * Claude (Anthropic) reader. It sends the same validated Terra v7 prompt and schema, so the
@@ -57,11 +60,33 @@ export function claudeResponsePayload(message:unknown,prefix:(text:string)=>unkn
  return {payload:parseModelJSON(text),truncated:false};
 }
 
+/**
+ * 글자 속성 값을 따옴표 없이 적은 줄(red)을 요청문이 요구한 JSON 글자("red")로 바꾼다. 판독기 정보 valueWire가 있을 때만 한다.
+ * Sonnet은 색·종류를 늘 따옴표 없이 적어서, 예전 해석은 그 값을 모두 형식 오류로 버렸다(docs/goal-twenty-first/LOG.md).
+ * 값을 만들어 내지 않는다: 글자가 아닌 속성, 값 목록이 있는 속성, JSON으로 읽히는 값, 깨진 JSON이나 숫자처럼 보이는 값은 그대로 둔다. 게임을 모른다.
+ */
+function plainTextValues(payload:unknown,request:ObservationRequest,definition:PhotoDefinition,identity:ClaudeReaderIdentity):unknown{
+ if(identity.valueWire!=='plain-text-v1'||!object(payload)||!Array.isArray(payload.items))return payload;
+ const kinds=compactTerraKinds(request,definition,identity.adapterVersion as any);
+ return {...payload,items:payload.items.map((item:unknown)=>{
+  const kind=object(item)&&Array.isArray(item.a)?kinds[item.k]:undefined;if(!kind)return item;
+  return {...(item as object),a:(item as any).a.map((row:unknown)=>{
+   const property=object(row)&&typeof row.v==='string'?kind.properties[row.p]:undefined;
+   if(!property||property.type!=='text'||observationPropertyValueEnum(request,kind.id,property.id))return row;
+   try{JSON.parse((row as any).v);return row;}catch{/* 따옴표 없는 글자일 수 있다 */}
+   const text=bareVisibleText((row as any).v);
+   return text===undefined?row:{...(row as object),v:JSON.stringify(text.trim())};
+  })};
+ })};
+}
+
 /** 답을 평평한 줄 목록으로: 종류별 양식이면 되돌리고, 양식이 막는 것의 위반을 함께 돌려준다. 상자는 아직 보낸 그대로다. */
 function flatPayload(message:unknown,request:ObservationRequest,definition:PhotoDefinition,identity:ClaudeReaderIdentity):{payload:unknown;truncated:boolean;violations:ListWireViolation[]}{
- if(!usesListWire(request,identity))return {...claudeResponsePayload(message),violations:[]};
+ const values=(payload:unknown)=>plainTextValues(payload,request,definition,identity);
+ if(!usesListWire(request,identity)){const flat=claudeResponsePayload(message);return {...flat,payload:values(flat.payload),violations:[]};}
  const counted=identity.listWire===LIST_WIRE_COUNTED,{payload,truncated}=claudeResponsePayload(message,text=>byKindPrefix(text,counted));
- return {...flattenByKind(payload,compactTerraKinds(request,definition,identity.adapterVersion as any),{counted,partial:truncated}),truncated};
+ const flat=flattenByKind(payload,compactTerraKinds(request,definition,identity.adapterVersion as any),{counted,partial:truncated});
+ return {...flat,payload:values(flat.payload),truncated};
 }
 export function decodeClaudeGameObservation(message:unknown,request:ObservationRequest,definition:PhotoDefinition,transforms:PhotoTransform[]=[],identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const {payload,truncated,violations}=flatPayload(message,request,definition,identity);
@@ -76,10 +101,12 @@ export function decodeMergedClaudeReads(messages:readonly unknown[],request:Obse
  if(parts.some(p=>!itemsOf(p.payload)))throw Error('Claude 응답에 판독 결과가 없습니다. 원본은 유지됩니다.');
  // 묶음 줄의 개수는 종류별 양식에서만 합치기에 넘긴다. 예전 양식의 답은 예전과 똑같이 합쳐진다.
  const counts=usesListWire(request,identity);
+ // 글자 값을 받는 판독기는 색을 색 낱말로 견준다(brown과 갈색은 같은 색, 모르는 낱말은 모르는 색). 아니면 예전처럼 적힌 글자 그대로 견준다.
+ const words=identity.valueWire==='plain-text-v1';
  const runs=messages.map((m,run)=>{const decoded=decodeClaudeGameObservation(m,request,definition,transforms,identity,size),units=decoded.hostedWire.physicalUnits??{};
   return decoded.raw.observations.map((o):ReadItem&{run:number;index:number}=>{
    const colour=Object.entries(o.properties).find(([id,v])=>/color/i.test(id)&&v.state==='observed')?.[1];
-   return {id:run+':'+o.ref,run,index:Number(o.ref.split('-')[1])-1,kind:o.componentId,color:colour?.state==='observed'&&typeof colour.value==='string'?colour.value.trim().toLowerCase():null,box:o.bbox,...(counts&&units[o.ref]==='group'&&typeof o.quantity==='number'&&o.quantity>=2?{count:o.quantity}:{})};});});
+   return {id:run+':'+o.ref,run,index:Number(o.ref.split('-')[1])-1,kind:o.componentId,color:colour?.state==='observed'&&typeof colour.value==='string'?words?colourName(colour.value):colour.value.trim().toLowerCase():null,box:o.bbox,...(counts&&units[o.ref]==='group'&&typeof o.quantity==='number'&&o.quantity>=2?{count:o.quantity}:{})};});});
  const merged=mergeReads(runs),first=itemsOf(parts[0].payload)!;
  // 앞 답의 줄 가운데 합치기가 남긴 것(예전 양식은 전부)에, 뒤 답에서 더할 줄을 붙인다. 앞 답에서 어떤 관측도 되지 못한 줄은 그대로 둔다.
  const droppedFirst=new Set(runs[0].filter(i=>!merged.includes(i)).map(i=>i.index));

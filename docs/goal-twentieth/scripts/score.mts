@@ -9,9 +9,10 @@
 //   Amendment 2 judges a photo by its single answers: each of the three must reach 90% in place with at most 5% wrong. Merged pairs are kept for reference.
 //   --baseline=<a saved baseline score> adds G4 of amendment 2: photos whose three merged pairs all passed in the baseline must pass on every single answer here.
 //   --truthRoot=<dir holding SEALS.json and truth/> scores against an earlier copy of the ground truth, for reference only (amendment 2 keeps the copy from before its corrections in truth-amend1/).
+//   --plainValues (round 21, reference only) reads the same saved answers with the reader's value form on: text values written without quotes (colour, type) are kept instead of dropped.
 //   All use the round 20 ground truth. Photos not read in an arm are reported as failed sets.
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';
-const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail'),baselineFile=process.argv.find(a=>a.startsWith('--baseline='))?.slice(11)??'',truthRootArg=process.argv.find(a=>a.startsWith('--truthRoot='))?.slice(12)??'';
+const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail'),baselineFile=process.argv.find(a=>a.startsWith('--baseline='))?.slice(11)??'',truthRootArg=process.argv.find(a=>a.startsWith('--truthRoot='))?.slice(12)??'',plainValues=process.argv.includes('--plainValues');
 const ARMS:Record<string,{suffix:string;listWire?:string;effort:string}>={baseline:{suffix:'',effort:'high'},v20:{suffix:'-v20',listWire:'by-kind-v1',effort:'high'},a:{suffix:'-v20a',listWire:'by-kind-v2',effort:'high'},b:{suffix:'-v20b',listWire:'by-kind-count-v1',effort:'high'},c:{suffix:'-v20c',listWire:'by-kind-v2',effort:'xhigh'},d:{suffix:'-v20d',listWire:'by-kind-single-v1',effort:'xhigh'}};
 if(!ARMS[arm])throw Error('usage: score.mts <baseline|v20|a|b|c|d> [--json=out.json] [--detail]');
 globalThis.fetch=async()=>{throw Error('no network in replay');};
@@ -37,7 +38,7 @@ async function message(native:Buffer,identity:any){
  const client=new Anthropic({apiKey:'offline',maxRetries:0,fetch:async()=>new Response(native,{status:200,headers:{'content-type':'text/event-stream'}})});
  return client.messages.stream({model:identity.model,max_tokens:16,messages:[{role:'user',content:'offline'}]}).finalMessage();
 }
-const out:any={version:'round20-score-v1',arm,...(truthRootArg?{truthRoot:path.basename(truthRoot)}:{}),recordOnly:RECORD_ONLY,photos:{}};
+const out:any={version:'round20-score-v1',arm,...(plainValues?{valueWire:'plain-text-v1'}:{}),...(truthRootArg?{truthRoot:path.basename(truthRoot)}:{}),recordOnly:RECORD_ONLY,photos:{}};
 for(const name of Object.keys(seals).sort()){
  const bytes=await fs.readFile(path.join(truthRoot,'truth',name+'.truth.json'));if(sha(bytes)!==seals[name].truthSHA)throw Error('truth changed after recording: '+name);
  const truth=JSON.parse(bytes.toString()),image=await fs.readFile(truth.photo),mimeType=truth.photo.endsWith('.webp')?'image/webp':truth.photo.endsWith('.png')?'image/png':'image/jpeg';
@@ -53,6 +54,7 @@ for(const name of Object.keys(seals).sort()){
   if(!native||outcome?.ok!==true){runs.push(null);reads.push(outcome?{failed:outcome.error??'no answer saved',ms:outcome.ms}:{failed:'not read'});continue;}
   const plan=JSON.parse(await fs.readFile(path.join(dir,'plan.json'),'utf8'));
   if(plan.reader.model!=='claude-sonnet-5-5'||plan.reader.effort!==ARMS[arm].effort||plan.reader.boxWire!==CLAUDE_IDENTITY.boxWire||plan.reader.listWire!==ARMS[arm].listWire)throw Error('answer was not read with the expected reader: '+dir);
+  if(plainValues)plan.reader={...plan.reader,valueWire:'plain-text-v1'};
   const msg=await message(native,plan.reader);
   runs.push({plan,native,msg});reads.push({ms:outcome?.ms??null,...usageOf(native.toString('utf8')),stop:msg.stop_reason});
  }
@@ -87,7 +89,7 @@ for(const name of Object.keys(seals).sort()){
   const problemRows=rows.flatMap((r:any)=>{const v=c.rows[r.id];return v&&(v.wrong||v.stray||(r.count>=2&&v.hits+v.excluded<r.count))?[{id:r.id,kind:r.kind,count:r.count,px:px(r.box),...v}]:[];});
   sets[set]={count:{hits:c.hits,required:c.required,hitRate:c.hitRate,wrong:c.wrong,weight:c.weight,wrongRate:c.wrongRate,overflow:c.overflow,missing:c.missing,stray:c.stray,duplicate:c.duplicate,excluded:c.excluded,unplaced:c.unplaced,pass:PASS(c),byKind:tally(t=>t.kind),bySize:tally(t=>sizeBin(t,sent.width,sent.height))},
    old:{hits:o.hits,required:o.required,hitRate:o.hitRate,wrong:o.wrong,pins:o.pins,wrongRate:o.wrongRate,pass:PASS(o)},
-   rows:rows.length,countedRows:rows.filter((r:any)=>r.count>=2).length,countedExact,structureRows,problemRows,totalMismatch:notes.filter((d:any)=>d.reason==='kind-count-mismatch').length,rowKinds,
+   rows:rows.length,colouredRows:rows.filter((r:any)=>r.color!==null).length,countedRows:rows.filter((r:any)=>r.count>=2).length,countedExact,structureRows,problemRows,totalMismatch:notes.filter((d:any)=>d.reason==='kind-count-mismatch').length,rowKinds,
    // G1: a kind that has required objects but not one row. G2: a group row with no count (also what the per-kind form reports as a missing count).
    skippedKinds:neededKinds.filter(k=>!rowKinds[k]),uncountedGroups:rows.filter((r:any)=>r.uncountedGroup).length+notes.filter((d:any)=>d.reason==='row-count-missing').length,formNotes:notes.map((d:any)=>d.reason)};
   if(detail)for(const r of rows){const v=c.rows[r.id];if(v&&(v.wrong||(!v.hits&&!v.excluded)))console.log('  ',name,set,r.id,r.kind,'x'+r.count,JSON.stringify(v),r.point&&[r.point.x.toFixed(3),r.point.y.toFixed(3)].join(','));}
@@ -125,7 +127,7 @@ const pct=(v:number|null)=>v===null?'-':(100*v).toFixed(1)+'%';
 for(const [name,p] of photos){
  if(!out.readPhotos.includes(name))continue;
  console.log(name+(p.recordOnly?' (record only)':''),'required',p.required,'| min pair',p.minPairHits,'max pair wrong',p.maxPairWrongRate===null?'-':(100*p.maxPairWrongRate).toFixed(1)+'%','|','| old rule',p.requiredOldRule,p.oldRuleJudgedBy,'| pairs pass:',p.allPairsPass,'| singles pass:',p.allSinglesPass,'| old-rule pairs pass:',p.allPairsPassOldRule);
- for(const [set,s] of Object.entries<any>(p.sets))console.log('   ',set.padEnd(6),s?`count ${s.count.hits}/${s.count.required} ${pct(s.count.hitRate)} wrong ${s.count.wrong}/${s.count.weight} ${pct(s.count.wrongRate)} stray ${s.count.stray}${s.count.pass?' PASS':''} | old ${s.old.hits}/${s.old.required} wrong ${s.old.wrong}/${s.old.pins}${s.old.pass?' PASS':''} | rows ${s.rows} counted ${s.countedRows} exact ${s.countedExact} structure ${s.structureRows} skipped ${JSON.stringify(s.skippedKinds)} uncounted ${s.uncountedGroups} total-mismatch ${s.totalMismatch} ${JSON.stringify(s.count.byKind)}`:'failed');
+ for(const [set,s] of Object.entries<any>(p.sets))console.log('   ',set.padEnd(6),s?`count ${s.count.hits}/${s.count.required} ${pct(s.count.hitRate)} wrong ${s.count.wrong}/${s.count.weight} ${pct(s.count.wrongRate)} stray ${s.count.stray}${s.count.pass?' PASS':''} | old ${s.old.hits}/${s.old.required} wrong ${s.old.wrong}/${s.old.pins}${s.old.pass?' PASS':''} | rows ${s.rows} coloured ${s.colouredRows} counted ${s.countedRows} exact ${s.countedExact} structure ${s.structureRows} skipped ${JSON.stringify(s.skippedKinds)} uncounted ${s.uncountedGroups} total-mismatch ${s.totalMismatch} ${JSON.stringify(s.count.byKind)}`:'failed');
  console.log('    reads',p.reads.map((r:any)=>r.failed?'failed':`in ${r.input} think ${r.thinking} out ${r.output} ${r.ms}ms`).join(' · '));
 }
 console.log('G1 no skipped kind:',out.gates.G1.pass,JSON.stringify(out.gates.G1.skippedReads.filter((r:any)=>out.readPhotos.includes(r.photo))),'(photos read:',out.readPhotos.length+')');
