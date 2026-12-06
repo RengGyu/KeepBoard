@@ -129,3 +129,10 @@ test('per-row results say how each row was counted',()=>{
  const r=scoreCounts(cubes(3),[row('g','goods',box(0.08,0.08,0.32,0.12),5),row('s','dice',box(0.5,0.5,0.1,0.1))]);
  assert.deepEqual(r.rows.g,{count:5,hits:3,wrong:2,excluded:0,stray:0});assert.deepEqual(r.rows.s,{count:1,hits:0,wrong:0,excluded:0,stray:1});
 });
+// 21회차(사용자 결정 2026-12-07): 빨강과 주황은 조명에 따라 서로 바꿔 읽는다. 정답이 빨강일 때도 주황을 받아 준다(그 반대는 이미 받아 줬다).
+test('red and orange are neighbours both ways; a clearly different colour is still another object',()=>{
+ const red=[{...obj('a','dice'),color:'red'}],at=(color:string)=>scorePins(red,[{...pin('p','dice',0.05,0.05),color}]);
+ assert.equal(at('orange').hits,1);assert.equal(at('주황').hits,1);
+ assert.equal(scorePins([{...obj('a','dice'),color:'orange'}],[{...pin('p','dice',0.05,0.05),color:'red'}]).hits,1);
+ assert.equal(at('blue').hits,0);assert.equal(at('blue').wrong,1);
+});

@@ -11,7 +11,7 @@ export interface PinScore {required:number;hits:number;missing:string[];pins:num
 import {colourTokens} from '../../shared/colourWords';
 export {colourTokens};
 /** 조명에 따라 서로 바꿔 읽기 쉬운 이웃 색. 정답 색마다 함께 받아 주는 색이다. */
-const NEAR:Record<string,string[]>={natural:['brown'],orange:['red'],brown:['red']};
+const NEAR:Record<string,string[]>={natural:['brown'],orange:['red'],brown:['red'],/* 21회차(사용자 결정 2026-12-07): 빨간 반투명 조각을 주황으로 적는다 */red:['orange']};
 function colourFits(truth:string|undefined,pin:string|null){
  if(!truth)return true;const seen=colourTokens(pin);if(!seen.size)return true;
  const ok=new Set([truth,...(NEAR[truth]??[])].flatMap(c=>[...colourTokens(c)]));return [...seen].some(c=>ok.has(c));
