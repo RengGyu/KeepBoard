@@ -1,0 +1,150 @@
+/* Photo map pins — look only (DESIGN.md: "종이 테이블 위의 장난감 블록").
+   A read piece is shown at its place on the blurred photo as a small toy pawn and, when there are
+   several, a count. The name tag appears only when the pin is selected.
+
+   Markup (owned by the feature branch, do not rename):
+     <button class="photo-map-marker" data-pin data-color="red" data-count="3"><span>이름표</span></button>
+     data-color  red blue green yellow purple pink brown orange white black grey natural; absent = colour unknown
+     data-count  present only when 2 or more (2–99)
+     .selected   the tapped pin; .at-left / .at-right  pin sits near that edge, tag opens inward
+   left/top (%) are set inline by the feature. This file centres the 44px hit box on that point with
+   negative margins, so it does not fight a transform the feature may set.
+
+   How a pin is drawn, without extra markup:
+     button background  the "plate": the pawn outline in cream, ringed in ink, with a soft floor shadow.
+                        Cream shows on dark photos, ink shows on light ones, and the ink edge keeps
+                        neighbouring pins apart when 20–60 of them crowd together.
+     ::before           the pawn itself, cut out with a mask and filled with the piece colour as two flat
+                        faces (light upper face, base face) and a darker 3px edge under the foot.
+     ::after            the count block (data-count).
+     span               the name tag; visually hidden (still read by screen readers) until .selected. */
+
+.photo-map-marker{
+  /* pawn size; the hit box stays 44px whatever this is */
+  --pm-w:33px;
+  --pm-h:calc(var(--pm-w) * 42 / 36);
+  --pm-dy:0px;
+  /* piece colour: base face, light face, edge (unknown colour by default) */
+  --pm-c:#ece3d3;--pm-hi:#f5efe4;--pm-edge:#c9bba3;
+  --pm-plate:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 36 42'%3E%3Cellipse cx='14' cy='35.3' rx='12.5' ry='2.6' fill='%23000' fill-opacity='.3'/%3E%3Cg stroke-linejoin='round' stroke='%232a2520' fill='%232a2520' stroke-width='7.2'%3E%3Ccircle cx='14' cy='8.5' r='6.5'/%3E%3Cpath d='M8.5 29C8.5 22.5 10.5 17.5 14 15c3.5 2.5 5.5 7.5 5.5 14z'/%3E%3Crect x='3.5' y='26.5' width='21' height='7' rx='3.5'/%3E%3C/g%3E%3Cg stroke-linejoin='round' stroke='%23fffcf6' fill='%23fffcf6' stroke-width='3.8'%3E%3Ccircle cx='14' cy='8.5' r='6.5'/%3E%3Cpath d='M8.5 29C8.5 22.5 10.5 17.5 14 15c3.5 2.5 5.5 7.5 5.5 14z'/%3E%3Crect x='3.5' y='26.5' width='21' height='7' rx='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --pm-shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 36 42'%3E%3Ccircle cx='14' cy='8.5' r='6.5'/%3E%3Cpath d='M8.5 29C8.5 22.5 10.5 17.5 14 15c3.5 2.5 5.5 7.5 5.5 14z'/%3E%3Crect x='3.5' y='26.5' width='21' height='7' rx='3.5'/%3E%3C/svg%3E");
+
+  position:absolute;
+  z-index:1;
+  box-sizing:border-box;
+  width:44px;height:44px;
+  margin:-22px 0 0 -22px;
+  padding:0;border:0;border-radius:12px;
+  appearance:none;-webkit-appearance:none;
+  background:var(--pm-plate) no-repeat 50% calc(50% + var(--pm-dy)) / var(--pm-w) var(--pm-h);
+  color:#2a2520;
+  font:inherit;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* the pawn */
+.photo-map-marker::before{
+  content:"";
+  position:absolute;left:50%;top:50%;
+  width:var(--pm-w);height:var(--pm-h);
+  margin:calc(var(--pm-h) / -2 + var(--pm-dy)) 0 0 calc(var(--pm-w) / -2);
+  box-sizing:border-box;
+  background:
+    linear-gradient(to bottom,transparent 81%,var(--pm-edge) 81%),
+    linear-gradient(118deg,var(--pm-hi) 0 47%,var(--pm-c) 47%);
+  -webkit-mask:var(--pm-shape) no-repeat 0 0 / 100% 100%;
+  mask:var(--pm-shape) no-repeat 0 0 / 100% 100%;
+  pointer-events:none;
+}
+
+/* colour unknown: hatched paper pawn with a "?" in the head */
+.photo-map-marker:not([data-color])::before{
+  content:"?";
+  padding-top:calc(var(--pm-h) * .155);
+  font:800 calc(var(--pm-w) * .37)/1 var(--font-body,'Pretendard Variable',Pretendard,system-ui,sans-serif);
+  color:#2a2520;
+  text-align:center;
+  background:
+    linear-gradient(to bottom,transparent 81%,var(--pm-edge) 81%),
+    repeating-linear-gradient(135deg,#f5efe4 0 2.5px,#ddd1bd 2.5px 5px);
+}
+
+/* the count */
+.photo-map-marker[data-count]::after{
+  content:attr(data-count);
+  position:absolute;top:1px;right:-1px;
+  box-sizing:border-box;
+  min-width:19px;height:19px;padding:0 5px;
+  border-radius:10px;
+  background:#2a2520;color:#fffcf6;
+  box-shadow:0 0 0 1.5px #fffcf6,0 1px 3px rgba(0,0,0,.35);
+  font:800 12px/19px var(--font-body,'Pretendard Variable',Pretendard,system-ui,sans-serif);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;
+  text-align:center;
+  pointer-events:none;
+}
+
+/* piece colours: base face / light face / edge */
+.photo-map-marker[data-color=red]    {--pm-c:#e5303c;--pm-hi:#f4686f;--pm-edge:#a51d28}
+.photo-map-marker[data-color=blue]   {--pm-c:#2a6fe0;--pm-hi:#609af2;--pm-edge:#174ea8}
+.photo-map-marker[data-color=green]  {--pm-c:#2f9e5b;--pm-hi:#5fc184;--pm-edge:#1d7040}
+.photo-map-marker[data-color=yellow] {--pm-c:#f4c21a;--pm-hi:#ffdd5c;--pm-edge:#b48a00}
+.photo-map-marker[data-color=purple] {--pm-c:#8a4fd8;--pm-hi:#ab80ea;--pm-edge:#6031a3}
+.photo-map-marker[data-color=pink]   {--pm-c:#ef6aa7;--pm-hi:#f899c6;--pm-edge:#bd3f7a}
+.photo-map-marker[data-color=brown]  {--pm-c:#8b5a32;--pm-hi:#ab7a4e;--pm-edge:#5d3a1c}
+.photo-map-marker[data-color=orange] {--pm-c:#f47a1f;--pm-hi:#ffa057;--pm-edge:#bd5709}
+.photo-map-marker[data-color=white]  {--pm-c:#f4efe6;--pm-hi:#ffffff;--pm-edge:#c3b6a0}
+.photo-map-marker[data-color=black]  {--pm-c:#2a2520;--pm-hi:#4e463d;--pm-edge:#0d0b09}
+.photo-map-marker[data-color=grey]   {--pm-c:#8e8a85;--pm-hi:#b0aca6;--pm-edge:#625e59}
+.photo-map-marker[data-color=natural]{--pm-c:#d8b07c;--pm-hi:#ebcb9f;--pm-edge:#a07a48}
+
+/* the name tag: hidden until selected, still the button's accessible name */
+.photo-map-marker>span{
+  position:absolute;
+  width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+
+/* selected: bigger, lifted pawn on a blue ring; the tag opens above.
+   Other pins are not dimmed: on a busy photo a faded crowd stops being readable. */
+.photo-map-marker.selected{
+  --pm-w:40px;
+  --pm-dy:-3px;
+  z-index:3;
+  --pm-plate:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 36 42'%3E%3Cellipse cx='14' cy='36.6' rx='12' ry='2.4' fill='%23000' fill-opacity='.38'/%3E%3Cg stroke-linejoin='round' stroke='%231f6feb' fill='%231f6feb' stroke-width='7.4'%3E%3Ccircle cx='14' cy='8.5' r='6.5'/%3E%3Cpath d='M8.5 29C8.5 22.5 10.5 17.5 14 15c3.5 2.5 5.5 7.5 5.5 14z'/%3E%3Crect x='3.5' y='26.5' width='21' height='7' rx='3.5'/%3E%3C/g%3E%3Cg stroke-linejoin='round' stroke='%23fffcf6' fill='%23fffcf6' stroke-width='3.4'%3E%3Ccircle cx='14' cy='8.5' r='6.5'/%3E%3Cpath d='M8.5 29C8.5 22.5 10.5 17.5 14 15c3.5 2.5 5.5 7.5 5.5 14z'/%3E%3Crect x='3.5' y='26.5' width='21' height='7' rx='3.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+.photo-map-marker.selected[data-count]::after{top:-4px;right:-5px;background:#1f6feb}
+
+.photo-map-marker.selected>span{
+  left:50%;bottom:calc(100% + 2px);
+  width:auto;height:auto;margin:0;
+  overflow:visible;clip-path:none;
+  max-width:min(220px,70vw);
+  padding:7px 11px;
+  border-radius:10px;
+  background:#fffcf6;color:#2a2520;
+  box-shadow:0 3px 0 #e3d7c3,0 6px 16px rgba(40,30,15,.28);
+  font:700 14px/1.25 var(--font-body,'Pretendard Variable',Pretendard,system-ui,sans-serif);
+  letter-spacing:-.01em;
+  text-overflow:ellipsis;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.photo-map-marker.selected.at-left>span{left:2px;transform:none}
+.photo-map-marker.selected.at-right>span{left:auto;right:2px;transform:none}
+
+/* press: the pawn sinks into the table */
+.photo-map-marker:active{--pm-dy:2px}
+.photo-map-marker.selected:active{--pm-dy:-1px}
+.photo-map-marker:focus-visible{outline:2px solid #1f6feb;outline-offset:-2px;z-index:4}
+@media(hover:hover) and (pointer:fine){
+  .photo-map-marker:not(.selected):hover{--pm-dy:-2px;z-index:2}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  .photo-map-marker.selected{animation:pm-lift .22s cubic-bezier(.3,1.45,.5,1)}
+  @keyframes pm-lift{from{transform:translateY(3px) scale(.86)}}
+}
