@@ -370,3 +370,6 @@
 | 145 | agricola-9104426-large | 1 | 완료 | 5,933 | 6,951 | 11,035 | 57 (cards 8, farm 8, goods 19, people 22) | 79.3초 | 0 · 0 · 0 |
 | 146 | agricola-9104426-large | 2 | 완료 | 5,933 | 6,397 | 10,487 | 57 (cards 7, farm 8, goods 22, people 20) | 70.9초 | 0 · 0 · 0 |
 | 147 | agricola-9104426-large | 3 | 완료 | 5,933 | 5,210 | 9,292 | 57 (cards 7, farm 8, goods 22, people 20) | 61.5초 | 0 · 0 · 0 |
+| 148 | sagrada-9690360-large | 1 | 완료 | 4,900 | 1,780 | 3,105 | 19 (dice 18, windows 1) | 23.2초 | 0 · 0 · 0 |
+| 149 | sagrada-9690360-large | 2 | 완료 | 4,900 | 1,716 | 3,042 | 19 (dice 18, windows 1) | 20.5초 | 0 · 0 · 0 |
+| 150 | sagrada-9690360-large | 3 | 완료 | 4,900 | 1,846 | 3,175 | 19 (dice 18, windows 1) | 21.7초 | 0 · 0 · 0 |
