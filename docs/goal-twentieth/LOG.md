@@ -385,3 +385,6 @@
 | 160 | splendor-duel-9761570-large | 1 | 완료 | 4,699 | 5,183 | 8,030 | 45 (cards 17, privileges 3, tokens 25) | 57.0초 | 0 · 0 · 0 |
 | 161 | splendor-duel-9761570-large | 2 | 완료 | 4,699 | 6,247 | 9,041 | 44 (cards 16, privileges 3, tokens 25) | 61.2초 | 0 · 0 · 0 |
 | 162 | splendor-duel-9761570-large | 3 | 완료 | 4,699 | 5,690 | 8,549 | 45 (cards 17, privileges 3, tokens 25) | 59.1초 | 0 · 0 · 0 |
+| 163 | splendor-duel-9795357 | 1 | 완료 | 4,651 | 1,716 | 3,965 | 34 (cards 6, privileges 3, tokens 25) | 30.6초 | 0 · 0 · 0 |
+| 164 | splendor-duel-9795357 | 2 | 완료 | 4,651 | 1,969 | 4,197 | 34 (cards 6, privileges 3, tokens 25) | 31.3초 | 0 · 0 · 0 |
+| 165 | splendor-duel-9795357 | 3 | 완료 | 4,651 | 2,032 | 4,257 | 34 (cards 6, privileges 3, tokens 25) | 31.5초 | 0 · 0 · 0 |
