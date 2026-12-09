@@ -92,3 +92,15 @@
 | `~/KeepBoard-private/round21/truth/splendor-duel-9761570-large.truth.json` | `6fc16466123887c893ac03bedce37088846200bcd688cc93376b13b24aaa1222` |
 | `~/KeepBoard-private/round21/truth/agricola-9315170.truth.json` | `4bae79b8bf539bf5c71d34b40a2d61bb72aa9bd546d64054aa6bfc0c47af554d` |
 | `~/KeepBoard-private/round21/truth/sagrada-user20190811.truth.json` | `5f4d9853ac1d9ee7a348feca34b15a9778c89053f8603b8c1618b3ab5fb94485` |
+
+## 21회차 판독 (2026-12-09, 규칙 커밋 `00c751a` 뒤)
+건너뜀 · 개수 없는 묶음 · 양식 위반은 판독 스크립트가 적은 값이다.
+
+| 장부 번호 | 사진 | 회 | 결과 | 입력 토큰 | 생각 토큰 | 출력 토큰 | 줄 수 | 시간 | 건너뜀 · 묶음 · 위반 |
+|---|---|---|---|---|---|---|---|---|---|
+| 169 | splendor-duel-9761570-large | 1 | 완료 | 4,849 | 8,640 | 11,516 | 44 (cards 16, privileges 3, tokens 25) | 87.6초 | 0 · 0 · 0 |
+| 170 | splendor-duel-9761570-large | 2 | 완료 | 4,849 | 6,315 | 9,170 | 45 (cards 17, privileges 3, tokens 25) | 69.9초 | 0 · 0 · 0 |
+| 171 | splendor-duel-9761570-large | 3 | 완료 | 4,849 | 8,645 | 11,543 | 45 (cards 17, privileges 3, tokens 25) | 87.5초 | 0 · 0 · 0 |
+| 172 | agricola-9315170 | 1 | 완료 | 4,623 | 3,296 | 6,767 | 49 (cards 3, farm 9, goods 20, people 17) | 46.6초 | 0 · 0 · 0 |
+| 173 | agricola-9315170 | 2 | 완료 | 4,623 | 4,614 | 8,412 | 54 (cards 3, farm 9, goods 21, people 21) | 58.9초 | 0 · 0 · 0 |
+| 174 | agricola-9315170 | 3 | 완료 | 4,623 | 5,156 | 9,038 | 55 (cards 3, farm 10, goods 21, people 21) | 62.1초 | 0 · 0 · 0 |
