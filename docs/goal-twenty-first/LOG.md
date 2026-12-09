@@ -104,3 +104,6 @@
 | 172 | agricola-9315170 | 1 | 완료 | 4,623 | 3,296 | 6,767 | 49 (cards 3, farm 9, goods 20, people 17) | 46.6초 | 0 · 0 · 0 |
 | 173 | agricola-9315170 | 2 | 완료 | 4,623 | 4,614 | 8,412 | 54 (cards 3, farm 9, goods 21, people 21) | 58.9초 | 0 · 0 · 0 |
 | 174 | agricola-9315170 | 3 | 완료 | 4,623 | 5,156 | 9,038 | 55 (cards 3, farm 10, goods 21, people 21) | 62.1초 | 0 · 0 · 0 |
+| 175 | sagrada-user20190811 | 1 | 완료 | 6,127 | 5,398 | 7,613 | 33 (cards 6, dice 19, tokens 4, windows 4) | 70.2초 | 0 · 0 · 0 |
+| 176 | sagrada-user20190811 | 2 | 완료 | 6,127 | 6,930 | 9,196 | 34 (cards 6, dice 19, tokens 4, windows 5) | 80.5초 | 0 · 0 · 0 |
+| 177 | sagrada-user20190811 | 3 | 완료 | 6,127 | 7,402 | 10,371 | 42 (cards 8, dice 20, tokens 10, windows 4) | 88.2초 | 0 · 0 · 0 |
