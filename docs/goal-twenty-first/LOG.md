@@ -69,3 +69,26 @@
 ## 마감 확인 2 (2026-12-07)
 - 관련 시험: `pin-score` 25개, `claude-plain-values` 7개 통과. 
 - 전체 `npm test`: 2,145개 중 통과 2,144, 실패 0, 건너뜀 1. `npm run build`: 통과.
+
+## 2026-12-09 21회차 본 판독 전: 약속 2개와 스플렌더 더미 표시 (판독 0회, 누적 168회)
+규칙: [PREREG.md](PREREG.md). 20회차 결과(`round20/list-contract` 커밋 `7306a42`, D: G1·G2 통과, G3·G4 미달)를 보고 사용자가 정했다.
+- 새 양식 `by-kind-single-v2`(셀 수 없는 더미 1개, 울타리 한 변 1개). 시험 먼저 추가(`tests/claude-list-wire.test.ts`), 관련 시험 7개 파일 98개 통과, `tsc --noEmit` 통과.
+- 예전 양식의 요청 본문 20개(아그리콜라·사그라다·스페이스 베이스·스플렌더·TI4 × 평평한·`by-kind-v2`·`by-kind-count-v1`·`by-kind-single-v1`)가 바꾸기 전과 같다(`scripts/request-hashes.mts` 출력 파일 비교 `cmp` 일치). v2 해시: 아그리콜라 `c1c075f8…`, 사그라다 `19b154d9…`, 스페이스 베이스 `29603ead…`, 스플렌더 `4a0db411…`, TI4 `9b468d9f…`.
+- 21회차 정답 복사본: 스플렌더 개발 사진의 더미 4개(g29·g34·g35·g36)에 `group:true`.
+- 스크립트: `scripts/read.mts`·`run.sh`(20회차 복사본, 양식 v2·정답 round21·한도 10회), `scripts/check.mts`(성공 기준), `score.mts`에 `d21`과 `--rows`.
+- 세 사진 모두 `read.mts d <사진> 1 … --dry`가 요청 직전 단계까지 통과했다.
+
+| 파일 | SHA-256 |
+|---|---|
+| `docs/goal-twenty-first/PREREG.md` | `872093f63af932018bee06f84c5dd7e0166d526f2bf3447662dab9a6557d8671` |
+| `server/ai/claudeListWire.ts` | `d21b1f7f14b6c62d0d5aeed4684260ee98658f6b78ae25c9ee28d83a51aba041` |
+| `shared/lightweightRecognition.ts` | `ed5da8715bf8c3a0188fed16398e7d442ce59c3641cac84d9a4bd8f5851506a8` |
+| `tools/photo-map/pinScore.ts` | `3bfae12cf0f5c0cdb40373af4c1064fea755efed3db61a0bcb10ed52f5d4659f` |
+| `docs/goal-twentieth/scripts/score.mts` | `77a701109c39768941a8d3b3b3933e597580a073f922a84f1dbe1252d48dec53` |
+| `docs/goal-twenty-first/scripts/read.mts` | `dd7ddd970687f82c137fcc37c5ce1fcc0d4b98e451bbb29fd34d37b7b6ee8c6d` |
+| `docs/goal-twenty-first/scripts/run.sh` | `5e75a24e112cb71ba34783610a4c482b2272cc09396920a204b169d1ef32a9b6` |
+| `docs/goal-twenty-first/scripts/check.mts` | `8baef246ca4349362a2da40eab0d028bac97a58c4c76afa73047d1f39a03b2ba` |
+| `~/KeepBoard-private/round21/SEALS.json` | `b1aaa66d0258e77eccb68fda21811860b0a424074a8ab2d070be0a3398975171` |
+| `~/KeepBoard-private/round21/truth/splendor-duel-9761570-large.truth.json` | `6fc16466123887c893ac03bedce37088846200bcd688cc93376b13b24aaa1222` |
+| `~/KeepBoard-private/round21/truth/agricola-9315170.truth.json` | `4bae79b8bf539bf5c71d34b40a2d61bb72aa9bd546d64054aa6bfc0c47af554d` |
+| `~/KeepBoard-private/round21/truth/sagrada-user20190811.truth.json` | `5f4d9853ac1d9ee7a348feca34b15a9778c89053f8603b8c1618b3ab5fb94485` |

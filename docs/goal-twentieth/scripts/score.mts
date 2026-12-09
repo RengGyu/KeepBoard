@@ -10,10 +10,11 @@
 //   --baseline=<a saved baseline score> adds G4 of amendment 2: photos whose three merged pairs all passed in the baseline must pass on every single answer here.
 //   --truthRoot=<dir holding SEALS.json and truth/> scores against an earlier copy of the ground truth, for reference only (amendment 2 keeps the copy from before its corrections in truth-amend1/).
 //   --plainValues (round 21, reference only) reads the same saved answers with the reader's value form on: text values written without quotes (colour, type) are kept instead of dropped.
+//   d21 (round 21, docs/goal-twenty-first/PREREG.md) = by-kind-single-v2, answers under ~/KeepBoard-private/round21/reads. --rows keeps each single answer's rows (kind, count, box and pin in photo pixels) in the JSON.
 //   All use the round 20 ground truth. Photos not read in an arm are reported as failed sets.
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';
-const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail'),baselineFile=process.argv.find(a=>a.startsWith('--baseline='))?.slice(11)??'',truthRootArg=process.argv.find(a=>a.startsWith('--truthRoot='))?.slice(12)??'',plainValues=process.argv.includes('--plainValues');
-const ARMS:Record<string,{suffix:string;listWire?:string;effort:string}>={baseline:{suffix:'',effort:'high'},v20:{suffix:'-v20',listWire:'by-kind-v1',effort:'high'},a:{suffix:'-v20a',listWire:'by-kind-v2',effort:'high'},b:{suffix:'-v20b',listWire:'by-kind-count-v1',effort:'high'},c:{suffix:'-v20c',listWire:'by-kind-v2',effort:'xhigh'},d:{suffix:'-v20d',listWire:'by-kind-single-v1',effort:'xhigh'}};
+const arm=process.argv[2],jsonOut=process.argv.find(a=>a.startsWith('--json='))?.slice(7)??'',detail=process.argv.includes('--detail'),baselineFile=process.argv.find(a=>a.startsWith('--baseline='))?.slice(11)??'',truthRootArg=process.argv.find(a=>a.startsWith('--truthRoot='))?.slice(12)??'',plainValues=process.argv.includes('--plainValues'),withRows=process.argv.includes('--rows');
+const ARMS:Record<string,{suffix:string;listWire?:string;effort:string}>={baseline:{suffix:'',effort:'high'},v20:{suffix:'-v20',listWire:'by-kind-v1',effort:'high'},a:{suffix:'-v20a',listWire:'by-kind-v2',effort:'high'},b:{suffix:'-v20b',listWire:'by-kind-count-v1',effort:'high'},c:{suffix:'-v20c',listWire:'by-kind-v2',effort:'xhigh'},d:{suffix:'-v20d',listWire:'by-kind-single-v1',effort:'xhigh'},d21:{suffix:'-v21d',listWire:'by-kind-single-v2',effort:'xhigh'}};
 if(!ARMS[arm])throw Error('usage: score.mts <baseline|v20|a|b|c|d> [--json=out.json] [--detail]');
 globalThis.fetch=async()=>{throw Error('no network in replay');};
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..'),home=process.env.HOME!,root=path.join(home,'KeepBoard-private/round20'),old=path.join(home,'KeepBoard-private/round19'),L=(p:string)=>import(pathToFileURL(path.join(repo,p)).href);
@@ -46,7 +47,7 @@ for(const name of Object.keys(seals).sort()){
  const pack=effectiveRecognitionPack(withRestoration(catalogPacks.find((p:any)=>p.id===truth.game))),sent=await sentPhoto(image,mimeType);
  const map=photoMapFor(truth.game),grouped=map?.groupedComponentIds??[],judged=grouped.length?groupByTile(truth.objects,grouped,map.tileComponentId):truth.objects;
  const required=truth.objects.filter((t:any)=>!t.optional&&t.kind!=='other'),neededKinds=[...new Set(required.map((t:any)=>t.kind))].sort() as string[];
- const base=arm==='baseline'?path.join(old,'reads',seals[name].wasSplit,name+'--product'):path.join(root,'reads',name+'--product'+ARMS[arm].suffix);
+ const base=arm==='baseline'?path.join(old,'reads',seals[name].wasSplit,name+'--product'):path.join(arm==='d21'?path.join(home,'KeepBoard-private/round21'):root,'reads',name+'--product'+ARMS[arm].suffix);
  const runs:any[]=[],reads:any[]=[];
  for(const suffix of ['','--r2','--r3']){
   const dir=base+suffix,native=await fs.readFile(path.join(dir,'native.sse')).catch(()=>null),outcome=JSON.parse(await fs.readFile(path.join(dir,'outcome.json'),'utf8').catch(()=>'null'));
@@ -89,6 +90,7 @@ for(const name of Object.keys(seals).sort()){
   const problemRows=rows.flatMap((r:any)=>{const v=c.rows[r.id];return v&&(v.wrong||v.stray||(r.count>=2&&v.hits+v.excluded<r.count))?[{id:r.id,kind:r.kind,count:r.count,px:px(r.box),...v}]:[];});
   sets[set]={count:{hits:c.hits,required:c.required,hitRate:c.hitRate,wrong:c.wrong,weight:c.weight,wrongRate:c.wrongRate,overflow:c.overflow,missing:c.missing,stray:c.stray,duplicate:c.duplicate,excluded:c.excluded,unplaced:c.unplaced,pass:PASS(c),byKind:tally(t=>t.kind),bySize:tally(t=>sizeBin(t,sent.width,sent.height))},
    old:{hits:o.hits,required:o.required,hitRate:o.hitRate,wrong:o.wrong,pins:o.pins,wrongRate:o.wrongRate,pass:PASS(o)},
+   ...(withRows&&use.length===1?{rowList:rows.map((r:any)=>({id:r.id,kind:r.kind,count:r.count,uncounted:r.uncountedGroup,px:px(r.box),pin:r.point?[Math.round(r.point.x*truth.width),Math.round(r.point.y*truth.height)]:null}))}:{}),
    rows:rows.length,colouredRows:rows.filter((r:any)=>r.color!==null).length,countedRows:rows.filter((r:any)=>r.count>=2).length,countedExact,structureRows,problemRows,totalMismatch:notes.filter((d:any)=>d.reason==='kind-count-mismatch').length,rowKinds,
    // G1: a kind that has required objects but not one row. G2: a group row with no count (also what the per-kind form reports as a missing count).
    skippedKinds:neededKinds.filter(k=>!rowKinds[k]),uncountedGroups:rows.filter((r:any)=>r.uncountedGroup).length+notes.filter((d:any)=>d.reason==='row-count-missing').length,formNotes:notes.map((d:any)=>d.reason)};

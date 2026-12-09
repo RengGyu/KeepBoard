@@ -11,11 +11,12 @@ import {VISIBLE_INSTANCE_CONTRACT} from './visibleUnitContract';
  * - by-kind-v2:        {"v":4,"kinds":{"k0":[줄...],...}}
  * - by-kind-count-v1:  {"v":4,"kinds":{"k0":{"note":"...","n":3,"rows":[줄...]},...}} 줄을 적기 전에 어디에 몇 개인지 적고(note) 총수(n)를 적는다.
  * - by-kind-single-v1: v2와 같은 답 모양, 낱개 우선 규칙(보정 2). 따로 상자를 칠 수 있는 조각은 닿아 있어도 한 줄씩, 포개져 못 칠 때만 한 줄에 개수. 게임별 묶음 문장을 넣지 않는다.
+ * - by-kind-single-v2: single-v1에 두 약속을 더한 것(21회차, docs/goal-twenty-first/PREREG.md). 셀 수 없이 쌓인 더미는 1개(q=1), 울타리는 칸의 한 변이 1개. 그 밖의 문장과 답 모양은 single-v1과 같다.
  * - by-kind-v1:        v2와 같은 답 모양. 줄마다 개수 값 목록(1~99)을 되풀이한 첫 양식은 너무 커서 거절됐다(2026-12-04). 저장된 답은 그대로 읽고, 요청은 v2의 작은 양식으로 만든다.
  * 해석할 때는 예전의 평평한 줄 목록({"v":3,"items":[...]})으로 되돌려 뒤쪽 코드(해석기, 합치기, 핀 층)를 그대로 쓴다. 게임을 모른다.
  */
 export type ListWire=NonNullable<ClaudeReaderIdentity['listWire']>;
-export const LIST_WIRE_ROWS='by-kind-v2' as const,LIST_WIRE_COUNTED='by-kind-count-v1' as const,LIST_WIRE_SINGLES='by-kind-single-v1' as const,LIST_WIRE_RETIRED='by-kind-v1' as const;
+export const LIST_WIRE_ROWS='by-kind-v2' as const,LIST_WIRE_COUNTED='by-kind-count-v1' as const,LIST_WIRE_SINGLES='by-kind-single-v1' as const,LIST_WIRE_SINGLES_PILES='by-kind-single-v2' as const,LIST_WIRE_RETIRED='by-kind-v1' as const;
 const NO_AREA='?';
 type Kind={k:number};
 export interface ListWireViolation {ref:string;property:'listWire';reason:'row-count-missing'|'kind-list-missing'|'kind-list-unknown'|'row-malformed'|'kind-count-mismatch'}
@@ -25,7 +26,7 @@ export function usesListWire(request:ObservationRequest,identity:ClaudeReaderIde
  return !!identity.listWire&&!!identity.boxWire&&request.readMode==='boxes'&&!request.spatial&&!request.scene&&!request.stateTemplate;
 }
 /** 요청을 만들 때의 양식. 거절된 첫 양식(v1)으로 고정된 기록은 답 모양과 해석이 같은 v2의 작은 양식으로 보낸다. */
-const sendable=(wire:ListWire)=>wire===LIST_WIRE_COUNTED||wire===LIST_WIRE_SINGLES?wire:LIST_WIRE_ROWS;
+const sendable=(wire:ListWire)=>wire===LIST_WIRE_COUNTED||wire===LIST_WIRE_SINGLES||wire===LIST_WIRE_SINGLES_PILES?wire:LIST_WIRE_ROWS;
 
 /** 평평한 양식({"v":3,"items":[줄]})을 종류별 칸 양식으로 바꾼다. 줄의 k·u는 빠지고 q가 맨 앞의 필수 개수가 된다. */
 export function byKindSchema(flat:any,kinds:readonly Kind[],wire:ListWire=LIST_WIRE_ROWS):unknown{
@@ -57,14 +58,23 @@ const FIELDS=(area:boolean)=>'Each row has exactly q,b,f,a,x'+(area?',ar':'')+'.
 const SINGLES_ROW_RULE='One row is one physical piece: the box of a row surrounds exactly one piece. A structure made of several pieces (pieces joined end to end, a stacked pile, pieces laid out in a line) is as many objects as it has pieces, never one object.';
 const SINGLES_FIELDS=(area:boolean)=>'Each row has exactly q,b,f,a,x'+(area?',ar':'')+'. f is f=front/b=back/u=unknown. q is the number of physical pieces in the row, never a printed value. Every piece that can be boxed by itself gets its own row with q=1, also when pieces lie side by side or touch each other. Only when pieces are stacked or overlap so that they cannot be boxed one by one, write them as one row and put the number of visible pieces in q; b surrounds just those pieces. Every row has a count: there is no row for an uncounted pile and no row that counts a whole structure as 1.\n'
  +'Each box covers the visible extent of its piece or pieces, not an imagined hidden outline. Never put pieces of a different colour or shape in one row. Printed symbols or patterns are not additional physical objects. Do not invent hidden objects, quantities, values or expected inventory, and do not report the same pieces both in a counted row and as separate rows.';
+/** 21회차 by-kind-single-v2: single-v1의 두 문장만 바꾼다(셀 수 없는 더미 1개, 울타리 한 변 1개). */
+const SINGLES2_ROW_RULE='One row is one physical piece: the box of a row surrounds exactly one piece. A structure made of several pieces (pieces joined end to end, pieces laid out in a line, a stack whose pieces can be counted) is as many objects as it has pieces, never one object. Two exceptions: a stacked pile whose pieces cannot be counted from the photograph (such as a face-down deck) is one object, written as one row with q=1 and a box around the whole pile; and a fence is counted by sides: the fence along one side of one space is one piece, written as one row with q=1, however many rails or bars it shows.';
+const SINGLES2_FIELDS=(area:boolean)=>{
+ const from='Only when pieces are stacked or overlap so that they cannot be boxed one by one, write them as one row and put the number of visible pieces in q; b surrounds just those pieces. Every row has a count: there is no row for an uncounted pile and no row that counts a whole structure as 1.',s=SINGLES_FIELDS(area);
+ if(!s.includes(from))throw Error('종류별 답 양식의 지시문 변환을 확인하세요.');
+ return s.replace(from,'Only when pieces are stacked or overlap so that they cannot be boxed one by one, write them as one row and put the number of visible pieces in q; b surrounds just those pieces. If the pieces of such a stack cannot be counted, it is one row with q=1 (the pile exception above). Every row has a count: q is never missing, and apart from the two exceptions above no row counts a whole structure as 1.');
+};
 const RETURN={
  [LIST_WIRE_ROWS]:'Return only JSON {"v":4,"kinds":{"k0":[...],"k1":[...],...}}: one key "k"+code for every allowed kind, in code order, each holding the rows of that kind. Every key is required; a kind with no visible object has an empty list [].',
 get [LIST_WIRE_SINGLES](){return this[LIST_WIRE_ROWS];},
+get [LIST_WIRE_SINGLES_PILES](){return this[LIST_WIRE_ROWS];},
  [LIST_WIRE_COUNTED]:'Return only JSON {"v":4,"kinds":{"k0":{"note":"...","n":0,"rows":[...]},"k1":{...},...}}: one key "k"+code for every allowed kind, in code order, each holding note, n and the rows of that kind, in that order. Every key is required; a kind with no visible object has note "", n 0 and rows [].',
 };
 const ORDER={
  [LIST_WIRE_ROWS]:'Fill the keys one at a time in the order of their codes k. For each kind, list every visible object of that kind across the whole photograph, including edges, overlapped objects and small pieces. Many similar objects still get their own rows unless they touch and share one counted row. Before closing a list, look over the whole photograph once more for objects of that kind: a closed list cannot be reopened. A list is empty only when no object of that kind is visible anywhere in the photograph. Do not stop early and do not list only examples.',
  [LIST_WIRE_SINGLES]:'Fill the keys one at a time in the order of their codes k. For each kind, list every visible object of that kind across the whole photograph, including edges, overlapped objects and small pieces. Many similar objects still get one row each. Before closing a list, look over the whole photograph once more for objects of that kind: a closed list cannot be reopened. A list is empty only when no object of that kind is visible anywhere in the photograph. Do not stop early and do not list only examples.',
+ get [LIST_WIRE_SINGLES_PILES](){return this[LIST_WIRE_SINGLES];},
  [LIST_WIRE_COUNTED]:'Fill the keys one at a time in the order of their codes k. For each kind, before writing any row, look over the whole photograph, including edges, overlapped objects and small pieces, and write in note, briefly, where the pieces of that kind are and how many are at each place, counting them one by one. Then write in n the total number of pieces of that kind. Then write the rows: every counted piece is in exactly one row, so the q values of the rows add up to n. Many similar objects still get their own rows unless they touch and share one counted row. A finished kind cannot be reopened. A kind has n 0 only when no object of that kind is visible anywhere in the photograph. Do not stop early and do not list only examples.',
 };
 
@@ -74,12 +84,12 @@ export function byKindPrompt(original:string,request:ObservationRequest,size:{wi
  let prompt=original;const area=request.readingTarget?.mode==='public-scene';
  const replace=(from:string,to:string)=>{if(!prompt.includes(from))throw Error('종류별 답 양식의 지시문 변환을 확인하세요.');prompt=prompt.replace(from,to);};
  replace(BOX_SENTENCE,pixelBoxSentence(size,'b:[]'));
- replace('One row is one physical object; if a visible inseparable group is returned, quantity is its visible count or null when uncountable, never 1 just because it is one box.',form===LIST_WIRE_SINGLES?SINGLES_ROW_RULE:ROW_RULE);
+ replace('One row is one physical object; if a visible inseparable group is returned, quantity is its visible count or null when uncountable, never 1 just because it is one box.',form===LIST_WIRE_SINGLES_PILES?SINGLES2_ROW_RULE:form===LIST_WIRE_SINGLES?SINGLES_ROW_RULE:ROW_RULE);
  replace('Return only JSON {"v":3,"items":[...]}; an empty list is valid when no allowed physical objects can be identified.',RETURN[form]);
- replace('Each item has exactly k,b,f,q,u,a,x'+(area?',ar':'')+'. f is f=front/b=back/u=unknown. q is physical quantity (a visible count or actual null), not a printed value. u is s=single, g=group or u=unknown.\n'+VISIBLE_INSTANCE_CONTRACT.replace('Report physicalUnit from','Report u from').replace('Quantity remains','q remains'),form===LIST_WIRE_SINGLES?SINGLES_FIELDS(area):FIELDS(area));
+ replace('Each item has exactly k,b,f,q,u,a,x'+(area?',ar':'')+'. f is f=front/b=back/u=unknown. q is physical quantity (a visible count or actual null), not a printed value. u is s=single, g=group or u=unknown.\n'+VISIBLE_INSTANCE_CONTRACT.replace('Report physicalUnit from','Report u from').replace('Quantity remains','q remains'),form===LIST_WIRE_SINGLES_PILES?SINGLES2_FIELDS(area):form===LIST_WIRE_SINGLES?SINGLES_FIELDS(area):FIELDS(area));
  if(area)replace('For this public scene include ar on each item: the observed sourceAreaId or actual null; all other codes are unchanged.','For this public scene include ar on each row: the observed sourceAreaId, or "'+NO_AREA+'" when it is null; all other codes are unchanged.');
  if(prompt.includes('For ar:null use all kind properties.'))replace('For ar:null use all kind properties.','For ar:"'+NO_AREA+'" use all kind properties.');
- const kinds=[...request.allowedComponents].sort(),map=photoMapFor(request.gameId),tile=map?kinds.indexOf(map.tileComponentId):-1,grouped=tile<0||form===LIST_WIRE_SINGLES?[]:(map!.groupedComponentIds??[]).map(id=>kinds.indexOf(id)).filter(k=>k>=0);
+ const kinds=[...request.allowedComponents].sort(),map=photoMapFor(request.gameId),tile=map?kinds.indexOf(map.tileComponentId):-1,grouped=tile<0||form===LIST_WIRE_SINGLES||form===LIST_WIRE_SINGLES_PILES?[]:(map!.groupedComponentIds??[]).map(id=>kinds.indexOf(id)).filter(k=>k>=0);
  return prompt+'\n'+ORDER[form]
   +(grouped.length?`\nOnly for kinds k=${JSON.stringify(grouped)}: objects of the same colour and type lying on the same tile (an object of kind k=${tile}) are written as ONE row with q=the visible count and a box around just those objects, even when they do not touch. Objects on another tile, of another colour or of another type are separate rows, and objects that are not on any tile get one row each. This replaces the touching rule for these kinds only.`:'');
 }

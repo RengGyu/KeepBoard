@@ -276,3 +276,24 @@ test('a reader pinned to one reading sends one request and uses that answer as i
  assert.equal(n,1);assert.deepEqual(read.raw.observations.map(o=>o.quantity),[1,3]);
  assert.equal((read.hostedWire!.providerResponse as any).type,'message','the single answer is kept as the provider response, not a merged pair');
 });
+
+// 21회차(docs/goal-twenty-first/PREREG.md): 낱개 우선 변형에 두 약속을 더한 by-kind-single-v2. 셀 수 없이 쌓인 더미는 1개, 울타리는 칸의 한 변이 1개.
+// 답 모양·해석은 single-v1과 같고, 요청문에서 두 줄만 다르다. single-v1의 요청은 바뀌지 않는다(request-hashes.mts로 전후 대조, LOG.md).
+const SINGLES_PILES={...SINGLES,listWire:'by-kind-single-v2'} as Identity;
+test('the round 21 singles variant adds the uncountable-pile and fence-side rules and changes nothing else',async()=>{
+ for(const game of ['agricola','sagrada','splendor-duel','twilight-imperium-4']){
+  const f=await fixture(game),body=f.body(SINGLES_PILES),p=text(body),v1=text(f.body(SINGLES));
+  assert.deepEqual(body.output_config.format.schema,f.body(SINGLES).output_config.format.schema,'same answer form as single-v1');
+  assert.equal(body.output_config.effort,'xhigh');
+  assert.match(p,/a stacked pile whose pieces cannot be counted from the photograph \(such as a face-down deck\) is one object, written as one row with q=1/);
+  assert.match(p,/the fence along one side of one space is one piece, written as one row with q=1, however many rails or bars it shows/);
+  assert.match(p,/If the pieces of such a stack cannot be counted, it is one row with q=1/);
+  assert.ok(!p.includes('there is no row for an uncounted pile'),'the old sentence that forbade a pile row is gone');
+  assert.match(p,/Every piece that can be boxed by itself gets its own row with q=1/);
+  assert.ok(!p.includes('Only for kinds'),'no tile grouping in this variant');
+  assert.ok(!v1.includes('cannot be counted from the photograph')&&!v1.includes('one side of one space'),'single-v1 does not get the new rules');
+  const pl=p.split('\n'),vl=v1.split('\n');assert.equal(pl.length,vl.length);assert.ok(pl.filter((l,i)=>l!==vl[i]).length<=2,game+': only the row rule and the fields line differ');
+ }
+ const f=await fixture(),out=f.decode(f.answer({dice:[f.row('dice',0),f.row('dice',300,3)]}),SINGLES_PILES);
+ assert.deepEqual(out.raw.observations.map(o=>o.quantity),[1,3]);
+});
