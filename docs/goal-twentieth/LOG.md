@@ -388,3 +388,6 @@
 | 163 | splendor-duel-9795357 | 1 | 완료 | 4,651 | 1,716 | 3,965 | 34 (cards 6, privileges 3, tokens 25) | 30.6초 | 0 · 0 · 0 |
 | 164 | splendor-duel-9795357 | 2 | 완료 | 4,651 | 1,969 | 4,197 | 34 (cards 6, privileges 3, tokens 25) | 31.3초 | 0 · 0 · 0 |
 | 165 | splendor-duel-9795357 | 3 | 완료 | 4,651 | 2,032 | 4,257 | 34 (cards 6, privileges 3, tokens 25) | 31.5초 | 0 · 0 · 0 |
+| 166 | twilight-imperium-4-3788023-large | 1 | 완료 | 6,072 | 9,564 | 17,325 | 116 (cards 17, command 7, systems 36, trade 5, units 51) | 114.8초 | 0 · 0 · 0 |
+| 167 | twilight-imperium-4-3788023-large | 2 | 완료 | 6,072 | 13,400 | 22,386 | 127 (cards 18, command 10, systems 36, trade 2, units 61) | 144.7초 | 0 · 0 · 0 |
+| 168 | twilight-imperium-4-3788023-large | 3 | 완료 | 6,072 | 14,130 | 21,781 | 113 (cards 18, command 8, systems 36, trade 2, units 49) | 149.1초 | 0 · 0 · 0 |
