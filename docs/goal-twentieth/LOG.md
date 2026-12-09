@@ -382,3 +382,6 @@
 | 157 | space-base-9713898-large | 1 | 완료 | 5,700 | 2,829 | 5,913 | 48 (markers 3, ships 45) | 53.3초 | 0 · 0 · 0 |
 | 158 | space-base-9713898-large | 2 | 완료 | 5,700 | 5,886 | 9,095 | 48 (markers 3, ships 45) | 77.2초 | 0 · 0 · 0 |
 | 159 | space-base-9713898-large | 3 | 완료 | 5,700 | 5,487 | 8,763 | 48 (markers 3, ships 45) | 74.8초 | 0 · 0 · 0 |
+| 160 | splendor-duel-9761570-large | 1 | 완료 | 4,699 | 5,183 | 8,030 | 45 (cards 17, privileges 3, tokens 25) | 57.0초 | 0 · 0 · 0 |
+| 161 | splendor-duel-9761570-large | 2 | 완료 | 4,699 | 6,247 | 9,041 | 44 (cards 16, privileges 3, tokens 25) | 61.2초 | 0 · 0 · 0 |
+| 162 | splendor-duel-9761570-large | 3 | 완료 | 4,699 | 5,690 | 8,549 | 45 (cards 17, privileges 3, tokens 25) | 59.1초 | 0 · 0 · 0 |
