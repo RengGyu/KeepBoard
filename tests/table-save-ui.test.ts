@@ -45,7 +45,8 @@ test('A1: other games keep their existing capture guide and footer Save',async()
  finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
 });
 
-test('A3: "테이블 저장" → 10 photos → "완료" starts one save and one public-scene reading job with all 10 photos, without pressing Save',async()=>{
+// 출시 준비 1단계(사용자 결정 2026-12-10): 저장 창의 끝 버튼은 "저장"이고, 판독은 저장을 누를 때만 시작한다. 창만 닫으면 사진만 남는다(아래 시험).
+test('A3: "테이블 저장" → 10 photos → "저장" starts one save and one public-scene reading job with all 10 photos, without a second Save',async()=>{
  const old={jobs:api.analysisJobs,readers:api.recognitionReaders,stage:api.stageScanPhoto,register:api.registerScanPhotos,commit:api.commit,start:api.startAnalysisJob,progress:api.scanProgress};
  const current=view();await loadPhotoDefinitions(current.pack);
  const staged:string[]=[],commits:any[]=[],starts:any[]=[];
@@ -62,8 +63,8 @@ test('A3: "테이블 저장" → 10 photos → "완료" starts one save and one 
   tableButton(ui.tree).props.onClick();await tick();ui.render();
   const camera=find(ui.tree,n=>n.type===CameraDialog);assert.equal(camera.props.simple,true);assert.equal(camera.props.guidance,undefined);
   for(let i=0;i<10;i++)await camera.props.onCapture({dataUrl:'data:image/jpeg;base64,synthetic'+i,label:'photo '+i});
-  assert.equal(staged.length,10);assert.equal(commits.length,0,'nothing is saved before "완료"');
-  await camera.props.onClose();await tick();ui.render();await tick(6);ui.render();
+  assert.equal(staged.length,10);assert.equal(commits.length,0,'nothing is saved before "저장"');
+  await camera.props.onClose(true);await tick();ui.render();await tick(6);ui.render();
   assert(!nodes(ui.tree).some(n=>n.type===CameraDialog),'camera closed');
   assert.equal(commits.length,1,'one save without pressing Save');assert.equal(commits[0].evidenceIds.length,10);assert.equal(commits[0].reader.readingTarget?.mode,'public-scene');assert.deepEqual(commits[0].reader.readingTarget.areaIds,['galaxy','faction','agenda']);
   assert.equal(starts.length,1,'one reading job');assert.equal(starts[0].saveIntentId,'table-intent');assert.deepEqual([...starts[0].evidenceIds].sort(),Array.from({length:10},(_,i)=>'ev-photo-'+i).sort());
@@ -75,13 +76,14 @@ test('A3: "테이블 저장" → 10 photos → "완료" starts one save and one 
  }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,stageScanPhoto:old.stage,registerScanPhotos:old.register,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress});}
 });
 
-test('A3: the photo-map camera shows only shutter, count and "완료"; upload errors still show retry and drop',()=>{
+test('A3: the photo-map camera shows only shutter, upload, count and "저장"; upload errors still show retry and drop',()=>{
  const previous=globalThis.document;globalThis.document={addEventListener(){},removeEventListener(){}} as unknown as Document;
  const ui=mount(CameraDialog,{simple:true,onClose(){},async onCapture(){throw new Error('No capture expected');}});
  try{
   const all=nodes(ui.tree),labels=all.filter(n=>n.type==='button').map(text);
-  assert.equal(ui.tree.props.title,'테이블 저장');assert.deepEqual(labels,['사진 찍기','완료']);
-  assert(!all.some(n=>n.type==='input'),'no auto-capture checkbox');assert.equal(text(find(ui.tree,n=>n.props?.className==='camera-count')),'0/10');
+  assert.equal(ui.tree.props.title,'테이블 저장');assert.deepEqual(labels,['사진 찍기','사진 올리기','저장']);
+  const inputs=all.filter(n=>n.type==='input');assert.deepEqual(inputs.map(n=>[n.props.type,n.props.hidden,n.props.multiple]),[['file',true,true]],'one hidden photo picker, no auto-capture checkbox');
+  assert.equal(all.filter(n=>n.type==='button').find(n=>text(n)==='저장').props.disabled,true,'nothing to save before a photo');assert.equal(text(find(ui.tree,n=>n.props?.className==='camera-count')),'0/10');
   // 사용자 결정 2026-12-03: "가까이서 찍기" 한 줄만 허용. 다른 안내·상태 문장은 여전히 0개다.
   assert.deepEqual(all.filter(n=>n.type==='p'&&!String(n.props.className).includes('inline-error')).map(text),['가까이서 찍을수록 잘 읽어요.']);
  }finally{ui.dispose();globalThis.document=previous;}
@@ -97,4 +99,33 @@ test('A1: from a private tab "테이블 저장" returns to the public board and 
   ui.render({...props,ownerId:undefined});await tick();ui.render({...props,ownerId:undefined});
   const camera=find(ui.tree,n=>n.type===CameraDialog);assert.equal(camera.props.simple,true);
  }finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
+});
+
+// 출시 준비 1단계 막힌 곳 3: 사진을 올리거나 창만 닫으면 유료 판독을 시작하지 않는다. "저장"을 눌러야 저장과 판독이 한 번 시작된다.
+test('closing the table-save camera without "저장" keeps the photos unread; the "저장" under the button then starts one save and one reading job',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders,stage:api.stageScanPhoto,register:api.registerScanPhotos,commit:api.commit,start:api.startAnalysisJob,progress:api.scanProgress};
+ const current=view();await loadPhotoDefinitions(current.pack);const commits:any[]=[],starts:any[]=[];
+ api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'terra-high-game-observation-v1',available:true}]} as any);
+ api.stageScanPhoto=async(_id,_run,clientPhotoId)=>({uploadReady:true,clientPhotoId,evidenceId:'ev-'+clientPhotoId});
+ api.registerScanPhotos=async(_id,_run,ids)=>{for(const id of ids)current.session.evidence.push({id:'ev-'+id,kind:'photo',scope:'public',captureEpoch:'epoch',url:'/'+id+'.jpg',label:id,capturedAt:'now'});return {...current,createdEvidenceIds:ids.map(id=>'ev-'+id),excludedClientPhotoIds:[]};};
+ api.commit=async(_id,_incomplete,reading)=>{commits.push(reading);return {...current,saveIntentId:'later-intent'};};
+ const job=(b:any)=>({id:'later-job',sessionId:current.session.id,captureEpoch:'epoch',state:'running',createdAt:new Date().toISOString(),updatedAt:'',evidenceIds:b.evidenceIds,reader:b.reader,saveIntentId:b.saveIntentId});
+ api.startAnalysisJob=async(_id,b)=>{starts.push(b);return {job:job(b)} as any;};api.scanProgress=async()=>({jobId:'later-job',captureEpoch:'epoch',total:3,units:[],job:job(starts[0])} as any);
+ const ui=mount(SessionWorkspace,{view:current,busy:false,status:{configured:false},mutate:async(task:any)=>task(),onBack(){},setOwnerId:async()=>{},onToast(){}});
+ const readButton=()=>nodes(ui.tree).find(n=>n.type==='button'&&String(n.props.className).includes('table-save-read'));
+ try{
+  await tick();ui.render();assert.equal(readButton(),undefined,'no photos, no save button');
+  tableButton(ui.tree).props.onClick();await tick();ui.render();
+  const camera=find(ui.tree,n=>n.type===CameraDialog);
+  for(let i=0;i<3;i++)await camera.props.onCapture({dataUrl:'data:image/jpeg;base64,synthetic'+i,label:'photo '+i});
+  await camera.props.onClose(false);await tick();ui.render();await tick(6);ui.render();
+  assert(!nodes(ui.tree).some(n=>n.type===CameraDialog),'camera closed');
+  assert.equal(commits.length,0,'closing does not save');assert.equal(starts.length,0,'closing does not start a paid reading');
+  assert.equal(current.session.evidence.length,3,'the photos are kept');
+  const button=readButton();assert(button,'a save button for the unread photos');assert.equal(text(button),'저장');
+  assert.match(text(nodes(ui.tree).find(n=>n.props?.className==='table-save-pending')),/사진 3장 · 저장하면 읽어요/);
+  button.props.onClick();await tick(8);ui.render();await tick(6);ui.render();
+  assert.equal(commits.length,1,'one save');assert.equal(commits[0].evidenceIds.length,3);assert.equal(starts.length,1,'one reading job');
+  assert.equal(readButton(),undefined,'no second save while reading');
+ }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,stageScanPhoto:old.stage,registerScanPhotos:old.register,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress});}
 });

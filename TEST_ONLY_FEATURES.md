@@ -49,3 +49,7 @@
 - `docs/goal-eighteenth/review/serve-ti4.mts`: 시험 전용. 실제 createApp+Vite를 임시 데이터로 127.0.0.1에서 띄우고, `ClaudeGameReader`의 fetch를 합성 SSE 응답으로 바꾼다(사진 왼쪽 위 표식 색으로 사진을 구분). 다른 판독기는 막고 `/__review/stats`·`/__review/photo/*`를 연다.
 - 같은 폴더: 사진 생성기 `make-ti4-photos.py`, 측정 스크립트 `c1-visible-strings.js`·`c2-words-targets.js`.
 - 제품 route나 provider에는 연결하지 않는다. 테스트 모드를 모두 지우거나 출시하기 전에 제거한다.
+
+## photo-map-initial-shown — 사진 화면의 처음 고른 줄
+
+- 2026-12-10 `src/PhotoMapBoard.tsx`의 선택 속성 `initialShown`(사진과 목록 줄을 처음부터 고른 상태로 그린다). 제품 화면은 넘기지 않고 `tests/pin-layer.test.ts`만 쓴다. 테스트 모드 전체 제거·출시 시 이 속성을 지우고 해당 시험을 눌러 보는 방식으로 바꾼다. [기록](docs/release-step1/LOG.md)

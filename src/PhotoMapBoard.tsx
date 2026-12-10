@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState,type PointerEvent} from 'react';
+import {Fragment,useEffect,useRef,useState,type PointerEvent} from 'react';
 import type {Evidence} from '../shared/types';
-import {pinLayer,type PinItem} from '../shared/pinLayer';
+import {pinLayer,type Pin,type PinItem} from '../shared/pinLayer';
 import type {PhotoMapDeclaration,PhotoMapPieceInfo} from '../shared/photoMapProjection';
 import {readoutColor} from './pieceReadoutArt';
 import './photo-map-board.css';
@@ -14,16 +14,34 @@ export const unsureLabel=(label:string)=>label==='?'||label.endsWith(' ?')?label
 /** 묶음 줄(개수 2 이상)의 이름표: 개수가 이미 보이면 그대로, 아니면 "×n"을 붙인다. */
 export const countLabel=(label:string,quantity:number|null|undefined)=>quantity&&quantity>=2&&!new RegExp('(^|[^0-9])'+quantity+'([^0-9]|$)').test(label)?label+' ×'+quantity:label;
 
+/** 사진 한 장에서 읽은 것을 종류별로 묶는다. 같은 이름은 한 줄로 합치고 개수(묶음 줄은 그 개수)를 센다. 게임을 모른다. */
+export interface ReadChip {key:string;label:string;count:number;pins:Pin[]}
+export interface ReadGroup {componentId:string|null;title:string;count:number;chips:ReadChip[]}
+export function readGroups(pins:readonly Pin[],info:(ref:Ref)=>PhotoMapPieceInfo,labelFor:(ref:Ref)=>string,kindLabel:(componentId:string|null)=>string):ReadGroup[]{
+ const groups=new Map<string,ReadGroup>();
+ for(const p of pins){
+  const v=info(p),id=v.componentId??'',n=v.quantity&&v.quantity>0?v.quantity:1,label=labelFor(p);
+  const g=groups.get(id)??{componentId:v.componentId,title:kindLabel(v.componentId),count:0,chips:[]};groups.set(id,g);
+  let chip=g.chips.find(c=>c.label===label);if(!chip){chip={key:id+'\u0000'+label,label,count:0,pins:[]};g.chips.push(chip);}
+  chip.count+=n;chip.pins.push(p);g.count+=n;
+ }
+ return [...groups.values()];
+}
+/** 목록 한 줄의 글: 이름이 종류 이름과 같으면(값을 못 읽은 것) 개수만, 아니면 이름과 개수. */
+export const chipText=(chip:Pick<ReadChip,'label'|'count'>,title:string)=>chip.label===title||chip.label==='?'?(chip.label==='?'?'? ':'')+chip.count+'개':countLabel(chip.label,chip.count);
+
 /**
- * 되돌리기 화면의 맵(19회차 핀 층). 읽은 물건을 사진 속 그 자리(상자 가운데)에 꽂는다. 칸에 배정하지 않는다.
- * 선언은 숫자 목록에만 쓰고, 없어도 똑같이 동작한다. 탭하면 원관측 조각을 고른다(onSelectRef).
+ * 되돌리기 화면의 사진(출시 준비 1단계, 사용자 결정 2026-12-10: 사진 위 이름표 핀을 없앤다).
+ * 기본은 사진만 보인다. 읽은 것은 사진 아래 "읽은 것"을 펼치면 종류별 목록으로 나오고,
+ * 목록의 한 줄을 누를 때만 그 물건들의 자리를 사진 위에 표시한다(글 없는 테두리와 점). 점을 누르면 원관측 조각을 고른다(onSelectRef).
+ * 칸에 배정하지 않는다. 선언은 숫자 목록에만 쓰고, 없어도 똑같이 동작한다.
  */
-export function PhotoMapBoard({declaration,items,evidence,info,labelFor,selectedRef,onSelectRef,onEvidence}:{
+export function PhotoMapBoard({declaration,items,evidence,info,labelFor,kindLabel=()=>'읽은 것',selectedRef,onSelectRef,onEvidence,initialShown}:{
  declaration:PhotoMapDeclaration|null;items:readonly PinItem[];evidence:readonly Evidence[];
- info:(ref:Ref)=>PhotoMapPieceInfo;labelFor:(ref:Ref)=>string;selectedRef?:Ref;onSelectRef:(ref:Ref)=>void;
- onEvidence?:(photo:Evidence)=>void;
+ info:(ref:Ref)=>PhotoMapPieceInfo;labelFor:(ref:Ref)=>string;kindLabel?:(componentId:string|null)=>string;selectedRef?:Ref;onSelectRef:(ref:Ref)=>void;
+ onEvidence?:(photo:Evidence)=>void;initialShown?:{evidenceId:string;key:string};
 }){
- const viewport=useRef<HTMLDivElement>(null),[zoom,setZoom]=useState(1);
+ const viewport=useRef<HTMLDivElement>(null),[zoom,setZoom]=useState(1),[shown,setShown]=useState<{evidenceId:string;key:string}|null>(initialShown??null);
  const pointers=useRef(new Map<number,{x:number;y:number}>()),pinch=useRef<{dist:number;zoom:number}|null>(null),anchor=useRef<{x:number;y:number}|null>(null);
  const photos=new Map(evidence.map(e=>[e.id,e])),layer=pinLayer(items,[...photos.keys()]);
  const select=(ref:Ref)=>onSelectRef({assertionId:ref.assertionId,pieceId:ref.pieceId});
@@ -51,13 +69,24 @@ export function PhotoMapBoard({declaration,items,evidence,info,labelFor,selected
   <div className="photo-map-body">
    <div ref={viewport} className="photo-map-viewport" data-board-viewport onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <div className="photo-map-panels">
-     {layer.photos.map(({evidenceId,pins})=>{const photo=photos.get(evidenceId)!,ratio=photo.width&&photo.height?photo.width/photo.height:1;
+     {layer.photos.map(({evidenceId,pins},index)=>{const photo=photos.get(evidenceId)!,ratio=photo.width&&photo.height?photo.width/photo.height:1;
+      const groups=readGroups(pins,info,labelFor,kindLabel),total=groups.reduce((n,g)=>n+g.count,0);
+      const active=shown?.evidenceId===evidenceId?groups.flatMap(g=>g.chips).find(c=>c.key===shown.key):undefined;
       return <section className="photo-map-panel" key={evidenceId} data-photo-panel={evidenceId} style={{width:PANEL*zoom}}>
        <div className="photo-map-photo" style={{aspectRatio:`${ratio} / 1`}}>
-        <img src={photo.url} alt="" loading="lazy"/>
-        {pins.map(p=>{const n=info(p).quantity,text=countLabel(labelFor(p),n);return <button type="button" key={p.assertionId+p.pieceId} data-pin="" data-drawing-piece={p.pieceId} data-assertion-id={p.assertionId} data-count={n&&n>=2?n:undefined} aria-label={text} className={'photo-map-marker'+(sameRef(selectedRef,p)?' selected':'')} style={{left:+(p.x*100).toFixed(3)+'%',top:+(p.y*100).toFixed(3)+'%'}} onClick={()=>select(p)}><span>{text}</span></button>;})}
+        <img src={photo.url} alt={`사진 ${index+1}`} loading="lazy"/>
+        {active?.pins.map(p=>{const n=info(p).quantity,text=countLabel(labelFor(p),n),pct=(v:number)=>+(v*100).toFixed(3)+'%';return <Fragment key={p.assertionId+p.pieceId}>
+         <span className="photo-map-box" aria-hidden="true" style={{left:pct(p.box.x),top:pct(p.box.y),width:pct(p.box.width),height:pct(p.box.height)}}/>
+         <button type="button" data-pin="" data-drawing-piece={p.pieceId} data-assertion-id={p.assertionId} data-count={n&&n>=2?n:undefined} aria-label={text+' 고치기'} className={'photo-map-marker'+(sameRef(selectedRef,p)?' selected':'')} style={{left:pct(p.x),top:pct(p.y)}} onClick={()=>select(p)}><span/></button>
+        </Fragment>;})}
        </div>
        {onEvidence&&<button type="button" className="photo-map-original" onClick={()=>onEvidence(photo)}>원사진</button>}
+       {total>0&&<details className="photo-map-read" open={initialShown?.evidenceId===evidenceId||undefined}><summary>읽은 것 {total}개</summary>
+        {groups.map(g=><div className="photo-map-kind" key={g.componentId??''}><h4>{g.title} <span>{g.count}</span></h4>
+         <div className="photo-map-chips">{g.chips.map(c=><button type="button" key={c.key} className={'photo-map-chip'+(active===c?' selected':'')} aria-pressed={active===c} onClick={e=>{const on=active!==c;setShown(on?{evidenceId,key:c.key}:null);if(on)e.currentTarget.closest('[data-photo-panel]')?.querySelector('.photo-map-photo')?.scrollIntoView?.({block:'nearest',behavior:'smooth'});}}>{chipText(c,g.title)}</button>)}</div>
+        </div>)}
+        {active&&<p className="photo-map-read-hint">사진 위 점을 누르면 고칠 수 있어요.</p>}
+       </details>}
       </section>;})}
      {layer.unplaced.length>0&&<section className="photo-map-rest" aria-label="위치 ?">{layer.unplaced.map(r=><button type="button" key={r.assertionId+r.pieceId} data-drawing-piece={r.pieceId} data-assertion-id={r.assertionId} className={'photo-map-occupant'+(sameRef(selectedRef,r)?' selected':'')} onClick={()=>select(r)}>{unsureLabel(labelFor(r))}</button>)}</section>}
     </div>

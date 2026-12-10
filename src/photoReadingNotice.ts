@@ -55,3 +55,18 @@ export function photoMapUnreadPhotos({assertions,evidence,ownerId,attemptedEvide
  }
  return evidence.filter(e=>e.kind==='photo'&&!e.sourceEvidenceId&&(e.ownerId??null)===(ownerId??null)&&(failed.has(e.id)||read.has(e.id)&&!withPieces.has(e.id)));
 }
+
+/** 사진에서 읽은 적이 있는 사진 id: 받아들인 기록의 판독 영수증에 실린 사진이다. */
+const readEvidenceIds=(assertions:readonly Assertion[],ownerId?:string)=>{const read=new Set<string>();for(const a of assertions)if((a.ownerId??null)===(ownerId??null))for(const r of a.observationReceipts??[])for(const image of r?.request?.images??[])if(typeof image?.evidenceId==='string')read.add(image.evidenceId);return read;};
+/**
+ * 사진 맵 게임의 "아직 읽지 않은 사진"(출시 준비 1단계): 이번 촬영 단계에 올렸지만 저장을 누르지 않아 판독을 시작한 적이 없는 사진.
+ * 읽기를 시도한 사진(진행 중·실패 포함)과 이미 읽은 사진은 빼고, 부분 사진은 세지 않는다. 유료 판독은 저장을 누를 때만 시작한다.
+ */
+export function photoMapPendingPhotos({assertions,evidence,ownerId,captureEpoch,attemptedEvidenceIds=[]}:{assertions:readonly Assertion[];evidence:readonly Evidence[];ownerId?:string;captureEpoch:string;attemptedEvidenceIds?:readonly string[]}):Evidence[]{
+ const read=readEvidenceIds(assertions,ownerId),attempted=new Set(attemptedEvidenceIds);
+ return evidence.filter(e=>e.kind==='photo'&&!e.sourceEvidenceId&&e.captureEpoch===captureEpoch&&(e.ownerId??null)===(ownerId??null)&&!read.has(e.id)&&!attempted.has(e.id));
+}
+/** 끝난 판독 작업의 결과가 지금 화면의 기록에 이미 들어 있는가: 작업의 사진이 모두 판독 영수증에 있으면 그렇다(다시 불러올 필요가 없다). */
+export function analysisJobResultsLoaded(assertions:readonly Assertion[],ownerId:string|undefined,evidenceIds:readonly string[]|undefined):boolean{
+ if(!evidenceIds?.length)return false;const read=readEvidenceIds(assertions,ownerId);return evidenceIds.every(id=>read.has(id));
+}

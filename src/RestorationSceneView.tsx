@@ -135,6 +135,7 @@ export function RestorationSceneView({scene,pack,assertions,evidence,players=[],
    <PhotoMapBoard declaration={photoMap} items={pinItems} evidence={displayEvidence} selectedRef={selected}
     info={ref=>{const piece=memberFor(ref)?.piece;return {componentId:piece?.componentId??null,quantity:piece?.quantity??null,values:(piece?.readout as {values?:Record<string,unknown>}|undefined)?.values??{}};}}
     labelFor={ref=>{const m=memberFor(ref),e=m&&entityById.get(m.entityId);if(!e)return '?';const label=name(e);return label==='종류 미확인'?'?':label;}}
+    kindLabel={id=>pack.runtime?.components.find(c=>c.id===id)?.name??'종류 미확인'}
     onSelectRef={ref=>{const m=memberFor(ref);if(m)onSelect(m.ref);}} onEvidence={onEvidence}/>
    <details className="photo-map-more"><summary>더 보기</summary>{surface}{more}</details>
   </section>;

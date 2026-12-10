@@ -36,7 +36,7 @@ import { confirmed } from '../shared/catanSummary';
 import { api, readPhoto,type ScanUploadTicket,type ScanUploadReady } from './api';
 import {GameEssentials} from './GameEssentials';
 import {PhysicalPreservation} from './PreservationControls';
-import {photoReadingNotices,photoMapUnreadPhotos} from './photoReadingNotice';
+import {photoReadingNotices,photoMapUnreadPhotos,photoMapPendingPhotos,analysisJobResultsLoaded} from './photoReadingNotice';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
 import { PlayersDialog } from './Dialogs';
@@ -166,7 +166,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const refreshedJobs=useRef(new Set<string>());
   const jobPolling=useRef<ReturnType<typeof createJobStatusPolling>|null>(null);
   useEffect(()=>{let active=true;const received=new Set<number>();let partial:import('../shared/analysisJobs').ScanProgress|null=null;let pendingProgress:import('../shared/analysisJobs').ScanProgress|null=null;let requestedJob:AnalysisJob|null=null;const capturedEpoch=session.captureEpoch;
-    let refreshedPreview:string|undefined;
+    let refreshedPreview:string|undefined;const sawActive=new Set<string>(),openedAssertions=session.assertions;
     let refreshing:Promise<unknown>=Promise.resolve();
     const refreshBoard=()=>refreshing=refreshing.catch(()=>{}).then(()=>jobRefresh.current.mutate(async()=>{
       if(!active)throw Error('지난 화면');const v=await api.session(session.id);
@@ -178,7 +178,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         if(isHostedReader(job?.reader)&&activeAnalysisJob(job)&&job.captureEpoch===capturedEpoch){
           pendingProgress=await api.scanProgress(session.id,job.id,ownerId,partial?.jobId===job.id?[...received]:[]);
         }return job;},
-      onJob:job=>{if(!active)return;requestedJob=job;latestAnalysisJob.current=job;
+      onJob:job=>{if(!active)return;requestedJob=job;latestAnalysisJob.current=job;if(job&&activeAnalysisJob(job))sawActive.add(job.id);
         if(job&&['failed','interrupted'].includes(job.state)&&partial?.jobId===job.id&&partial.captureEpoch===capturedEpoch){partial={...partial,job};setScanProgress(partial);}
         else if(!job||!activeAnalysisJob(job)){setScanProgress(null);partial=null;received.clear();}
         else if(pendingProgress?.jobId===job.id&&pendingProgress.captureEpoch===capturedEpoch){
@@ -189,7 +189,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         if(job?.photoStage==='provisional'&&activeAnalysisJob(job)&&refreshedPreview!==job.id){
           refreshedPreview=job.id;void refreshBoard().catch(()=>{refreshedPreview=undefined;});
         }},
-      onCompleted:async job=>{if(refreshedJobs.current.has(job.id))return;refreshedJobs.current.add(job.id);try{await refreshing;await jobRefresh.current.flushVisiblePreview(job);await refreshBoard();}catch(error){refreshedJobs.current.delete(job.id);throw error;}},
+      // 보드를 열 때 이미 끝나 있던 작업은 방금 불러온 기록에 결과가 들어 있다: 보드를 다시 불러오지 않는다(출시 준비 1단계, 막힌 곳 5).
+      onCompleted:async job=>{if(refreshedJobs.current.has(job.id))return;if(!sawActive.has(job.id)&&analysisJobResultsLoaded(openedAssertions,ownerId,job.evidenceIds)){refreshedJobs.current.add(job.id);return;}refreshedJobs.current.add(job.id);try{await refreshing;await jobRefresh.current.flushVisiblePreview(job);await refreshBoard();}catch(error){refreshedJobs.current.delete(job.id);throw error;}},
       onError:reason=>{setJobAutoPaused(reason==='auto-limit');setJobConnectionLost(true);},
       visible:()=>typeof document==='undefined'||!document.hidden,
       subscribeVisibility:change=>{if(typeof document==='undefined')return()=>{};document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change);},
@@ -386,7 +387,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       await analyzeBatch({reader:run.reader,readingMode:run.readingMode,captureTarget:run.captureTarget,context:run.batch.context,evidenceIds:ids});
     } finally { setWorking(false); }
   }
-  async function finishCaptureRun(run: RunningCapture) {
+  /** save=false: 사진만 등록한다. 사진 맵 게임은 저장을 눌렀을 때만(save) 자동 저장·판독을 시작한다(유료 판독은 사용자가 누를 때만). */
+  async function finishCaptureRun(run: RunningCapture, save=true) {
     if (run.batch.analysisClaimed) return;
     if(isHostedMode(run.readingMode as ReaderMode)&&run.staged?.size){
       await mutate(async()=>{const ids=[...(run.photoIds?.values()??[])].filter(id=>run.staged!.has(id)),response=await api.registerScanPhotos(run.batch.context.sessionId,run.batch.context.id,ids,run.batch.context.captureEpoch);
@@ -397,7 +399,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     run.batch = finished.batch;
     setCameraRun(current => current === run ? null : current);
     if (!run.batch.evidenceIds.length) return;
-    if (photoMapGame) setAutoSave(true);
+    if (photoMapGame && save) setAutoSave(true);
     if (finished.evidenceIds.length) await analyzeBatch({ reader:run.reader,readingMode:run.readingMode,captureTarget:run.captureTarget,context: run.batch.context, evidenceIds:finished.evidenceIds });
     else setLastScan(null);
   };
@@ -439,9 +441,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     transfer.snapshot = transfer.uploads.snapshot();
     setUploading(false);
     if (transfer.unread.length || transfer.snapshot.entries.some(e => e.state === 'failed')) {
-      transfer.phase = 'failed'; showGallery(transfer);if(isHostedMode(transfer.run.readingMode as ReaderMode)&&transfer.run.staged?.size&&!transfer.run.batch.finished)await finishCaptureRun(transfer.run);return;
+      transfer.phase = 'failed'; showGallery(transfer);if(isHostedMode(transfer.run.readingMode as ReaderMode)&&transfer.run.staged?.size&&!transfer.run.batch.finished)await finishCaptureRun(transfer.run,false);return;
     }
-    try{await finishCaptureRun(transfer.run);galleryRef.current=null;setGallery(null);}catch{transfer.phase='failed';showGallery(transfer);}
+    try{await finishCaptureRun(transfer.run,false);galleryRef.current=null;setGallery(null);}catch{transfer.phase='failed';showGallery(transfer);}
   }
   async function retryGallery(transfer: GalleryTransfer) {
     if(transfer.run.batch.context.ownerId!==ownerId||transfer.run.batch.context.sessionId!==session.id)throw Error('이 사진의 촬영 영역에서 다시 시도하세요.');
@@ -500,9 +502,12 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   // 사진 맵 게임: 읽기가 실패했거나 실물이 하나도 남지 않은 사진만 "못 읽음"으로 센다(빈 속성은 세지 않음).
   const unreadMapPhotos=photoMapGame&&!ownerId&&!tableReading?photoMapUnreadPhotos({assertions:session.assertions,evidence:recordPhotos(session,ownerId),ownerId,attemptedEvidenceIds:visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.evidenceIds??[]:[],failedEvidenceIds}):[];
   const unreadPhotos=unreadMapPhotos.length;
+  // 올렸지만 아직 저장을 누르지 않은 사진: 판독(유료)은 아래 "저장"을 눌러야 시작한다.
+  const pendingMapPhotos=photoMapGame&&!ownerId&&!tableReading&&!cameraRun&&!gallery&&!autoSave&&!working?photoMapPendingPhotos({assertions:session.assertions,evidence:recordPhotos(session,ownerId),ownerId,captureEpoch:session.captureEpoch,attemptedEvidenceIds:visibleJob?.evidenceIds??[]}):[];
   const tableSaveBar=<section className="table-save" aria-label="테이블 저장">
     <button type="button" className="button primary table-save-button" disabled={locked||!!cameraRun||!!gallery||tableReading} onClick={startTableSave}><Camera size={22} aria-hidden="true"/>테이블 저장</button>
     {tableReading&&!ownerId&&<p className="table-save-status" role="status">{readingDone!==undefined&&readingTotal?`읽는 중 ${readingDone}/${readingTotal}`:'읽는 중'}</p>}
+    {pendingMapPhotos.length>0&&<div className="table-save-pending"><p className="table-save-status" role="status">사진 {pendingMapPhotos.length}장 · 저장하면 읽어요</p><button type="button" className="button primary table-save-read" disabled={locked} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>}
     {unreadPhotos>0&&<p className="table-save-status"><button type="button" className="button text small-button table-save-unread" onClick={()=>setPhoto({evidence:unreadMapPhotos[0]})}>{unreadPhotos}장 못 읽음</button> · <button type="button" className="button text small-button" disabled={locked} onClick={startTableSave}>다시 찍기</button></p>}
   </section>;
   // Phone dock: the panels under the board open from one row of chips, one at a time, instead of
@@ -628,7 +633,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       const files = Array.from(event.target.files || []); event.target.value = ''; if (!files.length) return;
       await addGalleryFiles(files);
     }}/>
-    {cameraRun && <CameraDialog simple={photoMapGame} parallelUpload={isHostedMode(cameraRun.readingMode as ReaderMode)} guidance={cameraRun.guidance} key={cameraRun.batch.context.id} onClose={() => finishCaptureRun(cameraRun)} onCapture={input => saveRunPhoto(cameraRun, input)}/>}
+    {cameraRun && <CameraDialog simple={photoMapGame} parallelUpload={isHostedMode(cameraRun.readingMode as ReaderMode)} guidance={cameraRun.guidance} key={cameraRun.batch.context.id} onClose={save => finishCaptureRun(cameraRun,photoMapGame?!!save:true)} onCapture={input => saveRunPhoto(cameraRun, input)}/>}
     {canUseCatanFrame&&framePhoto&&definition&&<CatanPhotoFrame photo={framePhoto.photo} sourceSHA={framePhoto.sha} definitionSHA={definition.definitionSHA} initial={currentFrame?.sourceEvidenceId===framePhoto.photo.id?currentFrame:undefined} validate={f=>validatePhotoFrame(f,{evidenceId:framePhoto.photo.id,sourceSHA:framePhoto.sha,definitionSHA:definition.definitionSHA})} onClose={()=>setFramePhoto(null)} onConfirm={f=>{setFrame(f);setFramePhoto(null);}}/>}
     {photo && <PhotoDialog evidence={photo.evidence} region={photo.region} onClose={() => setPhoto(null)} onReread={mayRereadRegion&&!photo.evidence.sourceEvidenceId&&photo.evidence.captureEpoch===session.captureEpoch&&photo.evidence.ownerId===ownerId&&photo.evidence.scope===(ownerId?'player':'public')?input=>rereadRegion(photo.evidence,input):undefined} onCrop={editable?async input => { await mutate(() => api.evidence(session.id, { ...input, scope: photo.evidence.scope, ownerId: photo.evidence.ownerId, sourceEvidenceId: photo.evidence.id }), '확대한 사진을 추가했어요'); }:undefined}/>}
     {(busy || working || uploading) && <div className="mutation-indicator" role="status"><Busy label={lastScan?.state === 'analyzing' ? '사진을 읽고 있어요' : uploading || cameraRun ? '사진을 보내고 있어요' : '저장하고 있어요'}/></div>}

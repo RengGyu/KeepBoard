@@ -1,6 +1,6 @@
-import type {ScanUploadReady} from './api';
+import {readPhoto,type ScanUploadReady} from './api';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Camera, Check, Crop, Pause, Play, RotateCcw } from 'lucide-react';
+import { Camera, Check, Crop, ImagePlus, Pause, Play, RotateCcw, Save } from 'lucide-react';
 import type { Evidence } from '../shared/types';
 import { Modal } from './ui';
 import { CaptureHelp } from './BoardFeedback';
@@ -15,7 +15,7 @@ import { recordScanTiming } from './scanTiming';
 export type PhotoInput = { dataUrl: string; label?: string; width?: number; height?: number; sourceRegion?: Region };
 
 /** `simple`: shutter, count and finish only (photo-map table save). Upload errors, retry and drop stay visible. */
-export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false,simple=false }: { parallelUpload?:boolean;guidance?:string;simple?:boolean; onClose: () => void|Promise<void>; onCapture: (photo: PhotoInput) => Promise<Evidence|ScanUploadReady> }) {
+export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false,simple=false }: { parallelUpload?:boolean;guidance?:string;simple?:boolean; /** save=true: 저장을 눌러 마침(사진 맵 게임은 이때만 판독을 시작한다). false: 창만 닫음. */onClose: (save?:boolean) => void|Promise<void>; onCapture: (photo: PhotoInput) => Promise<Evidence|ScanUploadReady> }) {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const sampleCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -27,6 +27,7 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
   const pausedRef = useRef(false);
   const closing = useRef(false);
   const closeDelivered = useRef(false);
+  const saveRequested = useRef(false);
   const capturing = useRef(false);
   const queue = useRef<ReturnType<typeof createScanUploadQueue<PhotoInput, Evidence|ScanUploadReady>> | null>(null);
   const finishRequested = useRef(false);
@@ -123,6 +124,21 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
     } finally { capturing.current = false; if (mounted.current) setSavingPhoto(false); }
   }
   takeRef.current = takePhoto;
+  // 사진 올리기(사진 맵 게임의 저장 창): 고른 파일을 찍은 사진과 같은 전송 줄에 넣는다. 카메라를 쓸 수 없어도 된다.
+  const fileInput = useRef<HTMLInputElement>(null);
+  async function addFiles(files: File[]) {
+    if (closing.current) return;
+    if (mounted.current) setError('');
+    for (const file of files) {
+      const uploads = uploadQueue();
+      if (uploads.snapshot().entries.length >= SCAN_LIMIT) { if (mounted.current) setError(`사진은 한 번에 ${SCAN_LIMIT}장까지 저장해요.`); break; }
+      try {
+        const input = await readPhoto(file);
+        uploads.enqueue({ ...input, label: file.name }, input.dataUrl.length * 2);
+        if (mounted.current) { setTransfers(uploads.snapshot()); setCount(uploads.snapshot().entries.length); }
+      } catch { if (mounted.current) setError('읽지 못한 사진이 있어요. 다른 사진을 골라 주세요.'); }
+    }
+  }
 
   async function startCamera() {
     if (closing.current || selector.current.accepted.length + (selector.current.reserved?.length ?? 0) >= SCAN_LIMIT) return;
@@ -206,7 +222,7 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
     };
   }, []);
 
-  const closeCamera = async () => {
+  const closeCamera = async (save=false) => {
     if (closing.current || closeDelivered.current) return;
     finishRequested.current = true; closing.current = true; pausedRef.current = true; stopDevice();
     if (mounted.current) { setFinishing(true); setReady(false); setStatus('사진 전송을 마무리하고 있어요…'); }
@@ -216,11 +232,11 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
     if (uploads.snapshot().entries.some(e => e.state === 'failed')) {
       closing.current = false; setFinishing(false); setError('전송하지 못한 원본이 남아 있어요. 다시 보내거나 해당 사진을 빼고 마쳐 주세요.'); return;
     }
-    if (!closeDelivered.current) {try{await closeCallback.current();closeDelivered.current=true;}catch(e){closing.current=false;setFinishing(false);setError(e instanceof Error?e.message:'사진 등록을 마치지 못했어요. 원본 전송은 유지됩니다.');}}
+    if (!closeDelivered.current) {try{await closeCallback.current(save||saveRequested.current);closeDelivered.current=true;}catch(e){closing.current=false;setFinishing(false);setError(e instanceof Error?e.message:'사진 등록을 마치지 못했어요. 원본 전송은 유지됩니다.');}}
   };
   async function retryUploads() {
     setError(''); const uploads = uploadQueue(); uploads.retryFailed(); await uploads.drain();
-    if (finishRequested.current) await closeCamera();
+    if (finishRequested.current) await closeCamera(saveRequested.current);
   }
   function omitFailedAndFinish() {
     const uploads = uploadQueue();
@@ -235,7 +251,9 @@ export function CameraDialog({ onClose, onCapture, guidance,parallelUpload=false
       <p className="capture-closer-hint">{CAPTURE_CLOSER_HINT}</p>
       {failedCount > 0 && <div className="button-row"><button className="button secondary" disabled={transfers.active || finishing} onClick={() => void retryUploads()}>다시 보내기</button><button className="button text" disabled={transfers.active || finishing} onClick={omitFailedAndFinish}>{failedCount}장 빼고 완료</button></div>}
       {error && <p className="inline-error" role="alert">{error}</p>}
-      <div className="button-row">{paused && count < SCAN_LIMIT && !finishing ? <button className="button secondary" onClick={() => void startCamera()}><Play size={17}/>다시 시작</button> : null}<button className="button primary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={17}/>사진 찍기</button><button className="button secondary" disabled={finishing} onClick={() => void closeCamera()}><Check size={17}/>{finishing ? '보내는 중…' : '완료'}</button></div>
+      <div className="button-row">{paused && count < SCAN_LIMIT && !finishing ? <button className="button secondary" onClick={() => void startCamera()}><Play size={17}/>다시 시작</button> : null}<button className="button primary" disabled={!ready || savingPhoto || finishing || count >= SCAN_LIMIT} onClick={() => void takePhoto(false)}><Camera size={17}/>사진 찍기</button><button className="button secondary" disabled={finishing || count >= SCAN_LIMIT} onClick={() => fileInput.current?.click()}><ImagePlus size={17}/>사진 올리기</button></div>
+      <div className="button-row"><button className="button primary table-save-finish" disabled={finishing || count === 0} onClick={() => { saveRequested.current = true; void closeCamera(true); }}><Save size={17}/>{finishing ? '보내는 중…' : '저장'}</button></div>
+      <input hidden ref={fileInput} type="file" accept="image/*" multiple onChange={event => { const files = Array.from(event.target.files || []); event.target.value = ''; if (files.length) void addFiles(files); }}/>
     </div>
   </Modal>;
   return <Modal title="멈추고 선명하게 찍어 주세요" onClose={() => void closeCamera()} wide>
