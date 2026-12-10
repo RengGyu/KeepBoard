@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Session} from '../shared/types';
+import {decodeStoredSession} from '../shared/sessionWire';
 type Link={path:(string|number)[];id:string};
 interface Block{value:any;links:Link[]}
 interface StoredSession{format:'keepboard/session-storage-v1';root:Block;objects:Record<string,Block>}
@@ -25,20 +26,5 @@ export function encodeSession(session:Session):StoredSession{
  }
  const root=block(session);return {format:'keepboard/session-storage-v1',root,objects};
 }
-export function decodeSession(value:unknown):Session{
- if(!value||typeof value!=='object'||((value as StoredSession).format!=='keepboard/session-storage-v1'||Object.keys(value).sort().join(',')!=='format,objects,root'))return value as Session;
- const stored=value as StoredSession,active=new Set<string>();
- function expand(b:Block):any{
-  if(!b||!Array.isArray(b.links))throw Error('Invalid session storage block');
-  const out=structuredClone(b.value);
-  for(const link of b.links){
-   if(!link.path.length||!Object.hasOwn(stored.objects,link.id)||active.has(link.id))throw Error('Invalid session storage reference');
-   let parent=out;for(const key of link.path.slice(0,-1)){if(!parent||!Object.hasOwn(parent,key))throw Error('Invalid session storage path');parent=parent[key];}
-   const key=link.path.at(-1)!;if(!parent||!Object.hasOwn(parent,key)||parent[key]!==null)throw Error('Invalid session storage target');
-   active.add(link.id);const next=expand(stored.objects[link.id]);active.delete(link.id);
-   Object.defineProperty(parent,key,{value:next,writable:true,enumerable:true,configurable:true});
-  }
-  return out;
- }
- return expand(stored.root);
-}
+/** 푸는 쪽은 화면도 함께 쓴다(shared/sessionWire.ts). */
+export const decodeSession=(value:unknown):Session=>decodeStoredSession<Session>(value);

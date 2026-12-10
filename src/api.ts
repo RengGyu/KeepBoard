@@ -1,4 +1,5 @@
 import type {ObservationReviewAnswer} from '../shared/observationReview';
+import {decodeStoredSession,SESSION_WIRE_HEADER} from '../shared/sessionWire';
 import type {PhotoReaderSelection,HostedReaderSelection,LocalReaderCapabilities} from '../shared/lightweightRecognition';
 import type {SessionSummary} from '../shared/sessionSummary';
 import type {ComponentLinkOptions,ComponentLinkRequest} from '../shared/componentLinking';
@@ -27,10 +28,12 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
     method,
     credentials:'same-origin',
     cache: 'no-store',
-    headers: {...(sessionId&&body!==undefined&&revisions.has(sessionId)?{'X-KeepBoard-Revision':revisions.get(sessionId)!}:{}),...(body === undefined ? {} : { 'Content-Type': 'application/json' }),...(token?{'X-KeepBoard-Private-Token':token}:{})},
+    headers: {[SESSION_WIRE_HEADER]:'1',...(sessionId&&body!==undefined&&revisions.has(sessionId)?{'X-KeepBoard-Revision':revisions.get(sessionId)!}:{}),...(body === undefined ? {} : { 'Content-Type': 'application/json' }),...(token?{'X-KeepBoard-Private-Token':token}:{})},
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json().catch(() => null);
+  // 보드 기록이 참조 표 양식으로 오면 푼다(값은 예전 응답과 같다).
+  if(data?.session)data.session=decodeStoredSession(data.session);
   const stage = path.endsWith('/analyze') ? 'analysis-roundtrip' : path.endsWith('/evidence') && method === 'POST' ? 'photo-upload' : null;
   if (stage) recordScanTiming({ stage, ms: performance.now() - started, server: parseServerTiming(response.headers.get('Server-Timing')), ...(stage === 'photo-upload' ? { photos: 1, bytes: typeof (body as { dataUrl?: string })?.dataUrl === 'string' ? Math.ceil((body as { dataUrl: string }).dataUrl.length * .75) : undefined } : { photos: (body as { evidenceIds?: string[] })?.evidenceIds?.length }) });
   if (!response.ok) throw new (response.status===409?ApiConflict:Error)(data?.error || `요청을 처리하지 못했습니다 (${response.status}).`);

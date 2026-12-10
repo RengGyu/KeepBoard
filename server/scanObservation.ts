@@ -1,4 +1,5 @@
 import {requestAreas} from '../shared/restoration';
+import {readFailureReason} from '../shared/readFailure';
 import {remapSpatialRelations} from './spatialProjection';
 import {isHostedReader} from '../shared/lightweightRecognition';
 import {createHash,randomUUID} from 'node:crypto';
@@ -69,7 +70,7 @@ export async function analyzeScanUnit(input:{scan:PinnedScanObservation;index:nu
   const result=u.hosted?await analyzeHostedObservation({plan:u.hosted,pack:input.pack,session:input.session,turnInstanceId:input.session.turnInstanceId,evidence,reader:input.reader,readImage:input.readImage,timings:input.timings,literal:unit.role!=='anchor',onRows:input.onRows}):await analyzeLocalObservation({plan:u.local!,pack:input.pack,turnInstanceId:input.session.turnInstanceId,evidence,reader:input.localReader!,readImage:input.readImage});
   const receipts=result.observationReceipts??[];for(const r of receipts)r.scanUnitId=u.id;
   return {...result,scanBundle:{plan:input.scan.plan,units:[{unitId:u.id,state:receipts.some(r=>r.result.completion!=='complete')?'interrupted':'completed',observationCount:receipts.reduce((n,r)=>n+r.result.observations.length,0),elapsedMs:performance.now()-start}],links:[]}};
- }catch{return {assertions:[],summary:'일부 사진을 읽지 못했어요. 원본과 다른 사진의 결과는 남아 있어요.',mode:'live',warnings:['읽기 단위 실패 · 자동 재시도 없음'],scanBundle:{plan:input.scan.plan,units:[{unitId:u.id,state:'failed',error:'analysis-failed',observationCount:0,elapsedMs:performance.now()-start}],links:[]}};}
+ }catch(reason){return {assertions:[],summary:'일부 사진을 읽지 못했어요. 원본과 다른 사진의 결과는 남아 있어요.',mode:'live',warnings:['읽기 단위 실패 · 자동 재시도 없음'],scanBundle:{plan:input.scan.plan,units:[{unitId:u.id,state:'failed',error:'analysis-failed',reason:readFailureReason(reason),observationCount:0,elapsedMs:performance.now()-start}],links:[]}};}
 }
 /** Hosted selected units fan out immediately; local model retains two units; indexed results retain the pinned photo order, regardless of completion order. */
 export async function analyzeScan(input:Omit<Parameters<typeof analyzeScanUnit>[0],'index'>){const results:AnalysisResult[]=new Array(input.scan.units.length);let next=0;await Promise.all(Array.from({length:Math.min(input.scan.units.every(u=>u.hosted)?6:2,results.length)},async()=>{while(next<results.length){const index=next++;results[index]=await analyzeScanUnit({...input,index});}}));return results;}

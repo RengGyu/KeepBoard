@@ -37,6 +37,7 @@ import { api, readPhoto,type ScanUploadTicket,type ScanUploadReady } from './api
 import {GameEssentials} from './GameEssentials';
 import {PhysicalPreservation} from './PreservationControls';
 import {photoReadingNotices,photoMapUnreadPhotos,photoMapPendingPhotos,analysisJobResultsLoaded} from './photoReadingNotice';
+import {commonReadFailure,READ_FAILURE_TEXT} from '../shared/readFailure';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
 import { PlayersDialog } from './Dialogs';
@@ -502,13 +503,24 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   // 사진 맵 게임: 읽기가 실패했거나 실물이 하나도 남지 않은 사진만 "못 읽음"으로 센다(빈 속성은 세지 않음).
   const unreadMapPhotos=photoMapGame&&!ownerId&&!tableReading?photoMapUnreadPhotos({assertions:session.assertions,evidence:recordPhotos(session,ownerId),ownerId,attemptedEvidenceIds:visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.evidenceIds??[]:[],failedEvidenceIds}):[];
   const unreadPhotos=unreadMapPhotos.length;
+  // 못 읽은 까닭: 방금 끝난 작업의 실패한 단위에 남은 까닭 한 줄. 모르면 비운다.
+  const unreadFailure=unreadPhotos>0&&visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.failureReason??commonReadFailure(visibleJob.scanBundle?.units):undefined,unreadReason=unreadFailure?READ_FAILURE_TEXT[unreadFailure]:'';
+  /** 못 읽은 사진만 같은 사진으로 다시 읽는다(사용자가 누를 때만, 유료). 이미 읽은 사진은 다시 보내지 않는다. */
+  async function rereadUnreadPhotos(){
+    const ids=unreadMapPhotos.map(photo=>photo.id);if(!ids.length||tableReading)return;
+    setWorking(true);
+    try{await flush(PHOTO_INPUT_SAVE_OPTIONS);const run=newCaptureRun(ownerId,'capture',true,true);await analyzeBatch({reader:run.reader,readingMode:run.readingMode,captureTarget:run.captureTarget,context:run.batch.context,evidenceIds:ids});}
+    finally{setWorking(false);}
+  }
   // 올렸지만 아직 저장을 누르지 않은 사진: 판독(유료)은 아래 "저장"을 눌러야 시작한다.
   const pendingMapPhotos=photoMapGame&&!ownerId&&!tableReading&&!cameraRun&&!gallery&&!autoSave&&!working?photoMapPendingPhotos({assertions:session.assertions,evidence:recordPhotos(session,ownerId),ownerId,captureEpoch:session.captureEpoch,attemptedEvidenceIds:visibleJob?.evidenceIds??[]}):[];
   const tableSaveBar=<section className="table-save" aria-label="테이블 저장">
     <button type="button" className="button primary table-save-button" disabled={locked||!!cameraRun||!!gallery||tableReading} onClick={startTableSave}><Camera size={22} aria-hidden="true"/>테이블 저장</button>
     {tableReading&&!ownerId&&<p className="table-save-status" role="status">{readingDone!==undefined&&readingTotal?`읽는 중 ${readingDone}/${readingTotal}`:'읽는 중'}</p>}
     {pendingMapPhotos.length>0&&<div className="table-save-pending"><p className="table-save-status" role="status">사진 {pendingMapPhotos.length}장 · 저장하면 읽어요</p><button type="button" className="button primary table-save-read" disabled={locked} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>}
-    {unreadPhotos>0&&<p className="table-save-status"><button type="button" className="button text small-button table-save-unread" onClick={()=>setPhoto({evidence:unreadMapPhotos[0]})}>{unreadPhotos}장 못 읽음</button> · <button type="button" className="button text small-button" disabled={locked} onClick={startTableSave}>다시 찍기</button></p>}
+    {unreadPhotos>0&&<div className="table-save-unread-box"><p className="table-save-status"><button type="button" className="button text small-button table-save-unread" onClick={()=>setPhoto({evidence:unreadMapPhotos[0]})}>{unreadPhotos}장 못 읽음</button></p>
+      {unreadReason&&<p className="table-save-reason" role="status">{unreadReason}</p>}
+      <div className="button-row"><button type="button" className="button primary table-save-reread" disabled={locked||!hostedAvailable} onClick={()=>fire(rereadUnreadPhotos())}>다시 읽기</button><button type="button" className="button secondary table-save-retake" disabled={locked} onClick={startTableSave}>다시 찍기</button></div></div>}
   </section>;
   // Phone dock: the panels under the board open from one row of chips, one at a time, instead of
   // stacking full-width disclosure rows. It drives the existing <details> elements, so their state stays theirs.

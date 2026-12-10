@@ -1,4 +1,5 @@
 import {finalPhotoStage,SCAN_PHOTO_LIMIT} from '../shared/saveIntent';
+import {encodeSession} from './sessionCodec';import {SESSION_WIRE_HEADER} from '../shared/sessionWire';
 import type {AnalysisJob} from '../shared/analysisJobs';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
 import {isRestorationState} from '../shared/restorationScene';
@@ -118,6 +119,8 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   const pins = new PrivatePins(store.root,cloud?.objects);
   const credential = (req: Request) => req.get('X-KeepBoard-Private-Token');
   app.use(express.json({ limit: '80mb' }));
+  // 보드 응답 줄이기(출시 준비 1단계): 화면이 요청하면 보드 기록을 참조 표 양식으로 보낸다(되풀이되는 판독 묶음을 한 번만). 받는 쪽이 풀면 예전 응답과 같은 값이다.
+  app.use('/api',(req,res,next)=>{if(req.get(SESSION_WIRE_HEADER)!=='1')return next();const json=res.json.bind(res);res.json=((value:any)=>json(value&&typeof value==='object'&&!Array.isArray(value)&&value.session&&Array.isArray(value.session.assertions)&&Array.isArray(value.session.snapshots)?{...value,session:encodeSession(value.session)}:value)) as typeof res.json;next();});
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     const json = res.json.bind(res);
