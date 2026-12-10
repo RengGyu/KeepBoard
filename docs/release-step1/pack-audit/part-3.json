@@ -1,0 +1,295 @@
+[
+ {
+  "id": "grand-austria-hotel",
+  "title": "그랜드 오스트리아 호텔",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "정치(정책) 카드 3장과 그 위 달성 표식(공용)",
+   "황제 트랙·점수 트랙·턴 순서 트랙의 플레이어 표식"
+  ],
+  "wrong": [],
+  "propertyGaps": [
+   "guests: 공용 진열(5칸) 손님인지 개인 카페 손님인지 구분하는 owner 속성이 없음",
+   "rooms: 방 타일의 준비/투숙 면을 roomState 수동 입력에만 의존(face로 읽을 수 있음)"
+  ],
+  "note": "핵심은 덮지만 정치 카드와 트랙 표식이 메모에만 의존한다."
+ },
+ {
+  "id": "le-havre",
+  "title": "르 아브르",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "라운드 카드(수확·식량 요구·배 배치) 더미와 현재 라운드",
+   "공급 칸 7곳의 상품 개수(어느 칸에 몇 개)",
+   "건설 제안 더미 3개의 맨 위 건물"
+  ],
+  "wrong": [
+   "workers: 르 아브르는 플레이어당 일꾼 원판 1개뿐이라 '일꾼·라운드 배' 묶음은 오해 소지"
+  ],
+  "propertyGaps": [
+   "goods: 위치(공급 칸/개인)와 소유자 속성이 없음"
+  ],
+  "note": "구성은 맞지만 공급 칸별 상품 수를 담을 속성이 없다."
+ },
+ {
+  "id": "a-feast-for-odin",
+  "title": "오딘을 위하여",
+  "verdict": "minor",
+  "confidence": "high",
+  "missing": [
+   "산 띠(나무·돌·광석·은 남은 칸) 타일",
+   "무기 카드(활·덫·창·장검) 손패",
+   "시작 플레이어 표식"
+  ],
+  "wrong": [
+   "ships: 배·가축·은화를 한 부품으로 묶어 배 종류(포경선/상선/전함)와 가축 임신 상태 구분이 어려움"
+  ],
+  "propertyGaps": [
+   "ships: 소유자·위치(배 칸/본판) 속성 없음",
+   "goods: 소유자 속성 없음(개인 판 위치로만 추정)"
+  ],
+  "note": "산 띠와 무기 카드가 빠져 일부 재개 정보가 손실된다."
+ },
+ {
+  "id": "war-of-the-ring-2",
+  "title": "반지전쟁 2판",
+  "verdict": "minor",
+  "confidence": "high",
+  "missing": [
+   "사냥 타일(사냥 풀에서 이미 뽑힌/남은 타일)",
+   "요정 반지 토큰",
+   "인물(동료) 카드와 안내자 표시"
+  ],
+  "wrong": [],
+  "propertyGaps": [
+   "armies: 한 지역의 정규병/정예/지도자 수를 담는 count 속성이 없음",
+   "markers: 원정대 공개/은신 상태가 shownSide로만 암시됨"
+  ],
+  "note": "사냥 타일 풀 상태가 빠진 점이 가장 크다."
+ },
+ {
+  "id": "star-wars-rebellion",
+  "title": "스타워즈: 리벨리온",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "반란군 비밀 기지 위치(소유자만 보기)",
+   "탐사(probe) 카드 손패·미션 카드 손패 영역",
+   "데스스타 건설 중 칸·충성/복속 표식 구분"
+  ],
+  "wrong": [
+   "leaders: '포로 링'이라는 부품명은 기본판 구성과 맞는지 확신 낮음"
+  ],
+  "propertyGaps": [
+   "units: 소유 진영은 있으나 데스스타 등 특수 유닛 구분 없음"
+  ],
+  "note": "실물 보존 템플릿은 있으나 손패·비밀 기지를 담을 owner 영역·필드가 없다."
+ },
+ {
+  "id": "mage-knight",
+  "title": "메이지 나이트",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "정복 지점의 방패 토큰(소유자 표시)",
+   "전술 카드(라운드별 선택·사용 여부)",
+   "유닛 제안·마법 제안 등 공개 제안열 구분"
+  ],
+  "wrong": [
+   "map: 적 토큰을 지도 타일과 한 부품으로 묶음(적은 별도 토큰)"
+  ],
+  "propertyGaps": [
+   "map: 적 토큰 앞/뒷면(공개 여부) 속성이 타일 face와 섞여 있음",
+   "cards: 어느 영웅 소유인지 owner 속성 없음"
+  ],
+  "note": "방패 토큰과 전술 카드가 빠져 있다."
+ },
+ {
+  "id": "nemesis",
+  "title": "네메시스",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "침입자판(약점 카드 공개 여부·알 개수)",
+   "탈출정 상태와 엔진 상태 카드",
+   "시간 트랙·자폭 트랙 표식"
+  ],
+  "wrong": [],
+  "propertyGaps": [
+   "figures: 인물 소유 플레이어 속성 없음",
+   "rooms: 방 타일의 탐험 토큰 내용(공개 전) 구분 없음"
+  ],
+  "note": "침입자 주머니는 보존 템플릿이 있으나 침입자판·탈출정이 빠졌다."
+ },
+ {
+  "id": "robinson-crusoe",
+  "title": "로빈슨 크루소: 저주받은 섬의 모험",
+  "verdict": "ok",
+  "confidence": "medium",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [
+   "goods: 인물별 부상 위치(머리·팔·배·다리) 구분 없음"
+  ],
+  "note": "섬·행동·캠프·인물 영역과 주요 부품을 덮는다."
+ },
+ {
+  "id": "marvel-champions",
+  "title": "마블 챔피언스 카드게임",
+  "verdict": "ok",
+  "confidence": "high",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [],
+  "note": "빌런·계략·히어로·위협·피해를 덮는다."
+ },
+ {
+  "id": "lotr-lcg",
+  "title": "반지의 제왕 카드게임",
+  "verdict": "ok",
+  "confidence": "high",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [],
+  "note": "퀘스트·대기 구역·교전·위협·토큰을 덮는다."
+ },
+ {
+  "id": "eclipse-second-dawn",
+  "title": "이클립스: 두 번째 여명",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "행성 위 인구 큐브의 위치(섹터·행성 칸)",
+   "고대인·수호자·GCDS 함선과 피해 큐브",
+   "궤도(orbital)·모놀리스"
+  ],
+  "wrong": [],
+  "propertyGaps": [
+   "ships: 어느 섹터에 있는지 location 속성 없음",
+   "discs: 섹터 위치 속성 없음(pool만 있음)"
+  ],
+  "note": "함선·원판에 위치 속성이 없어 지도 상태 복원이 어렵다."
+ },
+ {
+  "id": "arcs",
+  "title": "아크스",
+  "verdict": "ok",
+  "confidence": "medium",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [
+   "tokens: 야망 표식의 선언 여부·위치는 메모에만 의존"
+  ],
+  "note": "지도·법정·행동 카드·개인판을 덮는다."
+ },
+ {
+  "id": "anachrony",
+  "title": "아나크로니",
+  "verdict": "minor",
+  "confidence": "medium",
+  "missing": [
+   "돌파(breakthrough) 토큰",
+   "사기(morale) 트랙·시간 여행 트랙 표식",
+   "승점 표식"
+  ],
+  "wrong": [],
+  "propertyGaps": [
+   "resources: 개수·소유자 속성 없음",
+   "buildings: 소유자 속성 없음"
+  ],
+  "note": "돌파 토큰과 개인 트랙 표식이 빠졌다."
+ },
+ {
+  "id": "kanban-ev",
+  "title": "칸반 EV",
+  "verdict": "ok",
+  "confidence": "low",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [
+   "cars·workers: 소유자 속성 없음(색으로만 추정)"
+  ],
+  "note": "확신 낮음: 세부 부품 구성은 대조하지 못했으나 큰 누락은 안 보인다."
+ },
+ {
+  "id": "wyrmspan",
+  "title": "웜스팬",
+  "verdict": "ok",
+  "confidence": "medium",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [
+   "cards: 동굴 판 행·열 위치가 cardArea 텍스트에만 의존"
+  ],
+  "note": "동굴·길드·공급·자원을 덮는다."
+ },
+ {
+  "id": "quacks",
+  "title": "크베들린부르크의 돌팔이 약장수",
+  "verdict": "ok",
+  "confidence": "high",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [
+   "chips: 주머니 안 칩 구성은 사진으로 안 보이므로 수동 확인 필요"
+  ],
+  "note": "솥·칩·책·루비·점수를 덮는다."
+ },
+ {
+  "id": "isle-of-cats",
+  "title": "아일 오브 캣",
+  "verdict": "ok",
+  "confidence": "medium",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [],
+  "note": "배·섬·고양이·보물·레슨을 덮는다."
+ },
+ {
+  "id": "dominion",
+  "title": "도미니언 2판",
+  "verdict": "minor",
+  "confidence": "high",
+  "missing": [
+   "개인 뽑기 더미 영역(보존 템플릿만 있고 area 없음)",
+   "폐기 더미 영역"
+  ],
+  "wrong": [
+   "zones: 구역을 observedColor로 읽는 부품은 의미가 불분명"
+  ],
+  "propertyGaps": [
+   "cards: 공급 더미별 남은 장수 속성 없음(종료 조건 판정에 필요)"
+  ],
+  "note": "공급 더미 장수와 덱 영역이 빠졌다."
+ },
+ {
+  "id": "forest-shuffle",
+  "title": "포레스트 셔플",
+  "verdict": "ok",
+  "confidence": "high",
+  "missing": [],
+  "wrong": [],
+  "propertyGaps": [],
+  "note": "숲·공터·손패·동굴·겨울 카드를 덮는다."
+ },
+ {
+  "id": "eldritch-horror",
+  "title": "엘드리치 호러",
+  "verdict": "minor",
+  "confidence": "high",
+  "missing": [
+   "자산 보유고(reserve) 공개 4장 영역",
+   "괴물별 체력·특수 토큰, 소문 위 엘드리치 토큰",
+   "조사자 개선 토큰·티켓·집중 토큰"
+  ],
+  "wrong": [
+   "cards: cardType이 수동 입력으로 되어 있으나 카드 뒷면으로 읽을 수 있음"
+  ],
+  "propertyGaps": [
+   "pieces: 조사자 소유자 속성 없음"
+  ],
+  "note": "보유고와 부가 토큰이 빠졌다."
+ }
+]

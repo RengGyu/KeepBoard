@@ -30,7 +30,7 @@ import {useSavedReadingReveal} from './useSavedReadingReveal';
 import {restoredReadingIntent} from '../shared/saveIntent';
 import {photoMapFor} from '../shared/photoMapProjection';
 import './table-save.css';
-import { ArrowLeft, Camera, Check, Hexagon, ImagePlus, LockKeyhole, MoreHorizontal, NotebookPen, Plus, Save, Users } from 'lucide-react';
+import { ArrowLeft, Camera, Check, Hexagon, ImagePlus, LockKeyhole, MoreHorizontal, NotebookPen, Plus, Save, Users, X } from 'lucide-react';
 import type { AIStatus, Assertion, Evidence, SessionView, Value } from '../shared/types';
 import { confirmed } from '../shared/catanSummary';
 import { api, readPhoto,type ScanUploadTicket,type ScanUploadReady } from './api';
@@ -38,6 +38,8 @@ import {GameEssentials} from './GameEssentials';
 import {PhysicalPreservation} from './PreservationControls';
 import {photoReadingNotices,photoMapUnreadPhotos,photoMapPendingPhotos,analysisJobResultsLoaded} from './photoReadingNotice';
 import {commonReadFailure,READ_FAILURE_TEXT} from '../shared/readFailure';
+import {simpleRead,boardReadStarted} from './simpleBoard';
+import {PhotoMapBoard} from './PhotoMapBoard';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
 import { PlayersDialog } from './Dialogs';
@@ -80,8 +82,9 @@ export function rummikubReadoutMessage(state: BatchReadout['state'], candidateCo
   return candidateCount === 0 ? '새 타일이 없어요.' : '';
 }
 type SaveDraft = ((options?:RummikubSaveOptions) => Promise<void>) | null;
-export default function SessionWorkspace({ view, busy, status, mutate, onBack, onNewBoard, ownerId, setOwnerId, onToast, onReadyToLeave }: { view: SessionView; busy: boolean; status: AIStatus | null; mutate: Mutate; onBack: () => void; onNewBoard?: () => void; ownerId?: string; setOwnerId: (id?: string) => Promise<void>; onToast: (message: string) => void; onReadyToLeave?: (save: SaveDraft) => void }) {
+export default function SessionWorkspace({ view, busy, status, mutate, onBack, onNewBoard, ownerId, setOwnerId, onToast, onReadyToLeave, layout='full' }: { /** simple: 모든 게임이 쓰는 간단 화면(앱 기본). full: 예전의 전체 기록 화면. */layout?:'simple'|'full'; view: SessionView; busy: boolean; status: AIStatus | null; mutate: Mutate; onBack: () => void; onNewBoard?: () => void; ownerId?: string; setOwnerId: (id?: string) => Promise<void>; onToast: (message: string) => void; onReadyToLeave?: (save: SaveDraft) => void }) {
   const { session } = view;
+  const [fullScreen,setFullScreen]=useState(false);
   const drawing=drawingEnabled(view.pack);
   const readonlyPublic=!!view.roomAccess&&!ownerId&&view.roomAccess.role!=='host';
   const [showInvite,setShowInvite]=useState(false);
@@ -506,8 +509,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   // 못 읽은 까닭: 방금 끝난 작업의 실패한 단위에 남은 까닭 한 줄. 모르면 비운다.
   const unreadFailure=unreadPhotos>0&&visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.failureReason??commonReadFailure(visibleJob.scanBundle?.units):undefined,unreadReason=unreadFailure?READ_FAILURE_TEXT[unreadFailure]:'';
   /** 못 읽은 사진만 같은 사진으로 다시 읽는다(사용자가 누를 때만, 유료). 이미 읽은 사진은 다시 보내지 않는다. */
-  async function rereadUnreadPhotos(){
-    const ids=unreadMapPhotos.map(photo=>photo.id);if(!ids.length||tableReading)return;
+  async function rereadUnreadPhotos(ids:string[]=unreadMapPhotos.map(photo=>photo.id)){
+    if(!ids.length||tableReading)return;
     setWorking(true);
     try{await flush(PHOTO_INPUT_SAVE_OPTIONS);const run=newCaptureRun(ownerId,'capture',true,true);await analyzeBatch({reader:run.reader,readingMode:run.readingMode,captureTarget:run.captureTarget,context:run.batch.context,evidenceIds:ids});}
     finally{setWorking(false);}
@@ -594,9 +597,48 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     return <PhotoBoardRegistration key={`${session.id}:${boardScopeKey}:${question.key}`} question={question} decision={decision} photo={photo} pack={view.pack} assertions={liveRecordingAssertions(session,view.pack)} scopeKey={boardScopeKey} disabled={locked || privateLocked || readonlyPublic || !!visibleJob && activeAnalysisJob(visibleJob)} autoOpen={question.key===firstUnansweredBoardQuestion} onAnswer={answerPhotoBoard}/>;
   });
   const genericBoard=<>{view.pack.id !== 'rummikub' ? <GameEssentials correctionTarget={gapCorrection} onContext={()=>{setContextOpen(true);requestAnimationFrame(()=>{const target=ownerTabs.current?.closest('.correction-workspace')?.querySelector('.cw-context');for(let p=target?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true;target?.scrollIntoView({block:'nearest',behavior:'smooth'});});}} key={`essentials:${ownerId??'public'}`} organization={organizeRecordTools?organizationExtras:undefined} view={view} ownerId={ownerId} busy={locked} mutate={mutate} onReadyToSave={save=>{essentialsSave.current=save;}} onEvidence={(evidence,region)=>setPhoto({evidence,region})} onReadDetail={drawing&&hostedMode&&hostedAvailable?(target)=>{detailTarget.current=target;upload.current?.click();}:undefined}/> : drawing&&<PhysicalPreservation key={`preservation:${ownerId??'public'}`} view={view} ownerId={ownerId} busy={locked} mutate={mutate} beforeRestore={flush} onReadyToSave={save=>{preservationSave.current=save;}}/>}</>;
+  // ── 간단 화면(출시 준비 1단계, 사용자 결정 2026-12-10) ──
+  // 모든 게임이 같은 화면을 쓴다: 사진 추가 → 저장(판독은 이때 한 번) → 사진과 읽은 것. 예전 화면은 메뉴의 "전체 기록 화면"에 남겨 둔다.
+  const simpleMode=layout==='simple'&&!fullScreen&&!ownerId&&!readonlyPublic&&!view.roomAccess;
+  if(simpleMode){
+    const boardPhotos=recordPhotos(session,undefined).filter(e=>!e.sourceEvidenceId),nowPhotos=boardPhotos.filter(e=>e.captureEpoch===session.captureEpoch),attempted=visibleJob?.evidenceIds??[];
+    const waiting=photoMapPendingPhotos({assertions:session.assertions,evidence:nowPhotos,captureEpoch:session.captureEpoch,attemptedEvidenceIds:attempted});
+    const started=boardReadStarted(nowPhotos,waiting)||tableReading||session.assertions.some(a=>!a.ownerId&&(a.observationReceipts?.length??0)>0);
+    const unread=tableReading?[]:photoMapUnreadPhotos({assertions:session.assertions,evidence:nowPhotos,attemptedEvidenceIds:visibleJob&&!activeAnalysisJob(visibleJob)?attempted:[],failedEvidenceIds});
+    const failure=unread.length>0&&visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.failureReason??commonReadFailure(visibleJob.scanBundle?.units):undefined;
+    const read=simpleRead(view.pack,session.assertions),idle=!locked&&!cameraRun&&!autoSave&&editable;
+    const closeMenu=(event:{currentTarget:HTMLElement})=>(event.currentTarget.closest('details') as HTMLDetailsElement|null)?.removeAttribute('open');
+    return <div ref={workspace} className="correction-workspace simple-board is-public">
+      <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p><span className="cw-saved">{savedLabel}</span></p></div>
+        <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" disabled={locked} onClick={event=>{closeMenu(event);fire(flush().then(()=>setEditingPlayers(true)));}}><Users size={18}/><span>플레이어 이름·색</span></button><button className="button text small-button simple-open-full" disabled={locked} onClick={event=>{closeMenu(event);setFullScreen(true);}}><NotebookPen size={17}/><span>전체 기록 화면</span></button>{onNewBoard&&<button className="button text small-button cw-new-board" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details></div>
+      </header>
+      {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
+      <section className="simple-save" aria-label="사진과 저장">
+        {!started&&<>
+          <p className="simple-hint">판 전체가 보이게 찍어 주세요. 가까이서 찍을수록 잘 읽어요.</p>
+          <button type="button" className="button primary simple-add" disabled={!idle||waiting.length>=SCAN_LIMIT} onClick={()=>upload.current?.click()}><Camera size={22} aria-hidden="true"/>사진 추가</button>
+          {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>fire(mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
+          {waiting.length>0&&<><button type="button" className="button primary simple-save-button" disabled={!idle} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button><p className="simple-note">저장하면 사진 {waiting.length}장을 읽어요. 저장은 이 보드에서 한 번만 할 수 있어요.</p></>}
+        </>}
+        {tableReading&&<p className="table-save-status" role="status">{readingDone!==undefined&&readingTotal?`읽는 중 ${readingDone}/${readingTotal}`:'읽는 중'}</p>}
+        {started&&unread.length>0&&<div className="table-save-unread-box"><p className="table-save-status"><button type="button" className="button text small-button table-save-unread" onClick={()=>setPhoto({evidence:unread[0]})}>{unread.length}장 못 읽음</button></p>
+          {failure&&READ_FAILURE_TEXT[failure]&&<p className="table-save-reason" role="status">{READ_FAILURE_TEXT[failure]}</p>}
+          <div className="button-row"><button type="button" className="button primary table-save-reread" disabled={!idle||!hostedAvailable} onClick={()=>fire(rereadUnreadPhotos(unread.map(p=>p.id)))}>다시 읽기</button></div></div>}
+        {started&&!tableReading&&<p className="simple-note simple-done">저장을 마친 보드예요. 다시 저장하려면 새 보드를 만들어 주세요.</p>}
+        {gallery?.phase==='failed'&&<p className="simple-note" role="alert">보내지 못한 사진이 있어요. <button type="button" className="button text small-button" onClick={()=>fire(retryGallery(gallery))}>다시 보내기</button></p>}
+      </section>
+      <QuickContext compact onStartTurn={id=>fire(startTurn(id))} view={view} busy={locked} mutate={mutate} onReadyToSave={save=>{contextSave.current=save;}}/>
+      {read.items.length>0&&<section className="photo-map-scene simple-read" aria-label="사진과 읽은 것"><PhotoMapBoard declaration={null} items={read.items} evidence={boardPhotos} info={read.info} labelFor={read.labelFor} kindLabel={read.kindLabel}
+        onSelectRef={ref=>{const item=read.boxFor(ref),found=item&&boardPhotos.find(p=>p.id===item.evidenceId);if(found)setPhoto({evidence:found,region:item!.box??undefined});}} onEvidence={found=>setPhoto({evidence:found})}/></section>}
+      {editingPlayers&&<PlayersDialog game={view.pack.id} players={session.players} onClose={()=>setEditingPlayers(false)} onSave={players=>mutate(()=>api.update(session.id,{players}),'플레이어 이름과 색을 바꿨어요')}/>}
+      <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event=>{const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;await addGalleryFiles(files.slice(0,Math.max(0,SCAN_LIMIT-waiting.length)));}}/>
+      {photo&&<PhotoDialog evidence={photo.evidence} region={photo.region} onClose={()=>setPhoto(null)}/>}
+      {(busy||working||uploading)&&<div className="mutation-indicator" role="status"><Busy label={uploading?'사진을 보내고 있어요':tableReading?'사진을 읽고 있어요':'저장하고 있어요'}/></div>}
+    </div>;
+  }
   return <div ref={workspace} className={`correction-workspace${view.pack.id === 'rummikub' ? ' rummikub-session' : generic ? ' board-record-session' : ''}${ownerId ? ' is-private' : ' is-public'}`}>
     <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p>{!photoMapGame&&<><span>{view.pack.title}</span><span>{drawing?'그림 복원':'사진 기록'}</span><span>{session.players.length}명</span></>}<span className="cw-saved">{savedLabel}</span></p></div>
-      <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" aria-label="플레이어 이름과 색" disabled={locked} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); fire(flush().then(() => setEditingPlayers(true))); }}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard && view.pack.id !== 'rummikub' && !generic && <button className="button text small-button cw-new-board" aria-label="새 보드 만들기" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details>{!readonlyPublic&&!photoMapGame&&<button className="button primary small-button cw-save-top" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button>}</div>
+      <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" aria-label="플레이어 이름과 색" disabled={locked} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); fire(flush().then(() => setEditingPlayers(true))); }}><Users size={18}/><span>플레이어 이름·색</span></button>{layout==='simple'&&fullScreen&&<button className="button text small-button simple-close-full" disabled={locked} onClick={event=>{(event.currentTarget.closest('details') as HTMLDetailsElement|null)?.removeAttribute('open');fire(changeOwner(undefined).then(()=>setFullScreen(false)));}}><Camera size={17}/><span>간단 화면</span></button>}{onNewBoard && view.pack.id !== 'rummikub' && !generic && <button className="button text small-button cw-new-board" aria-label="새 보드 만들기" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details>{!readonlyPublic&&!photoMapGame&&<button className="button primary small-button cw-save-top" disabled={locked} onClick={() => fire(saveBoard())}><Save size={18}/>저장</button>}</div>
     </header>
     {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
     <div className="cw-scope-row"><div ref={ownerTabs} className="owner-tabs" role="tablist" aria-label="누구의 기록"><button role="tab" aria-selected={!ownerId} className={`owner-tab-public${!ownerId ? ' active' : ''}`} disabled={locked} onClick={() => fire(changeOwner(undefined))}><Hexagon size={16}/>공용 보드</button><span className="owner-tabs-divider" role="presentation"><LockKeyhole size={13} aria-hidden="true"/>{!photoMapGame&&'개인'}</span>{session.players.filter(player=>!view.roomAccess||player.id===view.roomAccess.playerId).map(player => <button role="tab" key={player.id} aria-selected={ownerId === player.id} className={ownerId === player.id ? 'active' : ''} disabled={locked} onClick={() => fire(changeOwner(player.id))}><PlayerPiece color={player.color} game={view.pack.id} size={24}/><span className="owner-tab-name">{view.roomAccess?'내 보드 · ':''}{player.name}</span>{currentPlayer === player.id && <CurrentTurnMark/>}{view.privacy?.protectedOwnerIds.includes(player.id) && <LockKeyhole size={13} aria-label="비밀번호 보호"/>}</button>)}</div>
@@ -652,7 +694,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   </div>;
 }
 
-function QuickContext({ view, ownerId, busy, mutate, onReadyToSave, onStartTurn }: { onStartTurn: (id: string) => void; view: SessionView; ownerId?: string; busy: boolean; mutate: Mutate; onReadyToSave: (save: SaveDraft) => void }) {
+function QuickContext({ view, ownerId, busy, mutate, onReadyToSave, onStartTurn, compact=false }: { /** 간단 화면: 차례만 한 줄로. 누르면 바로 저장한다. */compact?:boolean; onStartTurn: (id: string) => void; view: SessionView; ownerId?: string; busy: boolean; mutate: Mutate; onReadyToSave: (save: SaveDraft) => void }) {
   const { session, pack } = view;
   const current = String(confirmed(session, 'currentPlayer')?.value ?? '');
   const currentPhase = String(confirmed(session, 'turn.phase')?.value ?? '');
@@ -667,6 +709,7 @@ function QuickContext({ view, ownerId, busy, mutate, onReadyToSave, onStartTurn 
     if (!ownerId && phase !== currentPhase) answers.push({ field: 'turn.phase', value: phase || null });
     await mutate(() => api.update(session.id, { answers, ...(note !== savedNote ? { notes: { [ownerId || 'public']: note } } : {}) })); edits.current = { player: false, phase: false, note: false };
   } : null); return () => onReadyToSave(null); });
+  if(compact)return pack.fields.some(f=>f.key==='currentPlayer')&&session.players.length>0?<section className="quick-context is-compact" inert={busy}><OwnerColors label="차례" game={pack.id} players={session.players} value={current||null} onChange={id=>{void mutate(()=>api.update(session.id,{answers:[{field:'currentPlayer',value:id||null}]}));}}/></section>:null;
   return <section className="quick-context"><h3>{ownerId ? '내 메모' : '차례·메모'}</h3>{!ownerId && <div className="two-columns">{pack.fields.some(f=>f.key==='currentPlayer')&&<div inert={busy}><OwnerColors label="누구 차례인가요?" game={pack.id} players={session.players} value={player || null} onChange={id => { edits.current.player = true; setPlayer(id || ''); }}/></div>}{pack.fields.some(f => f.key === 'turn.phase') && <label>어디까지 했나요?<select value={phase} disabled={busy} onChange={event => { edits.current.phase = true; setPhase(event.target.value); }}><option value="">모름 / 메모로 남기기</option>{pack.fields.find(f => f.key === 'turn.phase')?.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>}</div>}{!ownerId && pack.id === 'catan-base' && <button className="button text small-button" disabled={busy || !player} onClick={() => onStartTurn(player)}>새 차례 시작</button>}<label>짧은 메모 <span className="muted">선택</span><textarea rows={2} value={note} disabled={busy} onChange={event => { edits.current.note = true; setNote(event.target.value); }} placeholder={pack.id === 'rummikub' ? ownerId ? '예: 내 받침대는 파란 봉투에.' : '예: 재배열 중. 따로 둔 타일부터 확인.' : ownerId ? '내 카드나 이어갈 때 필요한 개인 메모' : '예: 파랑이 자원 받을 차례. 카드는 작은 봉투에.'}/></label></section>;
 }
 

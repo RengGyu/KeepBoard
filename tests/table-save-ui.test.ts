@@ -129,3 +129,67 @@ test('closing the table-save camera without "저장" keeps the photos unread; th
   assert.equal(readButton(),undefined,'no second save while reading');
  }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,stageScanPhoto:old.stage,registerScanPhotos:old.register,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress});}
 });
+
+// ── 간단 화면(출시 준비 1단계, 사용자 결정 2026-12-10) ──
+// 앱은 모든 게임에 같은 화면을 쓴다: 사진 추가 → 저장 한 번(판독은 이때) → 사진과 읽은 것. 탭·테이블 저장·기록 묶음·실물 보관은 이 화면에 없다.
+const simpleProps=(current:any,extra:any={})=>({layout:'simple',view:current,busy:false,status:{configured:false},mutate:async(task:any)=>task(),onBack(){},onNewBoard(){},setOwnerId:async()=>{},onToast(){},...extra});
+const buttons=(tree:any)=>nodes(tree).filter(n=>n.type==='button');
+const byClass=(tree:any,name:string)=>nodes(tree).find(n=>typeof n.type==='string'&&String(n.props?.className??'').split(' ').includes(name));
+test('the simple screen is the same for a photo-map game and a native-board game: one add-photo button, no tabs, no table save, no record tools',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'claude-game-observation-v1',available:true}]} as any);
+ try{
+  const seen:string[][]=[];
+  for(const id of ['twilight-imperium-4','catan-base','splendor']){
+   const current=view(),source=(catalogPacks as any[]).find(p=>p.id===id)??(packs as any[]).find(p=>p.id===id);current.pack={...effectiveRecognitionPack(withRestoration(structuredClone(source))),releaseTier:'drawing'};
+   const ui=mount(SessionWorkspace,simpleProps(current));
+   try{
+    await tick();ui.render();
+    assert(byClass(ui.tree,'simple-board'),id);assert.equal(tableButton(ui.tree),undefined,id+': no table save button');
+    assert(!nodes(ui.tree).some(n=>n.props?.role==='tablist'),id+': no owner tabs');assert(!nodes(ui.tree).some(n=>n.type===GameEssentials||n.type===PhotoCaptureGuide),id+': no record tools');
+    const add=byClass(ui.tree,'simple-add');assert(add,id);assert.equal(text(add),'사진 추가');assert.equal(add.props.disabled,false);
+    assert.equal(byClass(ui.tree,'simple-save-button'),undefined,id+': nothing to save yet');
+    seen.push(buttons(ui.tree).map(text).filter(t=>!/플레이어|모름|시험|둘/.test(t)));
+   }finally{ui.dispose();}
+  }
+  assert.deepEqual(seen[1],seen[0],'Catan shows the same controls as TI4');assert.deepEqual(seen[2],seen[0]);
+  assert(seen[0].includes('사진 추가')&&seen[0].includes('전체 기록 화면')&&seen[0].includes('새 보드'));
+ }finally{api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
+});
+test('the simple screen saves once: photos wait with a remove button, "저장" starts one save and one reading, and after a reading the board takes no more photos',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders,commit:api.commit,start:api.startAnalysisJob,progress:api.scanProgress,remove:api.removeEvidence};
+ const current=view();await loadPhotoDefinitions(current.pack);const commits:any[]=[],starts:any[]=[],removed:string[]=[];
+ for(const id of ['a','b'])current.session.evidence.push({id,kind:'photo',scope:'public',captureEpoch:'epoch',url:'/'+id+'.jpg',label:id,capturedAt:'now'});
+ api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'claude-game-observation-v1',available:true}]} as any);
+ api.commit=async(_id,_incomplete,reading)=>{commits.push(reading);return {...current,saveIntentId:'simple-intent'};};
+ const job=(b:any)=>({id:'simple-job',sessionId:current.session.id,captureEpoch:'epoch',state:'running',createdAt:new Date().toISOString(),updatedAt:'',evidenceIds:b.evidenceIds,reader:b.reader,saveIntentId:b.saveIntentId});
+ api.startAnalysisJob=async(_id,b)=>{starts.push(b);return {job:job(b)} as any;};api.scanProgress=async()=>({jobId:'simple-job',captureEpoch:'epoch',total:2,units:[],job:job(starts[0])} as any);
+ api.removeEvidence=async(_id,evidenceId)=>{removed.push(evidenceId);return current;};
+ const ui=mount(SessionWorkspace,simpleProps(current));
+ try{
+  await tick();ui.render();await tick(6);ui.render();
+  assert.equal(nodes(ui.tree).filter(n=>String(n.props?.className).includes('simple-photo-remove')).length,2,'each waiting photo can be removed');
+  assert.match(text(byClass(ui.tree,'simple-note')),/사진 2장을 읽어요\. 저장은 이 보드에서 한 번만/);
+  nodes(ui.tree).find(n=>String(n.props?.className).includes('simple-photo-remove')).props.onClick();await tick();assert.deepEqual(removed,['a']);
+  byClass(ui.tree,'simple-save-button').props.onClick();await tick(8);ui.render();await tick(6);ui.render();
+  assert.equal(commits.length,1,'one save');assert.equal(starts.length,1,'one reading job');assert.deepEqual([...starts[0].evidenceIds].sort(),['a','b']);
+  assert.equal(byClass(ui.tree,'simple-add'),undefined,'no more photos after the save');assert.equal(byClass(ui.tree,'simple-save-button'),undefined,'no second save');
+ }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress,removeEvidence:old.remove});}
+});
+test('a board that was already read opens with the photo and its list and no way to add or save again; the menu still opens the full record screen',async()=>{
+ const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'claude-game-observation-v1',available:true}]} as any);
+ const current=view();current.session.evidence.push({id:'a',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/a.jpg',label:'a',capturedAt:'now',width:1000,height:500});
+ const observation=(ref:string,x:number,unitType:string)=>({ref,componentId:'units',bbox:{x,y:0.1,width:0.1,height:0.1},quantity:1,properties:{observedColor:{state:'observed',value:'blue metallic'},unitType:{state:'observed',value:unitType}}});
+ const receipt={request:{images:[{evidenceId:'a'}],readMode:'boxes'},result:{completion:'complete',observations:[observation('o1',0.1,'ship'),observation('o2',0.3,'ship'),observation('o3',0.5,'space dock')]},componentRefs:{}};
+ // 같은 영수증이 세 기록에 되풀이돼 실려도 한 번만 센다.
+ for(const field of ['galaxy.scene','faction.scene','agenda.scene'])current.session.assertions.push({id:'as-'+field,field,status:'accepted',value:{pieces:[]},evidenceIds:['a'],observationReceipts:[structuredClone(receipt)]});
+ const ui=mount(SessionWorkspace,simpleProps(current));
+ try{
+  await tick();ui.render();
+  assert.equal(byClass(ui.tree,'simple-add'),undefined);assert.equal(byClass(ui.tree,'simple-save-button'),undefined);assert.match(text(byClass(ui.tree,'simple-done')),/저장을 마친 보드예요/);
+  const board=nodes(ui.tree).find(n=>typeof n.type==='function'&&n.type.name==='PhotoMapBoard');assert(board,'the photo with what was read');
+  assert.equal(board.props.items.length,3,'three objects, not nine');assert.equal(board.props.kindLabel('units'),'함선·지상군·시설');
+  assert.deepEqual(board.props.items.map((i:any)=>board.props.labelFor(i)),['파랑 · 함선','파랑 · 함선','파랑 · 우주 도크']);
+  const open=byClass(ui.tree,'simple-open-full');assert(open);open.props.onClick({currentTarget:{closest:()=>null}});ui.render();await tick();ui.render();
+  assert.equal(byClass(ui.tree,'simple-board'),undefined,'the full record screen');assert(tableButton(ui.tree),'the earlier table save screen is kept');assert(byClass(ui.tree,'simple-close-full'),'and leads back');
+ }finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
+});
