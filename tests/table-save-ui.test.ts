@@ -152,7 +152,9 @@ test('the simple screen is the same for a photo-map game and a native-board game
    }finally{ui.dispose();}
   }
   assert.deepEqual(seen[1],seen[0],'Catan shows the same controls as TI4');assert.deepEqual(seen[2],seen[0]);
-  assert(seen[0].includes('사진 추가')&&seen[0].includes('전체 기록 화면')&&seen[0].includes('새 보드'));
+  assert(seen[0].includes('사진 추가')&&seen[0].includes('새 보드'));
+  // 2차(2026-12-10): 간단 화면에서 전체 기록 화면으로 가는 길은 없다.
+  assert(!seen[0].includes('전체 기록 화면'));
  }finally{api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
 });
 test('the simple screen saves once: photos wait with a remove button, "저장" starts one save and one reading, and after a reading the board takes no more photos',async()=>{
@@ -175,21 +177,25 @@ test('the simple screen saves once: photos wait with a remove button, "저장" s
   assert.equal(byClass(ui.tree,'simple-add'),undefined,'no more photos after the save');assert.equal(byClass(ui.tree,'simple-save-button'),undefined,'no second save');
  }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress,removeEvidence:old.remove});}
 });
-test('a board that was already read opens with the photo and its list and no way to add or save again; the menu still opens the full record screen',async()=>{
+test('a board that was already read opens with its board, turn, player items and parts and no way to add or save again; no "저장을 마친" line and no full record screen',async()=>{
  const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'claude-game-observation-v1',available:true}]} as any);
  const current=view();current.session.evidence.push({id:'a',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/a.jpg',label:'a',capturedAt:'now',width:1000,height:500});
  const observation=(ref:string,x:number,unitType:string)=>({ref,componentId:'units',bbox:{x,y:0.1,width:0.1,height:0.1},quantity:1,properties:{observedColor:{state:'observed',value:'blue metallic'},unitType:{state:'observed',value:unitType}}});
  const receipt={request:{images:[{evidenceId:'a'}],readMode:'boxes'},result:{completion:'complete',observations:[observation('o1',0.1,'ship'),observation('o2',0.3,'ship'),observation('o3',0.5,'space dock')]},componentRefs:{}};
  // 같은 영수증이 세 기록에 되풀이돼 실려도 한 번만 센다.
- for(const field of ['galaxy.scene','faction.scene','agenda.scene'])current.session.assertions.push({id:'as-'+field,field,status:'accepted',value:{pieces:[]},evidenceIds:['a'],observationReceipts:[structuredClone(receipt)]});
+ for(const field of ['galaxy.scene','faction.scene','agenda.scene'])current.session.assertions.push({id:'as-'+field,field,status:'accepted',value:{pieces:[{id:'x',evidenceId:'a'}]},evidenceIds:['a'],observationReceipts:[structuredClone(receipt)]});
  const ui=mount(SessionWorkspace,simpleProps(current));
  try{
   await tick();ui.render();
-  assert.equal(byClass(ui.tree,'simple-add'),undefined);assert.equal(byClass(ui.tree,'simple-save-button'),undefined);assert.match(text(byClass(ui.tree,'simple-done')),/저장을 마친 보드예요/);
-  const board=nodes(ui.tree).find(n=>typeof n.type==='function'&&n.type.name==='PhotoMapBoard');assert(board,'the photo with what was read');
-  assert.equal(board.props.items.length,3,'three objects, not nine');assert.equal(board.props.kindLabel('units'),'함선·지상군·시설');
-  assert.deepEqual(board.props.items.map((i:any)=>board.props.labelFor(i)),['파랑 · 함선','파랑 · 함선','파랑 · 우주 도크']);
-  const open=byClass(ui.tree,'simple-open-full');assert(open);open.props.onClick({currentTarget:{closest:()=>null}});ui.render();await tick();ui.render();
-  assert.equal(byClass(ui.tree,'simple-board'),undefined,'the full record screen');assert(tableButton(ui.tree),'the earlier table save screen is kept');assert(byClass(ui.tree,'simple-close-full'),'and leads back');
+  assert.equal(byClass(ui.tree,'simple-add'),undefined);assert.equal(byClass(ui.tree,'simple-save-button'),undefined);
+  assert(!nodes(ui.tree).some(n=>/저장을 마친 보드|다시 저장하려면/.test(text(n))),'no "saved board" line');
+  const content=nodes(ui.tree).find(n=>typeof n.type==='function'&&n.type.name==='SimpleBoardContent');assert(content,'board, turn, player items and parts');
+  const read=content.props.read;assert.equal(read.items.length,3,'three objects, not nine');assert.equal(read.kindLabel('units'),'함선·지상군·시설');
+  assert.deepEqual(read.items.map((i:any)=>read.labelFor(i)),['파랑 · 함선','파랑 · 함선','파랑 · 우주 도크']);assert.deepEqual(content.props.photos.map((p:any)=>p.id),['a']);
+  assert.equal(content.props.boardState,undefined,'nothing replaces the board');
+  assert.equal(byClass(ui.tree,'simple-open-full'),undefined,'no full record screen in the menu');
+  // 맨 밑 설명은 화면의 마지막 구역이다(대화 상자·입력 칸 제외).
+  const order=nodes(ui.tree.props.children).filter(n=>typeof n.type!=='string'||['section','footer'].includes(n.type)).map(n=>typeof n.type==='string'?n.props.className:n.type.name);
+  assert.equal(order.at(-1),'sb-footnote');
  }finally{ui.dispose();api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
 });
