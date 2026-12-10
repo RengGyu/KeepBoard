@@ -53,5 +53,7 @@
 .photo-map-cell-list .button{min-height:44px;justify-content:flex-start}
 .piece-sheet-actions .button{min-height:44px;min-width:72px}
 .photo-map-more>summary{min-height:44px;display:flex;align-items:center}
+/* 확대하지 않았을 때는 사진이 화면 스크롤을 따라 흐른다(안쪽 세로 스크롤 없음). 확대했을 때만 창 안에서 움직인다(출시 준비 1단계, 막힌 곳 6). */
+.photo-map-viewport.is-flow{max-height:none;overflow:visible;overscroll-behavior:auto}
 /* 낮은 가로 화면: 맵 창과 −/전체/＋가 고정 상단 바 아래 한 화면에 함께 들어오게 한다. */
 @media (max-height:500px){.photo-map-viewport{max-height:calc(100dvh - 140px)}}

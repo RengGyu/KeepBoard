@@ -6,6 +6,7 @@ import {detailText} from '../shared/readouts/presentation';
 import {readoutColor} from './pieceReadoutArt';
 import {componentPresentation,presentationIdentityState,displayNonApplicablePropertyIds,resolveCategoryColor,type ComponentPresentation} from '../shared/readouts/componentPresentation';
 import {observationPropertyApplicable} from '../shared/observationGaps';
+import {valueLabel,colourLabel} from '../shared/valueLabels';
 export function requestedFaceProperties(assertion:Assertion|undefined,pieceId:string){
  return [...new Set((assertion?.observationReceipts??[]).flatMap(r=>Object.entries(r.componentRefs).filter(([,id])=>id===pieceId).flatMap(([ref])=>{
   const o=r.result.observations.find(o=>o.ref===ref);return o?.componentId?(r.request.allowedPropertyIds[o.componentId]??[]).filter(id=>observationPropertyApplicable(r.request,o,id)):[];
@@ -21,10 +22,10 @@ export function pieceFaceValues(pack:GamePack,piece:GenericPiece,requested?:read
  const fields=definition.fields.filter(f=>f.acquisition==='visible'&&(includePropertyIds.includes(f.id)||!['face','quantity','selectedSide','cell','row','column','orientation','rotationDegrees'].includes(f.id)&&!/(?:Area|Zone)$/.test(f.id)&&!['features','reference','player'].includes(f.type)&&!(specificColor&&f.id==='observedColor')));
  return fields.filter(f=>values[f.id]!==null&&values[f.id]!==undefined||requested?.includes(f.id)||includePropertyIds.includes(f.id)).map(f=>{
   const value=values[f.id],unknown=value===null||value===undefined;
-  const option=f.options?.find(o=>o.value===value),colorDomain=f.type==='enum'&&!!f.options?.length&&f.options.every(o=>!!readoutColor(o.value,o.label)),color=!unknown&&(/(?:colou?r|suit)/i.test(f.id)||/색/.test(f.label)||colorDomain)?readoutColor(value,option?.label):undefined;
+  const option=f.options?.find(o=>o.value===value),colourField=/(?:colou?r|suit)/i.test(f.id)||/색/.test(f.label),colorDomain=f.type==='enum'&&!!f.options?.length&&f.options.every(o=>!!readoutColor(o.value,o.label)),color=!unknown&&(/(?:colou?r|suit)/i.test(f.id)||/색/.test(f.label)||colorDomain)?readoutColor(value,option?.label):undefined;
   // Compact absence is omitted, never converted to unknown or written back. Zero remains meaningful.
   const absent=!unknown&&(f.type==='boolean'&&value===false||f.type==='enum'&&option?.label==='없음'||Array.isArray(value)&&value.length===0||value==='');
-  return {id:f.id,label:f.label,type:f.type,literalNumberText:!!f.literalNumberText,text:unknown?'?':color?.label??detailText(value,f),rawText:typeof value==='string'?value:null,unknown,absent,numeric:typeof value==='number',color:color?.color};
+  return {id:f.id,label:f.label,type:f.type,literalNumberText:!!f.literalNumberText,text:unknown?'?':color?.label??(colourField?colourLabel(value):undefined)??(f.type==='text'?valueLabel(pack.runtime?.source.gameId??pack.id,piece.componentId,f.id,value):undefined)??detailText(value,f),rawText:typeof value==='string'?value:null,unknown,absent,numeric:typeof value==='number',color:color?.color};
  });
 }
 

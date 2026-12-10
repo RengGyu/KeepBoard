@@ -67,7 +67,7 @@ export function PhotoMapBoard({declaration,items,evidence,info,labelFor,kindLabe
    <button type="button" className="button secondary" aria-label="확대" onClick={()=>zoomTo(zoom*1.25)}>＋</button>
   </div>
   <div className="photo-map-body">
-   <div ref={viewport} className="photo-map-viewport" data-board-viewport onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+   <div ref={viewport} className={'photo-map-viewport'+(zoom===1?' is-flow':'')} data-board-viewport onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <div className="photo-map-panels">
      {layer.photos.map(({evidenceId,pins},index)=>{const photo=photos.get(evidenceId)!,ratio=photo.width&&photo.height?photo.width/photo.height:1;
       const groups=readGroups(pins,info,labelFor,kindLabel),total=groups.reduce((n,g)=>n+g.count,0);
