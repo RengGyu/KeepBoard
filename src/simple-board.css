@@ -1,0 +1,84 @@
+/* 간단 화면 2차(2026-12-10). 틀은 무채색(1px #e5e7eb 테두리, 회색 글), 색은 데이터(플레이어 말, 부품 그림)에만.
+   그라데이션·그림자·흐림 없음. 안쪽 스크롤은 확대한 보드 칸에만 있다. 누르는 곳은 44px 이상, 숫자는 tabular-nums. */
+.simple-board{--sb-line:#e5e7eb;--sb-ink:#111827;--sb-ink-2:#374151;--sb-muted:#6b7280;--sb-faint:#9ca3af;--sb-fill:#f3f4f6;gap:20px;overflow-x:clip}
+.simple-board .cw-title h1{font-size:22px;line-height:1.3}
+.sb-section{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
+.sb-section>h2,.sb-turn-head>h2{margin:0;font-size:15px;line-height:20px;font-weight:700;color:var(--sb-ink)}
+.sb-count{font-weight:500;color:var(--sb-muted);font-variant-numeric:tabular-nums}
+.sb-muted{color:var(--sb-muted)}
+.sb-caption{margin:0;font-size:13px;line-height:18px;color:var(--sb-muted)}
+
+/* 보드: 화면 폭 전체. 확대하지 않으면 안쪽 스크롤이 없고, 확대했을 때만 이 칸 안에서 끌어 움직인다. */
+.sb-viewport{position:relative;width:100%;overflow:hidden;border:1px solid var(--sb-line);border-radius:12px;background:var(--sb-fill);touch-action:pan-y}
+.sb-viewport.is-zoomed{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.sb-surface{position:relative;max-width:none}
+.sb-surface>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.sb-art{position:absolute;inset:0}
+.sb-piece{position:absolute;display:block;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.sb-piece svg{display:block;width:100%;height:100%}
+.sb-piece.is-plain::before{content:'';position:absolute;inset:30%;border-radius:50%;background:#9ca3af}
+.sb-piece.is-marked{outline:2px solid var(--sb-ink);outline-offset:1px;border-radius:4px;z-index:2}
+.sb-box{position:absolute;z-index:1;border:2px solid #fff;outline:1px solid var(--sb-ink);border-radius:3px;pointer-events:none;box-sizing:border-box}
+.sb-art-state{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:var(--sb-muted)}
+.sb-board-tools,.sb-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sb-pager{justify-content:center}
+.sb-tool{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--sb-line);border-radius:10px;background:#fff;color:var(--sb-ink);font-size:18px;line-height:1}
+.sb-tool.sb-original{font-size:14px}
+.sb-zoom{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sb-zoom-value,.sb-page{min-width:52px;text-align:center;font-size:14px;color:var(--sb-ink-2);font-variant-numeric:tabular-nums}
+.sb-switch{display:flex;border:1px solid var(--sb-line);border-radius:10px;overflow:hidden;background:#fff}
+.sb-switch>button{min-width:60px;min-height:44px;padding:0 14px;border:0;background:none;font-size:14px;color:var(--sb-muted)}
+.sb-switch>button+button{border-left:1px solid var(--sb-line)}
+.sb-switch>button.is-on{background:var(--sb-ink);color:#fff;font-weight:600}
+.sb-board-state{align-items:stretch}
+.sb-board-state.is-empty{min-height:120px;justify-content:center;border:1px dashed var(--sb-line);border-radius:12px;padding:16px}
+.sb-board-empty{margin:0;text-align:center;font-size:14px;color:var(--sb-muted)}
+
+/* 차례: 말 모양 + 자리 숫자. 넘치면 다음 줄(가로 스크롤 없음). */
+.sb-turn-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sb-turn-now{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;color:var(--sb-ink-2)}
+.sb-turn-now>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-pawns{display:flex;flex-wrap:wrap;gap:4px}
+.sb-pawn-button{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;min-height:68px;padding:4px 2px;border:1px solid transparent;border-radius:10px;background:none;color:var(--sb-ink-2)}
+.sb-pawn-button.is-current{border-color:var(--sb-ink);background:#fff}
+.sb-pawn-name{max-width:100%;font-size:12px;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-pawn{display:block;flex:0 0 auto}
+
+/* 플레이어 정보: 플레이어 × 항목의 작은 칸. 가로 폭 안에 다 들어간다. */
+.sb-tally-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sb-tally-grid th,.sb-tally-grid td{padding:2px;border-bottom:1px solid var(--sb-line);vertical-align:middle}
+.sb-tally-grid thead th{font-size:12px;line-height:16px;font-weight:500;color:var(--sb-muted);text-align:center;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:6px}
+.sb-tally-grid thead th:first-child{width:30%}
+.sb-tally-grid tbody th{text-align:left;font-weight:500}
+.sb-tally-who{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;font-size:13px;color:var(--sb-ink-2)}
+.sb-tally-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-cell{display:block;width:100%;min-height:44px;border:1px solid transparent;border-radius:8px;background:none;font-size:17px;font-weight:600;color:var(--sb-ink)}
+.sb-cell.is-unknown{color:var(--sb-faint);font-weight:400}
+.sb-cell.is-picked{border-color:var(--sb-ink);background:#fff}
+.sb-stepper{display:flex;align-items:center;gap:8px;padding-top:4px}
+.sb-stepper-label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:14px;color:var(--sb-ink-2)}
+.sb-step{min-width:52px;min-height:44px;border:1px solid var(--sb-line);border-radius:10px;background:#fff;font-size:20px;line-height:1;color:var(--sb-ink)}
+.sb-step-value{min-width:36px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* 부품: 그림 + 이름 + 개수의 2열 격자. */
+.sb-part-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sb-part{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:4px 10px 4px 4px;border:1px solid var(--sb-line);border-radius:10px;background:#fff;text-align:left;color:var(--sb-ink)}
+.sb-part.is-picked{border-color:var(--sb-ink)}
+.sb-part-art{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center}
+.sb-part-art.is-loading{border-radius:8px;background:var(--sb-fill)}
+.sb-part-art svg{width:40px;height:40px}
+.sb-part-name{flex:1;min-width:0;font-size:14px;line-height:18px;word-break:keep-all;overflow-wrap:anywhere}
+.sb-part-count{flex:0 0 auto;font-size:14px;color:var(--sb-muted);font-variant-numeric:tabular-nums}
+
+/* 사진 추가·저장(저장 전에만). 주 버튼은 하나: 사진이 없으면 "사진 추가", 있으면 "저장". */
+.simple-board .simple-save{gap:10px;margin:0}
+.simple-actions{display:flex;gap:8px}
+.simple-actions>.button{flex:1 1 0;min-width:0}
+.simple-board .simple-add.button,.simple-board .simple-save-button.button{width:100%;min-height:52px;justify-content:center;gap:8px;font-size:16px;font-weight:700;box-shadow:none}
+.simple-board .simple-photos{flex-wrap:wrap;overflow:visible}
+.simple-board .simple-photo{border-color:var(--sb-line)}
+.sb-alert{margin:0;font-size:14px;color:var(--danger-ink,#b3261e)}
+
+/* 맨 밑 설명: 작고 흐리게. */
+.sb-footnote{margin-top:8px;padding-top:12px;border-top:1px solid var(--sb-line)}
+.sb-footnote p,.sb-footnote .simple-note{margin:0 0 4px;text-align:left;font-size:12px;line-height:17px;color:var(--sb-faint);word-break:keep-all}

@@ -7,7 +7,7 @@ import {readoutColor} from './pieceReadoutArt';
 /**
  * 간단 화면(출시 준비 1단계, 사용자 결정 2026-12-10): 모든 게임이 같은 화면을 쓴다. 사진과, 그 사진에서 읽은 것의 목록만 보인다.
  * 읽은 것은 판독 영수증의 관측에서 그대로 가져온다(게임별 그림·칸·복원 구조를 거치지 않는다). 그래서 어느 게임이든 같은 방식으로 나온다.
- * 같은 관측이 여러 기록에 되풀이돼 실려 있으면 한 번만 센다. 고친 값은 여기 반영되지 않는다(고치기는 전체 기록 화면).
+ * 같은 관측이 여러 기록에 되풀이돼 실려 있으면 한 번만 센다. 고친 값은 여기 반영되지 않는다.
  */
 export interface SimpleRead {items:PinItem[];info:(ref:{assertionId:string;pieceId:string})=>PhotoMapPieceInfo;labelFor:(ref:{assertionId:string;pieceId:string})=>string;kindLabel:(componentId:string|null)=>string;boxFor:(ref:{assertionId:string;pieceId:string})=>PinItem|undefined}
 export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId?:string):SimpleRead{
