@@ -42,3 +42,7 @@
 ## 바꾼 것
 - 기본 판독기 `CLAUDE_IDENTITY.listWire`: `by-kind-single-v2` → `by-kind-single-v3`. 요청 해시: 기본값 = v3(5게임 같음), 예전 양식 25개는 그대로.
 - 22회차 `scripts/read.mts`는 기본값이 v2인지 확인하므로 이제 실행이 막힌다(끝난 회차라 고치지 않음).
+
+## 마감 확인 (2026-12-10, round20 병합 뒤 `662dcc3`)
+- 관련 시험 7개 파일 99개 통과. 전체 `npm test`: 2,147개 중 통과 2,146, 실패 0, 건너뜀 1. `npm run build`: 통과.
+- 본 저장소 `handoff/claude-gamepacks-ui-20261026`에 빨리 감기로 병합했다(푸시 없음).
