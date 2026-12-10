@@ -104,8 +104,8 @@ test('an identity pinned before this decision still reads once',async()=>{
  assert.equal((await f.read([[0,300],[600]],old as typeof CLAUDE_IDENTITY)).calls,1);
 });
 // 21회차 뒤 사용자 결정: 기본 판독기는 낱개 우선 v2를 effort xhigh로 한 번 읽는다. 19회차 판독기로 고정된 세션은 예전처럼 두 번 읽어 합친다.
-test('the default reader reads the round 21 singles form once at effort xhigh; a reader pinned to the round 19 reader still reads twice and merges',async()=>{
- const f=await boxFixture();assert.equal(CLAUDE_IDENTITY.listWire,'by-kind-single-v2');assert.equal(CLAUDE_IDENTITY.effort,'xhigh');assert.equal(CLAUDE_IDENTITY.reads,undefined);assert.equal(CLAUDE_IDENTITY.valueWire,'plain-text-v1');assert.equal(CLAUDE_IDENTITY_ROUND19.valueWire,undefined);
+test('the default reader reads the round 22 spread-cards singles form once at effort xhigh; a reader pinned to the round 19 reader still reads twice and merges',async()=>{
+ const f=await boxFixture();assert.equal(CLAUDE_IDENTITY.listWire,'by-kind-single-v3');assert.equal(CLAUDE_IDENTITY.effort,'xhigh');assert.equal(CLAUDE_IDENTITY.reads,undefined);assert.equal(CLAUDE_IDENTITY.valueWire,'plain-text-v1');assert.equal(CLAUDE_IDENTITY_ROUND19.valueWire,undefined);
  const once=await f.read([[0,300],[302,600]]);assert.equal(once.calls,1);assert.deepEqual(once.out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300]);
  assert.equal((await f.read([[0,300],[302,600]],CLAUDE_IDENTITY_ROUND19)).calls,2);
  const {out,calls}=await f.read([[0,300],[302,600]],{...CLAUDE_IDENTITY_ROUND19,listWire:'by-kind-v2'});
