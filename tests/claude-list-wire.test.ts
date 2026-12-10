@@ -4,14 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import {ClaudeGameReader,CLAUDE_IDENTITY,buildClaudeGameBody,decodeClaudeGameObservation,decodeMergedClaudeReads} from '../server/ai/claudeGameReader';
+import {ClaudeGameReader,CLAUDE_IDENTITY,CLAUDE_IDENTITY_ROUND19,buildClaudeGameBody,decodeClaudeGameObservation,decodeMergedClaudeReads} from '../server/ai/claudeGameReader';
 import {pixelBoxPrompt} from '../server/ai/claudePixelBoxes';
 import {byKindSchema,flattenByKind,byKindPrefix,usesListWire} from '../server/ai/claudeListWire';
 import {buildTerraGameBody,TERRA_HIGH_IDENTITY} from '../server/ai/terraGameReader';
 
 const key=async()=>'sk-ant-test-0000000000000000';
 type Identity=typeof CLAUDE_IDENTITY;
-const {listWire:_default,...FLAT}=CLAUDE_IDENTITY as Identity&{listWire?:string};
+const {listWire:_default,...FLAT}=CLAUDE_IDENTITY_ROUND19 as Identity&{listWire?:string};
 /** 19회차 양식(평평한 줄 목록), 새 양식(줄만), 새 양식(적고·세고·줄), 거절된 첫 양식. */
 const SINGLES={...(FLAT as Identity),listWire:'by-kind-single-v1',effort:'xhigh',reads:undefined} as Identity;
 const OLD_IDENTITY=FLAT as Identity,ROWS:Identity={...OLD_IDENTITY,listWire:'by-kind-v2'},COUNTED:Identity={...OLD_IDENTITY,listWire:'by-kind-count-v1'},RETIRED:Identity={...OLD_IDENTITY,listWire:'by-kind-v1'};

@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import {ClaudeGameReader,CLAUDE_IDENTITY,buildClaudeGameBody,decodeClaudeGameObservation,decodeMergedClaudeReads} from '../server/ai/claudeGameReader';
+import {ClaudeGameReader,CLAUDE_IDENTITY,CLAUDE_IDENTITY_ROUND19,buildClaudeGameBody,decodeClaudeGameObservation,decodeMergedClaudeReads} from '../server/ai/claudeGameReader';
 
 const key=async()=>'sk-ant-test-0000000000000000';
 type Identity=typeof CLAUDE_IDENTITY;
-const {listWire:_l,reads:_r,...BASE}=CLAUDE_IDENTITY as Identity&{listWire?:string};
+const {listWire:_l,reads:_r,...BASE}=CLAUDE_IDENTITY_ROUND19 as Identity&{listWire?:string};
 /** 예전 평평한 양식과 종류별 양식, 각각 글자 값 받기를 켠 것. */
 const FLAT=BASE as Identity,SINGLES={...FLAT,listWire:'by-kind-single-v1',effort:'xhigh'} as Identity;
 const plain=(identity:Identity)=>({...identity,valueWire:'plain-text-v1'}) as Identity;

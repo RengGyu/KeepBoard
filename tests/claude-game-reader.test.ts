@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {observableFixture} from './observable-address.test';
 import {buildTerraGameBody,TERRA_HIGH_IDENTITY} from '../server/ai/terraGameReader';
-import {ClaudeGameReader,CLAUDE_IDENTITY,buildClaudeGameBody,anthropicSchema,decodeClaudeGameObservation,extractAnthropicKey} from '../server/ai/claudeGameReader';
+import {ClaudeGameReader,CLAUDE_IDENTITY,CLAUDE_IDENTITY_ROUND19,buildClaudeGameBody,anthropicSchema,decodeClaudeGameObservation,extractAnthropicKey} from '../server/ai/claudeGameReader';
 import {hostedReaderFor} from '../server/ai/hostedReader';
 import {isHostedReader} from '../shared/lightweightRecognition';
 
@@ -18,7 +18,7 @@ const sse=(text:string,stop='end_turn',model:string=CLAUDE_IDENTITY.model)=>{
 test('Claude sends the same Terra v7 prompt, image first, and a schema without keywords structured outputs reject',async()=>{
  const f=await observableFixture();
  const body=buildClaudeGameBody(f.request,f.definition,png,'image/png'),terra=buildTerraGameBody(f.request,f.definition,png,'image/png',CLAUDE_IDENTITY.adapterVersion,{},TERRA_HIGH_IDENTITY) as any;
- assert.equal(body.model,'claude-sonnet-5-5');assert.equal(body.output_config.effort,'high');assert.deepEqual(body.thinking,{type:'adaptive'});
+ assert.equal(body.model,'claude-sonnet-5-5');assert.equal(body.output_config.effort,'xhigh');assert.deepEqual(body.thinking,{type:'adaptive'});
  assert.equal(body.messages[0].content[0].type,'image');assert.equal((body.messages[0].content[1] as any).text,terra.input[0].content[0].text);
  const schema=JSON.stringify(body.output_config.format.schema);
  for(const k of ['"minimum"','"maximum"','"minItems"','"maxItems"','"minLength"','"maxLength"'])assert.ok(!schema.includes(k),k);
@@ -87,24 +87,28 @@ async function boxFixture(){
  const read=async(list:(number[]|number)[],identity=CLAUDE_IDENTITY)=>{const a=answers(list,identity),out=await new ClaudeGameReader({key,fetch:a.fetch,identity}).read(plan.request,plan.definition,photo,'image/png');return {out,calls:a.calls()};};
  return {read,plan};
 }
+// 두 번 읽기는 19회차 판독기(reads:2)로 고정된 세션의 동작이다. 기본 판독기는 21회차 뒤 한 번 읽는다.
 test('a boxes reading asks twice and merges: seen by both stays once, seen by one is kept',async()=>{
- const f=await boxFixture(),{out,calls}=await f.read([[0,300],[302,600]]);
+ const f=await boxFixture(),{out,calls}=await f.read([[0,300],[302,600]],CLAUDE_IDENTITY_ROUND19);
  assert.equal(calls,2);assert.deepEqual(out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300,600]);
  assert.equal(new Set(out.raw.observations.map(o=>o.ref)).size,3);assert.equal(out.raw.completion,'complete');
  assert.equal((out.hostedWire!.providerResponse as any).messages.length,2,'both original answers are kept');
 });
 test('when one of the two readings fails the other is used, without a retry; when both fail the read fails',async()=>{
- const f=await boxFixture(),{out,calls}=await f.read([529,[0,300]]);
+ const f=await boxFixture(),{out,calls}=await f.read([529,[0,300]],CLAUDE_IDENTITY_ROUND19);
  assert.equal(calls,2);assert.equal(out.raw.observations.length,2);assert.equal((out.timings as any).readsCompleted,1);
- await assert.rejects(f.read([529,529]),/Claude 판독 요청이 실패/);
+ await assert.rejects(f.read([529,529],CLAUDE_IDENTITY_ROUND19),/Claude 판독 요청이 실패/);
 });
 test('an identity pinned before this decision still reads once',async()=>{
- const f=await boxFixture(),{reads,...old}=CLAUDE_IDENTITY;assert.equal(reads,2);
+ const f=await boxFixture(),{reads,...old}=CLAUDE_IDENTITY_ROUND19;assert.equal(reads,2);
  assert.equal((await f.read([[0,300],[600]],old as typeof CLAUDE_IDENTITY)).calls,1);
 });
-test('the default reader sends the round 19 flat form; a reader pinned to the per-kind form sends and reads that form, twice',async()=>{
- const f=await boxFixture();assert.equal(CLAUDE_IDENTITY.listWire,undefined);
- const {out,calls}=await f.read([[0,300],[302,600]],{...CLAUDE_IDENTITY,listWire:'by-kind-v2'});
+// 21회차 뒤 사용자 결정: 기본 판독기는 낱개 우선 v2를 effort xhigh로 한 번 읽는다. 19회차 판독기로 고정된 세션은 예전처럼 두 번 읽어 합친다.
+test('the default reader reads the round 21 singles form once at effort xhigh; a reader pinned to the round 19 reader still reads twice and merges',async()=>{
+ const f=await boxFixture();assert.equal(CLAUDE_IDENTITY.listWire,'by-kind-single-v2');assert.equal(CLAUDE_IDENTITY.effort,'xhigh');assert.equal(CLAUDE_IDENTITY.reads,undefined);
+ const once=await f.read([[0,300],[302,600]]);assert.equal(once.calls,1);assert.deepEqual(once.out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300]);
+ assert.equal((await f.read([[0,300],[302,600]],CLAUDE_IDENTITY_ROUND19)).calls,2);
+ const {out,calls}=await f.read([[0,300],[302,600]],{...CLAUDE_IDENTITY_ROUND19,listWire:'by-kind-v2'});
  assert.equal(calls,2);assert.deepEqual(out.raw.observations.map(o=>Math.round(o.bbox!.x*1000)).sort((a,b)=>a-b),[0,300,600]);
 });
 test('a reading with board areas is not doubled',async()=>{

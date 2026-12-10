@@ -19,7 +19,10 @@ import {observationPropertyValueEnum} from '../../shared/lightweightRecognition'
  * request contract, landmark sentences and decoder stay identical; only the provider envelope differs.
  * No automatic model substitution: a refusal or failure keeps the original and existing records.
  */
-export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2};
+export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'xhigh',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',listWire:'by-kind-single-v2'};
+/** 21회차 뒤 사용자 결정(2026-12-09): 기본 판독기는 낱개 우선 양식 v2(셀 수 없는 더미 1개, 울타리 한 변 1개), effort xhigh, 한 번 읽기(합치지 않음).
+ * 그 전 기본값(19회차: 평평한 양식, effort high, 두 번 읽어 합침)은 이것이다. 저장된 세션은 고정된 판독기 정보를 그대로 쓴다(hostedReader). */
+export const CLAUDE_IDENTITY_ROUND19:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'high',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',reads:2};
 /** 픽셀 좌표는 상자 전용 읽기에만 쓴다. 다른 읽기 방식의 요청은 예전 그대로다. */
 const pixelBoxes=(request:ObservationRequest,identity:ClaudeReaderIdentity)=>!!identity.boxWire&&request.readMode==='boxes';
 
