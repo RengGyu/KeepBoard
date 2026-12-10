@@ -509,3 +509,31 @@ html[data-motion=back]::view-transition-new(root){animation-name:vt-in-left}
 .qp .qp-unknown{padding:0 10px;word-break:keep-all}
 .qp-stepper .qp-unknown{width:auto;flex-shrink:0;font-size:var(--text-sm)}
 .qp-stepper output{font-size:clamp(11px,3.5vw,var(--text-xl))}
+
+/* Home v2 (taste pass): one question, one primary button, at most one board to continue.
+   The board list lives only in 보관함. Neutral chrome: white surface, 1px line, no resting shadow;
+   color is left to the board photo. */
+.home-tab{display:grid;gap:24px;max-width:480px;align-content:start}
+.home-lead{display:grid;gap:8px}
+.home-title{margin:0;font-family:var(--font-body);font-weight:700;font-size:22px;line-height:1.35;letter-spacing:-.01em;color:var(--ink);text-wrap:balance;overflow-wrap:break-word}
+.home-hint{margin:0;font-size:var(--text-sm);line-height:1.5;color:var(--muted)}
+.home-tab .home-create{margin-top:8px;min-height:52px;width:100%;box-shadow:none;background:var(--sun);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.home-tab .home-create:not(:disabled):hover{background:var(--sun-hover);box-shadow:none}}
+.home-continue{display:grid;gap:8px}
+.home-label{margin:0;font-family:var(--font-body);font-weight:600;font-size:var(--text-sm);line-height:1.4;color:var(--muted)}
+.home-last{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background-color var(--dur-1)}
+.home-last:not(:has(img)){padding-left:16px;grid-template-columns:minmax(0,1fr) auto}
+.home-last img{width:56px;height:56px;border-radius:var(--r-xs);object-fit:cover;background:var(--surface-2)}
+.home-last:not(:disabled):active{background:var(--surface-2)}
+.home-last:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.home-last>svg{color:var(--muted)}
+.home-last-text{display:grid;gap:2px;min-width:0}
+.home-last-name{font-size:var(--text-base);font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-last-text>span{font-size:var(--text-sm);line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-tab .text-link{justify-self:start;margin-left:-4px;font-size:var(--text-sm)}
+.home-continue.is-empty{padding:16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);gap:4px}
+.home-continue.is-empty .home-label{color:var(--ink);font-size:var(--text-base)}
+.home-tab .home-join{justify-self:center;margin-left:0;color:var(--ink-2)}
+@media(max-width:760px){
+  .home-tab{gap:24px;padding-top:24px}
+}

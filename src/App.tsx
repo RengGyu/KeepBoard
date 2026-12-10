@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Archive, BookOpen, Check, Hexagon, House, LogIn, MoreHorizontal, Plus, RefreshCw, Search, Trash2, Undo2, X } from 'lucide-react';
+import { Archive, BookOpen, Check, Hexagon, House, MoreHorizontal, Plus, RefreshCw, Search, Trash2, Undo2, X } from 'lucide-react';
 import type {GameCatalogEntry} from '../shared/gameEssentials';
 import type { AIStatus, SessionView } from '../shared/types';
 import { api } from './api';
@@ -7,6 +7,7 @@ import type { Mutate } from './Fields';
 import { Busy, Empty, formatDate } from './ui';
 import {sessionSummary,type SessionSummary} from '../shared/sessionSummary';
 import {GameCover} from './GameCover';
+import {HomeTab} from './HomeTab';
 import {BoardEvent} from './BoardFeedback';
 import {prepareWorkspace} from './workspacePreparation';
 
@@ -90,7 +91,7 @@ export default function App() {
   const open = async (id: string) => {
     const request=++workspaceRequest.current;
     setBusy(true); setError('');
-    try { await api.lockPrivate(view?.session.id);const next = await prepareWorkspace(await api.session(id));if(request!==workspaceRequest.current)return;const selected=next.roomAccess?.role==='member'?next.roomAccess.playerId:undefined;withTransition('forward', () => { setOwnerIdState(selected);selectRoomScope(next,selected);setConflict(false);receive(next); if (next.session.snapshots.length) setReopenFeedback(current => current + 1); updateUrl(id, selected); window.scrollTo({ top: 0 }); }, { from: () => document.querySelector(`[data-session="${id}"] h3`), to: () => document.querySelector('.cw-title h1') }); }
+    try { await api.lockPrivate(view?.session.id);const next = await prepareWorkspace(await api.session(id));if(request!==workspaceRequest.current)return;const selected=next.roomAccess?.role==='member'?next.roomAccess.playerId:undefined;withTransition('forward', () => { setOwnerIdState(selected);selectRoomScope(next,selected);setConflict(false);receive(next); if (next.session.snapshots.length) setReopenFeedback(current => current + 1); updateUrl(id, selected); window.scrollTo({ top: 0 }); }, { from: () => document.querySelector(`[data-session="${id}"] :is(h3,.home-last-name)`), to: () => document.querySelector('.cw-title h1') }); }
     catch (reason) { if(request===workspaceRequest.current)setError(reason instanceof Error ? reason.message : '기록을 열지 못했습니다.'); } finally { if(request===workspaceRequest.current)setBusy(false); }
   };
   const created = async (next: SessionView) => { const request=++workspaceRequest.current;await leaveWorkspace.current?.();await prepareWorkspace(next);if(request!==workspaceRequest.current)return;await api.lockPrivate(view?.session.id); const selected=next.roomAccess?.role==='member'?next.roomAccess.playerId:undefined;selectRoomScope(next,selected);receive(next);setConflict(false);setInitialInvite('');setDialog(null);setOwnerIdState(selected);updateUrl(next.session.id,selected); requestAnimationFrame(() => window.scrollTo({ top: 0 })); };
@@ -101,7 +102,7 @@ export default function App() {
     catch (reason) { if(!options?.localError)setError(reason instanceof Error ? reason.message : '변경 내용을 저장하지 못했습니다.'); throw reason; }
     finally { pending.current -= 1; setBusy(pending.current > 0); }
   };
-  const back = () => fire((async () => { ++workspaceRequest.current;await leaveWorkspace.current?.();await api.lockPrivate(view?.session.id); const leaving = liveView.current?.session.id; withTransition('back', () => { setView(null); setOwnerIdState(undefined); updateUrl(); }, { from: () => document.querySelector('.cw-title h1'), to: () => leaving ? document.querySelector(`[data-session="${leaving}"] h3`) : null }); setSessions(await api.sessions(true)); })());
+  const back = () => fire((async () => { ++workspaceRequest.current;await leaveWorkspace.current?.();await api.lockPrivate(view?.session.id); const leaving = liveView.current?.session.id; withTransition('back', () => { setView(null); setOwnerIdState(undefined); updateUrl(); }, { from: () => document.querySelector('.cw-title h1'), to: () => leaving ? document.querySelector(`[data-session="${leaving}"] :is(h3,.home-last-name)`) : null }); setSessions(await api.sessions(true)); })());
   const setFilter = (next: Filter) => { liveFilter.current = next; setFilterState(next); if (!view) updateUrl(); };
   const goTab = (next: Tab, nextFilter?: Filter) => {
     const change = () => { if (nextFilter) { liveFilter.current = nextFilter; setFilterState(nextFilter); } liveTab.current = next; setTabState(next); };
@@ -161,7 +162,6 @@ export default function App() {
   const visibleSessions = sessions.filter(session => (filter === 'trash' ? !!session.deletedAt : !session.deletedAt) && (!search || `${session.name} ${packs.find(pack => pack.id === session.gamePackId)?.title || ''}`.toLowerCase().includes(search.toLowerCase())) && (filter !== 'saved' || session.saved));
   const savedCount = liveSessions.filter(session => session.saved).length;
   const openExample = () => fire(mutate(() => api.create({ example: true }), '카탄 예시를 열었어요').then(() => { const next = liveView.current; if (next) updateUrl(next.session.id); }));
-  const recentSessions = liveSessions.slice(0, 5);
   const card = (session: SessionSummary) => <SessionCard key={session.id} session={session} pack={packs.find(item => item.id === session.gamePackId)} busy={busy} manage={manage} onOpen={() => void open(session.id)} onRestore={() => void restoreBoards([session.id])} onDelete={() => void hideBoards(session.id)}/>;
   const onHome = !view && tab === 'home';
   return <div className={`app-shell${view ? ' is-session' : ' has-tabbar'}${onHome ? ' is-home' : ''}`}>
@@ -173,17 +173,7 @@ export default function App() {
     </header>
     <main id="main" ref={mainArea} tabIndex={-1} className={`main-content ${view ? 'in-session' : ''}`}>
       {conflict&&view&&<div className="room-conflict" role="status"><p>다른 창에서 바뀌었어요. 편집 중인 초안은 유지했어요.</p><button className="button secondary small-button" onClick={()=>fire((async()=>{const next=await prepareWorkspace(await api.session(view.session.id));selectRoomScope(next,ownerId);setConflict(false);receive(next);setRoomReload(n=>n+1);setReopenFeedback(n=>n+1);})())}>초안 버리고 최신 기록 보기</button></div>}
-      {loading ? <div className="skeleton" role="status" aria-label="보드를 불러오고 있어요"><span className="sk sk-title"/><div className="sk-row"><span className="sk sk-button"/><span className="sk sk-button"/></div><span className="sk sk-heading"/>{[0, 1, 2].map(index => <div className="sk-card" key={index}><span className="sk sk-thumb"/><div><span className="sk sk-line"/><span className="sk sk-line short"/></div></div>)}</div> : view ? <Suspense fallback={<Busy/>}><SessionWorkspace layout="simple" key={`${view.session.id}:${roomReload}:${ownerId||'public'}:${view.privacy?.unlockedOwnerIds.join(',')||'locked'}`} view={view} busy={busy} status={status} mutate={mutate} onBack={back} onNewBoard={() => setDialog('create')} ownerId={ownerId} setOwnerId={setOwnerId} onToast={showToast} onReadyToLeave={save => { leaveWorkspace.current = save; }}/></Suspense> : tab === 'home' ? <div className="home home-tab">
-        <h1 className="page-title">보드게임 기록</h1>
-        <div className="home-actions">
-          <button type="button" className="button primary" disabled={busy || !packs.length} onClick={() => setDialog('create')}><Plus size={18}/>새 보드</button>
-          <button type="button" className="button secondary" onClick={()=>setDialog('join')}><LogIn size={18}/>초대 코드로 참가</button>
-        </div>
-        <section className="home-recent" aria-labelledby="recent-title">
-          <h2 id="recent-title">최근 보드</h2>
-          {recentSessions.length ? <div className="session-list">{recentSessions.map(card)}</div> : <Empty scene="quiet" title="첫 번째 판을 기록해 보세요" action={<button type="button" className="button secondary" disabled={busy || !packs.length} onClick={openExample}>카탄 예시 열기</button>}>게임 사진과 상태를 함께 남기면 이어볼 수 있어요.</Empty>}
-        </section>
-      </div> : tab === 'archive' ? <div className="home archive-tab">
+      {loading ? <div className="skeleton" role="status" aria-label="보드를 불러오고 있어요"><span className="sk sk-title"/><span className="sk sk-button"/><span className="sk sk-heading"/><div className="sk-card"><span className="sk sk-thumb"/><div><span className="sk sk-line"/><span className="sk sk-line short"/></div></div></div> : view ? <Suspense fallback={<Busy/>}><SessionWorkspace layout="simple" key={`${view.session.id}:${roomReload}:${ownerId||'public'}:${view.privacy?.unlockedOwnerIds.join(',')||'locked'}`} view={view} busy={busy} status={status} mutate={mutate} onBack={back} onNewBoard={() => setDialog('create')} ownerId={ownerId} setOwnerId={setOwnerId} onToast={showToast} onReadyToLeave={save => { leaveWorkspace.current = save; }}/></Suspense> : tab === 'home' ? <HomeTab sessions={sessions} packs={packs} busy={busy} onCreate={() => setDialog('create')} onJoin={() => setDialog('join')} onOpen={id => void open(id)} onArchive={() => goTab('archive', 'all')} onExample={openExample}/> : tab === 'archive' ? <div className="home archive-tab">
         <h1 className="page-title">보관함</h1>
         <div className="board-filters"><div className="filter-tabs" role="tablist" aria-label="보드 보기"><button type="button" role="tab" aria-selected={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>전체</button><button type="button" role="tab" aria-selected={filter === 'saved'} className={filter === 'saved' ? 'active' : ''} onClick={() => setFilter('saved')}>저장한 판<span>{savedCount}</span></button><button type="button" role="tab" aria-selected={filter === 'trash'} className={filter === 'trash' ? 'active' : ''} onClick={() => setFilter('trash')}>삭제함</button></div><div className="board-tools"><button type="button" className="icon-button" aria-label="보드 검색" aria-expanded={searchOpen || !!search} onClick={() => { setSearchOpen(!(searchOpen || !!search)); if (searchOpen || search) setSearch(''); else requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[name=board-search]')?.focus()); }}>{searchOpen || search ? <X size={18}/> : <Search size={18}/>}</button><details className="board-menu"><summary aria-label="보드 메뉴"><MoreHorizontal size={20}/></summary><button type="button" disabled={busy} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); fire(api.sessions(true).then(setSessions).catch(reason => setError(String(reason)))); }}><RefreshCw size={15}/>새로고침</button><button type="button" disabled={busy || !liveSessions.length} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); setManage(!manage); }}><Trash2 size={15}/>{manage ? '삭제 끝내기' : '골라서 삭제'}</button><button type="button" disabled={busy || !liveSessions.length} onClick={event => { (event.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); void hideBoards(); }}><Trash2 size={15}/>전체 삭제</button></details></div></div>
         {(searchOpen || !!search) && <label className="search-box"><Search size={17}/><input type="search" name="board-search" autoComplete="off" enterKeyHint="search" aria-label="보드 검색" placeholder="보드 이름이나 게임…" value={search} onChange={event => setSearch(event.target.value)}/></label>}
