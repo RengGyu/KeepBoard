@@ -297,3 +297,22 @@ test('the round 21 singles variant adds the uncountable-pile and fence-side rule
  const f=await fixture(),out=f.decode(f.answer({dice:[f.row('dice',0),f.row('dice',300,3)]}),SINGLES_PILES);
  assert.deepEqual(out.raw.observations.map(o=>o.quantity),[1,3]);
 });
+
+// 21회차 후속(20회차 LOG 다음 과제 4): by-kind-single-v3. 조금씩 겹쳐 펼친 카드처럼 조각마다 가장자리가 보이면 조각마다 한 줄이다.
+// 답 모양·해석은 single-v2와 같고, 요청문에서 한 줄(줄 규칙)만 다르다. single-v2의 요청은 바뀌지 않는다(request-hashes.mts).
+const SINGLES_SPREAD={...SINGLES,listWire:'by-kind-single-v3'} as Identity;
+test('the spread-cards singles variant adds one sentence to single-v2 and changes nothing else',async()=>{
+ for(const game of ['agricola','sagrada','splendor-duel','twilight-imperium-4']){
+  const f=await fixture(game),body=f.body(SINGLES_SPREAD),p=text(body),v2=text(f.body(SINGLES_PILES));
+  assert.deepEqual(body.output_config.format.schema,f.body(SINGLES_PILES).output_config.format.schema,'same answer form as single-v2');
+  assert.match(p,/a fanned or staggered row of cards in which an edge or corner of every card can be seen, can be boxed one by one: give each of them its own row with q=1/);
+  assert.match(p,/a stacked pile whose pieces cannot be counted from the photograph/);
+  assert.ok(!v2.includes('fanned or staggered'),'single-v2 does not get the new sentence');
+  assert.ok(!p.includes('Only for kinds'),'no tile grouping in this variant');
+  const pl=p.split('\n'),vl=v2.split('\n');assert.equal(pl.length,vl.length);
+  const diff=pl.filter((l,i)=>l!==vl[i]);assert.equal(diff.length,1,game+': only the fields line differs');
+  assert.equal(diff[0].replace(/ Pieces spread out so that[^:]*: give each of them its own row with q=1 and a box around its visible part\./,''),vl[pl.indexOf(diff[0])]);
+ }
+ const f=await fixture(),out=f.decode(f.answer({dice:[f.row('dice',0),f.row('dice',300,3)]}),SINGLES_SPREAD);
+ assert.deepEqual(out.raw.observations.map(o=>o.quantity),[1,3]);
+});
