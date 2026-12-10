@@ -2,10 +2,12 @@ import {snapshotRestoration} from './restorationSnapshot';
 import {isRestorationState} from './restorationScene';
 import type {Assertion,GamePack,Session,SessionView} from './types';
 import {effectiveProtectedOwners,physicalOnlyField} from './gameEssentials';
+import {cloneSharedRecord,isSharedRecord} from './sessionWire';
 export function privateField(pack:GamePack,field:string){const definition=pack.fields.find(f=>f.key===field);return !definition||definition.scope==='player'&&definition.visibility!=='public';}
 export function redactSession(source:Session,pack:GamePack,protectedOwners:Set<string>,allowed:Set<string>):Session{
  protectedOwners=effectiveProtectedOwners(pack,source.players,protectedOwners);
- const session=structuredClone(source),locked=(owner?:string)=>!!owner&&protectedOwners.has(owner)&&!allowed.has(owner);
+ // 서버가 응답용으로 푼 기록은 고칠 수 없는 덩어리를 복사하지 않는다(값은 같다).
+ const session=isSharedRecord(source)?cloneSharedRecord(source):structuredClone(source),locked=(owner?:string)=>!!owner&&protectedOwners.has(owner)&&!allowed.has(owner);
  const visible=(a:Assertion)=>!physicalOnlyField(pack,a.field)&&(!locked(a.ownerId)||!privateField(pack,a.field));
  const notes=(input:Record<string,string>)=>Object.fromEntries(Object.entries(input).filter(([key])=>!locked(key)));
  const blocked=new Set([...source.evidence,...source.snapshots.flatMap(s=>s.evidence)].filter(e=>locked(e.ownerId)).map(e=>e.url));

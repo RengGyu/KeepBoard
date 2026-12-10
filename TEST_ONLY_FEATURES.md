@@ -53,3 +53,8 @@
 ## photo-map-initial-shown — 사진 화면의 처음 고른 줄
 
 - 2026-12-10 `src/PhotoMapBoard.tsx`의 선택 속성 `initialShown`(사진과 목록 줄을 처음부터 고른 상태로 그린다). 제품 화면은 넘기지 않고 `tests/pin-layer.test.ts`만 쓴다. 테스트 모드 전체 제거·출시 시 이 속성을 지우고 해당 시험을 눌러 보는 방식으로 바꾼다. [기록](docs/release-step1/LOG.md)
+
+## legacy-board-response — 보드 응답을 예전 방식으로 만들기
+
+- 2026-12-10 `server/index.ts` `createApp`의 선택 설정 `legacyBoardResponse`(보드 응답을 예전처럼 자리마다 복사하고 내용을 다시 해시해 만든다)와 측정용 집계 `boardResponseStats`·`codecStats`. 제품 실행은 넘기지 않고 `tests/board-response-speed.test.ts`와 `tools/board-response-bench.mts`만 쓴다. 테스트 모드 전체 제거·출시 시 이 설정과 그 갈래(`draftFor`·방 확인·보드 열기의 예전 갈래)를 지운다.
+

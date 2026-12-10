@@ -1,5 +1,5 @@
 import {finalPhotoStage,SCAN_PHOTO_LIMIT} from '../shared/saveIntent';
-import {encodeSession} from './sessionCodec';import {SESSION_WIRE_HEADER} from '../shared/sessionWire';
+import {encodeSession} from './sessionCodec';import {SESSION_WIRE_HEADER,isSharedRecord,unshareRecord} from '../shared/sessionWire';
 import type {AnalysisJob} from '../shared/analysisJobs';
 import {rebaseEstimatedReferences} from './estimatedReferenceRebase';
 import {isRestorationState} from '../shared/restorationScene';
@@ -40,7 +40,7 @@ import { rummikubPack } from '../gamepacks/rummikub.ts';
 import {builtinPacks,legacyPack,legacyNativePacks,withRestoration} from '../gamepacks/catalog.ts';
 import {bindRuntimePlayers,catalogSummary,effectiveProtectedOwners,hasPrivateDigitalFields,physicalOnlyField} from '../shared/gameEssentials.ts';
 import {resumeSnapshot} from './runtimeResume.ts';
-import type { AnalysisResult, Evidence, GamePack, Player, Session, Stage,Value,Assertion } from '../shared/types.ts';
+import type { AnalysisResult, Evidence, GamePack, Player, Session, SessionView, Stage,Value,Assertion } from '../shared/types.ts';
 import { analyzeEvidence, generateGamePack, getAIStatus, saveAISettings } from './ai/index.ts';
 import { answerField, fieldId, nextTurn, recompute, validateValue,validateComponentRecord } from './engine.ts';
 import { DEFAULT_PLAYERS } from '../shared/playerColors.ts';
@@ -110,7 +110,9 @@ function activity(session: Session, type: string, message: string) {
   session.activity.push({ id: randomUUID(), at: new Date().toISOString(), type, message });
 }
 
-export async function createApp({ store = new Store(), ui = false, runtimePacks, analyzer = analyzeEvidence, cloud,localReader,geminiReader=new GeminiGameReader(),terraReader=new LunaGameReader(),terraHighReader=new LunaGameReader({identity:TERRA_HIGH_IDENTITY}),terraQuickReader=new LunaGameReader({identity:TERRA_QUICK_IDENTITY}),claudeReader=new ClaudeGameReader(),uiHmr=true }: { store?: Store; ui?: boolean; runtimePacks?:GamePack[]; analyzer?:typeof analyzeEvidence;cloud?:{objects:Objects;dispatch:(id:string)=>Promise<void>};localReader?:LocalReader;geminiReader?:GeminiGameReader;terraReader?:HostedObservationReader; terraHighReader?:HostedObservationReader;terraQuickReader?:HostedObservationReader;claudeReader?:HostedObservationReader;uiHmr?:boolean } = {}) {
+/** 응답용 풀기가 막혀 예전 방식으로 다시 만든 횟수(시험용). */
+export const boardResponseStats={fallbacks:0};
+export async function createApp({ store = new Store(), ui = false, runtimePacks, analyzer = analyzeEvidence, cloud,localReader,geminiReader=new GeminiGameReader(),terraReader=new LunaGameReader(),terraHighReader=new LunaGameReader({identity:TERRA_HIGH_IDENTITY}),terraQuickReader=new LunaGameReader({identity:TERRA_QUICK_IDENTITY}),claudeReader=new ClaudeGameReader(),uiHmr=true,legacyBoardResponse=false }: { store?: Store; ui?: boolean; runtimePacks?:GamePack[]; analyzer?:typeof analyzeEvidence;cloud?:{objects:Objects;dispatch:(id:string)=>Promise<void>};localReader?:LocalReader;geminiReader?:GeminiGameReader;terraReader?:HostedObservationReader; terraHighReader?:HostedObservationReader;terraQuickReader?:HostedObservationReader;claudeReader?:HostedObservationReader;uiHmr?:boolean;/** 측정·비교용: 보드 응답을 예전 방식(자리마다 복사하고 내용을 다시 해시)으로 만든다. */legacyBoardResponse?:boolean } = {}) {
   await store.prepareUploadReferences();
   if(cloud){const run=analyzer;analyzer=input=>run({...input,readImage:async e=>{const b=await store.readEvidence(e);return {mimeType:b.mimeType,data:b.data.toString('base64')};}});}
   const app = express();
@@ -132,8 +134,16 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
           const protectedOwners = await pins.owners(session.id), allowed = list ? new Set<string>() : await pins.allowed(session.id, credential(req));
           return { pack, protectedOwners, allowed };
         };
-        if (value?.session?.assertions && value?.pack) { const p=await project(value.session); value=value.session.room?{...rooms.roomView(value.session,p.pack,rooms.actor(req,value.session),p.allowed,p.protectedOwners),...(value.createdEvidenceId?{createdEvidenceId:value.createdEvidenceId}:{}),...(value.saveIntentId?{saveIntentId:value.saveIntentId}:{}),...(value.analysis?{analysis:value.analysis}:{})}:redactView(value,p.protectedOwners,p.allowed); }
-        else if (Array.isArray(value) && value.some(s=>s?.assertions&&s?.snapshots)) { value=value.filter((s:Session)=>!s.room||rooms.record(s)?.members.some(m=>m.hash===rooms.deviceHash(req))); value=await Promise.all(value.map(async (s:Session)=>{const p=await project(s,true);if(s.room){const a=rooms.actor(req,s),copy=rooms.roomInput(s,p.pack,a,new Set(),new Set(s.players.map((p:Player)=>p.id)),true);return copy;}return redactSession(s,p.pack,p.protectedOwners,p.allowed);})); }
+        // 방이 아닌 보드 한 개의 응답은 이미 실린 게임팩(value.pack)으로 가린다. 게임팩을 한 번 더 만들지 않는다.
+        const access = async (session: Session) => ({ pack: undefined as unknown as GamePack, protectedOwners: await pins.owners(session.id), allowed: await pins.allowed(session.id, credential(req)) });
+        // 응답용으로 푼 기록(덩어리를 함께 가리키고 얼림)은 방 보드에는 쓰지 않고, 고치려다 막히면(TypeError) 예전처럼 자리마다 따로 복사한 값으로 다시 만든다.
+        const shape=async(value:any)=>{
+          if(value?.session?.room&&isSharedRecord(value.session))value={...value,session:unshareRecord(value.session)};
+          if (value?.session?.assertions && value?.pack) { const p=value.session.room||legacyBoardResponse?await project(value.session):await access(value.session); value=value.session.room?{...rooms.roomView(value.session,p.pack,rooms.actor(req,value.session),p.allowed,p.protectedOwners),...(value.createdEvidenceId?{createdEvidenceId:value.createdEvidenceId}:{}),...(value.saveIntentId?{saveIntentId:value.saveIntentId}:{}),...(value.analysis?{analysis:value.analysis}:{})}:redactView(value,p.protectedOwners,p.allowed); }
+          else if (Array.isArray(value) && value.some(s=>s?.assertions&&s?.snapshots)) { value=value.filter((s:Session)=>!s.room||rooms.record(s)?.members.some(m=>m.hash===rooms.deviceHash(req))); value=await Promise.all(value.map(async (s:Session)=>{const p=await project(s,true);if(s.room){const a=rooms.actor(req,s),copy=rooms.roomInput(s,p.pack,a,new Set(),new Set(s.players.map((p:Player)=>p.id)),true);return copy;}return redactSession(s,p.pack,p.protectedOwners,p.allowed);})); }
+          return value;
+        };
+        try{value=await shape(value);}catch(error){if(!(error instanceof TypeError)||!isSharedRecord(value?.session))throw error;boardResponseStats.fallbacks++;value=await shape({...value,session:unshareRecord(value.session)});}
         json(value);
       })().catch(next);
       return res;
@@ -166,8 +176,8 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   }
   async function storedPack(session:Session){const raw=await rawStoredPack(session);return raw?effectiveRecognitionPack(withRestoration(raw)):undefined;}
 
-  async function sessionFor(id: string) {
-    const session = await store.getSession(id);
+  async function sessionFor(id: string, readOnly = false) {
+    const session = readOnly ? await store.getSessionForRead(id) : await store.getSession(id);
     if (!session) throw new HttpError('세션을 찾을 수 없습니다.', 404);
     const pack = await storedPack(session);
     if (!pack) throw new HttpError('세션의 고정된 게임팩을 찾을 수 없습니다.', 404);
@@ -209,22 +219,33 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
     if(req.path.endsWith('/resume')){if(body.scope==='owner')await requireOwner(body.ownerId);else if(body.scope!==undefined&&body.scope!=='public')throw new HttpError('복원 범위를 확인하세요.');else if(body.scope===undefined&&!pack.runtime)for(const owner of await pins.owners(session.id))await requireOwner(owner);}
     return scopes;
   }
+  /** 고칠 초안과 그 게임팩. 예전에는 기록을 통째로 두 번 복사했다(풀면서 한 번, 초안으로 한 번). 지금은 응답용으로 읽어 초안을 한 번만 복사하고, 게임팩은 초안과 겹치지 않는 따로 복사한 값에서 만든다(예전과 같은 값). */
+  async function draftFor(id: string) {
+    if(legacyBoardResponse){const {session:stored,pack}=await sessionFor(id);return {session:store.cloneSessionForUpdate(stored),pack};}
+    const read = await store.getSessionForRead(id);
+    if (!read) throw new HttpError('세션을 찾을 수 없습니다.', 404);
+    const pack = await storedPack(read.gamePack?{...read,gamePack:unshareRecord(read.gamePack)}:read);
+    if (!pack) throw new HttpError('세션의 고정된 게임팩을 찾을 수 없습니다.', 404);
+    if(!read.gamePack)read.gamePack=await rawStoredPack(read);
+    return { session: store.draftFromRead(read), pack };
+  }
   async function change(req: Request, id: string, mutate: (session: Session, pack: GamePack) => void | Promise<void>, timings?: Record<string, number>) {
     const queuedAt = performance.now();
     const prior = pending.get(id) ?? Promise.resolve();
     const job = prior.catch(() => undefined).then(async () => {
       let at = performance.now();
       if (timings) timings.queue = at - queuedAt;
-      const {session:stored,pack}=await sessionFor(id);const session=store.cloneSessionForUpdate(stored);
+      const {session,pack}=await draftFor(id);
       if(cloud&&!(req.method==='PATCH'&&sceneCommandsAlreadyApplied(session,req.body?.sceneCommands,req.body))&&req.get('X-KeepBoard-Revision')&&req.get('X-KeepBoard-Revision')!==(session as any).storageRevision)throw new HttpError('다른 창에서 기록이 바뀌었어요. 초안을 유지하고 최신 기록을 확인해 주세요.',409);
       if (timings) timings.load = performance.now() - at;
       at = performance.now(); const scopes=await authorizeMutation(req, session, pack); await mutate(session, pack); refreshRestorationState(session,pack); if(session.room)rooms.bump(session,scopes);
       if (timings) timings.mutate = performance.now() - at;
       at = performance.now(); const view = recompute(session, pack);
       if (timings) timings.recompute = performance.now() - at;
-      at = performance.now(); await store.saveSession(session);
+      at = performance.now(); const saved = await store.saveSession(session);
       if (timings) timings.save = performance.now() - at;
-      return view;
+      // 응답에는 방금 저장한 기록과 같은 값의 응답용 사본을 싣는다(다시 묶을 때 내용을 다시 해시하지 않는다).
+      return saved&&!legacyBoardResponse&&view.session===session ? {...view,session:saved} : view;
     });
     pending.set(id, job);
     try { return await job; } finally { if (pending.get(id) === job) pending.delete(id); }
@@ -323,8 +344,16 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   app.post('/api/rooms/join',async(req,res)=>{roomOrigin(req);const found=await invited(req);const view=await queued(found.id,async()=>{const {session,pack}=await sessionFor(found.id);rooms.join(req,session,req.body);bindPlayers(pack,session.players);bindRuntimePlayers(pack,session.players);const v=recompute(session,pack);await store.saveSession(session);return v;});res.json(view);});
   app.get('/api/rooms/:id/invite',async(req,res)=>{const {session}=await sessionFor(req.params.id);if(rooms.actor(req,session).role!=='host')throw new rooms.RoomError('방장만 초대 정보를 볼 수 있어요.');res.json(rooms.record(session)!.invite);});
   app.patch('/api/rooms/:id/me',async(req,res)=>{roomOrigin(req);res.json(await change(req,req.params.id,(s,pack)=>{const a=rooms.actor(req,s),index=s.players.findIndex(p=>p.id===a.playerId),p=s.players[index];Object.assign(p,rooms.profile(req.body,index+1));bindPlayers(pack,s.players);bindRuntimePlayers(pack,s.players);}));});
-  app.use('/api/sessions/:id',async(req,res,next)=>{try{const thin=req.method==='GET'&&req.query.thin==='1'&&/^\/analysis-jobs\/[^/]+\/progress$/.test(req.path);const s=thin?await store.getSessionAccess(req.params.id):await store.getSession(req.params.id);if(thin)res.locals.sessionAccess=s;if(s?.room){rooms.actor(req,s);if(!['GET','HEAD'].includes(req.method))roomOrigin(req);}next();}catch(e){next(e);}});
-  app.get('/api/sessions/:id', async (req, res) => { const { session, pack } = await sessionFor(req.params.id); res.json(recompute(session, pack)); });
+  // 방 보드인지만 보는 자리라 기록을 고치지 않는다. 응답용 풀기로 읽어 큰 보드를 통째로 복사하지 않는다.
+  const roomCheckSession=async(id:string)=>{if(legacyBoardResponse)return store.getSession(id);try{return await store.getSessionForRead(id);}catch(error){if(!(error instanceof TypeError))throw error;boardResponseStats.fallbacks++;return store.getSession(id);}};
+  app.use('/api/sessions/:id',async(req,res,next)=>{try{const thin=req.method==='GET'&&req.query.thin==='1'&&/^\/analysis-jobs\/[^/]+\/progress$/.test(req.path);const s=thin?await store.getSessionAccess(req.params.id):await roomCheckSession(req.params.id);if(thin)res.locals.sessionAccess=s;if(s?.room){rooms.actor(req,s);if(!['GET','HEAD'].includes(req.method))roomOrigin(req);}next();}catch(e){next(e);}});
+  // 보드 열기는 기록을 고치지 않으므로 응답용 풀기를 쓴다. 얼린 덩어리를 고치려는 곳이 있으면(TypeError) 예전 방식으로 다시 만든다.
+  app.get('/api/sessions/:id', async (req, res) => {
+    let view:SessionView;
+    try{ const { session, pack } = await sessionFor(req.params.id, !legacyBoardResponse); view=recompute(session, pack); }
+    catch(error){ if(legacyBoardResponse||!(error instanceof TypeError))throw error; boardResponseStats.fallbacks++; const { session, pack } = await sessionFor(req.params.id); view=recompute(session, pack); }
+    res.json(view);
+  });
   app.post('/api/sessions/:id/privacy/lock', async(req,res) => {const token=credential(req),session=await store.getSession(req.params.id);if(session?.room&&token&&!(await pins.allowed(session.id,token)).has(rooms.actor(req,session).playerId))throw new rooms.RoomError('내 개인 영역만 잠글 수 있어요.');await pins.lock(token);res.json({ok:true}); });
   app.post('/api/sessions/:id/privacy/:ownerId/unlock', async(req,res)=>{
     const {session}=await sessionFor(req.params.id);

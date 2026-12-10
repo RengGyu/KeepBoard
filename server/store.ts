@@ -1,4 +1,5 @@
-import {encodeSession,decodeSession} from './sessionCodec';
+import {encodeSession,decodeSession,decodeSessionShared} from './sessionCodec';
+import {unshareRecord} from '../shared/sessionWire';
 import {SessionIndex,emptySessionIndex} from './sessionIndex';
 import {thumbnailJPEG,thumbnailName} from './thumbnail';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
@@ -96,20 +97,28 @@ export class Store {
     catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return undefined;throw error;}
   }
   async getSession(id:string):Promise<Session|undefined>{const stored=await this.readJSON<object>(this.filename('sessions',id));if(!stored)return;const session=decodeSession(stored);this.transferVersion(stored,session);return session;}
+  /** 읽기만 하는 응답용. 되풀이되는 덩어리를 복사하지 않고 함께 가리키며, 그 덩어리는 고칠 수 없다. 고칠 기록은 getSession으로 읽는다. */
+  async getSessionForRead(id:string):Promise<Session|undefined>{const stored=await this.readJSON<object>(this.filename('sessions',id));if(!stored)return;const session=decodeSessionShared(stored);this.transferVersion(stored,session);return session;}
 
   /** A transaction draft keeps the exact version loaded by this store, never a refreshed CAS token. */
   cloneSessionForUpdate(session:Session):Session{const draft=structuredClone(session);this.transferVersion(session,draft);return draft;}
+  /** 응답용으로 읽은 기록에서 고칠 초안을 만든다. 자리마다 따로 복사하므로 getSession으로 읽어 복사한 초안과 같은 값이고, 읽은 판(version)을 그대로 잇는다. */
+  draftFromRead(session:Session):Session{const draft=unshareRecord(session);this.transferVersion(session,draft);return draft;}
 
-  async saveSession(session: Session) {
-    const token=randomUUID();await this.summaries.begin(session.id,token);
+  /** 저장한 기록과 같은 값의 응답용 사본(덩어리는 함께 가리키고 얼림)을 돌려준다. */
+  async saveSession(session: Session):Promise<Session|undefined> {
+    const token=randomUUID();await this.summaries.begin(session.id,token);let saved:Session|undefined;
     try{
       await this.recordUploadReferences(session);
       session.updatedAt=new Date().toISOString();session.storageRevision=token;
       const stored=encodeSession(session);this.transferVersion(session,stored);
       await this.atomicWrite(this.filename('sessions',session.id),stored);this.transferVersion(stored,session);
+      // 방금 적은 참조 표를 응답용으로 푼다(값은 저장한 기록과 같고, 덩어리는 저장 id를 기억한다). 표는 기록의 객체를 가리키지 않으므로 기록은 그대로다.
+      try{saved=decodeSessionShared(stored);this.transferVersion(session,saved);}catch{saved=undefined;}
     }catch(error){const previous=await this.getSession(session.id).catch(()=>undefined);await this.summaries.finish(session.id,token,previous).catch(()=>undefined);throw error;}
     // Source is authoritative. A failed index finalization remains pending and repairs from this exact committed token on the next read.
     await this.summaries.finish(session.id,token,session).catch(()=>undefined);
+    return saved;
   }
 
   protected async list<T>(kind: 'sessions' | 'packs'): Promise<T[]> {
