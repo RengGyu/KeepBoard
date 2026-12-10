@@ -14,6 +14,8 @@ test('a written value is replaced when it equals a table phrase or holds it as w
  assert.equal(valueLabel('twilight-imperium-4','systems','planets','two planets'),'행성 2개');assert.equal(valueLabel('twilight-imperium-4','systems','planets','planet with galaxy swirl'),'행성');
  assert.equal(valueLabel('agricola','goods','resourceType','wild boar'),'멧돼지');assert.equal(valueLabel('agricola','people','pieceType','family member'),'가족');
  assert.equal(valueLabel('twilight-imperium-4','units','printedName','ship'),undefined,'another property has no table');
+ assert.equal(valueLabel('cascadia','habitat','habitats','river, forest'),'강, 숲','several values are replaced one by one');assert.equal(valueLabel('cascadia','habitat','wildlifeIcons','hawk, elk, owl'),'매, 엘크, owl','an unknown part stays as written');
+ assert.equal(valueLabel('cascadia','habitat','habitats','desert, tundra'),undefined);assert.equal(valueLabel('codenames','covers','coverType','red'),'빨강 요원');
  assert.equal(valueLabel('no-such-game','units','unitType','ship'),undefined);assert.equal(valueLabel(undefined,'units','unitType','ship'),undefined);
 });
 test('a colour written with other words is shown as its colour words; unknown wording stays as written',()=>{
