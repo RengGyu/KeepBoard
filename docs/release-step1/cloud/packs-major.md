@@ -1,122 +1,168 @@
-# 큰 문제 게임팩 6종 + TI4 보완 (클라우드 세션, 2026-12-10)
+# 큰 문제 게임팩 6종 + TI4 보완 (클라우드 세션, 2026-12-10~11)
 
-**결과: 게임팩은 한 개도 고치지 못했다. 재생성 경로가 이 환경에서 끝까지 돌지 않아, 규칙서로 확인한 3개 게임(TI4·테라 미스티카·보이드폴)은 바로 적용할 수 있는 패치로, 나머지 4개는 제안으로 남겼다.**
+**결과: 7개 중 4개 게임팩(TI4·가이아 프로젝트·테라 미스티카·스톤 에이지)을 규칙서로 확인해 고치고 재생성까지 마쳤다. 콩코르디아·보이드폴·하나비는 구조상 막혀 제안으로 남겼다.**
 
-브랜치 `cloud/packs-major`에는 이 보고서와 패치 파일만 있다. 생성 파일·테스트·코드는 기준선과 같다.
+브랜치 `cloud/packs-major`에 푸시했다. PR과 병합은 하지 않았다. 내용 승인은 사용자 몫이다.
 
-## 왜 멈췄나
+## 네 가지 결정을 이렇게 진행했다 (12월 11일 지시)
 
-게임팩 원본은 `docs/research/game-specs-120/games/<게임>.json`(구성물·영역)과 `tools/readouts/profiles.tsv`(속성)이고, `tools/game-runtime/revise-all.sh`가 나머지를 만든다. 세 게임을 고쳐 돌렸더니 두 곳에서 막혔다.
+| 결정 | 한 일 |
+|---|---|
+| 1. 패치 적용 | 맥을 기다리지 않고 여기서 재생성까지 끝냄(아래 4번 덕분) |
+| 2. 규칙서 | 호스트 4곳 허용 승인을 받아 공식 PDF 4개를 내려받아 대조 |
+| 3. 하나비 손패 | 만들지 않음. 새 기능이라 제안만 유지 |
+| 4. 생성기 어긋남 | 생성 도구 2곳을 고쳐 깨끗한 상태에서 결과가 그대로 재현되게 함 |
 
-1. **빠진 입력 파일.** 계약 단계(`revise-inputs.ts contract`)가 `docs/lightweight-recognition/sol-preflight.json`을 읽는데 저장소에 없다(추적 안 됨). 사진 정의 계약을 다시 만들 수 없다.
-2. **다른 게임이 바뀐다.** `tools/readouts/generate.py`를 돌리면 마치코로의 승인된 수정(`literalNumberText`)이 사라지고(`02-cards-tableau.json` 3줄), `05-campaign-combat.json`도 5줄 바뀐다(내용은 확인하지 않고 되돌렸다). 생성기가 커밋된 결과보다 뒤처져 있다. 7개 게임만 건드리라는 조건에 어긋난다.
+## 도구 수정 (4번)
 
-그 밖에 하나비는 칸 정의 입력(`docs/slot-reading-data-20261109/`)도 저장소에 없다. 지시대로 억지로 맞추지 않고 모두 되돌렸다.
+| 파일 | 고친 것 |
+|---|---|
+| `readouts/generate.py` | 11월 3일 승인된 수정 2건(마치코로·글룸헤이븐)을 생성기에 넣음 |
+| `revise-inputs.ts` | 계약 단계가 바뀐 생성 데이터만 다시 고정하게 함 |
 
-규칙서 사이트도 이 세션 네트워크 설정에서 막혀 있다(프록시 403). 그래서 저장소에 보관된 공식 규칙 본문이 있는 3개 게임만 원문으로 대조했다. 검색 요약은 근거로 쓰지 않았다(10월 26일 클라우드 세션과 같은 기준).
+- 전에는 계약 단계가 모든 입력을 다시 고정해, 나중에 승인된 고정값을 잃고 저장소에 없는 파일(`sol-preflight.json`)을 읽었다.
+- 고친 뒤 손대지 않은 상태에서 계약·readout·복원 정책·복원 프로필이 바이트 단위로 같게 나온다.
 
-## 적용 방법 (맥에서)
-
-```sh
-git apply docs/release-step1/cloud/packs-major-sources.patch
-npx tsx tools/game-runtime/revision-ledger.ts --write
-sh tools/game-runtime/revise-all.sh
-```
-
-- 패치는 원본만 고친다: 명세 3개, `profiles.tsv`, `revision-evidence.json`(영수증), `component_presentation.py`(구성물 수 421 → 430).
-- 그 뒤 할 일: 계약 diff 확인 후 `generate-photo-definitions.mts`의 `APPROVED_CONTRACT.sha256` 갱신, `tests/component-presentation.test.ts`의 421 → 430, 복원 정책·복원 프로필 재생성.
-- 위 2번 문제(다른 게임의 readout이 바뀜)는 맥에서도 날 수 있다. `shared/readouts/catalogs/02·05`의 diff를 먼저 확인해야 한다.
-
-## 게임별: 확인하고 패치에 담은 것
+## 게임별: 고친 것
 
 ### 트와일라잇 임페리움 4판
 
 | 구성물 | 바꾼 것 | 근거 |
 |---|---|---|
-| 승점 표식 `score` | 새로 추가. 놓인 칸 숫자(사진), 소유자(직접). 영역 `agenda` | Learn to Play 구성물 목록 "1 Victory Point Track", 준비 "Prepare Objectives", "Scoring Objectives" |
-| 의장 토큰 `speaker` | 새로 추가. 보유자(직접). 영역 `faction` | 같은 문서 "1 Speaker Token", "Determine Speaker", 전략 단계 |
-| 관리인 토큰 `custodians` | 새로 추가. 놓인 곳(직접). 영역 `galaxy` | 같은 문서 "1 Custodians Token", 상태 단계 |
+| 승점 표식 `score` | 추가. 놓인 칸 숫자. 영역 `agenda` | Learn to Play 구성물 목록, "Prepare Objectives", "Scoring Objectives" |
+| 의장 토큰 `speaker` | 추가. 보유자(직접 입력). 영역 `faction` | 같은 문서 "1 Speaker Token", 전략 단계 |
+| 관리인 토큰 `custodians` | 추가. 놓인 곳(직접 입력). 영역 `galaxy` | 같은 문서 "1 Custodians Token", 상태 단계 |
 
-근거 본문: `docs/game-essentials/sources/twilight-imperium-4-ltp.txt`.
+본문: `docs/game-essentials/sources/twilight-imperium-4-ltp.txt`.
+
+### 가이아 프로젝트
+
+| 구성물 | 바꾼 것 | 근거 |
+|---|---|---|
+| 플레이어 토큰 `markers` | 추가. 트랙 종류·칸. 영역 `research` | 규칙서 p.2 구성물, 준비(연구 6곳 0단계, 승점 트랙 10칸) |
+| 라운드·최종 점수 타일 `scoring` | 추가. 놓인 라운드 칸. 영역 `research` | p.2 "10 Round Scoring Tiles", "6 Final Scoring Tiles", 점수판 준비 |
+| 행동 토큰 `actions` | 추가. 덮은 행동 칸. 영역 `research`·`faction` | p.2 "20 Action Tokens", 파워·Q.I.C. 행동, 라운드 정리 |
+
+본문: `cloud/sources/gaia-project-rules.txt` (Capstone 영문 규칙서).
 
 ### 테라 미스티카
 
 | 구성물 | 바꾼 것 | 근거 |
 |---|---|---|
-| 플레이어 표식 `markers` | 새로 추가. 트랙 종류·칸 숫자(사진). 영역 `map`·`faction`·`cults` | 규칙서 p.3 "7 Markers", p.4 준비(교환·항해·승점 20·종교 4) |
-| 보너스 카드 `bonus` | 새로 추가(카드). 쌓인 동전 수. 영역 `faction`·`cults` | p.3 "9 Bonus cards", p.6 |
-| 점수 타일·게임 종료 토큰 `scoring` | 새로 추가. 놓인 라운드 칸. 영역 `map` | p.3 "8 Scoring tiles", "1 Game end token", p.5~6 |
-| 행동 토큰 `actions` | 새로 추가. 덮은 행동 칸. 영역 `map`·`faction` | p.3 "17 Action tokens", 파워·특수 행동 절 |
+| 플레이어 표식 `markers` | 추가. 트랙 종류·칸. 영역 `map`·`faction`·`cults` | 규칙서 p.3 "7 Markers", p.4 준비 |
+| 보너스 카드 `bonus` | 추가(카드). 쌓인 동전 수. 영역 `faction`·`cults` | p.3 "9 Bonus cards", p.6 |
+| 점수 타일·게임 종료 토큰 `scoring` | 추가. 놓인 라운드 칸. 영역 `map` | p.3 "8 Scoring tiles", "1 Game end token" |
+| 행동 토큰 `actions` | 추가. 덮은 행동 칸. 영역 `map`·`faction` | p.3 "17 Action tokens", 파워·특수 행동 절 |
 | 도시·호의 타일 `tiles` | 이름·설명에서 보너스 카드를 뺌 | p.3 |
 
-근거 본문: `docs/art-confirmation/sources/terra-mystica-rules.txt`.
+본문: `docs/art-confirmation/sources/terra-mystica-rules.txt`.
 
-### 보이드폴
+### 스톤 에이지
 
 | 구성물 | 바꾼 것 | 근거 |
 |---|---|---|
-| 함대 토큰·함대 전력 큐브 `fleets` | 새로 추가. 종류·큐브 수(사진), 소유자(직접). 영역 `galaxy`·`house` | 규칙서 p.3~4 Components, p.21~22 Fleets |
-| 길드·설치물 토큰 `installations` | 새로 추가. 종류·보이는 면. 영역 `galaxy` | p.3~4, p.18 Guilds and Installations |
-| 교역·부패·진행 `tokens` | "오염"을 "부패"로 고침 | p.3~4 "Corruption markers" |
+| 점수·농업 표식 `markers` | 추가. 트랙 종류·칸. 영역 `actions` | 규칙서 구성물 "8 markers in two sizes", 준비 10번 |
+| 도구 타일 `tools` | 추가. 값, 돌려 놓았는지. 영역 `actions`·`player` | "18 Tool tiles", 도구 절(쓰면 90도 돌림) |
+| 건물 타일 `buildings` | 추가(타일). 더미에 남은 장수. 영역 `market`·`player` | "28 Building tiles", 준비 9번 |
+| 문명 카드 `cards` | 이름·설명에서 건물을 뺌 | "36 Civilization cards" |
+| 주사위 `dice` | `actions` 영역에 넣음 | "7 dice" |
 
-근거 본문: `docs/art-confirmation/sources/voidfall-primary.txt`.
+본문: `cloud/sources/stone-age-rules.txt` (Hans im Glück 영문 규칙서).
 
-## 게임별: 제안만 남긴 것 (규칙서 미확인)
+## 게임별: 제안으로 남긴 것
 
-아래 수치는 검색 요약에서 본 것이고 원문을 열지 못했다.
-
-| 게임 | 넣으려는 것 | 필요한 규칙서 |
+| 게임 | 막힌 까닭 | 남긴 것 |
 |---|---|---|
-| 가이아 프로젝트 | 연구 트랙 표식(트랙 6개), 승점 표식, 라운드·최종 득점 타일, 행동 토큰 | capstone-games.com 규칙서 PDF |
-| 콩코르디아 | 도시 토큰(30개로 보임), 지방 보너스 표식(24개로 보임)을 주택과 분리 | riograndegames.com 규칙서 PDF |
-| 스톤 에이지 | 점수 표식, 식량 트랙 표식, 도구 타일, 건물 타일을 카드에서 분리, 주사위를 `actions` 영역에 | hans-im-glueck.de 규칙서 PDF |
-| 하나비 | 아래 참고 | abacusspiele.de 규칙서 PDF |
+| 콩코르디아 | 이미 한 번 개정된 게임. 옛 버전 정의를 한 층만 보관하는 구조라 두 번째 개정은 지금 버전 저장분의 정의를 잃는다 | 명세 패치·속성 줄·영수증 |
+| 보이드폴 | 콩코르디아와 같음 | 명세 패치·속성 줄·영수증 |
+| 하나비 | 손패는 "본인만 못 보는 영역"이라 사진 정의 구분에 없다. 새 기능이 필요하다. 칸 정의 입력도 저장소에 없다 | 설명만 |
 
-하나비는 사정이 다르다. 명세에는 손패 영역이 이미 있다(`hand`, 본인에게만 안 보임). 사진 정의에 없는 것은 "공용/공개 개인/본인 전용" 세 구분만 사진으로 받게 만든 설계 때문이다. 손패를 사진으로 읽으려면 "본인만 못 보는 영역" 구분을 새로 만들어야 하고, 이것은 게임팩 수정이 아니라 기능 추가다.
-
-콩코르디아와 하나비는 손으로 쓴 복원 프로필 원본(`gamepacks/restoration-profiles/source/`)이 명세 SHA를 고정하고 있어, 명세를 고치면 그 파일도 함께 갱신해야 한다.
+- 콩코르디아에 넣으려던 것: 도시 토큰 30개, 프라이펙투스 마그누스 카드, 지방 표식의 보이는 면(상품·동전). 규칙서 1.1판 p.1·p.3·p.4로 확인했다.
+- 보이드폴에 넣으려던 것: 함대 토큰·전력 큐브, 길드·설치물 토큰, "오염"→"부패". 규칙서 p.3~4, p.18, p.21~22로 확인했다.
+- 파일: `concordia-voidfall-specs.patch`, `concordia-voidfall-profiles.txt`, `concordia-voidfall-receipts.json`.
+- 하나비 규칙서(ABACUS 독일어판)로 손패 재배열 허용, 힌트 토큰 8개(뒤집어 씀), 폭풍 토큰 3개를 확인했다. 지금 팩의 공용 영역은 규칙과 맞다.
 
 ## 받아들이지 않은 점검 지적
 
 | 게임 | 지적 | 판단 |
 |---|---|---|
-| 콩코르디아 | 총독 표식이 없다 | 원문 미확인이지만 근거 없음. 검색 요약에는 총독 "표식"이 없고 카드와 보너스 표식뿐이다. 보류 |
-| 보이드폴 | 인구 주사위가 맞는지 의심 | 틀림. 규칙서에 "Population dice"가 있다 |
-| 보이드폴 | 함대 유닛(코르벳·구축함 등 모형) | 일부만 맞음. 리테일판은 모형이 아니라 함대 토큰과 전력 큐브다 |
+| 콩코르디아 | 총독 "표식"이 없다 | 틀림. 표식은 없고 프라이펙투스 마그누스 "카드"가 있다 |
+| 보이드폴 | 인구 주사위가 의심스럽다 | 틀림. 규칙서에 "Population dice" |
+| 보이드폴 | 함대 유닛(모형)이 없다 | 일부만 맞음. 리테일판은 함대 토큰과 전력 큐브 |
 | 하나비 | 손패 영역이 없다 | 일부만 맞음. 명세에는 있고 사진 정의에만 없다 |
-| TI4 | 세력판이 구성물로 없다, 카드 소유자 없음 | 이번 범위에 넣지 않음(영역과 직접 입력 항목으로 이미 있음) |
+| 하나비 | 뽑기 더미 장수가 없다 | 넣지 않음. 덱은 숨김 영역(실물 보존)으로 이미 있다 |
+| TI4 | 세력판이 구성물로 없다, 카드 소유자 | 넣지 않음. 영역과 직접 입력 항목으로 이미 있다 |
+| 가이아 | 건물에 위치 속성이 없다 | 넣지 않음. 기존 구성물 속성은 고정 회귀 시험에 묶여 있다 |
+| 스톤 에이지 | 자원의 도구 값 속성 자리가 틀림 | 그대로 둠. 같은 까닭. 새 도구 타일에 값이 따로 있다 |
 | 스플렌더 | 큰 문제 | 요약 스크립트 오류(지시대로 제외) |
 
-## 판독 요청이 달라지는 것 (패치 적용 시)
+## 판독 요청이 달라지는 것
 
-- TI4: `agenda` 사진에서 승점 표식, `faction`에서 의장 토큰, `galaxy`에서 관리인 토큰을 더 묻는다.
-- 테라 미스티카: `map`에서 표식·점수 타일·행동 토큰, `faction`에서 표식·보너스 카드·행동 토큰, `cults`에서 표식·보너스 카드를 더 묻는다.
-- 보이드폴: `galaxy`에서 함대·길드/설치물, `house`에서 함대를 더 묻는다.
-- `server/ai/*`는 고치지 않았다.
+- TI4: `galaxy`에서 관리인 토큰, `faction`에서 의장 토큰, `agenda`에서 승점 표식을 더 묻는다.
+- 가이아: `research`에서 플레이어 토큰·점수 타일·행동 토큰, `faction`에서 행동 토큰.
+- 테라 미스티카: `map`에서 표식·점수 타일·행동 토큰, `faction`에서 표식·보너스 카드·행동 토큰, `cults`에서 표식·보너스 카드.
+- 스톤 에이지: `actions`에서 표식·도구·주사위, `player`에서 도구·건물, `market`에서 건물.
+- `server/ai/*`와 화면 코드는 고치지 않았다.
 
 ## 사진 정의 SHA
 
-이 브랜치에서는 **바뀌지 않았다**(생성 파일을 되돌림). 패치를 적용해 재생성하면 세 게임의 팩 버전과 사진 정의 SHA가 바뀌고, 예전 버전은 `retired-packs.json`에 남는다.
+| 게임 | 전 | 후 |
+|---|---|---|
+| TI4 | `9a949f53deb3` | 아래 "마감" 참고 |
+| 가이아 | `df875ed39c62` | 〃 |
+| 테라 미스티카 | `56c8d71dcc0e` | 〃 |
+| 스톤 에이지 | `b98cb5f710e8` | 〃 |
+
+- 다른 116개 게임의 사진 정의는 그대로다(생성 결과 비교).
+- 예전 팩 버전 4개는 `retired-packs.json`과 `readouts/retired.json`에 남아, 그 버전으로 저장한 판이 열린다.
+- 계약 고정값(`APPROVED_CONTRACT.sha256`)은 계약 diff가 네 게임 행과 입력 4줄뿐임을 확인한 뒤 바꿨다.
+
+## 시험 파일을 고친 곳
+
+| 파일 | 고친 것 |
+|---|---|
+| `component-presentation.test.ts` | 구성물 수 421→434, 이름 미선언 357→370, 목록 해시 |
+| `p7-undeclared-cohorts.ts` | 사진 색인 SHA, 나중에 더한 구성물 13개 목록 |
+| `undeclared-identity-regression.test.ts` | 그 13개를 고정 집단에서 제외 |
+| `claude-list-wire.test.ts` | TI4 고정 문구를 예전 팩 버전으로 확인 |
+
+고정 집단의 해시 3개는 바꾸지 않았다. 처음에는 기존 구성물 두 개의 속성 문구를 고쳐 이 해시가 깨졌고, 그 두 줄을 되돌렸다.
 
 ## 검증
 
-- 기준선(고치기 전): `npm ci`, `npm test` 2,160개 중 통과 2,091·실패 68·건너뜀 1, `npm run build` 통과. 실패는 저장소에 없는 `docs/` 입력 탓이다.
-- 패치 적용 후 `game-specs/cli.ts validate --complete` 통과(120개 구조 유효), 장부 갱신과 런타임 팩·readout·캡처 프로필 재생성까지는 돌았다(구성물 430개). 그 뒤 계약 단계에서 멈췄다.
-- 되돌린 뒤 `git apply --check`로 패치가 깨끗이 붙는 것을 확인했다.
-- 되돌린 뒤 전체 `npm test`·`npm run build` 결과는 아래 "마감" 줄에 적는다.
-
-마감: 되돌린 뒤 `npm test` 2,160개 중 통과 2,091·실패 68·건너뜀 1(실패 목록이 기준선과 같음, 새 실패 0), `npm run build` 통과. 실패 목록은 `baseline-failing-tests.txt`.
+마감: (실행 결과 기입)
 
 ### 미검증
 
-- 패치 적용 뒤의 사진 정의·복원 정책·복원 프로필 생성과 전체 테스트.
-- 가이아 프로젝트·콩코르디아·스톤 에이지·하나비의 규칙서 원문.
-- 우리말 이름이 한국어판 공식 용어와 같은지(일반 용어로 적었다).
-- 새 구성물의 실제 판독 품질(판독 0회).
+- 저장소에 없는 `docs/` 입력이 필요한 시험 68개(기준선에서도 실패). 맥에서만 돈다.
+- 새 구성물의 실제 판독 품질과 화면 표시(판독 0회, 화면 확인 안 함).
+- 우리말 이름이 한국어판 공식 용어와 같은지.
+- 콩코르디아 도시 토큰의 준비 방법 문구(추출 본문에 없음).
+
+## 맥에서 할 일 (순서대로)
+
+```sh
+git fetch origin cloud/packs-major
+git checkout cloud/packs-major
+npm ci
+sh tools/game-runtime/revise-all.sh
+T=tools/lightweight-recognition
+npx tsx $T/generate-restoration.mts
+npx tsx $T/generate-release-reading.mts
+npx tsx $T/generate-spatial-definitions.mts
+npx tsx tools/game-runtime/generate-restoration-profiles.ts
+git status --short
+npm test && npm run build
+```
+
+1. `git status --short`가 비어야 한다. 비지 않으면 맥의 입력이 이 클론과 다른 것이니 diff를 보고 멈춘다.
+2. `npm test`는 실패 0이어야 한다. 여기서 못 돌린 68개가 이때 처음 돈다.
+3. 앱을 띄워 TI4 저장 판 하나를 다시 열어 본다(예전 팩 버전이 그대로 열리는지).
+4. 새 TI4 보드를 만들어 목록에 "승점 표식·의장 토큰·관리인 토큰"이 보이는지 본다. 실제 판독은 승인한 횟수 안에서만 한다.
 
 ## 정할 것
 
-1. 세 게임 패치를 맥에서 적용할지. 적용하면 TI4의 팩 버전이 바뀐다.
-2. 나머지 네 게임: 이 환경에 규칙서 호스트 4곳을 허용할지, 맥에서 규칙서를 받아 저장소에 넣을지.
-3. 하나비 손패를 사진으로 읽는 기능을 만들지.
-4. 생성기와 커밋된 결과가 어긋난 것(readout 묶음 02·05)을 먼저 맞출지.
+1. 이 브랜치의 네 게임 변경을 병합할지.
+2. 콩코르디아·보이드폴: 옛 버전 정의를 여러 층 보관하도록 구조를 넓힐지(코드 변경).
+3. 하나비 손패 사진 판독 기능을 만들지.
+4. Default 환경에 더한 규칙서 호스트 4곳을 그대로 둘지.

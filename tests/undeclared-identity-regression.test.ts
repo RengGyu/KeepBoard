@@ -8,12 +8,13 @@ import type {GamePack} from '../shared/types';
 import {compactFaceForPiece,compactFaceContexts,pieceFaceValues} from '../src/pieceFaceValues';
 import {bc68514CompactFaceContent} from './fixtures/compact-face-bc68514';
 import {withUndeclaredComponentPresentation} from './fixtures/undeclared-component-presentation';
-import {PRE_P7_DECLARED,P7_APPROVED,P5_TRIAL_APPROVED,UNDECLARED_BASELINE_PINS as PINS} from './fixtures/p7-undeclared-cohorts';
+import {PRE_P7_DECLARED,P7_APPROVED,P5_TRIAL_APPROVED,UNDECLARED_BASELINE_PINS as PINS,ADDED_AFTER_FREEZE} from './fixtures/p7-undeclared-cohorts';
 
 const stable=(v:unknown):string=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable((v as Record<string,unknown>)[k])).join(',')+'}':JSON.stringify(v);
 const hash=(v:unknown)=>createHash('sha256').update(stable(v)).digest('hex');
 const key=(game:string,component:string)=>game+':'+component;
 const oldDeclared = new Set<string>(PRE_P7_DECLARED);
+const addedLater = new Set<string>(ADDED_AFTER_FREEZE);
 const allApprovals = [...P7_APPROVED, ...P5_TRIAL_APPROVED];
 type Approval = typeof allApprovals[number];
 function withOmittedPresentations<T>(packs: ReadonlyMap<string, GamePack>, omit: readonly Approval[], run: () => T): T {
@@ -35,7 +36,7 @@ function compareLegacy(pack:GamePack,fixture:AuditCase){
 
 test('all original 392×5 undeclared inputs retain their index/hash and frozen bc68514 comparisons under the pre-P7 declaration boundary',()=>{
  const current=auditCatalog(),packs=new Map(current.entries.map(entry=>[entry.pack.id,entry.pack]));
- withOmittedPresentations(packs,allApprovals,()=>{const catalog=auditCatalog(),fixtures=catalog.cases.filter(c=>!oldDeclared.has(key(c.gameId,c.componentId)));assert.equal(catalog.denominators.photoIndexSHA,PINS.indexSHA);assert.equal(hash(fixtures),PINS.historical392x5SHA,'exact original frozen inputs; never regenerate this hash from current output');const kinds=new Set<string>();let supplements=0;
+ withOmittedPresentations(packs,allApprovals,()=>{const catalog=auditCatalog(),fixtures=catalog.cases.filter(c=>!oldDeclared.has(key(c.gameId,c.componentId))&&!addedLater.has(key(c.gameId,c.componentId)));assert.equal(catalog.denominators.photoIndexSHA,PINS.indexSHA);assert.equal(hash(fixtures),PINS.historical392x5SHA,'exact original frozen inputs; never regenerate this hash from current output');const kinds=new Set<string>();let supplements=0;
   for(const fixture of fixtures){const pack=packs.get(fixture.gameId)!;assert.equal(componentPresentation(pack,fixture.componentId)?.identityPropertyIds,undefined);supplements+=compareLegacy(pack,fixture);kinds.add(key(fixture.gameId,fixture.componentId));}
   assert.equal(kinds.size,392);assert.equal(fixtures.length,1960);assert(supplements>0,'already-improved literal-only faces remain informative');
  });
@@ -45,9 +46,9 @@ function checkRemaining(approvals: readonly Approval[], count: number, caseCount
  const catalog = auditCatalog();
  const packs = new Map(catalog.entries.map(entry => [entry.pack.id, entry.pack]));
  const approved = new Set<string>(approvals.map(row => row.key));
- const historicalKeys = catalog.entries.flatMap(e => e.definition.components.map(c => key(e.pack.id, c.id))).filter(k => !oldDeclared.has(k));
+ const historicalKeys = catalog.entries.flatMap(e => e.definition.components.map(c => key(e.pack.id, c.id))).filter(k => !oldDeclared.has(k) && !addedLater.has(k));
  const expected = historicalKeys.filter(k => !approved.has(k)).sort();
- const actualKeys = catalog.entries.flatMap(e => e.definition.components.filter(c => componentPresentation(e.pack, c.id)?.identityPropertyIds === undefined).map(c => key(e.pack.id,c.id))).sort();
+ const actualKeys = catalog.entries.flatMap(e => e.definition.components.filter(c => componentPresentation(e.pack, c.id)?.identityPropertyIds === undefined).map(c => key(e.pack.id,c.id))).filter(k => !addedLater.has(k)).sort();
  assert.equal(catalog.denominators.photoIndexSHA, PINS.indexSHA);
  assert.deepEqual(actualKeys, expected, 'an unapproved omission/adoption is a regression, even if total count is unchanged');
  assert.equal(actualKeys.length, count);

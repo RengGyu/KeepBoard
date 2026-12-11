@@ -57,7 +57,7 @@ test('presentation-only regeneration is byte reproducible and preserves every ex
  const hashes=await Promise.all(protectedFiles.map(async f=>[f,hash(await readFile(f))] as const));const temp=await mkdtemp(path.join(tmpdir(),'kb-presentation-'));
  for(const label of ['a','b'])execFileSync('python3',['tools/readouts/generate.py','--presentation-only','--presentation-output',path.join(temp,label+'.json'),'--report-dir',path.join(temp,label)],{stdio:'pipe'});
  assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile(path.join(temp,'b.json'),'utf8'));assert.equal(await readFile(path.join(temp,'a.json'),'utf8'),await readFile('shared/readouts/component-presentation.generated.json','utf8'));
- const report=await readFile(path.join(temp,'a/generated-list.json'));assert.equal(report.toString(),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(hash(report),'172658508bf3f5610b9a9348fd505cdd38680a8bdc7787086defc0ae07bf58eb');
+ const report=await readFile(path.join(temp,'a/generated-list.json'));assert.equal(report.toString(),await readFile(path.join(temp,'b/generated-list.json'),'utf8'));assert.equal(hash(report),'8e1a3ccf3bdc177849a6798342d9fd024af3592e1666beea829f0a2326a04d62');
  const previous=JSON.parse(await readFile('docs/general-usefulness-20261117/declarations-list.json','utf8'));assert.equal(previous.version,'private-report-pointer-v1');assert.equal(previous.sha256,'a130d9c873c3cf22db31fafcb041be23630314aee31021b1e51e969116d02320');assert.equal(previous.bytes,283761);assert.match(previous.privatePath,/previous-declarations-list\.json$/);
  for(const [f,h] of hashes)assert.equal(hash(await readFile(f)),h,f+' modified');
 });
@@ -103,7 +103,7 @@ test('identity absence, explicit none and declared properties remain distinct wi
  const values={printedName:{status:'known' as const,value:'literal text'},name:{status:'unknown' as const,value:null},quantity:{status:'known' as const,value:0},owner:{status:'unknown' as const,value:null}},before=JSON.stringify(values),names=['printedName','name','title','printedName'];
  assert.deepEqual(displayNonApplicablePropertyIds(base,values,names),[]);assert.deepEqual(displayNonApplicablePropertyIds(undefined,values,names),[]);assert.deepEqual(displayNonApplicablePropertyIds(declared,values,names),[]);
  assert.deepEqual(displayNonApplicablePropertyIds(none,values,names),['printedName','name','title']);assert.deepEqual(displayNonApplicablePropertyIds(none,values),[]);assert.equal(JSON.stringify(values),before);
- const rows=games.flatMap(g=>g.components);assert.equal(rows.filter(c=>presentationIdentityState(c)==='none').length,32);assert.equal(rows.filter(c=>presentationIdentityState(c)==='undeclared').length,357);assert.equal(rows.filter(c=>presentationIdentityState(c)==='declared').length,32);
+ const rows=games.flatMap(g=>g.components);assert.equal(rows.filter(c=>presentationIdentityState(c)==='none').length,32);assert.equal(rows.filter(c=>presentationIdentityState(c)==='undeclared').length,370);assert.equal(rows.filter(c=>presentationIdentityState(c)==='declared').length,32);
  for(const c of rows.filter(c=>presentationIdentityState(c)==='none'))assert.equal(c.status,'explicit');
 });
 
