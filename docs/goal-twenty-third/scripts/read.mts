@@ -47,7 +47,7 @@ try{const result=await analyzeHostedObservation({plan,pack,reader,session:{},evi
  const rc=result.observationReceipts[0],ms=Date.now()-t0,usage=usageOf(await fs.readFile(path.join(dir,'native.sse'),'utf8'));
  // What the pilot looks at: rows per kind (a required kind with no row is a skip) and what the form forbids.
  const rows:Record<string,number>={};for(const o of rc.result.observations)rows[o.componentId]=(rows[o.componentId]??0)+1;
- const needed=truth.kindsRequired as string[],skipped=needed.filter(k=>!rows[k]);
+ const needed=[...new Set(truth.objects.filter((t:any)=>!t.optional&&t.kind!=='other').map((t:any)=>t.kind))] as string[],skipped=needed.filter(k=>!rows[k]);
  const units=rc.hostedWire?.physicalUnits??{},uncounted=rc.result.observations.filter((o:any)=>units[o.ref]==='group'&&!(o.quantity>=2)).length+(rc.hostedWire?.deferred??[]).filter((d:any)=>d.property==='listWire'&&d.reason==='row-count-missing').length;
  const formNotes=(rc.hostedWire?.deferred??[]).filter((d:any)=>d.property==='listWire').length,totalMismatch=(rc.hostedWire?.deferred??[]).filter((d:any)=>d.reason==='kind-count-mismatch').length;
  await write('outcome',{ok:true,completion:rc.result.completion,observations:rc.result.observations.length,ms,usage,rows,skippedKinds:skipped,uncountedGroups:uncounted,formNotes,totalMismatch});
