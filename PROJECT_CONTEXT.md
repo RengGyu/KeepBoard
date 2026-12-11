@@ -4,6 +4,10 @@
 코드 기준: `handoff/claude-gamepacks-ui-20261026`, 제품 진행 스냅샷 `e4f9490`, Pro P0/P1 제품 커밋 `a73acc2`, Astra 자동위치 제품 커밋 `818c7f1` 및 후속 검토 자료 커밋. 11월12일까지의 미커밋·미추적 제품 구현을 스냅샷에 포함했다.
 초기 감사는 소스/데이터 읽기였고 당시 판독·배포는 없었다. 후속 제품 구현·실호출·Chrome 검수·모바일 결과 공유는 아래 날짜별 통합 근거에 구분한다. [상세 근거와 범위](docs/code-context-audit-20261111/evidence.md).
 
+## 2026-12-11 24회차: Gemini 저가 모델 3개 (시험용 경로, 앱 판독기 변경 없음)
+
+기본 판독 요청(v3)을 앱 코드로 만들어 상자 문장만 Gemini 형식(0~1000)으로 바꿔 보냈다(장부 233~293, 61회). **구역 사진 8장 중 통과: gemini-3.8-flash 3장, gemini-3.1-flash-lite 2장, gemini-2.5-flash-lite 0장(시범에서 답 양식을 따르지 않아 멈춤). 통과한 모델 없음.** 판독 1회 평균은 3.1 Flash-Lite 0.0037달러·6.5초, 3.8 Flash 0.0086달러·15.8초다. 주원인은 놓침과 종류 건너뜀이다. 규칙·결과: [docs/goal-twenty-fourth/LOG.md](docs/goal-twenty-fourth/LOG.md).
+
 ## 2026-12-11 23회차: 지금 양식(v3)으로 Haiku 5.5 (작업 공간 `release1/photo-first`, 기본 판독기 변경 없음)
 
 원가를 보려고 기본 판독기와 모델만 다른 요청(`claude-haiku-5-5`, effort `xhigh`)으로 20회차 개발 사진 10장을 3회씩 읽었다(장부 203~232, 30회, 실패 0, 누적 232회). **구역 사진 8장 중 Haiku는 3장 통과, 같은 사진의 저장된 Sonnet 답은 8장 통과다.** 판독 1회 평균은 Haiku 0.011달러·89초, Sonnet 0.097달러·64초다. Haiku는 작은 나무 조각과 비슷한 종류(TI4 지휘 토큰·교역품, 스페이스 베이스 마커)에서 종류를 바꿔 적거나 놓치고, 같은 사진에서도 답마다 차이가 크다. 배치 API는 문서상 지금 요청(json_schema, 생각, 사진)을 받고 50% 싸지만 결과가 대부분 1시간 안, 길면 24시간 뒤에 온다. 규칙·결과: [docs/goal-twenty-third/PREREG.md](docs/goal-twenty-third/PREREG.md), [LOG.md](docs/goal-twenty-third/LOG.md). 판독 스크립트의 요약 줄 오류 1건을 점수를 보기 전에 고쳤다(LOG 보정 1).
