@@ -118,8 +118,15 @@ function reviseContract(){
  });
  contract.source_revision={id:'gamepack-revision-20261026',authority:'User-approved rules-first revision (Cloud handoff 2026-10-26): common, public personal, owner-private and hidden areas separated per game from its source.',previousContractSHA256:HISTORICAL_CONTRACT.sha256,previousContractFile:HISTORICAL_CONTRACT.file,revisedGameIds:revised};
  writeFileSync('shared/capture-profiles.json',JSON.stringify(profiles)+'\n');
- // Inputs follow the files they pin, except shared/splendor.ts: its historical pin stays so the generator's approved R3 provenance still applies.
- for(const input of contract.inputs)if(input.file!=='shared/splendor.ts')input.sha256=sha(readFileSync(input.file));
+ // Every input keeps the pin of the current contract, so the approved later revisions the generator accepts against those pins keep their provenance.
+ // Only generated data this revision actually changed (bytes differ from the last accepted manifest) follows its file.
+ const current=read(path),accepted=read('game-photo-definitions/manifest.json').inputs;
+ const generatedData=(file:string)=>file==='gamepacks/generated/game-essentials.json'||file==='shared/capture-profiles.json'||file.startsWith('shared/readouts/catalogs/');
+ for(const input of contract.inputs){
+  const pinned=current.inputs.find((i:Row)=>i.file===input.file);if(!pinned)throw Error(`Input missing from the current contract: ${input.file}`);
+  const actual=generatedData(input.file)?sha(readFileSync(input.file)):null;
+  input.sha256=actual&&actual!==accepted.find((i:Row)=>i.file===input.file)?.sha256?actual:pinned.sha256;
+ }
  writeFileSync(path,contractText(contract));
  console.log(JSON.stringify({games:contract.games.length,revised,contractSHA:sha(readFileSync(path)),previousSHA}));
 }
