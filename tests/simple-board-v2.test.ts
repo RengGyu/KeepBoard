@@ -108,3 +108,22 @@ test('turn is kept in currentPlayer (player id) or, for packs without it such as
  const s=session();assert.deepEqual(turnUpdate(s,ti4,'p2'),{answers:[{field:'turn',value:'둘'}]});assert.deepEqual(turnUpdate(s,ti4,null),{answers:[{field:'turn',value:null}]});
  assert.equal(turnPlayer(session({assertions:[{field:'turn',status:'accepted',value:'둘'}]}),ti4),'p2');assert.equal(turnPlayer(session({assertions:[{field:'turn',status:'accepted',value:'파랑 차례였음'}]}),ti4),'','free text stays unknown');
 });
+
+test('part names from a real Catan read: no quantity, colour only when alone, kind before bare values', async () => {
+ const {partLabel}=await import('../src/simpleBoard.ts');
+ assert.equal(partLabel('도시',[],['빨강']),'도시 · 빨강');
+ assert.equal(partLabel('숫자 토큰',['6'],['나무색']),'숫자 토큰 · 6');
+ assert.equal(partLabel('지형',['목초지'],['연두']),'목초지');
+ assert.equal(partLabel('종류 미확인',['뒷면'],['회색']),'종류 미확인 · 뒷면');
+ assert.equal(partLabel('도둑',[],[]),'도둑');
+});
+
+test('a read quantity property is neither a name part nor a drawn number', async () => {
+ const {simpleRead}=await import('../src/simpleBoard.ts');const {builtinPacks}=await import('../gamepacks/catalog');
+ const pack=builtinPacks().find((p:any)=>p.id==='catan-base')!;
+ const obs=(ref:string,componentId:string,properties:Record<string,unknown>)=>({ref,componentId,bbox:{x:0.1,y:0.1,width:0.1,height:0.1},quantity:1,properties:Object.fromEntries(Object.entries(properties).map(([k,v])=>[k,{state:'observed',value:v}]))});
+ const a:any={id:'a1',status:'accepted',ownerId:null,observationReceipts:[{request:{images:[{evidenceId:'e1'}]},result:{observations:[obs('o1','city',{observedColor:'red',quantity:1}),obs('o2','number-token',{number:6,observedColor:'beige',quantity:1})]}}]};
+ const read=simpleRead(pack as any,[a],undefined);
+ assert.deepEqual(read.items.map(i=>read.labelFor(i)),['도시 · 빨강','숫자 토큰 · 6']);
+ assert.deepEqual(read.items.map(i=>'quantity' in read.info(i).values),[false,false]);
+});
