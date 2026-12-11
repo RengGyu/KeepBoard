@@ -117,7 +117,7 @@ test('two readings are merged with the Claude reader\'s rule: the second adds on
 test('failures keep their reason: quota, account, rejected form, off-schema answer, empty answer, cut-off answer',async()=>{
  const f=await fixture(),profile=geminiProfile('gemini-2.5-flash-lite'),plan=await f.prepare(new GeminiBoxReader({profile,key}));
  const fails=async(fetcher:typeof fetch,failure:string,status?:number)=>assert.rejects(new GeminiBoxReader({profile,key,fetch:fetcher}).read(plan.request,f.definition,f.photo,'image/png'),(e:any)=>e instanceof GeminiReadError&&e.failure===failure&&e.status===status,failure);
- await fails(serve(()=>({}),429).fetcher,'quota',429);await fails(serve(()=>({}),403).fetcher,'account',403);await fails(serve(()=>({}),400).fetcher,'rejected',400);await fails(serve(()=>({}),503).fetcher,'http',503);
+ await fails(serve(()=>({}),429).fetcher,'quota',429);await fails(serve(()=>({}),403).fetcher,'account',403);await fails(serve(()=>({}),402).fetcher,'account',402);await fails(serve(()=>({}),400).fetcher,'rejected',400);await fails(serve(()=>({}),503).fetcher,'http',503);
  // 24회차의 2.5 Flash-Lite 답: 코드 울타리로 싼 JSON. 고쳐 읽지 않는다.
  await fails(serve(()=>answer('```json\n{"v":4,"kinds":{}}\n```')).fetcher,'off-schema');
  await fails(serve(()=>answer({v:4,items:[]})).fetcher,'off-schema');

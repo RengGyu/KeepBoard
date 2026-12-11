@@ -15,7 +15,7 @@ import {checkGeminiProfile,GEMINI_MODELS,type GeminiProfile} from './geminiProfi
  * 자동 재시도 0, 다른 모델로 자동 대체 없음. 사진은 자르지 않는다. 예전 geminiGameReader.ts(kind gemini-game-observation-v1)는 그대로 둔다.
  */
 export type GeminiReadFailure='quota'|'account'|'rejected'|'blocked'|'off-schema'|'empty'|'truncated'|'http'|'network';
-/** 실패 까닭을 조용히 넘기지 않는다: 한도(429), 계정(401·403), 양식 거절(400), 차단, 양식 밖 답, 빈 답, 끊긴 답을 가른다. */
+/** 실패 까닭을 조용히 넘기지 않는다: 한도(429), 계정(401·403, 선불 잔액 없음 402), 양식 거절(400), 차단, 양식 밖 답, 빈 답, 끊긴 답을 가른다. */
 export class GeminiReadError extends Error{
  constructor(readonly failure:GeminiReadFailure,message:string,readonly status?:number){super(message);this.name='GeminiReadError';}
 }
@@ -142,7 +142,7 @@ export class GeminiBoxReader{
   const start=performance.now();let response:Response;
   try{response=await (this.config.fetch??fetch)(`https://generativelanguage.googleapis.com/v1beta/models/${this.profile.model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:AbortSignal.timeout(this.profile.timeoutMs),redirect:'error'});}
   catch(error){if(error instanceof GeminiReadError)throw error;throw new GeminiReadError('network','Gemini 판독 요청이 연결되지 않았습니다. 원본과 기존 기록은 유지됩니다.');}
-  if(!response.ok){const s=response.status;throw new GeminiReadError(s===429?'quota':s===401||s===403?'account':s===400?'rejected':'http',`Gemini 판독 요청이 실패했습니다 (${s}). 원본과 기존 기록은 유지됩니다.`,s);}
+  if(!response.ok){const s=response.status;throw new GeminiReadError(s===429?'quota':s===401||s===402||s===403?'account':s===400?'rejected':'http',`Gemini 판독 요청이 실패했습니다 (${s}). 원본과 기존 기록은 유지됩니다.`,s);}
   let native:unknown;try{native=await response.json();}catch{throw new GeminiReadError('off-schema','Gemini 응답을 읽지 못했습니다. 원본은 유지됩니다.');}
   return {...geminiAnswerText(native),ms:performance.now()-start,...(kind===undefined?{}:{kind})};
  }
