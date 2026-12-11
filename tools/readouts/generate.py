@@ -40,6 +40,9 @@ ENUM_OVERRIDES={
  ('forest-shuffle','cards','usedSection'):[('whole','전체'),('top','상단'),('bottom','하단'),('left','왼쪽'),('right','오른쪽')]
 }
 CHOICE_RANGES=json.loads((HERE/'visible-choice-ranges.json').read_text())['changes']
+# Approved 2026-11-03 reading corrections (generate-photo-definitions.mts approvedReadingCorrections), kept here so regeneration reproduces the committed catalogs.
+FIXTURE_LABELS={}
+READING_CORRECTIONS={('machi-koro','cards','activationNumber'):{'literalNumberText':True},('gloomhaven','map','featureType'):{'label':'보이는 문·장애물·지형(입체물 포함)','faceOnly':None}}
 BOUNDS={('hanabi','cards','number'):(1,5),('codenames','words','row'):(1,5),('codenames','words','column'):(1,5)}
 # Photo colour is not ownership. Exact lists only where current source explicitly supplies the types.
 SOURCES_CHECKED={
@@ -96,6 +99,10 @@ def build_game(g,profiles):
             if key in ENUM_OVERRIDES:
                 f['type']='enum';f.pop('min',None);f['options']=[{'value':v,'label':l} for v,l in ENUM_OVERRIDES[key]]
             if key in BOUNDS:f['min'],f['max']=BOUNDS[key]
+            if 'label' in READING_CORRECTIONS.get(key,{}):FIXTURE_LABELS[(gid,f['id'],READING_CORRECTIONS[key]['label'])]=f['label']  # synthetic fixtures keep their committed text
+            for k,v in READING_CORRECTIONS.get(key,{}).items():
+                if v is None:f.pop(k,None)
+                else:f[k]=v
             for choice in CHOICE_RANGES:
                 if (choice['gameId'],choice['componentId'],choice['propertyId'])==key:
                     f['correctionChoices']={k:choice[k] for k in ['min','max','options'] if k in choice}
@@ -134,7 +141,7 @@ def make_schema(d):
 def sample_value(f):
     t=f['type']
     if t=='enum':return f['options'][0]['value']
-    if t in ['text']:return '합성 '+f['label']
+    if t in ['text']:return '합성 '+next((old for (g,i,new),old in FIXTURE_LABELS.items() if i==f['id'] and new==f['label']),f['label'])
     if t=='player':return 'synthetic-player'
     if t=='integer':return max(0,f.get('min',0))
     if t=='boolean':return False
