@@ -8,3 +8,4 @@
 - `scripts/check-baseline.mts`: 3.1 Flash-Lite·3.8 Flash의 기준 요청이 24회차 요청 60건과 모두 같다.
 - `scripts/score.mts f38-B`: 24회차 답을 다시 재면 24회차 점수와 같다(답 30개의 점수 칸 모두 같음).
 - 조건 8개를 `read.mts … --dry`로 요청을 만드는 데까지 확인했다(보내지 않음).
+- 규칙 문서와 코드 커밋 `4e905d0`, `PREREG.md` SHA-256 `2f267b84f76e9a0212d63f86dc5ffa00d28339967da58ab634367b20ed3dce7e`. 이 뒤에 판독을 보냈다.
