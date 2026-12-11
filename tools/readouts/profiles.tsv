@@ -160,6 +160,9 @@ gaia-project/sectors|sectorLabel:t:섹터 표기;planetType:t:행성 유형;loca
 gaia-project/structures|structureType:t:건물·가이아포머·위성;level:i:표시 레벨;owner:p:소유 플레이어:M
 gaia-project/tech|tileType:t:기술·연방·부스터;shownSide:t:보이는 면;owner:p:소유 플레이어:M
 gaia-project/resources|resourceType:t:광석·크레딧·지식·QIC·파워;powerBowl:t:파워 그릇:M;displayValue:s:보이는 수치
+gaia-project/markers|trackType:t:연구 분야·승점 트랙;trackValue:i:놓인 단계·칸 숫자;owner:p:소유 플레이어:M
+gaia-project/scoring|tileType:t:라운드 점수·최종 점수;roundSpace:i:놓인 라운드 칸
+gaia-project/actions|coveredSpace:t:덮은 행동 칸
 galaxy-trucker/ships|partLabel:t:부품 표기;connectorShape:t:연결부 형태;cell:t:함선 격자칸:M
 galaxy-trucker/contents|contentType:t:승무원·화물·배터리 종류;parentSlot:t:부모 부품·수용칸:M
 galaxy-trucker/flight|trackPosition:i:보이는 비행칸;currentAdventure:t:공개 모험 표기;remainingEffect:t:미해결 처리:M
@@ -357,9 +360,12 @@ star-wars-rebellion/leaders|leader:t:지도자 표기;leaderZone:t:미션·시�
 star-wars-rebellion/cards|cardType:t:진영·임무 카드;cardArea:t:손패·공개·미공개 구분:M
 star-wars-rebellion/markers|markerType:t:충성·복종·사보타주·시간·평판;shownSide:t:보이는 면;trackValue:s:트랙 위치값;system:t:시스템 대상:M
 stone-age/workers|workerZone:t:행동·대기:M;actionSlot:t:행동칸:M;owner:p:소유 플레이어:M
-stone-age/goods|goodsType:t:목재·벽돌·돌·금·음식·도구;toolValue:i:도구 표시값
+stone-age/goods|goodsType:t:목재·벽돌·돌·금·음식
 stone-age/cards|cardArea:t:시장·개인 획득:M;printedSymbols:m:보이는 카드 기호·값
 stone-age/dice|dieValue:i:윗면 눈;toolUsed:t:직접 확인한 도구 사용:M;resolution:t:굴림 처리 지점:M
+stone-age/markers|trackType:t:점수 트랙·농업 트랙;trackValue:i:놓인 칸 숫자;owner:p:소유 플레이어:M
+stone-age/tools|toolValue:i:도구 값;turned:t:돌려 놓음(이번 라운드에 씀)·바로 놓음
+stone-age/buildings|pileCount:i:더미에 남은 장수;owner:p:가진 플레이어:M
 tapestry/buildings|buildingType:t:건물 종류;buildingZone:t:수입판·수도·지도:M;cell:t:실제 배치칸:M
 tapestry/tiles|tileType:t:지도·수도·문명판;editionMark:t:보이는 판본·개정 표기;cell:t:격자 위치:M
 tapestry/cards|cardType:t:태피스트리·기술;cardArea:t:손패·시대·기술칸:M;stage:i:확인한 기술 단계:M
@@ -367,7 +373,11 @@ tapestry/markers|trackType:t:자원·진행 트랙;displayValue:s:보이는 값
 terra-mystica/terrain|terrainType:t:현재 보이는 지형;underlying:t:확인된 인쇄 바탕:M;location:t:지도칸:M
 terra-mystica/buildings|buildingType:t:건물·다리;owner:p:소유 플레이어:M;endpoints:t:다리 양 끝:M
 terra-mystica/resources|resourceType:t:자원·파워;powerBowl:t:파워 그릇:M;displayValue:s:보이는 값
-terra-mystica/tiles|itemType:t:도시 타일·호의 타일·보너스 카드;actionMark:t:보이는 행동 표식;useState:t:획득·교체·사용 확인:M
+terra-mystica/tiles|itemType:t:도시 타일·호의 타일;actionMark:t:보이는 행동 표식;useState:t:획득·교체·사용 확인:M
+terra-mystica/markers|trackType:t:종교(불·물·흙·바람)·승점·교환·항해 트랙;trackValue:i:놓인 칸 숫자;owner:p:소유 플레이어:M
+terra-mystica/bonus|coinsOn:i:위에 쌓인 동전 수;owner:p:가진 플레이어:M
+terra-mystica/scoring|roundSpace:i:놓인 라운드 칸
+terra-mystica/actions|coveredSpace:t:덮은 행동 칸
 terraforming-mars/terrain|tileType:t:지형 종류;mapCell:t:지도칸:M;owner:p:소유 플레이어:M
 terraforming-mars/cards|cardType:t:기업·지속·사건 프로젝트;cardArea:t:손패·설치·버림:M
 terraforming-mars/cubes|cubeRole:t:소유 표식·자원 값 구분:M;observedMaterial:t:보이는 색·금속 형태;nominalValue:i:직접 확인한 재화 값:M
@@ -389,6 +399,9 @@ twilight-imperium-4/units|unitType:t:유닛 종류;owner:p:소유 플레이어:M
 twilight-imperium-4/command|pool:t:전술·전략·함대·활성화 구분:M;systemTarget:t:활성화 시스템:M;owner:p:소유 플레이어:M
 twilight-imperium-4/cards|cardType:t:행성·전략·행동·목표;cardArea:t:공개·허용 비밀·손패:M;useState:t:준비·소진·사용 여부:M
 twilight-imperium-4/trade|resourceType:t:상품·교역품;resourceZone:t:보유·공급:M
+twilight-imperium-4/score|trackValue:i:놓인 칸 숫자;owner:p:소유 플레이어:M
+twilight-imperium-4/speaker|holder:p:보유 플레이어:M
+twilight-imperium-4/custodians|location:t:메카톨 렉스 위·치워짐:M
 twilight-struggle/map|countryLabel:t:국가 표기;regionLabel:t:지역 표기;battleground:t:전장국 인쇄 표시;influence:m:보이는 진영별 영향력
 twilight-struggle/markers|trackType:t:트랙 종류;faction:t:진영 표기;displayValue:s:표시값
 twilight-struggle/cards|cardArea:t:손패·헤드라인·진행·버림·제거:M;persistentEffect:t:확인한 지속 효과:M

@@ -130,7 +130,7 @@ def generate_presentation(root:Path,output:Path,report:Path):
                 row={'componentId':c['id'],**({'identityPropertyIds':identity} if identity is not None else {}),'categoryPropertyIds':category,**({'parts':parts} if parts else {}),**({'categoryColors':colors} if colors is not None else {}),**({'allowedValues':allowed} if allowed is not None else {}),**({'categoryColorAliases':aliases} if aliases is not None else {}),**({'facePresentation':faces} if faces is not None else {}),**({'propertyApplicability':applicability} if applicability else {}),'status':'explicit' if override else 'draft' if identity or category else 'undeclared','evidence':ev,'undeclaredReasons':reasons}
                 components.append(row);rows.append({'gameId':gid,**{k:v for k,v in row.items() if k!='evidence'},'ruleIds':list(dict.fromkeys(e['ruleId'] for e in ev))})
             games.append({'version':'component-presentation-v1','packId':d['runtimePackId'],'packVersion':d['packVersion'],'gameId':gid,'editionId':d['editionId'],'sourceSHA':d['sourceSHA'],'schema':d['schema'],'components':components})
-    if len(seen)!=117 or len(rows)!=421:raise ValueError('Expected exact117 games/421 common components')
+    if len(seen)!=117 or len(rows)!=434:raise ValueError('Expected exact117 games/434 common components')
     if set(overrides)-{(r['gameId'],r['componentId']) for r in rows}:raise ValueError('Unknown explicit declaration')
     games.sort(key=lambda g:g['gameId']);rows.sort(key=lambda r:(r['gameId'],r['componentId']))
     artifact={'version':'component-presentations-v1','games':games,'inputs':[{'file':f,'sha256':h} for f,h in sorted(inputs.items())]}

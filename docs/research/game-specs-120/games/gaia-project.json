@@ -91,6 +91,63 @@
         "gaia-project.primary"
       ],
       "confidence": "reported"
+    },
+    {
+      "id": "markers",
+      "name": "플레이어 토큰",
+      "kind": "token",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "세력 색 플레이어 토큰 7개. 연구판의 연구 분야 여섯 곳에 하나씩(단계 0~5), 일곱째는 승점 트랙에 승점 표식으로 놓는다. 트랙 종류와 놓인 칸을 기록한다.",
+      "source_refs": [
+        "gaia-project.cloud-rules"
+      ],
+      "confidence": "verified"
+    },
+    {
+      "id": "scoring",
+      "name": "라운드·최종 점수 타일",
+      "kind": "tile",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "점수판의 라운드 칸 1~6에 라운드 점수 타일을 한 장씩, 최종 점수 칸에 최종 점수 타일 2장을 놓는다. 어느 칸에 어느 타일이 있는지 기록한다.",
+      "source_refs": [
+        "gaia-project.cloud-rules"
+      ],
+      "confidence": "verified"
+    },
+    {
+      "id": "actions",
+      "name": "행동 토큰",
+      "kind": "token",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "행동 토큰 20개. 이번 라운드에 쓴 파워 행동·Q.I.C. 행동 칸(연구판)과 특수 행동 칸(세력판·기술 타일·라운드 부스터)을 덮는다.",
+      "source_refs": [
+        "gaia-project.cloud-rules"
+      ],
+      "confidence": "verified"
     }
   ],
   "layout": {
@@ -129,7 +186,8 @@
         "component_ids": [
           "structures",
           "tech",
-          "resources"
+          "resources",
+          "actions"
         ],
         "anchor_contract": "건물 공급 트랙과 세 파워 그릇/가이아 구역을 분리.",
         "description": "세력판의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -148,7 +206,10 @@
           "track"
         ],
         "component_ids": [
-          "tech"
+          "tech",
+          "markers",
+          "scoring",
+          "actions"
         ],
         "anchor_contract": "기술별 트랙·현재 라운드/최종 목표와 공용 행동 사용 표시.",
         "description": "연구·득점의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -203,7 +264,8 @@
       "component_ids": [
         "structures",
         "tech",
-        "resources"
+        "resources",
+        "actions"
       ],
       "area_ids": [
         "faction"
@@ -226,7 +288,10 @@
       ],
       "description": "기술별 트랙·현재 라운드/최종 목표와 공용 행동 사용 표시. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
       "component_ids": [
-        "tech"
+        "tech",
+        "markers",
+        "scoring",
+        "actions"
       ],
       "area_ids": [
         "research"
@@ -498,7 +563,8 @@
         "component_ids": [
           "structures",
           "tech",
-          "resources"
+          "resources",
+          "actions"
         ],
         "field_ids": [
           "faction.scene"
@@ -526,7 +592,10 @@
         "id": "research.edit",
         "scope": "public",
         "component_ids": [
-          "tech"
+          "tech",
+          "markers",
+          "scoring",
+          "actions"
         ],
         "field_ids": [
           "research.scene"
@@ -580,6 +649,15 @@
       "access": "search-index",
       "checked_at": "2026-10-21",
       "note": "공식 규칙 검색 본문에서 가이아포머·초차원→가이아 변환·다음 라운드 가이아 단계와 연구 조건 확인. 공식 상품은 세력별 행성·연구·건물 확장 설명."
+    },
+    {
+      "id": "gaia-project.cloud-rules",
+      "title": "Gaia Project Capstone base — English Rules",
+      "url": "https://capstone-games.com/cdn/shop/files/Gaia-Project-Rules-CG.0609sm2_1.pdf",
+      "kind": "official-rules",
+      "access": "opened",
+      "checked_at": "2026-12-11",
+      "note": "p.2 Components(1 Research Board, 1 Scoring Board, 10 Round Scoring Tiles, 6 Final Scoring Tiles, 20 Action Tokens); 준비: 플레이어 토큰 6개를 연구 분야 여섯 곳의 0단계에, 일곱째를 승점 트랙 10칸에 놓음; 점수판에 라운드 점수 타일 6장·최종 점수 타일 2장; 쓴 파워·Q.I.C.·특수 행동 칸에 행동 토큰. 본문 사본: docs/release-step1/cloud/sources/gaia-project-rules.txt. 전체 규칙 확인으로 확대하지 않음."
     },
     {
       "id": "essentials.storage-guidance",

@@ -14,8 +14,8 @@ const games=generated.games as GamePresentationDefinition[];
 const packFor=(d:GamePresentationDefinition)=>({id:d.packId,version:d.packVersion,runtime:{source:{gameId:d.gameId,editionId:d.editionId,sha256:d.sourceSHA}}} as GamePack);
 const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 
-test('117 exact games / 421 components have conservative valid literal declarations, real evidence pointers and missing reasons',async()=>{
- assert.equal(games.length,117);assert.equal(new Set(games.map(g=>g.gameId)).size,117);assert.equal(games.flatMap(g=>g.components).length,421);
+test('117 exact games / 434 components have conservative valid literal declarations, real evidence pointers and missing reasons',async()=>{
+ assert.equal(games.length,117);assert.equal(new Set(games.map(g=>g.gameId)).size,117);assert.equal(games.flatMap(g=>g.components).length,434);
  const files=new Map<string,any>();
  for(const input of generated.inputs){const bytes=await readFile(input.file);assert.equal(hash(bytes),input.sha256);files.set(input.file,input.file.endsWith('.json')?JSON.parse(bytes.toString()):bytes.toString().split('\n'));}
  for(const g of games){const d=GAME_READOUTS[g.gameId],pack=packFor(g);assert(matchesGamePresentation(g,pack,d));assert.deepEqual(g.components.map(c=>c.componentId),d.components.map(c=>c.id));

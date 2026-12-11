@@ -3062,8 +3062,8 @@
     "runtimePackId": "stone-age",
     "schema": "stone-age-v1",
     "editionId": "base",
-    "sourceSHA": "0aca148f0847528f0e476999f0460cdbb0eba5980a5bcdee55099845d701be02",
-    "packVersion": "1.0.0-essentials-2.0aca148f0847",
+    "sourceSHA": "89ed95fd7e766010d8f8721f67ee1841aaeff9c88b6ad7d7d596d502cfec6dbe",
+    "packVersion": "1.0.0-essentials-2.89ed95fd7e76",
     "title": "스톤 에이지",
     "batch": "03-workers-economy",
     "sourceVerification": "attachment-only",
@@ -3106,39 +3106,31 @@
       },
       {
         "id": "goods",
-        "name": "음식·자원·도구",
+        "name": "음식·자원",
         "kind": "token",
-        "description": "목재/벽돌/돌/금·음식·도구 타일.",
+        "description": "목재/벽돌/돌/금과 음식 토큰. 도구는 별도 구성물(tools)로 분리했다.",
         "fields": [
           {
             "id": "observedColor",
             "label": "사진에서 본 색·재질",
             "type": "text",
             "acquisition": "visible",
-            "sourceText": "관측 색은 소유자 ID나 자원 가치로 자동 변환하지 않는다. 목재/벽돌/돌/금·음식·도구 타일."
+            "sourceText": "관측 색은 소유자 ID나 자원 가치로 자동 변환하지 않는다. 목재/벽돌/돌/금과 음식 토큰. 도구는 별도 구성물(tools)로 분리했다."
           },
           {
             "id": "goodsType",
             "type": "text",
-            "label": "목재·벽돌·돌·금·음식·도구",
+            "label": "목재·벽돌·돌·금·음식",
             "acquisition": "visible",
-            "sourceText": "목재/벽돌/돌/금·음식·도구 타일."
-          },
-          {
-            "id": "toolValue",
-            "type": "integer",
-            "label": "도구 표시값",
-            "acquisition": "visible",
-            "min": 0,
-            "sourceText": "목재/벽돌/돌/금·음식·도구 타일."
+            "sourceText": "목재/벽돌/돌/금과 음식 토큰. 도구는 별도 구성물(tools)로 분리했다."
           }
         ]
       },
       {
         "id": "cards",
-        "name": "건물·문명 카드",
+        "name": "문명 카드",
         "kind": "card",
-        "description": "공용 시장과 개인 획득, 공개/가린 면.",
+        "description": "공용 진열 4칸과 개인 획득, 공개/가린 면. 건물은 별도 구성물(buildings)로 분리했다.",
         "fields": [
           {
             "id": "face",
@@ -3162,7 +3154,7 @@
             "label": "읽히는 인쇄 표기",
             "type": "text",
             "acquisition": "visible",
-            "sourceText": "공용 시장과 개인 획득, 공개/가린 면.",
+            "sourceText": "공용 진열 4칸과 개인 획득, 공개/가린 면. 건물은 별도 구성물(buildings)로 분리했다.",
             "faceOnly": true
           },
           {
@@ -3170,14 +3162,14 @@
             "type": "text",
             "label": "시장·개인 획득",
             "acquisition": "manual",
-            "sourceText": "공용 시장과 개인 획득, 공개/가린 면. · 앱의 직접 확인 입력. 사진/규칙으로 과거·의도·소유·미관측 관계를 자동 결정하지 않는다."
+            "sourceText": "공용 진열 4칸과 개인 획득, 공개/가린 면. 건물은 별도 구성물(buildings)로 분리했다. · 앱의 직접 확인 입력. 사진/규칙으로 과거·의도·소유·미관측 관계를 자동 결정하지 않는다."
           },
           {
             "id": "printedSymbols",
             "type": "marks",
             "label": "보이는 카드 기호·값",
             "acquisition": "visible",
-            "sourceText": "공용 시장과 개인 획득, 공개/가린 면.",
+            "sourceText": "공용 진열 4칸과 개인 획득, 공개/가린 면. 건물은 별도 구성물(buildings)로 분리했다.",
             "faceOnly": true
           }
         ]
@@ -3216,6 +3208,142 @@
             "label": "굴림 처리 지점",
             "acquisition": "manual",
             "sourceText": "해결 중 굴림과 사용한 도구. · 앱의 직접 확인 입력. 사진/규칙으로 과거·의도·소유·미관측 관계를 자동 결정하지 않는다."
+          }
+        ]
+      },
+      {
+        "id": "markers",
+        "name": "점수·농업 표식",
+        "kind": "token",
+        "description": "플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다.",
+        "fields": [
+          {
+            "id": "observedColor",
+            "label": "사진에서 본 색·재질",
+            "type": "text",
+            "acquisition": "visible",
+            "sourceText": "관측 색은 소유자 ID나 자원 가치로 자동 변환하지 않는다. 플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다."
+          },
+          {
+            "id": "trackType",
+            "type": "text",
+            "label": "점수 트랙·농업 트랙",
+            "acquisition": "visible",
+            "sourceText": "플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다."
+          },
+          {
+            "id": "trackValue",
+            "type": "integer",
+            "label": "놓인 칸 숫자",
+            "acquisition": "visible",
+            "min": 0,
+            "sourceText": "플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다."
+          },
+          {
+            "id": "owner",
+            "type": "player",
+            "label": "소유 플레이어",
+            "acquisition": "manual",
+            "sourceText": "플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다. · 앱의 직접 확인 입력. 사진/규칙으로 과거·의도·소유·미관측 관계를 자동 결정하지 않는다."
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "name": "도구 타일",
+        "kind": "tile",
+        "description": "도구 타일 18개(1/2 면과 3/4 면). 개인판의 도구 칸에 놓고, 그 라운드에 쓰면 90도 돌려 둔다. 값과 돌려 놓았는지를 기록한다.",
+        "fields": [
+          {
+            "id": "face",
+            "label": "보이는 면",
+            "type": "enum",
+            "acquisition": "visible",
+            "sourceText": "앞면을 보지 못하면 앞면 상세는 미확인. 기존 명세의 face 보존.",
+            "options": [
+              {
+                "value": "front",
+                "label": "앞면"
+              },
+              {
+                "value": "back",
+                "label": "뒷면"
+              }
+            ]
+          },
+          {
+            "id": "printedName",
+            "label": "읽히는 인쇄 표기",
+            "type": "text",
+            "acquisition": "visible",
+            "sourceText": "도구 타일 18개(1/2 면과 3/4 면). 개인판의 도구 칸에 놓고, 그 라운드에 쓰면 90도 돌려 둔다. 값과 돌려 놓았는지를 기록한다.",
+            "faceOnly": true
+          },
+          {
+            "id": "toolValue",
+            "type": "integer",
+            "label": "도구 값",
+            "acquisition": "visible",
+            "min": 0,
+            "sourceText": "도구 타일 18개(1/2 면과 3/4 면). 개인판의 도구 칸에 놓고, 그 라운드에 쓰면 90도 돌려 둔다. 값과 돌려 놓았는지를 기록한다.",
+            "faceOnly": true
+          },
+          {
+            "id": "turned",
+            "type": "text",
+            "label": "돌려 놓음(이번 라운드에 씀)·바로 놓음",
+            "acquisition": "visible",
+            "sourceText": "도구 타일 18개(1/2 면과 3/4 면). 개인판의 도구 칸에 놓고, 그 라운드에 쓰면 90도 돌려 둔다. 값과 돌려 놓았는지를 기록한다.",
+            "faceOnly": true
+          }
+        ]
+      },
+      {
+        "id": "buildings",
+        "name": "건물 타일",
+        "kind": "tile",
+        "description": "건물 타일 28개. 7장씩 쌓은 더미를 인원수만큼 놓고 맨 위 한 장을 펼친다. 얻은 건물은 개인판에 놓는다. 더미마다 남은 장수와 펼친 타일을 기록한다.",
+        "fields": [
+          {
+            "id": "face",
+            "label": "보이는 면",
+            "type": "enum",
+            "acquisition": "visible",
+            "sourceText": "앞면을 보지 못하면 앞면 상세는 미확인. 기존 명세의 face 보존.",
+            "options": [
+              {
+                "value": "front",
+                "label": "앞면"
+              },
+              {
+                "value": "back",
+                "label": "뒷면"
+              }
+            ]
+          },
+          {
+            "id": "printedName",
+            "label": "읽히는 인쇄 표기",
+            "type": "text",
+            "acquisition": "visible",
+            "sourceText": "건물 타일 28개. 7장씩 쌓은 더미를 인원수만큼 놓고 맨 위 한 장을 펼친다. 얻은 건물은 개인판에 놓는다. 더미마다 남은 장수와 펼친 타일을 기록한다.",
+            "faceOnly": true
+          },
+          {
+            "id": "pileCount",
+            "type": "integer",
+            "label": "더미에 남은 장수",
+            "acquisition": "visible",
+            "min": 0,
+            "sourceText": "건물 타일 28개. 7장씩 쌓은 더미를 인원수만큼 놓고 맨 위 한 장을 펼친다. 얻은 건물은 개인판에 놓는다. 더미마다 남은 장수와 펼친 타일을 기록한다.",
+            "faceOnly": true
+          },
+          {
+            "id": "owner",
+            "type": "player",
+            "label": "가진 플레이어",
+            "acquisition": "manual",
+            "sourceText": "건물 타일 28개. 7장씩 쌓은 더미를 인원수만큼 놓고 맨 위 한 장을 펼친다. 얻은 건물은 개인판에 놓는다. 더미마다 남은 장수와 펼친 타일을 기록한다. · 앱의 직접 확인 입력. 사진/규칙으로 과거·의도·소유·미관측 관계를 자동 결정하지 않는다."
           }
         ]
       }

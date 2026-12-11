@@ -30,7 +30,7 @@ function nativeProperty(game:string,component:string,id:string):PropertySpec {
 }
 /** The historical contract (frozen before the runtime revision) and the one reviewed revision derived from it by tools/game-runtime/revise-inputs.ts contract. Only the reviewed revision is accepted. */
 export const HISTORICAL_CONTRACT_SHA256='2423a7b0601bddb9c3759b0e9c60b5602cc6045a86437975e101984320d4464b';
-export const APPROVED_CONTRACT={revision:'gamepack-revision-20261026',sha256:'00be673c319254b83941f88f09a8e33d4d1f29c0d8b5970d4080f72eb2c0c799'};
+export const APPROVED_CONTRACT={revision:'gamepack-revision-20261026',sha256:'ce9124d586a7e3aaf75a8418b57cdda1925b8570d8fd24d05420cbaa20e89eda'};
 // Exact reviewed loader extraction: no catalog/domain edits or source/version fallback.
 export const APPROVED_READOUT_LOADER_REVISION={
  registry:{file:'shared/readouts/registry.ts',contractSHA:'37572f10ec17c9b52cfbb4301336d6ed5fadb73b31617984dd5e7ffd441a8dce',sha256:'1cb96fd213efe6422ddae3472b93dec1ed3ceeda77496115d1ebc329a63b848a'},
