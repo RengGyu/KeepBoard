@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo Map Pins</title>
+<link rel="stylesheet" href="../../src/photo-map-pins.css">
+<style>
+  /* Preview frame only. The pins come from src/photo-map-pins.css. */
+  :root{--font-body:'Pretendard Variable',Pretendard,-apple-system,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+  html,body{margin:0;height:100%;background:#f5efe4;font-family:var(--font-body)}
+  .stage{position:relative;height:100%;display:flex;flex-direction:column}
+  .map{position:relative;flex:1;overflow:hidden;background:#2a2520}
+  .map>img{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(5px) saturate(.85)}
+  .half{position:relative;flex:1;overflow:hidden}
+  .half>img{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(5px) saturate(.85)}
+  .tag{position:absolute;left:8px;top:8px;z-index:5;padding:3px 8px;border-radius:8px;background:#fffcf6;color:#4a4239;font:600 12px/1.4 var(--font-body)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+// Static preview data only (stands in for the feature branch's markup).
+const q = new URLSearchParams(location.search);
+const NAMES = {red:'빨강',blue:'파랑',green:'초록',yellow:'노랑',purple:'보라',pink:'분홍',brown:'갈색',orange:'주황',white:'흰색',black:'검정',grey:'회색',natural:'나무색'};
+const COLORS = Object.keys(NAMES);
+
+function pin(p){
+  const b = document.createElement('button');
+  b.className = 'photo-map-marker';
+  b.type = 'button';
+  b.setAttribute('data-pin','');
+  if (p.c) b.dataset.color = p.c;
+  if (p.n >= 2) b.dataset.count = p.n;
+  if (p.x < 15) b.classList.add('at-left');
+  if (p.x > 85) b.classList.add('at-right');
+  if (p.sel) b.classList.add('selected');
+  b.style.left = p.x + '%';
+  b.style.top = p.y + '%';
+  const s = document.createElement('span');
+  s.textContent = (p.c ? NAMES[p.c] + ' 말' : '색 모르는 말') + (p.n >= 2 ? ' ' + p.n + '개' : '');
+  b.append(s);
+  return b;
+}
+
+// 40 pins: tight clusters (pins touching) plus a scatter, all 12 colours + unknown, counts 2–99.
+function fortyPins(){
+  let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const clusters = [[22,18,7],[62,26,8],[40,52,9],[78,62,6],[18,78,5]];
+  const pins = [];
+  clusters.forEach(([cx,cy,k]) => {
+    for (let i = 0; i < k; i++) pins.push({x: cx + (r()-.5)*24, y: cy + (r()-.5)*16});
+  });
+  while (pins.length < 40) pins.push({x: 5 + r()*90, y: 6 + r()*88});
+  const counts = [0,0,3,0,2,0,12,0,0,5,0,99,0,2,0,0,7,0,24,0,0,4,0,0,2,0,63,0,0,8,0,0,3,0,0,15,0,2,0,0];
+  return pins.map((p,i) => ({
+    x: Math.min(96, Math.max(4, +p.x.toFixed(1))),
+    y: Math.min(95, Math.max(5, +p.y.toFixed(1))),
+    c: i % 13 === 12 ? null : COLORS[(i * 5) % 12],
+    n: counts[i]
+  }));
+}
+
+const stage = document.getElementById('stage');
+const mode = q.get('mode') || 'map';
+
+if (mode === 'map') {
+  const map = document.createElement('div');
+  map.className = 'map';
+  map.innerHTML = `<img alt="" src="photo-${q.get('photo') === 'dark' ? 'dark' : 'light'}.jpg">`;
+  const pins = fortyPins();
+  const sel = q.has('sel') ? +q.get('sel') : 18;
+  if (sel >= 0 && pins[sel]) pins[sel].sel = true;
+  pins.forEach(p => map.append(pin(p)));
+  stage.append(map);
+} else {
+  // Every colour, unknown, counts and selected, on the light photo and on the dark photo.
+  for (const photo of ['light','dark']) {
+    const h = document.createElement('div');
+    h.className = 'half';
+    h.innerHTML = `<img alt="" src="photo-${photo}.jpg"><span class="tag">${photo === 'light' ? '밝은 사진' : '어두운 사진'}</span>`;
+    const all = [...COLORS, null];
+    all.forEach((c,i) => {
+      const col = i % 7, row = Math.floor(i / 7);
+      h.append(pin({c, x: 9 + col * 13.6, y: row ? 74 : 38, n: [0,3,0,12,0,99,2][col]}));
+    });
+    h.append(pin({c: 'white', x: 91, y: 74, n: 5, sel: photo === 'dark'}));
+    stage.append(h);
+  }
+}
+</script>
+</body>
+</html>
