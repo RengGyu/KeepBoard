@@ -4,7 +4,10 @@ gateway/.local/
 .env
 .env.*
 assets/research/
-docs/
+# docs/ stays out of the upload, except the one file a type-checked test imports (tests/aiResponse.test.ts).
+# `npm run build` runs `tsc --noEmit` over tests/, so without it the preview build stops with TS2307.
+docs/*
+!docs/lightweight-catan-trial
 node_modules/
 *.log
 *.zip
