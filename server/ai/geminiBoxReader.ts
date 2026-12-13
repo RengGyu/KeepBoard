@@ -7,6 +7,7 @@ import {buildClaudeGameBody,decodeClaudeGameObservation,decodeMergedClaudeReads,
 import {sentPhoto,pixelBoxSentence,BOX_SENTENCE,type SentPhoto} from './claudePixelBoxes';
 import {extractGeminiKey} from './geminiGameReader';
 import {checkGeminiProfile,GEMINI_MODELS,type GeminiProfile} from './geminiProfiles';
+import KIND_LOOKS from '../../gamepacks/kind-looks.json';
 /**
  * Gemini 상자 판독기 (25회차, docs/goal-twenty-fifth/DESIGN-GEMINI-READER.md).
  * 공통: 요청 문장, 답 양식, 해석은 Claude 상자 판독(종류별 양식 v3, 색·종류 값)의 코드를 그대로 부른다.
@@ -25,12 +26,14 @@ const record=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Arr
 /** 설정표의 한 줄을 저장되는 판독기 정보로. */
 export function geminiBoxIdentity(profile:GeminiProfile):GeminiBoxReaderIdentity{
  const p=checkGeminiProfile(profile);
- return {kind:'gemini-box-observation-v1',profile:p.id,model:p.model,api:'generateContent',thinkingLevel:p.thinking,mediaResolution:p.media,schemaAt:p.schemaAt,answerKeys:p.answerKeys,split:p.split,reads:p.reads,
+ return {kind:'gemini-box-observation-v1',profile:p.id,model:p.model,api:'generateContent',thinkingLevel:p.thinking,mediaResolution:p.media,schemaAt:p.schemaAt,answerKeys:p.answerKeys,split:p.split,reads:p.reads,...(p.listForm==='flat'?{listForm:'flat' as const}:{}),...(p.kindHints?{kindHints:KIND_LOOKS.version}:{}),
   boxWire:'norm-yxyx-1000',listWire:'by-kind-single-v3',valueWire:'plain-text-v1',adapterVersion:CLAUDE_IDENTITY.adapterVersion,maxOutputTokens:p.maxOutputTokens,timeoutMs:p.timeoutMs,automaticRetries:0};
 }
 /** 저장된 판독기 정보를 설정으로 되돌린다(저장된 세션을 그 값 그대로 다시 읽기 위해). */
 export function geminiProfileOf(identity:GeminiBoxReaderIdentity):GeminiProfile{
- return checkGeminiProfile({id:identity.profile,model:identity.model,thinking:identity.thinkingLevel,media:identity.mediaResolution,schemaAt:identity.schemaAt,answerKeys:identity.answerKeys,split:identity.split,reads:identity.reads,maxOutputTokens:identity.maxOutputTokens,timeoutMs:identity.timeoutMs});
+ // 생김새 문장은 판이 같을 때만 같은 요청이 된다. 다른 판으로 저장된 세션은 조용히 새 문장으로 읽지 않는다.
+ if(identity.kindHints!==undefined&&identity.kindHints!==KIND_LOOKS.version)throw Error('저장된 Gemini 설정의 생김새 문장 판이 지금 것과 다릅니다: '+identity.kindHints);
+ return checkGeminiProfile({id:identity.profile,model:identity.model,thinking:identity.thinkingLevel,media:identity.mediaResolution,schemaAt:identity.schemaAt,answerKeys:identity.answerKeys,split:identity.split,reads:identity.reads,listForm:identity.listForm??'by-kind',kindHints:identity.kindHints!==undefined,maxOutputTokens:identity.maxOutputTokens,timeoutMs:identity.timeoutMs});
 }
 /** 공통 요청·해석에 쓰는 Claude 판독기 정보: 양식과 값 받기는 이 판독기 정보의 것, 나머지는 기본 Claude 판독의 것. */
 export function commonFormIdentity(identity:GeminiBoxReaderIdentity):ClaudeReaderIdentity{
@@ -41,6 +44,17 @@ export function commonFormIdentity(identity:GeminiBoxReaderIdentity):ClaudeReade
 /** Gemini 기본 형식의 상자 문장. 낱말은 앱의 예전 상자 문장과 같고, 모를 때 적는 값만 종류별 양식에 맞춘다. */
 export const GEMINI_BOX_SENTENCE=BOX_SENTENCE.replace('b:null','b:[]');
 const NATIVE_BOX_SENTENCE=GEMINI_BOX_SENTENCE.replace('as b:[','as box_2d:[').replace('or b:[]','or box_2d:[]');
+/** 26회차: 종류별 양식(by-kind-single-v3)의 마지막 문단과 답 모양 문장. 평평한 양식은 이 둘을 바꾼다. */
+const BY_KIND_RETURN='Return only JSON {"v":4,"kinds":{"k0":[...],"k1":[...],...}}: one key "k"+code for every allowed kind, in code order, each holding the rows of that kind. Every key is required; a kind with no visible object has an empty list [].';
+const BY_KIND_ORDER='Fill the keys one at a time in the order of their codes k. For each kind, list every visible object of that kind across the whole photograph, including edges, overlapped objects and small pieces. Many similar objects still get one row each. Before closing a list, look over the whole photograph once more for objects of that kind: a closed list cannot be reopened. A list is empty only when no object of that kind is visible anywhere in the photograph. Do not stop early and do not list only examples.';
+const FLAT_RETURN='Return only JSON {"v":4,"rows":[...]}: one flat list of rows for the whole photograph; each row is about one kind, named by its code k. The list is empty only when no allowed object is visible anywhere in the photograph.';
+const FLAT_ORDER='Scan the photograph from the top left to the bottom right and write one row for each visible piece as you reach it, whatever its kind; every row names exactly one kind in k. Many similar pieces still get one row each. Before finishing, look over the whole photograph once more, especially its edges and small pieces, and add a row for every piece not yet written. Do not stop early and do not list only examples.';
+/** 생김새 한 줄씩(gamepacks/kind-looks.json). 요청의 종류 코드 순서(정렬한 종류 id)대로. 문장이 없는 종류가 있으면 실패한다. */
+export function kindLooksSentence(gameId:string,kindIds:readonly string[]):string{
+ const game=(KIND_LOOKS.games as Record<string,Record<string,string>>)[gameId];
+ const parts=kindIds.map((id,k)=>{const s=game?.[id];if(!s)throw Error(`생김새 문장이 없는 종류입니다: ${gameId}/${id}`);return `k${k} ${s}`;});
+ return 'How each kind looks: '+parts.join('; ')+'.';
+}
 const once=(text:string,from:string,to:string)=>{if(text.split(from).length!==2)throw Error('Gemini 요청 문장 변환을 확인하세요: '+from.slice(0,40));return text.replace(from,to);};
 /** 종류별 양식의 $ref를 그 자리에 풀어 쓴다(뜻은 같다). */
 function inlineRefs(schema:any):any{
@@ -65,10 +79,26 @@ function nativeRows(schema:any):any{
  * 기본 Claude 요청 본문을 Gemini 요청으로 바꾼다. kind가 있으면 그 종류 하나만 묻는 요청이다(종류별로 나눠 묻기).
  * 바꾸는 것: 상자 문장 한 줄, 답 양식의 $ref 풀기, (native면) 칸 이름, (kind면) 그 종류만 답하라는 한 문장. 그 밖의 글자는 그대로다.
  */
-export function buildGeminiBoxBody(claudeBody:ReturnType<typeof buildClaudeGameBody>,sent:{width:number;height:number},profile:GeminiProfile,kind?:number){
+export function buildGeminiBoxBody(claudeBody:ReturnType<typeof buildClaudeGameBody>,sent:{width:number;height:number},profile:GeminiProfile,kind?:number,looks?:string){
  const content=claudeBody.messages[0].content,img=content.find((c:any)=>c.type==='image') as any,textBlock=content.find((c:any)=>c.type==='text') as any;
- let text=once(textBlock.text,pixelBoxSentence(sent,'b:[]'),profile.answerKeys==='native'?NATIVE_BOX_SENTENCE:GEMINI_BOX_SENTENCE);
+ if(profile.kindHints!==!!looks)throw Error('Gemini 생김새 문장 설정과 요청을 확인하세요.');
+ const flat=profile.listForm==='flat';
+ let text=once(textBlock.text,pixelBoxSentence(sent,'b:[]'),profile.answerKeys==='native'||flat?NATIVE_BOX_SENTENCE:GEMINI_BOX_SENTENCE);
  let schema=inlineRefs(structuredClone(claudeBody.output_config.format.schema));
+ if(flat){
+  // 26회차 평평한 양식: 종류별 칸 대신 한 목록, 줄마다 종류 코드 k와 상자 box_2d. 마지막 지시는 맨 끝에 둔다.
+  const area=text.includes('Each row has exactly q,b,f,a,x,ar.');
+  text=once(text,BY_KIND_RETURN,FLAT_RETURN);
+  text=once(text,area?'Each row has exactly q,b,f,a,x,ar.':'Each row has exactly q,b,f,a,x.','Each row has exactly k,box_2d,q,f,a,x'+(area?',ar':'')+'. k is the numeric code of the kind of the piece.');
+  text=once(text,'put the number of visible pieces in q; b surrounds just those pieces.','put the number of visible pieces in q; box_2d surrounds just those pieces.');
+  text=once(text,'\n'+BY_KIND_ORDER,'')+'\n'+(looks?looks+'\n':'')+FLAT_ORDER;
+  const lists=schema.properties?.kinds?.properties;if(!record(lists))throw Error('Gemini 평평한 답 양식 변환을 확인하세요.');
+  const codes=Object.keys(lists).map(k=>Number(k.slice(1))),rows=Object.values(lists).map((l:any)=>l.items);
+  if(codes.some((c,i)=>c!==i)||rows.some(r=>JSON.stringify(r)!==JSON.stringify(rows[0]))||!record(rows[0]?.properties?.b))throw Error('Gemini 평평한 답 양식: 종류마다 줄 모양이 같아야 합니다.');
+  const {b,...others}=rows[0].properties,flatRow={...rows[0],properties:{k:{type:'integer',enum:codes},box_2d:b,...others},required:['k','box_2d',...rows[0].required.filter((x:string)=>x!=='b')]};
+  const {kinds:_k,...props}=schema.properties;
+  schema={...schema,properties:Object.fromEntries(Object.entries(props).flatMap(([key,v])=>key==='v'?[[key,v],['rows',{type:'array',items:flatRow}]]:[[key,v]])),required:schema.required.map((r:string)=>r==='kinds'?'rows':r)};
+ }else if(looks)text=once(text,'\n'+BY_KIND_ORDER,'\n'+looks+'\n'+BY_KIND_ORDER);
  if(profile.answerKeys==='native'){
   const area=text.includes('Each row has exactly q,b,f,a,x,ar.');
   text=once(text,area?'Each row has exactly q,b,f,a,x,ar.':'Each row has exactly q,b,f,a,x.','Each row has exactly label,box_2d,q,f,a,x'+(area?',ar':'')+'. label is a short plain description of the piece as it looks (for example its colour and shape).');
@@ -106,6 +136,7 @@ export function geminiAnswerText(native:unknown):{text:string;usage:GeminiUsage;
  * 상자 [ymin,xmin,ymax,xmax] 0~1000은 보낸 사진의 픽셀 [x1,y1,x2,y2]로. 양식 밖 답은 고치지 않고 실패한다.
  */
 export function commonFormPayload(texts:readonly string[],sent:{width:number;height:number},profile:GeminiProfile,kinds?:readonly number[]):unknown{
+ if(profile.listForm==='flat')return flatPayload(texts,sent,kinds);
  const answers=texts.map(text=>{let v:unknown;try{v=JSON.parse(text);}catch{throw new GeminiReadError('off-schema','Gemini 답이 정한 양식(JSON)이 아닙니다. 원본은 유지됩니다.');}
   if(!record(v)||!record(v.kinds)||Object.values(v.kinds).some(list=>!Array.isArray(list)))throw new GeminiReadError('off-schema','Gemini 답이 정한 양식(종류별 목록)이 아닙니다. 원본은 유지됩니다.');return v;});
  const row=(r:unknown)=>{
@@ -122,6 +153,20 @@ export function commonFormPayload(texts:readonly string[],sent:{width:number;hei
   kinds.forEach((k,i)=>{const list=answers[i].kinds['k'+k];if(!Array.isArray(list)||Object.keys(answers[i].kinds).length!==1)throw new GeminiReadError('off-schema','Gemini 종류별 답이 정한 양식이 아닙니다. 원본은 유지됩니다.');lists['k'+k]=list.map(row);});
  }else for(const [k,list] of Object.entries(answers[0].kinds))lists[k]=(list as unknown[]).map(row);
  const {kinds:_k,...others}=answers[0];
+ return {...others,kinds:lists};
+}
+const toPixels=(b:unknown,sent:{width:number;height:number})=>{if(Array.isArray(b)&&b.length===4&&b.every(n=>typeof n==='number'&&Number.isFinite(n))){const [y1,x1,y2,x2]=b as number[];return [x1/1000*sent.width,y1/1000*sent.height,x2/1000*sent.width,y2/1000*sent.height];}return b;};
+/** 26회차 평평한 답 {"v":4,"rows":[{k,box_2d,…}]}을 종류별 답 {"v":4,"kinds":{"k0":[…],…}}으로 되돌린다. 공통 해석기는 그대로다. 종류 코드가 틀린 줄은 고치지 않고 실패한다. */
+function flatPayload(texts:readonly string[],sent:{width:number;height:number},kinds?:readonly number[]):unknown{
+ if(texts.length!==1||!kinds)throw Error('Gemini 평평한 답은 요청 하나의 답이어야 합니다.');
+ let v:unknown;try{v=JSON.parse(texts[0]);}catch{throw new GeminiReadError('off-schema','Gemini 답이 정한 양식(JSON)이 아닙니다. 원본은 유지됩니다.');}
+ if(!record(v)||!Array.isArray(v.rows))throw new GeminiReadError('off-schema','Gemini 답이 정한 양식(평평한 목록)이 아닙니다. 원본은 유지됩니다.');
+ const lists:Record<string,unknown[]>=Object.fromEntries(kinds.map(k=>['k'+k,[]]));
+ for(const r of v.rows){
+  if(!record(r)||!Number.isInteger(r.k)||!kinds.includes(r.k))throw new GeminiReadError('off-schema','Gemini 답 줄의 종류 코드가 정한 양식이 아닙니다. 원본은 유지됩니다.');
+  const {k,box_2d,...rest}=r;lists['k'+k].push({b:toPixels(box_2d,sent),...rest});
+ }
+ const {rows:_rows,...others}=v;
  return {...others,kinds:lists};
 }
 const messageOf=(model:string,payload:unknown)=>({type:'message',role:'assistant',model,content:[{type:'text',text:JSON.stringify(payload)}],stop_reason:'end_turn',stop_sequence:null});
@@ -149,13 +194,13 @@ export class GeminiBoxReader{
  /** 한 번의 읽기: 요청 하나, 또는 종류별 요청 여럿을 동시에 보내 한 답으로 잇는다. 하나라도 실패하면 이 읽기는 실패다(부분 답 없음). */
  private async once(request:ObservationRequest,definition:PhotoDefinition,sent:SentPhoto){
   const claudeBody=buildClaudeGameBody(request,definition,sent.data,sent.mimeType,commonFormIdentity(this.identity),sent);
+  const ids=[...request.allowedComponents].sort(),kinds=ids.map((_,k)=>k),looks=this.profile.kindHints?kindLooksSentence(request.gameId,ids):undefined;
   if(this.profile.split==='by-kind'){
-   const kinds=[...request.allowedComponents].sort().map((_,k)=>k);
-   const answers=await Promise.all(kinds.map(k=>this.send(buildGeminiBoxBody(claudeBody,sent,this.profile,k),k)));
+   const answers=await Promise.all(kinds.map(k=>this.send(buildGeminiBoxBody(claudeBody,sent,this.profile,k,looks),k)));
    return {payload:commonFormPayload(answers.map(a=>a.text),sent,this.profile,kinds),exchanges:answers.map(({text:_t,...e})=>e)};
   }
-  const answer=await this.send(buildGeminiBoxBody(claudeBody,sent,this.profile)),{text,...exchange}=answer;
-  return {payload:commonFormPayload([text],sent,this.profile),exchanges:[exchange]};
+  const answer=await this.send(buildGeminiBoxBody(claudeBody,sent,this.profile,undefined,looks)),{text,...exchange}=answer;
+  return {payload:commonFormPayload([text],sent,this.profile,this.profile.listForm==='flat'?kinds:undefined),exchanges:[exchange]};
  }
  async read(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,transforms:PhotoTransform[]=[],onRows?:ObservationProgressCallback){
   if(request.images.length!==1||sha(image)!==request.images[0].sha256||!['image/jpeg','image/png','image/webp'].includes(mimeType))throw Error('고정한 원본 사진을 확인하세요.');

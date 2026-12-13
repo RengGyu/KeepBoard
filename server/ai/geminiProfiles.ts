@@ -29,6 +29,10 @@ export interface GeminiProfile {
  split:null|'by-kind';
  /** 2면 같은 요청을 둘 보내 합친다(Claude 판독기의 합치기 규칙 그대로). */
  reads:1|2;
+ /** 26회차. by-kind는 종류별 칸(예전 그대로), flat은 줄마다 종류 코드 k를 적는 평평한 목록 {"v":4,"rows":[{k,box_2d,…}]}. */
+ listForm:'by-kind'|'flat';
+ /** 26회차. 참이면 종류마다 생김새 한 줄(gamepacks/kind-looks.json)을 요청문에 붙인다. Claude 요청에는 넣지 않는다. */
+ kindHints:boolean;
  maxOutputTokens:number;
  timeoutMs:number;
 }
@@ -41,7 +45,7 @@ export const GEMINI_MODELS:Record<string,GeminiModelFacts>={
  'gemini-2.5-flash-lite':{model:'gemini-2.5-flash-lite',thinking:['OFF','LOW','MEDIUM','HIGH'],mediaPerPart:false,price:[{in:0.10,out:0.40}]},
 };
 
-const BASE={media:'HIGH',schemaAt:'responseFormat',answerKeys:'compact',split:null,reads:1,maxOutputTokens:32768,timeoutMs:285000} as const;
+const BASE={media:'HIGH',schemaAt:'responseFormat',answerKeys:'compact',split:null,reads:1,listForm:'by-kind',kindHints:false,maxOutputTokens:32768,timeoutMs:285000} as const;
 /** 모델마다 한 줄: 그 모델이 받는 가장 낮은 생각 단계의 기준 설정(24회차와 같은 요청). 25회차 시범의 변형은 여기서 한 칸씩 바꾼 것이다. */
 export const GEMINI_BASE_PROFILES:Record<string,GeminiProfile>={
  'gemini-3.8-flash':{id:'gemini-3.8-flash@1',model:'gemini-3.8-flash',thinking:'LOW',...BASE},
@@ -59,12 +63,13 @@ export function checkGeminiProfile(p:GeminiProfile):GeminiProfile{
  if(p.media==='ULTRA_HIGH'&&!facts.mediaPerPart)throw Error(`${p.model}은 사진 조각별 해상도(ULTRA_HIGH)를 받지 않습니다.`);
  if(!/^[\w.-]+@\d+(\+[\w.+-]+)?$/.test(p.id)||!p.id.startsWith(p.model+'@'))throw Error('Gemini 설정 이름은 "모델@번호"로 시작해야 합니다: '+p.id);
  if(!(p.maxOutputTokens>0)||!(p.timeoutMs>0))throw Error('Gemini 설정의 한도를 확인하세요: '+p.id);
+ if(p.listForm==='flat'&&(p.split!==null||p.answerKeys!=='compact'))throw Error('평평한 답 양식은 한 요청, 기본 칸 이름(k, box_2d)으로만 씁니다: '+p.id);
  return p;
 }
 /** 기준 설정에서 몇 칸만 바꾼 설정. 이름 뒤에 바뀐 칸을 붙여 서로 다른 설정이 같은 이름을 쓰지 않게 한다. */
 export function geminiProfile(model:string,change:Partial<Omit<GeminiProfile,'id'|'model'>>={}):GeminiProfile{
  const base=GEMINI_BASE_PROFILES[model];if(!base)throw Error('Gemini 설정표에 없는 모델입니다: '+model);
- const p={...base,...change},tags=[p.thinking!==base.thinking?'think-'+p.thinking.toLowerCase():'',p.media!==base.media?'media-'+p.media.toLowerCase():'',p.schemaAt!==base.schemaAt?'schema-'+p.schemaAt:'',p.answerKeys!==base.answerKeys?'keys-'+p.answerKeys:'',p.split?'split-'+p.split:'',p.reads===2?'reads-2':''].filter(Boolean);
+ const p={...base,...change},tags=[p.thinking!==base.thinking?'think-'+p.thinking.toLowerCase():'',p.media!==base.media?'media-'+p.media.toLowerCase():'',p.schemaAt!==base.schemaAt?'schema-'+p.schemaAt:'',p.answerKeys!==base.answerKeys?'keys-'+p.answerKeys:'',p.split?'split-'+p.split:'',p.reads===2?'reads-2':'',p.listForm!==base.listForm?'form-'+p.listForm:'',p.kindHints?'hints':''].filter(Boolean);
  return checkGeminiProfile({...p,id:base.id+(tags.length?'+'+tags.join('+'):'')});
 }
 /** 그날의 단가로 잰 한 요청의 값(달러). */

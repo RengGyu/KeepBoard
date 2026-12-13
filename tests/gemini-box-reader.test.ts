@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import {ClaudeGameReader,CLAUDE_IDENTITY,buildClaudeGameBody} from '../server/ai/claudeGameReader';
-import {GeminiBoxReader,GeminiReadError,buildGeminiBoxBody,geminiBoxIdentity,geminiProfileOf,commonFormIdentity,GEMINI_BOX_SENTENCE} from '../server/ai/geminiBoxReader';
+import {GeminiBoxReader,GeminiReadError,buildGeminiBoxBody,geminiBoxIdentity,geminiProfileOf,commonFormIdentity,GEMINI_BOX_SENTENCE,kindLooksSentence} from '../server/ai/geminiBoxReader';
+import {createHash} from 'node:crypto';
+import KIND_LOOKS from '../gamepacks/kind-looks.json';
 import {geminiProfile,checkGeminiProfile,geminiCostUSD,GEMINI_BASE_PROFILES,GEMINI_MODELS} from '../server/ai/geminiProfiles';
 import {pixelBoxSentence} from '../server/ai/claudePixelBoxes';
 import {hostedReaderFor} from '../server/ai/hostedReader';
@@ -137,4 +139,62 @@ test('the reader identity is saved whole and rebuilt from itself; the default re
  assert.throws(()=>hostedReaderFor('gemini-box-observation-v1'),/고정한 설정/);
  assert.equal(hostedReaderFor('claude-game-observation-v1').identity,CLAUDE_IDENTITY);
  assert.equal(CLAUDE_IDENTITY.model,'claude-sonnet-5-5');assert.equal(CLAUDE_IDENTITY.listWire,'by-kind-single-v3');
+});
+
+// 26회차: 평평한 답 양식(listForm flat)과 종류별 생김새 문장(kindHints). 예전 요청은 그대로다.
+const FLAT=geminiProfile('gemini-3.8-flash',{listForm:'flat',kindHints:true,media:'ULTRA_HIGH'});
+const bodyOf=async(f:any,profile:any,looks?:string)=>{const reader=new GeminiBoxReader({profile,key}),plan=await f.prepare(reader);
+ return {plan,body:buildGeminiBoxBody(buildClaudeGameBody(plan.request,f.definition,f.photo,'image/png',commonFormIdentity(reader.identity),f.size),f.size,profile,undefined,looks)};};
+const hashOf=(body:any)=>createHash('sha256').update(JSON.stringify({text:body.contents[0].parts[1].text,config:body.generationConfig,part:{...body.contents[0].parts[0],inlineData:undefined}})).digest('hex');
+
+test('the flat form asks for one list of rows, each naming its kind, with the scan instruction last',async()=>{
+ const f=await fixture(),looks=kindLooksSentence('twilight-imperium-4',f.kinds),{body}=await bodyOf(f,FLAT,looks),text=body.contents[0].parts[1].text as string,schema=(body.generationConfig as any).responseFormat.text.schema;
+ assert.equal(FLAT.id,'gemini-3.8-flash@1+media-ultra_high+form-flat+hints');
+ assert(text.includes('Return only JSON {"v":4,"rows":[...]}')&&text.includes('Each row has exactly k,box_2d,q,f,a,x,ar.')&&text.includes('box_2d:[ymin,xmin,ymax,xmax] in coordinates 0..1000')&&text.includes('box_2d surrounds just those pieces.'));
+ assert(!text.includes('Fill the keys')&&!text.includes('"kinds"')&&!text.includes('b:[ymin')&&!text.includes('; b surrounds'));
+ assert(text.endsWith('\n'+looks+'\nScan the photograph from the top left to the bottom right and write one row for each visible piece as you reach it, whatever its kind; every row names exactly one kind in k. Many similar pieces still get one row each. Before finishing, look over the whole photograph once more, especially its edges and small pieces, and add a row for every piece not yet written. Do not stop early and do not list only examples.'));
+ assert.deepEqual(Object.keys(schema.properties),['v','rows']);assert.deepEqual(schema.required,['v','rows']);
+ const row=schema.properties.rows.items;assert.deepEqual(Object.keys(row.properties),['k','box_2d','q','f','a','x','ar']);assert.deepEqual(row.properties.k,{type:'integer',enum:f.kinds.map((_,k)=>k)});
+ assert.deepEqual(row.required,['k','box_2d','q','f','a','x','ar']);
+ // 요청 해시 고정: 문장이나 양식이 바뀌면 이 값이 바뀐다.
+ assert.equal(hashOf(body),'2a7fb2c81b10766b78980940f9ae762bc61cb10a4a12a33293bd17966430ce13');
+});
+
+test('kind hints go only to Gemini: one sentence per kind in code order, none in the Claude request',async()=>{
+ const f=await fixture(),looks=kindLooksSentence('twilight-imperium-4',f.kinds);
+ assert.equal(looks,'How each kind looks: '+f.kinds.map((id,k)=>`k${k} ${(KIND_LOOKS.games as any)['twilight-imperium-4'][id]}`).join('; ')+'.');
+ const reader=new GeminiBoxReader({profile:FLAT,key}),plan=await f.prepare(reader),claude=buildClaudeGameBody(plan.request,f.definition,f.photo,'image/png',{...CLAUDE_IDENTITY},f.size);
+ const claudeText=(claude.messages[0].content.find((c:any)=>c.type==='text') as any).text as string;assert(!claudeText.includes('How each kind looks'));
+ // 종류별 양식에도 붙일 수 있다: 마지막 문단 바로 앞.
+ const split=geminiProfile('gemini-3.8-flash',{split:'by-kind',kindHints:true}),{body}=await bodyOf(f,split,looks);
+ assert(body.contents[0].parts[1].text!.includes('\n'+looks+'\nFill the keys one at a time'));
+ // 문장 없는 종류, 설정과 다른 문장 유무는 실패한다.
+ assert.throws(()=>kindLooksSentence('catan',['roads']),/생김새 문장이 없는/);
+ await assert.rejects(bodyOf(f,FLAT),/생김새 문장 설정/);await assert.rejects(bodyOf(f,geminiProfile('gemini-3.8-flash'),looks),/생김새 문장 설정/);
+ // 다섯 시험 게임의 모든 종류에 15단어 이내 문장이 있다.
+ let n=0;for(const [g,kinds] of Object.entries<Record<string,string>>(KIND_LOOKS.games as any))for(const s of Object.values(kinds)){n++;assert(s.split(/\s+/).length<=15,g+': '+s);}
+ assert.equal(n,19);
+});
+
+test('a flat answer is read back as the same rows the by-kind form gives; a row with a wrong kind code fails',async()=>{
+ const f=await fixture();
+ const {fetcher,bodies}=serve(()=>answer({v:4,rows:[{k:2,box_2d:[100,200,300,400],q:1,f:'u',a:[],x:[],ar:'?'},{k:4,box_2d:[500,100,700,300],q:1,f:'u',a:[],x:[],ar:'?'}]}));
+ const reader=new GeminiBoxReader({profile:FLAT,key,fetch:fetcher}),plan=await f.prepare(reader),r=await reader.read(plan.request,f.definition,f.photo,'image/png');
+ assert.equal(bodies.length,1);assert(bodies[0].contents[0].parts[1].text.includes('How each kind looks: k0 '));
+ const same=serve(()=>answer(emptyKinds(f.kinds,{2:[row([100,200,300,400])],4:[row([500,100,700,300])]}))),old=new GeminiBoxReader({profile:geminiProfile('gemini-3.8-flash'),key,fetch:same.fetcher});
+ const r0=await old.read((await f.prepare(old)).request,f.definition,f.photo,'image/png');
+ assert.deepEqual(JSON.parse(r.provider.commonForm[0].content[0].text),JSON.parse(r0.provider.commonForm[0].content[0].text));
+ assert.deepEqual(r.raw.observations.map(o=>[o.componentId,mapObservationRegion(o as any,plan.request,[])]),r0.raw.observations.map(o=>[o.componentId,mapObservationRegion(o as any,plan.request,[])]));
+ for(const bad of [{v:4,rows:[{k:9,box_2d:[0,0,1,1],q:1,f:'u',a:[],x:[],ar:'?'}]},{v:4,kinds:{}},{v:4,rows:[{box_2d:[0,0,1,1]}]}])
+  await assert.rejects(new GeminiBoxReader({profile:FLAT,key,fetch:serve(()=>answer(bad)).fetcher}).read(plan.request,f.definition,f.photo,'image/png'),(e:any)=>e instanceof GeminiReadError&&e.failure==='off-schema');
+ // 평평한 양식은 한 요청, 기본 칸 이름으로만.
+ assert.throws(()=>geminiProfile('gemini-3.8-flash',{listForm:'flat',split:'by-kind'}),/평평한/);assert.throws(()=>geminiProfile('gemini-3.8-flash',{listForm:'flat',answerKeys:'native'}),/평평한/);
+});
+
+test('round 26 settings are saved in the identity only when used; old identities read back as before',async()=>{
+ const identity=geminiBoxIdentity(FLAT);assert.equal(identity.listForm,'flat');assert.equal(identity.kindHints,KIND_LOOKS.version);assert.deepEqual(geminiProfileOf(identity),FLAT);
+ const old=geminiBoxIdentity(geminiProfile('gemini-3.8-flash'));assert(!('listForm' in old)&&!('kindHints' in old));assert.deepEqual(geminiProfileOf(old),geminiProfile('gemini-3.8-flash'));
+ assert.throws(()=>geminiProfileOf({...identity,kindHints:'kind-looks-v0'}),/판이 지금 것과 다릅니다/);
+ // 예전 요청(기준 설정)은 26회차 코드에서도 글자 하나 바뀌지 않는다.
+ const f=await fixture(),{body}=await bodyOf(f,geminiProfile('gemini-3.8-flash'));assert.equal(hashOf(body),'697f05b518cc265379f413406d86b2baecfd0268df49f566c2b18512b070a324');
 });
