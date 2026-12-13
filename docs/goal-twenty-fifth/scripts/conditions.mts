@@ -21,7 +21,10 @@ export function combos():Condition[]{
  const file=path.join(ROOT,'combos.json');if(!fs.existsSync(file))return [];
  return (JSON.parse(fs.readFileSync(file,'utf8')) as {m:string;change:Change}[]).map(x=>c(x.m,'C','combo',x.change));
 }
-export const conditions=()=>[...STAGE_A,...combos()];
+/** 2026-12-13: f38-S read again in new answer folders (user's order: 2 pilot photos, at most 20 requests and 0.50 dollars, retries 0).
+ * The 402-rejected f38-S answers are not sent again and stay as not read. Same request as f38-S; not part of STAGE_A, so select.mts is unchanged. */
+export const EXTRA:Condition[]=[c('f38','S2','split',{split:'by-kind'})];
+export const conditions=()=>[...STAGE_A,...EXTRA,...combos()];
 export const condition=(code:string)=>{const found=conditions().find(x=>x.code===code);if(!found)throw Error('unknown condition: '+code);return found;};
 /** Where the answers of a condition are. */
 export const readDir=(cond:Condition,photo:string,run:number)=>cond.reuse24?path.join(HOME,'KeepBoard-private/round24/reads',photo+'--product-v24'+cond.reuse24+(run===1?'':'--r'+run)):path.join(ROOT,'reads',photo+'--product-v25'+cond.code+(run===1?'':'--r'+run));
