@@ -26,14 +26,14 @@ const record=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Arr
 /** 설정표의 한 줄을 저장되는 판독기 정보로. */
 export function geminiBoxIdentity(profile:GeminiProfile):GeminiBoxReaderIdentity{
  const p=checkGeminiProfile(profile);
- return {kind:'gemini-box-observation-v1',profile:p.id,model:p.model,api:'generateContent',thinkingLevel:p.thinking,mediaResolution:p.media,schemaAt:p.schemaAt,answerKeys:p.answerKeys,split:p.split,reads:p.reads,...(p.listForm==='flat'?{listForm:'flat' as const}:{}),...(p.kindHints?{kindHints:KIND_LOOKS.version}:{}),
+ return {kind:'gemini-box-observation-v1',profile:p.id,model:p.model,api:'generateContent',thinkingLevel:p.thinking,mediaResolution:p.media,schemaAt:p.schemaAt,answerKeys:p.answerKeys,split:p.split,reads:p.reads,...(p.listForm==='flat'?{listForm:'flat' as const}:{}),...(p.kindHints?{kindHints:KIND_LOOKS.version}:{}),...(p.scene==='whole'?{scene:'whole' as const}:{}),
   boxWire:'norm-yxyx-1000',listWire:'by-kind-single-v3',valueWire:'plain-text-v1',adapterVersion:CLAUDE_IDENTITY.adapterVersion,maxOutputTokens:p.maxOutputTokens,timeoutMs:p.timeoutMs,automaticRetries:0};
 }
 /** 저장된 판독기 정보를 설정으로 되돌린다(저장된 세션을 그 값 그대로 다시 읽기 위해). */
 export function geminiProfileOf(identity:GeminiBoxReaderIdentity):GeminiProfile{
  // 생김새 문장은 판이 같을 때만 같은 요청이 된다. 다른 판으로 저장된 세션은 조용히 새 문장으로 읽지 않는다.
  if(identity.kindHints!==undefined&&identity.kindHints!==KIND_LOOKS.version)throw Error('저장된 Gemini 설정의 생김새 문장 판이 지금 것과 다릅니다: '+identity.kindHints);
- return checkGeminiProfile({id:identity.profile,model:identity.model,thinking:identity.thinkingLevel,media:identity.mediaResolution,schemaAt:identity.schemaAt,answerKeys:identity.answerKeys,split:identity.split,reads:identity.reads,listForm:identity.listForm??'by-kind',kindHints:identity.kindHints!==undefined,maxOutputTokens:identity.maxOutputTokens,timeoutMs:identity.timeoutMs});
+ return checkGeminiProfile({id:identity.profile,model:identity.model,thinking:identity.thinkingLevel,media:identity.mediaResolution,schemaAt:identity.schemaAt,answerKeys:identity.answerKeys,split:identity.split,reads:identity.reads,listForm:identity.listForm??'by-kind',kindHints:identity.kindHints!==undefined,scene:identity.scene??'selected',maxOutputTokens:identity.maxOutputTokens,timeoutMs:identity.timeoutMs});
 }
 /** 공통 요청·해석에 쓰는 Claude 판독기 정보: 양식과 값 받기는 이 판독기 정보의 것, 나머지는 기본 Claude 판독의 것. */
 export function commonFormIdentity(identity:GeminiBoxReaderIdentity):ClaudeReaderIdentity{
@@ -49,6 +49,9 @@ const BY_KIND_RETURN='Return only JSON {"v":4,"kinds":{"k0":[...],"k1":[...],...
 const BY_KIND_ORDER='Fill the keys one at a time in the order of their codes k. For each kind, list every visible object of that kind across the whole photograph, including edges, overlapped objects and small pieces. Many similar objects still get one row each. Before closing a list, look over the whole photograph once more for objects of that kind: a closed list cannot be reopened. A list is empty only when no object of that kind is visible anywhere in the photograph. Do not stop early and do not list only examples.';
 const FLAT_RETURN='Return only JSON {"v":4,"rows":[...]}: one flat list of rows for the whole photograph; each row is about one kind, named by its code k. The list is empty only when no allowed object is visible anywhere in the photograph.';
 const FLAT_ORDER='Scan the photograph from the top left to the bottom right and write one row for each visible piece as you reach it, whatever its kind; every row names exactly one kind in k. Many similar pieces still get one row each. Before finishing, look over the whole photograph once more, especially its edges and small pieces, and add a row for every piece not yet written. Do not stop early and do not list only examples.';
+/** 26회차 덧붙임 1: 공개 장면 요청의 첫 문장("…, selected area X (partition).")과, 맨 끝에 두는 문장. */
+const SELECTED_AREA=/^Observe this (\S+) photograph, selected area [^.]+ \([a-z_]+\)\./;
+const WHOLE_SCENE_LAST='The scene is every area listed above, not one selected area: include the objects of all those areas, wherever they lie in the photograph.';
 /** 생김새 한 줄씩(gamepacks/kind-looks.json). 요청의 종류 코드 순서(정렬한 종류 id)대로. 문장이 없는 종류가 있으면 실패한다. */
 export function kindLooksSentence(gameId:string,kindIds:readonly string[]):string{
  const game=(KIND_LOOKS.games as Record<string,Record<string,string>>)[gameId];
@@ -99,6 +102,10 @@ export function buildGeminiBoxBody(claudeBody:ReturnType<typeof buildClaudeGameB
   const {kinds:_k,...props}=schema.properties;
   schema={...schema,properties:Object.fromEntries(Object.entries(props).flatMap(([key,v])=>key==='v'?[[key,v],['rows',{type:'array',items:flatRow}]]:[[key,v]])),required:schema.required.map((r:string)=>r==='kinds'?'rows':r)};
  }else if(looks)text=once(text,'\n'+BY_KIND_ORDER,'\n'+looks+'\n'+BY_KIND_ORDER);
+ if(profile.scene==='whole'){
+  if(!SELECTED_AREA.test(text)||!text.includes('This is one public scene across these existing areas: '))throw Error('Gemini 전체 장면 요청은 공개 장면 읽기에만 씁니다.');
+  text=text.replace(SELECTED_AREA,'Observe this $1 photograph: the whole photographed scene, every area listed below.')+'\n'+WHOLE_SCENE_LAST;
+ }
  if(profile.answerKeys==='native'){
   const area=text.includes('Each row has exactly q,b,f,a,x,ar.');
   text=once(text,area?'Each row has exactly q,b,f,a,x,ar.':'Each row has exactly q,b,f,a,x.','Each row has exactly label,box_2d,q,f,a,x'+(area?',ar':'')+'. label is a short plain description of the piece as it looks (for example its colour and shape).');

@@ -76,3 +76,16 @@
 - 정답(`round21/truth`)과 채점(`score.mts`는 25회차 복사본, 답 위치·회차 번호만 다름)은 고치지 않는다.
 - 값은 지금 가격(입력 0.75, 출력 3.75달러/100만 토큰)과 2027-01-01 가격(1.50, 7.50)을 함께 적는다. 목표는 사진 1장 0.03달러 이하.
 - 커밋은 하되 푸시하지 않는다. main 병합·운영 배포 없음. 키 파일은 열지 않는다.
+
+## 덧붙임 1 (2026-12-14, 판독 전에 커밋): 원인 확인용 두 조건
+1b에서 멈춘 뒤 저장된 답을 다시 보니, 종류를 통째로 비운 Flash 답은 모든 줄의 구역이 요청문 첫 문장의 선택 구역 하나였다(LOG "원인 다시 보기"). 사용자 지시(2026-12-14)로 두 조건을 시범 2장 × 3회(각 6답, 요청 6회)로 읽는다. 위 단계표와는 별개의 확인이며, 결과로 2~4단계를 이어 가지 않는다.
+
+| 코드 | 설정 | 설정 이름 | 견주는 25회차 조건 |
+|---|---|---|---|
+| f38-U1 | ULTRA_HIGH + 전체 장면 요청(`scene:'whole'`) | `gemini-3.8-flash@1+media-ultra_high+scene-whole` | f38-R (ULTRA_HIGH만): 통과 2/6, 선택 구역만 적은 답 3 |
+| f38-TH | 기준 요청 + 생각 HIGH | `gemini-3.8-flash@1+think-high` | f38-B (LOW): 0/6, f38-T (MEDIUM): 2/6 |
+
+- 전체 장면 요청은 두 곳만 바꾼다. 첫 문장 `Observe this <game> photograph, selected area <area> (<partition>).` → `Observe this <game> photograph: the whole photographed scene, every area listed below.` 그리고 맨 끝에 한 문장: `The scene is every area listed above, not one selected area: include the objects of all those areas, wherever they lie in the photograph.` 그 밖의 글자와 답 양식은 f38-R과 같다(시험으로 고정). 평평한 양식과 생김새 문장은 쓰지 않는다(한 번에 한 가지만 바꾼다).
+- 적는 것: 통과한 답, 제자리 합, 틀린 표시 합, 틀린 유형 네 칸, 선택 구역만 적은 답의 수(모든 줄의 `ar`이 선택 구역), 사진 1장 값(지금·2027년 가격), 시간.
+- 가설의 판정: U1에서 선택 구역만 적은 답이 0이면 "첫 문장이 원인"과 맞는다. f38-R과 같이 남으면 맞지 않는다. 6답이라 통과 수의 작은 차이는 단정하지 않는다.
+- 한도·재시도·장부·중단 규칙은 위와 같다(26회차 합계 요청 160회, 2.00달러. 시작 시점 33회, 0.2115달러). 두 조건은 하위 에이전트 둘이 따로 읽는다. 장부와 `spend.json`은 잠금으로 함께 쓴다.

@@ -198,3 +198,18 @@ test('round 26 settings are saved in the identity only when used; old identities
  // 예전 요청(기준 설정)은 26회차 코드에서도 글자 하나 바뀌지 않는다.
  const f=await fixture(),{body}=await bodyOf(f,geminiProfile('gemini-3.8-flash'));assert.equal(hashOf(body),'697f05b518cc265379f413406d86b2baecfd0268df49f566c2b18512b070a324');
 });
+
+// 26회차 덧붙임 1: 선택 구역을 빼고 전체 장면을 읽으라는 요청(scene whole).
+test('the whole-scene request drops the selected area from the first sentence and ends with the all-areas sentence',async()=>{
+ const f=await fixture(),whole=geminiProfile('gemini-3.8-flash',{scene:'whole',media:'ULTRA_HIGH'}),{body}=await bodyOf(f,whole),{body:old}=await bodyOf(f,geminiProfile('gemini-3.8-flash',{media:'ULTRA_HIGH'}));
+ const text=body.contents[0].parts[1].text as string,oldText=old.contents[0].parts[1].text as string;
+ assert.equal(whole.id,'gemini-3.8-flash@1+media-ultra_high+scene-whole');
+ assert(oldText.startsWith('Observe this twilight-imperium-4 photograph, selected area galaxy (common_public). '));
+ assert(text.startsWith('Observe this twilight-imperium-4 photograph: the whole photographed scene, every area listed below. ')&&!text.includes('selected area galaxy'));
+ const last='\nThe scene is every area listed above, not one selected area: include the objects of all those areas, wherever they lie in the photograph.';
+ assert(text.endsWith(last));
+ // 그 두 곳 말고는 글자와 답 양식이 같다.
+ assert.equal(text.slice(0,-last.length).replace('Observe this twilight-imperium-4 photograph: the whole photographed scene, every area listed below.','Observe this twilight-imperium-4 photograph, selected area galaxy (common_public).'),oldText);
+ assert.deepEqual(body.generationConfig,old.generationConfig);
+ const identity=geminiBoxIdentity(whole);assert.equal(identity.scene,'whole');assert.deepEqual(geminiProfileOf(identity),whole);assert(!('scene' in geminiBoxIdentity(geminiProfile('gemini-3.8-flash'))));
+});

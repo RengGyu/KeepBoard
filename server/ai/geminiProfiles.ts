@@ -33,6 +33,8 @@ export interface GeminiProfile {
  listForm:'by-kind'|'flat';
  /** 26회차. 참이면 종류마다 생김새 한 줄(gamepacks/kind-looks.json)을 요청문에 붙인다. Claude 요청에는 넣지 않는다. */
  kindHints:boolean;
+ /** 26회차 덧붙임 1. selected는 예전 그대로(첫 문장이 선택 구역 하나를 가리킨다). whole은 공개 장면 요청의 첫 문장에서 선택 구역을 빼고, 모든 구역을 읽으라는 문장을 맨 끝에 둔다. */
+ scene:'selected'|'whole';
  maxOutputTokens:number;
  timeoutMs:number;
 }
@@ -45,7 +47,7 @@ export const GEMINI_MODELS:Record<string,GeminiModelFacts>={
  'gemini-2.5-flash-lite':{model:'gemini-2.5-flash-lite',thinking:['OFF','LOW','MEDIUM','HIGH'],mediaPerPart:false,price:[{in:0.10,out:0.40}]},
 };
 
-const BASE={media:'HIGH',schemaAt:'responseFormat',answerKeys:'compact',split:null,reads:1,listForm:'by-kind',kindHints:false,maxOutputTokens:32768,timeoutMs:285000} as const;
+const BASE={media:'HIGH',schemaAt:'responseFormat',answerKeys:'compact',split:null,reads:1,listForm:'by-kind',kindHints:false,scene:'selected',maxOutputTokens:32768,timeoutMs:285000} as const;
 /** 모델마다 한 줄: 그 모델이 받는 가장 낮은 생각 단계의 기준 설정(24회차와 같은 요청). 25회차 시범의 변형은 여기서 한 칸씩 바꾼 것이다. */
 export const GEMINI_BASE_PROFILES:Record<string,GeminiProfile>={
  'gemini-3.8-flash':{id:'gemini-3.8-flash@1',model:'gemini-3.8-flash',thinking:'LOW',...BASE},
@@ -69,7 +71,7 @@ export function checkGeminiProfile(p:GeminiProfile):GeminiProfile{
 /** 기준 설정에서 몇 칸만 바꾼 설정. 이름 뒤에 바뀐 칸을 붙여 서로 다른 설정이 같은 이름을 쓰지 않게 한다. */
 export function geminiProfile(model:string,change:Partial<Omit<GeminiProfile,'id'|'model'>>={}):GeminiProfile{
  const base=GEMINI_BASE_PROFILES[model];if(!base)throw Error('Gemini 설정표에 없는 모델입니다: '+model);
- const p={...base,...change},tags=[p.thinking!==base.thinking?'think-'+p.thinking.toLowerCase():'',p.media!==base.media?'media-'+p.media.toLowerCase():'',p.schemaAt!==base.schemaAt?'schema-'+p.schemaAt:'',p.answerKeys!==base.answerKeys?'keys-'+p.answerKeys:'',p.split?'split-'+p.split:'',p.reads===2?'reads-2':'',p.listForm!==base.listForm?'form-'+p.listForm:'',p.kindHints?'hints':''].filter(Boolean);
+ const p={...base,...change},tags=[p.thinking!==base.thinking?'think-'+p.thinking.toLowerCase():'',p.media!==base.media?'media-'+p.media.toLowerCase():'',p.schemaAt!==base.schemaAt?'schema-'+p.schemaAt:'',p.answerKeys!==base.answerKeys?'keys-'+p.answerKeys:'',p.split?'split-'+p.split:'',p.reads===2?'reads-2':'',p.listForm!==base.listForm?'form-'+p.listForm:'',p.kindHints?'hints':'',p.scene!==base.scene?'scene-'+p.scene:''].filter(Boolean);
  return checkGeminiProfile({...p,id:base.id+(tags.length?'+'+tags.join('+'):'')});
 }
 /** 그날의 단가로 잰 한 요청의 값(달러). */
