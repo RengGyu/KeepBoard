@@ -64,6 +64,6 @@ export interface Seat {id:string;name:string;color:string;taken:boolean}
 /** 초대로 들어온 사람의 자리 고르기. 찬 자리는 누를 수 없다. 누르면 바로 그 자리로 참가한다. */
 export function SeatPicker({seats,busy,onPick}:{seats:readonly Seat[];busy:boolean;onPick:(id:string)=>void}){
  return <fieldset className="ri-choices"><legend>내 자리를 골라 주세요</legend>
-  <div className="ri-seats">{seats.map((s,i)=><button type="button" key={s.id} className="ri-seat-button" disabled={busy||s.taken} onClick={()=>onPick(s.id)}><Pawn color={s.color} text={String(i+1)} size={22}/><span>{s.name||i+1+'번'}</span>{s.taken&&<span className="sb-muted">다른 사람이 골랐어요</span>}</button>)}</div>
+  <div className="ri-seats">{seats.map((s,i)=><button type="button" key={s.id} className="ri-seat-button" disabled={busy||s.taken} onClick={()=>onPick(s.id)}><Pawn color={s.color} text={String(i+1)} size={22}/><span className="ri-seat-text"><span>{s.name||i+1+'번'}</span>{s.taken&&<small className="sb-muted">다른 사람이 골랐어요</small>}</span></button>)}</div>
  </fieldset>;
 }

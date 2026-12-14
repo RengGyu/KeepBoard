@@ -36,7 +36,7 @@ export function RoomHandsSection({players,notes,me,role,privacy,kinds,kindLabel,
  const rows=roomHandRows(players,notes,me),row=rows.find(r=>r.player.id===open);
  // 대신 찍기(2026-12-14): 방장이 다른 사람을 누르면 체크가 보인다. 본인이 적은 패(비밀 방에서는 방장에게 숨겨진 패)는 대신 적지 않는다.
  const proxyable=role==='host'&&!!row&&row.player.id!==me&&row.state!=='hidden'&&row.by!==row.player.id;
- const proxyRow=role==='host'&&row&&row.player.id!==me?(proxyable?<div className="sb-fixer" role="group" aria-label={`${row.player.name} 대신 찍기`}>
+ const proxyRow=role==='host'&&row&&row.player.id!==me?(proxyable?<div className="ri-proxy-wrap" role="group" aria-label={`${row.player.name} 대신 찍기`}>
    <label className="ri-proxy"><input type="checkbox" checked={proxy} disabled={disabled} onChange={e=>setProxy(e.target.checked)}/><span><b>대신 찍기</b> · {row.player.name}의 패를 방장이 적어요</span></label>
    {proxy?<HandPanel key={row.player.id} player={row.player} kinds={kinds} entries={row.entries} kindLabel={kindLabel} disabled={disabled} onEntries={next=>onSave(row.player.id,next,true)} onClose={()=>pick(null)} title={<><b>{row.player.name}</b>의 패 · 방장이 대신 적어요</>}>
      <p className="ri-note">방장이 대신 적으면 방장도 이 패를 봐요.{privacy==='secret'?' 다른 사람은 장수만 봐요.':''} 적은 사람은 방장으로 남아요.</p>
