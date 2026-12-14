@@ -1,5 +1,8 @@
 import type {GamePack,Session,Snapshot} from './types';
-export interface RoomMetadata {version:'room-v1';capacity:number;hostPlayerId:string;revisions:Record<string,number>}
+/** 패를 누가 보나(방장이 방을 만들 때 고른다): secret=본인만(방장도 장수만), open=모두. */
+export type HandPrivacy='secret'|'open';
+/** handPrivacy·seats는 저장한 보드에서 만든 초대 방에만 있다(2026-12-14). 없는 예전 방은 예전 그대로다. */
+export interface RoomMetadata {version:'room-v1';capacity:number;hostPlayerId:string;revisions:Record<string,number>;handPrivacy?:HandPrivacy;seats?:'pick'}
 export interface RoomAccess {role:'host'|'member';playerId:string;revisions:Record<string,number>}
 export interface SavedScope {scope:'public'|'owner';ownerId?:string}
 export const roomScopeKey=(scope:SavedScope)=>scope.scope==='public'?'public':scope.ownerId!;

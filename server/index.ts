@@ -343,6 +343,13 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   app.post('/api/rooms/preview',async(req,res)=>{roomOrigin(req);const s=await invited(req),pack=await storedPack(s);res.json({game:pack!.title,edition:pack!.edition,name:s.name,capacity:s.room!.capacity,remaining:s.room!.capacity-s.players.length,joined:rooms.record(s)!.members.some(m=>m.hash===rooms.deviceHash(req))});});
   app.post('/api/rooms/join',async(req,res)=>{roomOrigin(req);const found=await invited(req);const view=await queued(found.id,async()=>{const {session,pack}=await sessionFor(found.id);rooms.join(req,session,req.body);bindPlayers(pack,session.players);bindRuntimePlayers(pack,session.players);const v=recompute(session,pack);await store.saveSession(session);return v;});res.json(view);});
   app.get('/api/rooms/:id/invite',async(req,res)=>{const {session}=await sessionFor(req.params.id);if(rooms.actor(req,session).role!=='host')throw new rooms.RoomError('방장만 초대 정보를 볼 수 있어요.');res.json(rooms.record(session)!.invite);});
+  // 저장한 보드의 초대(사용자 요청 2026-12-14): 방이 없으면 이 기기를 방장으로 방을 만들고, 있으면 방장에게 같은 초대를 돌려준다. 비밀 여부는 만들 때 한 번 정한다.
+  app.post('/api/sessions/:id/invite',async(req,res)=>{roomOrigin(req);const result=await queued(req.params.id,async()=>{
+    const {session}=await draftFor(req.params.id);
+    if(session.room){if(rooms.actor(req,session).role!=='host')throw new rooms.RoomError('방장만 초대할 수 있어요.');}
+    else{const all=await store.listSessions(true);session.room=rooms.roomFromBoard(req,session,req.body?.handPrivacy,req.body?.hostPlayerId,code=>all.some(s=>rooms.record(s)?.invite.code===code));await store.saveSession(session);}
+    const r=rooms.record(session)!;return {code:r.invite.code,token:r.invite.token,joinUrl:`${req.get('origin')}/#join=${r.invite.token}`,handPrivacy:r.handPrivacy??null};
+  });res.json(result);});
   app.patch('/api/rooms/:id/me',async(req,res)=>{roomOrigin(req);res.json(await change(req,req.params.id,(s,pack)=>{const a=rooms.actor(req,s),index=s.players.findIndex(p=>p.id===a.playerId),p=s.players[index];Object.assign(p,rooms.profile(req.body,index+1));bindPlayers(pack,s.players);bindRuntimePlayers(pack,s.players);}));});
   // 방 보드인지만 보는 자리라 기록을 고치지 않는다. 응답용 풀기로 읽어 큰 보드를 통째로 복사하지 않는다.
   const roomCheckSession=async(id:string)=>{if(legacyBoardResponse)return store.getSession(id);try{return await store.getSessionForRead(id);}catch(error){if(!(error instanceof TypeError))throw error;boardResponseStats.fallbacks++;return store.getSession(id);}};

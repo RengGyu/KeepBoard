@@ -42,6 +42,7 @@ import {simpleRead,boardReadStarted} from './simpleBoard';
 import {readFixes,fixesUpdate} from './simpleFixes';
 import {readHands,handsUpdate} from './simpleHands';
 import {SimpleBoardContent} from './SimpleBoardSections';
+import {InviteSection,inviteAllowed} from './RoomInviteSection';
 import {tallyUpdate,turnField,turnUpdate} from './simpleBoardParts';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
@@ -603,7 +604,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   // ── 간단 화면(출시 준비 1단계 사용자 결정 2026-12-10, 2차 개편 같은 날) ──
   // 모든 게임이 같은 화면을 쓴다. 읽는 순서: 보드 → 차례 → 플레이어 정보 → 부품 → (저장 전) 사진 추가·저장 → 맨 밑 설명.
   // 간단 화면에서 예전 전체 기록 화면으로 가는 길은 없다(2차 요청 1). 전체 화면 코드는 시험이 쓰므로 남긴다.
-  const simpleMode=layout==='simple'&&!fullScreen&&!ownerId&&!readonlyPublic&&!view.roomAccess;
+  // 저장한 보드에서 만든 초대 방(seats:'pick')은 방장·참가자 모두 간단 화면을 쓴다(2026-12-14). 예전 방은 예전 화면 그대로다.
+  const seatRoom=!!view.roomAccess&&session.room?.seats==='pick';
+  const simpleMode=layout==='simple'&&!fullScreen&&!ownerId&&(seatRoom||!readonlyPublic&&!view.roomAccess);
   if(simpleMode){
     const boardPhotos=recordPhotos(session,undefined).filter(e=>!e.sourceEvidenceId),nowPhotos=boardPhotos.filter(e=>e.captureEpoch===session.captureEpoch),attempted=visibleJob?.evidenceIds??[];
     const waiting=photoMapPendingPhotos({assertions:session.assertions,evidence:nowPhotos,captureEpoch:session.captureEpoch,attemptedEvidenceIds:attempted});
@@ -635,6 +638,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
           :<button type="button" className="button primary simple-add" disabled={!idle} onClick={()=>upload.current?.click()}><Camera size={22} aria-hidden="true"/>사진 추가</button>}
       </section>}
       {gallery?.phase==='failed'&&<p className="sb-alert" role="alert">보내지 못한 사진이 있어요. <button type="button" className="button text small-button" onClick={()=>fire(retryGallery(gallery))}>다시 보내기</button></p>}
+      <InviteSection saved={inviteAllowed(view)} canInvite={!locked} hasRoom={!!session.room} players={session.players}
+        onCreate={async(handPrivacy,hostPlayerId)=>{if(!session.room)await api.roomDevice();const invite=await api.invite(session.id,handPrivacy&&hostPlayerId?{handPrivacy,hostPlayerId}:{});if(!session.room)await mutate(()=>api.session(session.id),'초대를 만들었어요');return invite;}}/>
       <footer className="sb-footnote">
         {!started&&<p className="simple-note">판 전체가 보이게 찍어 주세요. 가까이서 찍을수록 잘 읽어요.{waiting.length>0?` 저장하면 사진 ${waiting.length}장을 읽어요. 저장은 이 보드에서 한 번만 할 수 있어요.`:''}</p>}
         {session.players.length>0&&<p>플레이어 정보는 칸을 누른 뒤 −/＋로 바꿔요.</p>}{started&&read.items.length>0&&<p>부품 칸을 누르면 보드에서 자리를 보여 주고, 틀린 값·개수를 바로 고칠 수 있어요.</p>}

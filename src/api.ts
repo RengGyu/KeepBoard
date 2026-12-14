@@ -76,6 +76,7 @@ export const api = {
   roomPreview:(invite:string)=>request<{game:string;edition:string;name:string;capacity:number;remaining:number;joined:boolean}>('/rooms/preview','POST',{invite}),
   joinRoom:(body:{invite:string;name?:string;color:string;clientRequestId:string})=>request<SessionView>('/rooms/join','POST',body),
   roomInvite:(id:string)=>request<{token:string;code:string}>(`/rooms/${id}/invite`),
+  invite:(id:string,body:{handPrivacy?:import('../shared/rooms').HandPrivacy;hostPlayerId?:string})=>request<import('./RoomInviteSection').InviteInfo>(`/sessions/${id}/invite`,'POST',body),
   roomMe:(id:string,body:{name:string;color:string})=>request<SessionView>(`/rooms/${id}/me`,'PATCH',body),
   unlockPrivate: async(id:string,ownerId:string,pin:string)=>{const generation=privateGeneration();const result=await request<{token:string}>(`/sessions/${id}/privacy/${ownerId}/unlock`,'POST',{pin});if(generation!==privateGeneration())throw new Error('개인 영역을 닫았어요.');setPrivateAccess(id,ownerId,result.token);return api.session(id);},
   configurePrivate: async(id:string,ownerId:string,body:{enabled:boolean;pin?:string;currentPin?:string})=>{const view=await request<SessionView>(`/sessions/${id}/privacy/${ownerId}`,'PUT',body);clearPrivateAccess();return view;},

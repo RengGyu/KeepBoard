@@ -5,6 +5,8 @@ import type {GamePack,Player,Session,SessionView} from '../shared/types.ts';
 import {fieldScope,type RoomAccess,type RoomMetadata} from '../shared/rooms.ts';
 import {privateField,redactSession,redactView} from '../shared/privacy.ts';
 import {recompute} from './engine.ts';
+import {moveOnePhoneHands} from '../shared/roomHands.ts';
+import type {HandPrivacy} from '../shared/rooms.ts';
 
 export class RoomError extends Error{constructor(message:string,readonly status=403){super(message);}}
 interface RoomRecord extends RoomMetadata {invite:{token:string;code:string};members:{hash:string;playerId:string;role:'host'|'member'}[];createRequestId:string}
@@ -18,7 +20,7 @@ export function playerName(input:unknown,seat:number){if(input!==undefined&&type
 export function profile(input:unknown,seat=1):Pick<Player,'name'|'color'>{const p=input as Player;if(!p||typeof p.color!=='string'||!/^#[a-fA-F0-9]{6}$/.test(p.color))throw new RoomError('이름과 색을 확인해 주세요.',400);return {name:playerName(p.name,seat),color:p.color.toLowerCase()};}
 export function colorFree(s:Session,color:string,except?:string){if(s.players.some(p=>p.id!==except&&p.color.toLowerCase()===color))throw new RoomError('이미 선택한 색이에요. 다른 색을 골라 주세요.',409);}
 export function newRoom(req:Request,capacity:unknown,hostId:string,requestId:unknown):RoomRecord{const hash=deviceHash(req);if(!hash)throw new RoomError('이 기기의 참가 정보를 먼저 준비해 주세요.');if(!Number.isInteger(capacity)||Number(capacity)<1||Number(capacity)>12||typeof requestId!=='string'||!requestId||requestId.length>100)throw new RoomError('인원과 생성 요청을 확인해 주세요.',400);return {version:'room-v1',capacity:Number(capacity),hostPlayerId:hostId,revisions:{public:0,[hostId]:0,roster:0},invite:{token:randomBytes(24).toString('hex'),code:[...randomBytes(8)].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b&31]).join('')},members:[{hash,playerId:hostId,role:'host'}],createRequestId:requestId};}
-export function publicMetadata(s:Session):RoomMetadata{const r=record(s)!;return {version:r.version,capacity:r.capacity,hostPlayerId:r.hostPlayerId,revisions:{public:r.revisions.public,roster:r.revisions.roster}};}
+export function publicMetadata(s:Session):RoomMetadata{const r=record(s)!;return {version:r.version,capacity:r.capacity,hostPlayerId:r.hostPlayerId,revisions:{public:r.revisions.public,roster:r.revisions.roster},...(r.handPrivacy?{handPrivacy:r.handPrivacy}:{}),...(r.seats?{seats:r.seats}:{})};}
 export function writeScope(access:RoomAccess,s:Session,key:string){if(key==='public'?access.role!=='host':key!==access.playerId||!s.players.some(p=>p.id===key))throw new RoomError('이 기록은 수정할 수 없어요.');}
 export function expected(s:Session,body:any,keys:Set<string>){for(const key of keys)if(!Number.isInteger(body.expectedRevisions?.[key])||body.expectedRevisions[key]!==s.room!.revisions[key])throw new RoomError('다른 창에서 바뀌었어요. 초안을 유지하고 최신 기록을 확인해 주세요.',409);}
 export function bump(s:Session,keys:Set<string>){for(const key of keys)s.room!.revisions[key]=(s.room!.revisions[key]??0)+1;}
@@ -43,3 +45,18 @@ export function authorizeRoom(req:Request,s:Session,pack:GamePack){const a=actor
 export function roomInput(s:Session,pack:GamePack,access:RoomAccess,unlocked:Set<string>,configured:Set<string>,publicOnly=false){const other=new Set(s.players.filter(p=>publicOnly||p.id!==access.playerId||configured.has(p.id)&&!unlocked.has(p.id)).map(p=>p.id));const copy=redactSession(s,pack,other,new Set());copy.room=publicMetadata(s);copy.activity=[];if(copy.saveIntents)copy.saveIntents=copy.saveIntents.filter(i=>i.scopeKey==='public'||!publicOnly&&i.scopeKey===access.playerId);copy.snapshots=copy.snapshots.filter(x=>!x.savedScope||x.savedScope.scope==='public'||!publicOnly&&x.savedScope.ownerId===access.playerId);return copy;}
 export function roomView(s:Session,pack:GamePack,access:RoomAccess,unlocked:Set<string>,configured:Set<string>):SessionView{const copy=roomInput(s,pack,access,unlocked,configured),view=recompute(copy,structuredClone(pack)),protectedOwners=new Set(s.players.filter(p=>p.id!==access.playerId||configured.has(p.id)).map(p=>p.id));const visible=redactView(view,protectedOwners,unlocked.has(access.playerId)?new Set([access.playerId]):new Set());visible.questions=visible.questions.filter(q=>!q.ownerId||q.ownerId===access.playerId);visible.actions=visible.actions?.filter(q=>!q.ownerId||q.ownerId===access.playerId);visible.userQuestions=visible.userQuestions?.filter(q=>q.scopeKey==='public'||q.scopeKey===access.playerId);visible.diagnostics=visible.diagnostics?.filter(q=>q.scopeKey==='public'||q.scopeKey===access.playerId);return {...visible,ready:visible.questions.length===0,progress:{resolved:0,total:visible.questions.length},roomAccess:access};}
 export function join(req:Request,s:Session,input:any){const r=record(s)!,hash=deviceHash(req);if(!hash)throw new RoomError('이 기기의 참가 정보를 준비해 주세요.');if(r.members.some(m=>m.hash===hash))return;if(input.role!==undefined||input.playerId!==undefined||input.ownerId!==undefined)throw new RoomError('다른 참가자를 선택할 수 없어요.');if(s.players.length>=r.capacity)throw new RoomError('방 정원이 찼어요.',409);const p={id:randomUUID(),...profile(input,s.players.length+1)};colorFree(s,p.color);s.players.push(p);r.members.push({hash,playerId:p.id,role:'member'});r.revisions[p.id]=0;r.revisions.roster++;}
+
+/**
+ * 저장한 보드를 초대 방으로 바꾼다(사용자 요청 2026-12-14). 자리는 보드의 플레이어 그대로이고, 참가자는 빈 자리를 고른다(seats:'pick').
+ * 이 기기가 방장이 되어 hostPlayerId 자리에 앉는다. 한 휴대폰에서 적던 패는 플레이어별 칸으로 옮기고 적은 사람은 방장으로 둔다.
+ */
+export function roomFromBoard(req:Request,s:Session,handPrivacy:unknown,hostPlayerId:unknown,taken:(code:string)=>boolean):RoomRecord{
+ const hash=deviceHash(req);if(!hash)throw new RoomError('이 기기의 참가 정보를 먼저 준비해 주세요.');
+ if(handPrivacy!=='secret'&&handPrivacy!=='open')throw new RoomError('패를 누가 볼지 골라 주세요.',400);
+ if(typeof hostPlayerId!=='string'||!s.players.some(p=>p.id===hostPlayerId))throw new RoomError('내 자리를 골라 주세요.',400);
+ if(!s.snapshots.length)throw new RoomError('보드를 저장한 뒤에 초대할 수 있어요.',409);
+ let invite=newRoom(req,s.players.length,hostPlayerId,'invite-after-save').invite;while(taken(invite.code))invite=newRoom(req,s.players.length,hostPlayerId,'invite-after-save').invite;
+ const room:RoomRecord={version:'room-v1',capacity:s.players.length,hostPlayerId,revisions:{public:0,roster:0,...Object.fromEntries(s.players.map(p=>[p.id,0]))},invite,members:[{hash,playerId:hostPlayerId,role:'host'}],createRequestId:'invite-after-save',handPrivacy:handPrivacy as HandPrivacy,seats:'pick'};
+ moveOnePhoneHands(s.notes,s.players.map(p=>p.id),hostPlayerId,new Date().toISOString());
+ return room;
+}
