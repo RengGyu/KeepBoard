@@ -97,3 +97,15 @@ test('with the value form, a listed value written without quotes is read; an unl
  const before=f.decode(f.byKind(rows),SINGLES);
  assert.notEqual(value(before,0,'variant'),'forest');
 });
+
+// 28회차 3단계: 팩별 구분법·인쇄된 것 문장. 판독기 정보에 readingHints가 있을 때만, 그 팩에 문장이 있을 때만 요청 끝에 붙는다.
+test('reading hints are added to the request only for a reader that asks for them and a pack that has them',async()=>{
+ const {readingHintsText}=await import('../server/ai/claudeGameReader');
+ const catan=await fixture('catan-base'),sagrada=await fixture();
+ const text=(f:any,identity:Identity)=>f.body(identity).messages[0].content[1].text as string;
+ const withHints=text(catan,CLAUDE_IDENTITY),without=text(catan,{...CLAUDE_IDENTITY,readingHints:undefined} as Identity);
+ assert.equal(withHints,without+readingHintsText(catan.plan.request,CLAUDE_IDENTITY));
+ assert.match(withHints,/How to tell similar kinds and values apart in this game: A settlement is/);assert.match(withHints,/Printed parts of this board that are read as rows: Harbors/);
+ assert.equal(text(sagrada,CLAUDE_IDENTITY),text(sagrada,{...CLAUDE_IDENTITY,readingHints:undefined} as Identity));
+ assert.throws(()=>readingHintsText(catan.plan.request,{...CLAUDE_IDENTITY,readingHints:'reading-hints-v0'} as any),/판이 지금 것과 다릅니다/);
+});

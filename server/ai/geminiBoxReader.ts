@@ -37,7 +37,7 @@ export function geminiProfileOf(identity:GeminiBoxReaderIdentity):GeminiProfile{
 }
 /** 공통 요청·해석에 쓰는 Claude 판독기 정보: 양식과 값 받기는 이 판독기 정보의 것, 나머지는 기본 Claude 판독의 것. */
 export function commonFormIdentity(identity:GeminiBoxReaderIdentity):ClaudeReaderIdentity{
- const {reads:_reads,...base}=CLAUDE_IDENTITY;
+ const {reads:_reads,readingHints:_hints,...base}=CLAUDE_IDENTITY;
  return {...base,boxWire:'pixel-xyxy-v2',listWire:identity.listWire,valueWire:identity.valueWire,adapterVersion:identity.adapterVersion};
 }
 

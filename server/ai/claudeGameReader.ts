@@ -13,13 +13,15 @@ import {compactTerraKinds} from './terraCompact';
 import {bareVisibleText} from './bareVisibleText';
 import {colourName} from '../../shared/colourWords';
 import {observationPropertyValueEnum} from '../../shared/lightweightRecognition';
+import READING_HINTS from '../../gamepacks/reading-hints.json';
 
 /**
  * Claude (Anthropic) reader. It sends the same validated Terra v7 prompt and schema, so the
  * request contract, landmark sentences and decoder stay identical; only the provider envelope differs.
  * No automatic model substitution: a refusal or failure keeps the original and existing records.
  */
-export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'xhigh',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',listWire:'by-kind-single-v3',valueWire:'plain-text-v1'};
+export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'xhigh',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',listWire:'by-kind-single-v3',valueWire:'plain-text-v1',readingHints:'reading-hints-v1'};
+/** 28회차: 팩의 구분법·인쇄된 것 문장(gamepacks/reading-hints.json)을 요청 끝에 붙인다. 없으면(그 전 판독기) 붙이지 않는다. */
 /** 21회차 뒤 사용자 결정(2026-12-09): 기본 판독기는 낱개 우선 양식 v2(셀 수 없는 더미 1개, 울타리 한 변 1개), effort xhigh, 한 번 읽기(합치지 않음).
  * 22회차 간략 검증(docs/goal-twenty-second/LOG.md)을 통과해 양식은 v2에 펼친 카드 문장을 더한 single-v3이다.
  * 같은 날 결정으로 따옴표 없는 색·종류 값도 받는다(valueWire, 요청은 그대로, 해석만. docs/goal-twenty-first/LOG.md).
@@ -42,10 +44,17 @@ export function anthropicSchema(raw:unknown):unknown{
  return Object.fromEntries(Object.entries(raw).filter(([k])=>!UNSUPPORTED.has(k)).map(([k,v])=>[k,k==='properties'&&object(v)?Object.fromEntries(Object.entries(v).map(([p,s])=>[p,anthropicSchema(s)])):anthropicSchema(v)]));
 }
 
+/** 팩별 안내 문장(28회차). 판독기 정보의 readingHints가 문장 묶음의 판과 같을 때만, 그 팩의 문장이 있을 때만 붙인다. */
+export function readingHintsText(request:ObservationRequest,identity:ClaudeReaderIdentity):string{
+ if(!identity.readingHints)return '';
+ if(identity.readingHints!==READING_HINTS.version)throw Error('판독 안내 문장의 판이 지금 것과 다릅니다.');
+ const hints=(READING_HINTS.packs as Record<string,{distinguish?:string[];printed?:string[]}>)[request.packId];if(!hints)return '';
+ return (hints.distinguish?.length?'\nHow to tell similar kinds and values apart in this game: '+hints.distinguish.join(' '):'')+(hints.printed?.length?'\nPrinted parts of this board that are read as rows: '+hints.printed.join(' '):'');
+}
 export function buildClaudeGameBody(request:ObservationRequest,definition:PhotoDefinition,image:Buffer,mimeType:string,identity:ClaudeReaderIdentity=CLAUDE_IDENTITY,size:{width:number;height:number}=request.images[0]){
  const terra=buildTerraGameBody(request,definition,image,mimeType,identity.adapterVersion,{},TERRA_HIGH_IDENTITY) as any;
  const original:string=terra.input[0].content.find((c:any)=>c.type==='input_text').text,byKind=usesListWire(request,identity);
- const prompt=byKind?byKindPrompt(original,request,size,identity.listWire):pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original;
+ const prompt=(byKind?byKindPrompt(original,request,size,identity.listWire):pixelBoxes(request,identity)?pixelBoxPrompt(original,request,size):original)+readingHintsText(request,identity);
  const schema=anthropicSchema(byKind?byKindSchema(terra.text.format.schema,compactTerraKinds(request,definition,identity.adapterVersion as any),identity.listWire):terra.text.format.schema) as Record<string,unknown>;
  return {
   model:identity.model,max_tokens:identity.maxOutputTokens,thinking:{type:'adaptive' as const},
