@@ -68,7 +68,7 @@ export function claudeResponsePayload(message:unknown,prefix:(text:string)=>unkn
 /**
  * 글자 속성 값을 따옴표 없이 적은 줄(red)을 요청문이 요구한 JSON 글자("red")로 바꾼다. 판독기 정보 valueWire가 있을 때만 한다.
  * Sonnet은 색·종류를 늘 따옴표 없이 적어서, 예전 해석은 그 값을 모두 형식 오류로 버렸다(docs/goal-twenty-first/LOG.md).
- * 값을 만들어 내지 않는다: 글자가 아닌 속성, 값 목록이 있는 속성, JSON으로 읽히는 값, 깨진 JSON이나 숫자처럼 보이는 값은 그대로 둔다. 게임을 모른다.
+ * 값을 만들어 내지 않는다: 글자·목록 아닌 속성, 요청에 값 목록을 고정한 속성, JSON으로 읽히는 값, 깨진 JSON이나 숫자처럼 보이는 값, 목록 밖 낱말은 그대로 둔다. 게임을 모른다.
  */
 function plainTextValues(payload:unknown,request:ObservationRequest,definition:PhotoDefinition,identity:ClaudeReaderIdentity):unknown{
  if(identity.valueWire!=='plain-text-v1'||!object(payload)||!Array.isArray(payload.items))return payload;
@@ -77,10 +77,14 @@ function plainTextValues(payload:unknown,request:ObservationRequest,definition:P
   const kind=object(item)&&Array.isArray(item.a)?kinds[item.k]:undefined;if(!kind)return item;
   return {...(item as object),a:(item as any).a.map((row:unknown)=>{
    const property=object(row)&&typeof row.v==='string'?kind.properties[row.p]:undefined;
-   if(!property||property.type!=='text'||observationPropertyValueEnum(request,kind.id,property.id))return row;
+   if(!property||(property.type!=='text'&&property.type!=='enum')||observationPropertyValueEnum(request,kind.id,property.id))return row;
    try{JSON.parse((row as any).v);return row;}catch{/* 따옴표 없는 글자일 수 있다 */}
-   const text=bareVisibleText((row as any).v);
-   return text===undefined?row:{...(row as object),v:JSON.stringify(text.trim())};
+   const text=bareVisibleText((row as any).v)?.trim();
+   if(text===undefined)return row;
+   if(property.type==='text')return {...(row as object),v:JSON.stringify(text)};
+   // 값 목록이 있는 속성(카탄 지형 forest 등, 27회차)은 목록의 글자와 대소문자만 다른 값까지만 받는다. 목록 밖 낱말은 예전처럼 버린다.
+   const option=(property.options??[]).find(o=>typeof o==='string'&&o.toLowerCase()===text.toLowerCase());
+   return option===undefined?row:{...(row as object),v:JSON.stringify(option)};
   })};
  })};
 }

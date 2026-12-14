@@ -86,3 +86,14 @@ test('merging compares colours by colour word, so the same piece named in two wa
  // The value itself is kept as written, from the first answer.
  assert.deepEqual(merged.raw.observations.map((_:any,i:number)=>value(merged,i,'dieColor')),['brown','dark brown','cyan']);
 });
+
+// 27회차: 카탄 지형의 종류(variant)는 값 목록이 있는 속성이다. Sonnet이 forest를 따옴표 없이 적어 사진 3장의 지형 19개가 모두 버려졌다.
+test('with the value form, a listed value written without quotes is read; an unlisted word is still dropped',async()=>{
+ const f=await fixture('catan-base');
+ const rows={terrain:[f.row('terrain',0,{variant:'forest'}),f.row('terrain',200,{variant:'Mountains'}),f.row('terrain',400,{variant:'jungle'}),f.row('terrain',600,{variant:'"hills"'})]};
+ const out=f.decode(f.byKind(rows),plain(SINGLES)),at=(x:number)=>out.raw.observations.findIndex((o:any)=>Math.round(o.bbox!.x*1000)===x);
+ assert.equal(value(out,at(0),'variant'),'forest');assert.equal(value(out,at(200),'variant'),'mountains');
+ assert.notEqual(value(out,at(400),'variant'),'jungle');assert.equal(value(out,at(600),'variant'),'hills');
+ const before=f.decode(f.byKind(rows),SINGLES);
+ assert.notEqual(value(before,0,'variant'),'forest');
+});

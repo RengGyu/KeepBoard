@@ -72,10 +72,11 @@ function catanView(){
  return {view:{pack:p,session:s,questions:[],briefing:[]} as any,read:simpleRead(p,s.assertions)};
 }
 const labels=(html:string)=>[...html.matchAll(/<section class="sb-section[^"]*" aria-label="([^"]+)"/g)].map(m=>m[1]);
-test('the screen reads top to bottom: board, turn, player items, parts; −/＋ sit under the board and no area is a sideways scroller',()=>{
+test('the screen reads top to bottom: board, count checks (round 28), turn, player items, parts; −/＋ sit under the board and no area is a sideways scroller',()=>{
  const {view,read}=catanView(),html=renderToStaticMarkup(React.createElement(SimpleBoardContent,{view,photos:view.session.evidence,read,disabled:false,onTurn(){},onStep(){},onPhoto(){}}));
- assert.deepEqual(labels(html),['보드','차례','플레이어 정보','부품']);
- const board=html.slice(html.indexOf('aria-label="보드"'),html.indexOf('aria-label="차례"'));
+ // 이 합성 판은 지형 일부만 있어 개수 규칙의 확인 필요가 보드 바로 아래에 나온다.
+ assert.deepEqual(labels(html),['보드','확인 필요','차례','플레이어 정보','부품']);
+ const board=html.slice(html.indexOf('aria-label="보드"'),html.indexOf('aria-label="확인 필요"'));
  assert(board.indexOf('sb-viewport')<board.indexOf('aria-label="축소"'),'zoom buttons under the board');assert.match(board,/aria-label="축소" disabled=""/,'at the minimum, − is off');assert.match(board,/>100%</);
  assert.match(board,/role="radio" aria-checked="true" class="is-on">그림</,'the drawing is shown first');
  assert.match(html,/aria-label="부품"><h2>부품 <span class="sb-count">4<\/span><\/h2>/);assert.match(html,/class="sb-part-name">[^<]+<\/span><span class="sb-part-count">×2</);

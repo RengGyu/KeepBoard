@@ -13,6 +13,7 @@ import {colourLabel} from '../shared/valueLabels';
 import {readoutColor} from './pieceReadoutArt';
 import {addOne,removeOne,setValue,type SimpleFixes,type FixValue} from './simpleFixes';
 import {handKinds,handTotal,stepHand,type Hands,type HandKind,type HandValue} from './simpleHands';
+import {simpleChecks,type SimpleCheck} from './simpleChecks';
 import './simple-board.css';
 /**
  * 간단 화면 2차의 보드 아래 구역들: 차례(말 모양), 플레이어 정보(작은 칸 격자), 부품(그림 + 이름 + 개수).
@@ -90,6 +91,19 @@ export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder}:{
    </button></li>;})}</ul>
   {(()=>{const t=tiles.find(x=>x.key===picked);return t&&fixer?fixer(t,partName(mapping,t)):null;})()}
   {adder}
+ </section>;
+}
+
+/**
+ * 확인 필요(28회차): 읽은 부품 수가 게임팩 개수 규칙과 어긋난 곳. 값은 바꾸지 않고 알리기만 한다.
+ * 줄을 누르면 그 부품 칸을 골라 판에 표시하고 아래 부품 목록에서 고칠 수 있게 한다.
+ */
+export function CheckList({checks,picked,onPick}:{checks:readonly SimpleCheck[];picked?:string;onPick:(key:string|null)=>void}){
+ if(!checks.length)return null;
+ return <section className="sb-section sb-checks" aria-label="확인 필요">
+  <h2>확인 필요 <span className="sb-count">{checks.length}</span></h2>
+  <p className="sb-caption">게임 규칙과 개수가 맞지 않아요. 판이 실제로 그렇다면 그대로 두세요.</p>
+  <ul className="sb-check-list">{checks.map((c,i)=><li key={i}>{c.tileKey?<button type="button" className={'sb-check'+(picked===c.tileKey?' is-picked':'')} aria-pressed={picked===c.tileKey} onClick={()=>onPick(picked===c.tileKey?null:c.tileKey!)}>{c.text}</button>:<span className="sb-check">{c.text}</span>}</li>)}</ul>
  </section>;
 }
 
@@ -191,7 +205,7 @@ export function HandPanel({player,kinds,entries,kindLabel,disabled,onEntries,onC
 }
 
 /**
- * 간단 화면 본문: 보드 → 차례 → 플레이어 정보 → 부품. 각 구역은 화면 폭 전체를 쓰는 최상위 구역이다(서로 겹쳐 담지 않는다).
+ * 간단 화면 본문: 보드 → 확인 필요 → 차례 → 플레이어 정보 → 부품. 각 구역은 화면 폭 전체를 쓰는 최상위 구역이다(서로 겹쳐 담지 않는다).
  * 보드가 아직 없을 때(저장 전·읽는 중·못 읽음)는 보드 자리에 그 상태를 보여 준다.
  */
 export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,onStep,onPhoto,definition,fixes,onFix,hands,onHands,handsSlot}:{
@@ -204,11 +218,13 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
 }){
  const {session,pack}=view,game=pack.runtime?.source.gameId??pack.id,art=useArtMapping(game),[picked,setPicked]=useState<string|null>(null);
  const tiles=partTiles(read.items,read.info,read.labelFor,read.kindLabel),highlight=tiles.find(t=>t.key===picked)?.refs;
+ const checks=simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition);
  const withItems=photos.filter(p=>read.items.some(i=>i.evidenceId===p.id)),shown=withItems.length?withItems:photos;
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
  return <>
   {shown.length>0?<SimpleBoardView key={session.id} photos={shown} items={read.items} info={read.info} game={game} mapping={art.mapping} artState={art.state} highlight={highlight} onPhoto={onPhoto}/>:null}
   {boardState&&<div className={'sb-section sb-board-state'+(shown.length?'':' is-empty')}>{boardState}</div>}
+  <CheckList checks={checks} picked={picked??undefined} onPick={setPicked}/>
   {turn&&session.players.length>0&&<TurnRow players={session.players} current={current} disabled={disabled} onChange={onTurn}/>}
   <PlayerTally view={view} disabled={disabled} onStep={onStep}/>
   {handsSlot}
