@@ -13,10 +13,12 @@ import {hostedReaderFor} from '../server/ai/hostedReader';
 import {mapObservationRegion} from '../shared/photoGeometry';
 
 const key=async()=>'test-key';
+// The request hashes and kind looks of rounds 25-26 were pinned on the TI4 pack of that time. TI4 was revised on 2026-12-11; its earlier version stays in the catalog as a retired pack.
+const PINNED_PACK:Record<string,string>={'twilight-imperium-4':'1.0.0-essentials-2.4f113cb5b291'};
 async function fixture(gameId='twilight-imperium-4'){
- const {catalogPacks,withRestoration}=await import('../gamepacks/catalog'),{effectiveRecognitionPack}=await import('../shared/recognition'),{photoDefinition}=await import('../server/photoDefinitions');
+ const {catalogPacks,withRestoration,legacyPack}=await import('../gamepacks/catalog'),{effectiveRecognitionPack}=await import('../shared/recognition'),{photoDefinition}=await import('../server/photoDefinitions');
  const {publicSceneTarget}=await import('../shared/restoration'),{prepareHostedObservation}=await import('../server/hostedObservation');
- const photo=await sharp({create:{width:1000,height:500,channels:3,background:'#fff'}}).png().toBuffer(),pack=effectiveRecognitionPack(withRestoration(catalogPacks.find(p=>p.id===gameId)!)),definition=photoDefinition(pack),target:any=publicSceneTarget(pack);
+ const photo=await sharp({create:{width:1000,height:500,channels:3,background:'#fff'}}).png().toBuffer(),pack=effectiveRecognitionPack(PINNED_PACK[gameId]?legacyPack(gameId,PINNED_PACK[gameId])!:withRestoration(catalogPacks.find(p=>p.id===gameId)!)),definition=photoDefinition(pack),target:any=publicSceneTarget(pack);
  const e:any={id:'p',scope:'public',kind:'photo',captureEpoch:'c',capturedAt:'now',url:'/mock',label:''};
  const prepare=(reader:any)=>prepareHostedObservation({pack,selection:{kind:reader.identity.kind,definitionSHA:definition.definitionSHA,areaId:target.areaIds[0],readingTarget:target,readMode:'boxes'},taskId:'t',captureEpoch:'c',evidence:[e],reader,readImage:async()=>({data:photo,mimeType:'image/png'})});
  const kinds=[...(await prepare(new ClaudeGameReader({key:async()=>'sk-ant-test'}))).request.allowedComponents].sort();
