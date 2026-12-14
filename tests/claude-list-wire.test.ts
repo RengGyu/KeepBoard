@@ -22,10 +22,10 @@ const sse=(text:string)=>{
   +ev('content_block_delta',{type:'content_block_delta',index:0,delta:{type:'text_delta',text}})+ev('content_block_stop',{type:'content_block_stop',index:0})
   +ev('message_delta',{type:'message_delta',delta:{stop_reason:'end_turn',stop_sequence:null},usage:{output_tokens:1}})+ev('message_stop',{type:'message_stop'});
 };
-async function fixture(gameId='sagrada'){
- const {catalogPacks,withRestoration}=await import('../gamepacks/catalog'),{effectiveRecognitionPack}=await import('../shared/recognition'),{photoDefinition}=await import('../server/photoDefinitions');
+async function fixture(gameId='sagrada',packVersion?:string){
+ const {catalogPacks,withRestoration,legacyPack}=await import('../gamepacks/catalog'),{effectiveRecognitionPack}=await import('../shared/recognition'),{photoDefinition}=await import('../server/photoDefinitions');
  const {publicSceneTarget}=await import('../shared/restoration'),{prepareHostedObservation}=await import('../server/hostedObservation'),{compactTerraKinds,LEAN_TERRA_PROFILE}=await import('../server/ai/terraCompact');
- const photo=await sharp({create:{width:1000,height:1000,channels:3,background:'#fff'}}).png().toBuffer(),pack=effectiveRecognitionPack(withRestoration(catalogPacks.find(p=>p.id===gameId)!)),definition=photoDefinition(pack),target:any=publicSceneTarget(pack);
+ const photo=await sharp({create:{width:1000,height:1000,channels:3,background:'#fff'}}).png().toBuffer(),pack=effectiveRecognitionPack(packVersion?legacyPack(gameId,packVersion)!:withRestoration(catalogPacks.find(p=>p.id===gameId)!)),definition=photoDefinition(pack),target:any=publicSceneTarget(pack);
  const e:any={id:'p',scope:'public',kind:'photo',captureEpoch:'c',capturedAt:'now',url:'/mock',label:''};
  const plan=await prepareHostedObservation({pack,selection:{kind:'claude-game-observation-v1',definitionSHA:definition.definitionSHA,areaId:target.areaIds[0],readingTarget:target,readMode:'boxes'},taskId:'t',captureEpoch:'c',evidence:[e],reader:new ClaudeGameReader({key}) as any,readImage:async()=>({data:photo,mimeType:'image/png'})});
  const kinds=compactTerraKinds(plan.request,definition,LEAN_TERRA_PROFILE),code=(id:string)=>kinds.find(k=>k.id===id)!.k,all=(id:string)=>kinds.find(k=>k.id===id)!.properties.map(p=>p.p);
@@ -255,7 +255,8 @@ test('readers pinned to the earlier per-kind forms still send the wording they s
   sagrada:{'by-kind-v2':'09ebf4af3d3463212614e017f548379d08c9f4912cdc263268ccb5da802d8d1d','by-kind-count-v1':'3e9ac5c265a531114943891e1419ca2ff40f2a675ce6650202a30449c0079b3f','by-kind-v1':'09ebf4af3d3463212614e017f548379d08c9f4912cdc263268ccb5da802d8d1d'},
   'twilight-imperium-4':{'by-kind-v2':'1749eb0dbdf0b1e5594548ade11e05921bbbdf8c62636ac4476c041166c37384','by-kind-count-v1':'c308e4549bab75d996bb04c56e088bfd872881b7b8dc11870efce31f2c85b209','by-kind-v1':'1749eb0dbdf0b1e5594548ade11e05921bbbdf8c62636ac4476c041166c37384'}};
  for(const [game,wires] of Object.entries(PINNED)){
-  const f=await fixture(game),flat=text(f.body(OLD_IDENTITY)).split('\n');
+  // The hashes were pinned on the pack versions of that time; TI4 was revised on 2026-12-11 and its earlier version stays in the catalog as a retired pack.
+  const f=await fixture(game,game==='twilight-imperium-4'?'1.0.0-essentials-2.4f113cb5b291':undefined),flat=text(f.body(OLD_IDENTITY)).split('\n');
   for(const [listWire,expected] of Object.entries(wires)){
    const p=text(f.body({...OLD_IDENTITY,listWire} as Identity)),added=p.split('\n').filter(line=>!flat.includes(line)).join('\n');
    assert.equal(createHash('sha256').update(added).digest('hex'),expected,game+' '+listWire);

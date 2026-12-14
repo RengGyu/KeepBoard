@@ -110,6 +110,63 @@
         "twilight-imperium-4.primary"
       ],
       "confidence": "reported"
+    },
+    {
+      "id": "score",
+      "name": "승점 표식",
+      "kind": "token",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "승점 트랙(0–10 면 또는 0–14 면) 위에 플레이어마다 하나씩 놓는 지배 토큰. 놓인 칸의 숫자가 그 플레이어의 현재 승점이다. 행성·목표 카드 위의 지배 토큰과 구별한다.",
+      "source_refs": [
+        "twilight-imperium-4.essentials.rules"
+      ],
+      "confidence": "verified"
+    },
+    {
+      "id": "speaker",
+      "name": "의장 토큰",
+      "kind": "token",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "의장을 맡은 플레이어 앞에 놓는 토큰 1개. 전략 단계에서 의장부터 시계 방향으로 전략 카드를 고른다.",
+      "source_refs": [
+        "twilight-imperium-4.essentials.rules"
+      ],
+      "confidence": "verified"
+    },
+    {
+      "id": "custodians",
+      "name": "관리인 토큰",
+      "kind": "token",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "메카톨 렉스 위에 놓는 토큰 1개. 아직 놓여 있는지를 기록한다. 토큰이 치워진 뒤에는 라운드마다 의제 단계가 추가된다.",
+      "source_refs": [
+        "twilight-imperium-4.essentials.rules"
+      ],
+      "confidence": "verified"
     }
   ],
   "layout": {
@@ -128,7 +185,8 @@
         "component_ids": [
           "systems",
           "units",
-          "command"
+          "command",
+          "custodians"
         ],
         "anchor_contract": "axial 타일 좌표, 타일 내부 행성별 child anchor와 우주 구역. 웜홀은 별도 연결.",
         "description": "은하 지도의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -149,7 +207,8 @@
         "component_ids": [
           "command",
           "cards",
-          "trade"
+          "trade",
+          "speaker"
         ],
         "anchor_contract": "세력 ID와 세 지휘 풀, 기술/행성 카드 방향과 상품·교역품.",
         "description": "세력판·지휘 풀의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -168,7 +227,8 @@
           "zone"
         ],
         "component_ids": [
-          "cards"
+          "cards",
+          "score"
         ],
         "anchor_contract": "전략 카드 소유/사용, 공개 목표와 달성자, 현재 의제.",
         "description": "전략·목표·의회의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -218,7 +278,8 @@
       "component_ids": [
         "systems",
         "units",
-        "command"
+        "command",
+        "custodians"
       ],
       "area_ids": [
         "galaxy"
@@ -243,7 +304,8 @@
       "component_ids": [
         "command",
         "cards",
-        "trade"
+        "trade",
+        "speaker"
       ],
       "area_ids": [
         "faction"
@@ -266,7 +328,8 @@
       ],
       "description": "전략 카드 소유/사용, 공개 목표와 달성자, 현재 의제. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
       "component_ids": [
-        "cards"
+        "cards",
+        "score"
       ],
       "area_ids": [
         "agenda"
@@ -669,7 +732,8 @@
         "component_ids": [
           "systems",
           "units",
-          "command"
+          "command",
+          "custodians"
         ],
         "field_ids": [
           "galaxy.scene"
@@ -701,7 +765,8 @@
         "component_ids": [
           "command",
           "cards",
-          "trade"
+          "trade",
+          "speaker"
         ],
         "field_ids": [
           "faction.scene"
@@ -729,7 +794,8 @@
         "id": "agenda.edit",
         "scope": "public",
         "component_ids": [
-          "cards"
+          "cards",
+          "score"
         ],
         "field_ids": [
           "agenda.scene"
@@ -853,7 +919,7 @@
       "kind": "official-rules",
       "access": "opened",
       "checked_at": "2026-10-22",
-      "note": "PDF p.7 Setup 13; p.11 Status Phase; p.7 shuffled decks; 적용판본: 4판 기본판; 2020 filename, 2026 업로드경로는 개정 아님; 확인범위: 단계 I/II 목표는 뒷면 두 줄의 슬롯에서 차례로 공개하며 행동/의제 덱은 독립 더미다. 원문/열람 한계는 docs/game-essentials/evidence.json#twilight-imperium-4"
+      "note": "PDF p.7 Setup 13; p.11 Status Phase; p.7 shuffled decks; 적용판본: 4판 기본판; 2020 filename, 2026 업로드경로는 개정 아님; 확인범위: 단계 I/II 목표는 뒷면 두 줄의 슬롯에서 차례로 공개하며 행동/의제 덱은 독립 더미다. 원문/열람 한계는 docs/game-essentials/evidence.json#twilight-imperium-4 2026-12-10 추가 확인(저장소 보관 본문): 구성물 목록의 1 Speaker Token·1 Victory Point Track·1 Custodians Token·17 Faction Sheets·6 Command Sheets; Setup \"Prepare Objectives\"에서 각자 지배 토큰 1개를 승점 트랙 0칸에 놓음; \"Scoring Objectives\"에서 득점 시 트랙의 토큰을 전진."
     },
     {
       "id": "essentials.storage-guidance",

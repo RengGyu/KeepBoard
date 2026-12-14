@@ -15,7 +15,7 @@
     "confidence": "reported"
   },
   "source_spec": "docs/research/game-specs-120/games/twilight-imperium-4.json",
-  "source_sha256": "4f113cb5b291037b6f37e5ba774fcf2fdcd1fa3fdc4eb380ba4023ca7e5a6d01",
+  "source_sha256": "4a0f8c9e1af957fa8263cd20bd50c6f6dec251057ab7ddd8b67a97567702d586",
   "art_scope": "representative-original-presets; never an exhaustive printed inventory",
   "components": [
     {
@@ -334,6 +334,117 @@
         "scope": "Trade Good/Commodity는 공용양면token이며6색plastic unit나 faction command/control token과 다르다.",
         "legacy_policy": "preserve name; unresolved unless explicitly retained, no migration"
       }
+    },
+    {
+      "component_id": "score",
+      "status": "common-reuse",
+      "variants": [
+        {
+          "name": "전용 그림 없음 · 실물 기준",
+          "layers": [
+            {
+              "asset_id": "common.unknown"
+            }
+          ],
+          "unresolved": true
+        }
+      ],
+      "variant_count_is_quantity": false,
+      "quantity_display": {
+        "source": "runtime observed quantity only",
+        "null": "?",
+        "zero": "0",
+        "art_stack_layers": "material depth only"
+      },
+      "rotation": {
+        "center": [
+          60,
+          60
+        ],
+        "allowed": "runtime direction; reflects only when scene/spec permits"
+      },
+      "color_role": "unknown",
+      "owner_color_supported": false,
+      "gap": "새로 분리한 구성물의 전용 그림은 미확인입니다. 실물과 원본을 기준으로 기록하세요.",
+      "name": "승점 표식",
+      "kind": "token",
+      "source_confidence": "verified",
+      "source_description": "승점 트랙(0–10 면 또는 0–14 면) 위에 플레이어마다 하나씩 놓는 지배 토큰. 놓인 칸의 숫자가 그 플레이어의 현재 승점이다. 행성·목표 카드 위의 지배 토큰과 구별한다.",
+      "source_quantity": null
+    },
+    {
+      "component_id": "speaker",
+      "status": "common-reuse",
+      "variants": [
+        {
+          "name": "전용 그림 없음 · 실물 기준",
+          "layers": [
+            {
+              "asset_id": "common.unknown"
+            }
+          ],
+          "unresolved": true
+        }
+      ],
+      "variant_count_is_quantity": false,
+      "quantity_display": {
+        "source": "runtime observed quantity only",
+        "null": "?",
+        "zero": "0",
+        "art_stack_layers": "material depth only"
+      },
+      "rotation": {
+        "center": [
+          60,
+          60
+        ],
+        "allowed": "runtime direction; reflects only when scene/spec permits"
+      },
+      "color_role": "unknown",
+      "owner_color_supported": false,
+      "gap": "새로 분리한 구성물의 전용 그림은 미확인입니다. 실물과 원본을 기준으로 기록하세요.",
+      "name": "의장 토큰",
+      "kind": "token",
+      "source_confidence": "verified",
+      "source_description": "의장을 맡은 플레이어 앞에 놓는 토큰 1개. 전략 단계에서 의장부터 시계 방향으로 전략 카드를 고른다.",
+      "source_quantity": null
+    },
+    {
+      "component_id": "custodians",
+      "status": "common-reuse",
+      "variants": [
+        {
+          "name": "전용 그림 없음 · 실물 기준",
+          "layers": [
+            {
+              "asset_id": "common.unknown"
+            }
+          ],
+          "unresolved": true
+        }
+      ],
+      "variant_count_is_quantity": false,
+      "quantity_display": {
+        "source": "runtime observed quantity only",
+        "null": "?",
+        "zero": "0",
+        "art_stack_layers": "material depth only"
+      },
+      "rotation": {
+        "center": [
+          60,
+          60
+        ],
+        "allowed": "runtime direction; reflects only when scene/spec permits"
+      },
+      "color_role": "unknown",
+      "owner_color_supported": false,
+      "gap": "새로 분리한 구성물의 전용 그림은 미확인입니다. 실물과 원본을 기준으로 기록하세요.",
+      "name": "관리인 토큰",
+      "kind": "token",
+      "source_confidence": "verified",
+      "source_description": "메카톨 렉스 위에 놓는 토큰 1개. 아직 놓여 있는지를 기록한다. 토큰이 치워진 뒤에는 라운드마다 의제 단계가 추가된다.",
+      "source_quantity": null
     }
   ],
   "areas": [
@@ -351,7 +462,8 @@
       "component_ids": [
         "systems",
         "units",
-        "command"
+        "command",
+        "custodians"
       ],
       "anchor_contract": "axial 타일 좌표, 타일 내부 행성별 child anchor와 우주 구역. 웜홀은 별도 연결.",
       "description": "은하 지도의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -377,7 +489,8 @@
       "component_ids": [
         "command",
         "cards",
-        "trade"
+        "trade",
+        "speaker"
       ],
       "anchor_contract": "세력 ID와 세 지휘 풀, 기술/행성 카드 방향과 상품·교역품.",
       "description": "세력판·지휘 풀의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -401,7 +514,8 @@
         "zone"
       ],
       "component_ids": [
-        "cards"
+        "cards",
+        "score"
       ],
       "anchor_contract": "전략 카드 소유/사용, 공개 목표와 달성자, 현재 의제.",
       "description": "전략·목표·의회의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",

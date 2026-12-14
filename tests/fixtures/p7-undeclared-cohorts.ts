@@ -52,8 +52,17 @@ export const P5_TRIAL_APPROVED = [
 export const UNDECLARED_BASELINE_PINS = {
  originalPlanSHA:'f370f6e0848495f54d0f7ab9bfd237339c50e2dcfe56be4fa5eceba936e75a91',
  originalPlanCaseSHA:'c0a2180740e144947083ef7a6ef14966ca66881b9911b29d2cb668f03edc8411',
- indexSHA:'d6a33f97e62dfb7ffd905cfe4a78f8831d93d7abd6882f70fb43e094758a3eb5',
+ // Photo index after the 2026-12-11 pack revision (docs/release-step1/cloud/packs-major.md). The frozen cohort index was d6a33f97e62dfb7ffd905cfe4a78f8831d93d7abd6882f70fb43e094758a3eb5.
+ indexSHA:'11651b15895e07d33c07765fe768a8cfdd3039d2ae5f70d6644320c83986c310',
  historical392x5SHA:'43cb5b7a59438380d8ce5cd11f93de47d3aeb16bdb90cbcf13f9a667b577f94e',
  remaining357x5SHA:'dd17b19f540f4c54e4bd4c1b9b81183064a0bf0de8489ac51c751aeeab1067dd',
  remaining365x5SHA:'f977b16cde28e4a71a61af8719a935a733b7372c7508d8166f0a5fb8003676b6',
 } as const;
+
+/** Components the approved revision ledger added after the cohorts were frozen. They are outside every frozen cohort and hash. */
+export const ADDED_AFTER_FREEZE = [
+ 'twilight-imperium-4:score','twilight-imperium-4:speaker','twilight-imperium-4:custodians',
+ 'gaia-project:markers','gaia-project:scoring','gaia-project:actions',
+ 'terra-mystica:markers','terra-mystica:bonus','terra-mystica:scoring','terra-mystica:actions',
+ 'stone-age:markers','stone-age:tools','stone-age:buildings',
+] as const;

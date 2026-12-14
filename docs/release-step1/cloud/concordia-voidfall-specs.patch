@@ -1,0 +1,639 @@
+diff --git a/docs/research/game-specs-120/games/concordia.json b/docs/research/game-specs-120/games/concordia.json
+index 8bc4384..c0e69f4 100644
+--- a/docs/research/game-specs-120/games/concordia.json
++++ b/docs/research/game-specs-120/games/concordia.json
+@@ -55,7 +55,7 @@
+         "owner",
+         "quantity"
+       ],
+-      "description": "개인색 주택과 공용 지방 보너스 표식은 별개다. 주택의 도시 소유와 지방 표식의 면을 기록한다. 주택 개인당15개를 지방표식과 합산하지 않는다. 대표형의 정체와 이 범위만 확인했으며 전체 인쇄 앞면·전체 규칙 검증은 아니다.",
++      "description": "개인색 주택과 공용 지방 보너스 표식은 별개다. 주택의 도시 소유와 지방 표식의 면(상품 면·동전 면)을 기록한다. 총독 카드로 생산하면 그 지방 표식을 동전 면으로 뒤집는다. 주택 개인당15개를 지방표식과 합산하지 않는다. 대표형의 정체와 이 범위만 확인했으며 전체 인쇄 앞면·전체 규칙 검증은 아니다.",
+       "source_refs": [
+         "concordia.art-confirmation.concordia-web"
+       ],
+@@ -105,6 +105,44 @@
+         "concordia.primary"
+       ],
+       "confidence": "reported"
++    },
++    {
++      "id": "city-tokens",
++      "name": "도시 토큰",
++      "kind": "token",
++      "quantity": null,
++      "quantity_scope": "unknown",
++      "variants": [],
++      "properties": [
++        "identity",
++        "face",
++        "owner",
++        "quantity"
++      ],
++      "description": "도시 토큰 30개. 도시마다 하나씩 놓여 그 도시가 생산하는 상품(벽돌·식량·도구·포도주·직물)을 보여 준다. 도시와 상품 종류를 기록한다.",
++      "source_refs": [
++        "concordia.art-confirmation.concordia-web"
++      ],
++      "confidence": "verified"
++    },
++    {
++      "id": "praefectus",
++      "name": "프라이펙투스 마그누스 카드",
++      "kind": "card",
++      "quantity": null,
++      "quantity_scope": "unknown",
++      "variants": [],
++      "properties": [
++        "identity",
++        "face",
++        "owner",
++        "quantity"
++      ],
++      "description": "한 장뿐인 카드. 가진 사람이 총독 카드로 생산할 때 보너스를 두 배로 받고 차례가 끝나면 카드를 오른쪽 사람에게 넘긴다. 누가 갖고 있는지 기록한다.",
++      "source_refs": [
++        "concordia.art-confirmation.concordia-web"
++      ],
++      "confidence": "verified"
+     }
+   ],
+   "layout": {
+@@ -122,7 +160,8 @@
+         ],
+         "component_ids": [
+           "colonists",
+-          "houses"
++          "houses",
++          "city-tokens"
+         ],
+         "anchor_contract": "도시와 육로/해로 변을 구별. 개척자 경로 점유와 도시 주택을 분리.",
+         "description": "도시·경로·지방의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
+@@ -142,7 +181,8 @@
+         ],
+         "component_ids": [
+           "colonists",
+-          "goods"
++          "goods",
++          "praefectus"
+         ],
+         "anchor_contract": "상품 한 단위와 대기 개척자가 차지하는 실제 공간.",
+         "description": "개인 창고의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
+@@ -232,7 +272,8 @@
+       "description": "도시와 육로/해로 변을 구별. 개척자 경로 점유와 도시 주택을 분리. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
+       "component_ids": [
+         "colonists",
+-        "houses"
++        "houses",
++        "city-tokens"
+       ],
+       "area_ids": [
+         "map"
+@@ -256,7 +297,8 @@
+       "description": "상품 한 단위와 대기 개척자가 차지하는 실제 공간. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
+       "component_ids": [
+         "colonists",
+-        "goods"
++        "goods",
++        "praefectus"
+       ],
+       "area_ids": [
+         "store"
+@@ -591,7 +633,8 @@
+         "scope": "public",
+         "component_ids": [
+           "colonists",
+-          "houses"
++          "houses",
++          "city-tokens"
+         ],
+         "field_ids": [
+           "map.scene"
+@@ -622,7 +665,8 @@
+         "scope": "player",
+         "component_ids": [
+           "colonists",
+-          "goods"
++          "goods",
++          "praefectus"
+         ],
+         "field_ids": [
+           "store.scene"
+@@ -775,7 +819,7 @@
+       "kind": "official-rules",
+       "access": "opened",
+       "checked_at": "2026-10-21",
+-      "note": "p.1 Game Material; pp.2–3 Merchant/Prefect — 상품은 벽돌·식량·도구·포도주·직물 다섯 종류다. 개인 창고 슬롯과 세스테르티우스 화폐(1·2·5·10)를 별도로 기록한다. 전체 규칙/인쇄 변종 확인으로 확대하지 않음."
++      "note": "p.1 Game Material; pp.2–3 Merchant/Prefect — 상품은 벽돌·식량·도구·포도주·직물 다섯 종류다. 개인 창고 슬롯과 세스테르티우스 화폐(1·2·5·10)를 별도로 기록한다. 전체 규칙/인쇄 변종 확인으로 확대하지 않음. 2026-12-11 추가 확인(본문 사본: docs/release-step1/cloud/sources/concordia-rules.txt, p.1 구성물·p.3 Prefect·p.4 Praefectus Magnus): 30 city tokens, 24 bonus markers(생산하면 동전 면으로 뒤집고 현금 보너스를 받으면 되돌림), 플레이어당 scoring marker 1개(최종 점수 계산용), Praefectus Magnus 카드 1장."
+     },
+     {
+       "id": "essentials.storage-guidance",
+diff --git a/docs/research/game-specs-120/games/voidfall.json b/docs/research/game-specs-120/games/voidfall.json
+index c190fda..5e85f69 100644
+--- a/docs/research/game-specs-120/games/voidfall.json
++++ b/docs/research/game-specs-120/games/voidfall.json
+@@ -86,7 +86,7 @@
+     },
+     {
+       "id": "tokens",
+-      "name": "교역·오염·진행",
++      "name": "교역·부패·진행",
+       "kind": "token",
+       "quantity": null,
+       "quantity_scope": "unknown",
+@@ -97,11 +97,61 @@
+         "owner",
+         "quantity"
+       ],
+-      "description": "교역 표식의 면/획득 턴과 공용 진행.",
++      "description": "교역 토큰의 면/획득 턴, 구역의 인구 주사위 아래에 놓는 부패 표식, 공용 진행 표식.",
+       "source_refs": [
+         "voidfall.primary"
+       ],
+       "confidence": "reported"
++    },
++    {
++      "id": "fleets",
++      "name": "함대 토큰·함대 전력 큐브",
++      "kind": "token",
++      "quantity": null,
++      "quantity_scope": "unknown",
++      "variants": [
++        "코르벳",
++        "센트리",
++        "구축함",
++        "캐리어",
++        "드레드노트",
++        "보이드본 함대"
++      ],
++      "properties": [
++        "identity",
++        "face",
++        "owner",
++        "quantity"
++      ],
++      "description": "함대 토큰은 코르벳·센트리·구축함·캐리어·드레드노트 다섯 종류와 보이드본 함대가 있다. 토큰 위에 놓인 함대 전력 큐브 수(토큰당 최대 3)가 전력이다. 구역 위의 함대와 가문 매트로 돌아온 전력 큐브를 구별한다.",
++      "source_refs": [
++        "voidfall.art-confirmation.voidfall-primary"
++      ],
++      "confidence": "verified"
++    },
++    {
++      "id": "installations",
++      "name": "길드·설치물 토큰",
++      "kind": "token",
++      "quantity": null,
++      "quantity_scope": "unknown",
++      "variants": [
++        "길드",
++        "조선소",
++        "구역 방어",
++        "스타베이스"
++      ],
++      "properties": [
++        "identity",
++        "face",
++        "owner",
++        "quantity"
++      ],
++      "description": "구역의 길드 칸에 놓는 길드 토큰과 설치물 칸에 놓는 설치물 토큰(조선소·구역 방어·스타베이스)이다. 놓인 구역과 종류를 기록한다.",
++      "source_refs": [
++        "voidfall.art-confirmation.voidfall-primary"
++      ],
++      "confidence": "verified"
+     }
+   ],
+   "layout": {
+@@ -119,7 +169,9 @@
+         ],
+         "component_ids": [
+           "sectors",
+-          "tokens"
++          "tokens",
++          "fleets",
++          "installations"
+         ],
+         "anchor_contract": "구역ID·회전·인접·소유자·인구 주사위값·함대 종류/전력·시설/오염의 부모 구역.",
+         "description": "시나리오 구역의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
+@@ -139,7 +191,8 @@
+         ],
+         "component_ids": [
+           "houses",
+-          "tokens"
++          "tokens",
++          "fleets"
+         ],
+         "anchor_contract": "가문ID·생산량과 저장량·문명 트랙·권능/교역 표식의 면.",
+         "description": "가문 보드의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
+@@ -227,7 +280,9 @@
+       "description": "구역ID·회전·인접·소유자·인구 주사위값·함대 종류/전력·시설/오염의 부모 구역. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
+       "component_ids": [
+         "sectors",
+-        "tokens"
++        "tokens",
++        "fleets",
++        "installations"
+       ],
+       "area_ids": [
+         "galaxy"
+@@ -251,7 +306,8 @@
+       "description": "가문ID·생산량과 저장량·문명 트랙·권능/교역 표식의 면. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
+       "component_ids": [
+         "houses",
+-        "tokens"
++        "tokens",
++        "fleets"
+       ],
+       "area_ids": [
+         "house"
+@@ -601,7 +657,9 @@
+         "scope": "public",
+         "component_ids": [
+           "sectors",
+-          "tokens"
++          "tokens",
++          "fleets",
++          "installations"
+         ],
+         "field_ids": [
+           "galaxy.scene"
+@@ -632,7 +690,8 @@
+         "scope": "player",
+         "component_ids": [
+           "houses",
+-          "tokens"
++          "tokens",
++          "fleets"
+         ],
+         "field_ids": [
+           "house.scene"
+@@ -781,7 +840,7 @@
+       "kind": "official-rules",
+       "access": "opened",
+       "checked_at": "2026-10-21",
+-      "note": "p.3 Components; pp.6–8 House Setup; pp.19–20 Resources; pp.28–29 Civilization — 가문 매트와 자원 다이얼판, 영향력 다이얼판, 문명 트랙 표식은 별개다. 가문 정체·사용면·각 자원/생산 다이얼값과 트랙 위치를 보존한다. 가문 능력 전체 효과는 그림으로 대체하지 않는다. 전체 규칙/인쇄 변종 확인으로 확대하지 않음."
++      "note": "p.3 Components; pp.6–8 House Setup; pp.19–20 Resources; pp.28–29 Civilization — 가문 매트와 자원 다이얼판, 영향력 다이얼판, 문명 트랙 표식은 별개다. 가문 정체·사용면·각 자원/생산 다이얼값과 트랙 위치를 보존한다. 가문 능력 전체 효과는 그림으로 대체하지 않는다. 전체 규칙/인쇄 변종 확인으로 확대하지 않음. 2026-12-10 추가 확인(저장소 보관 본문 pp.3–4 Components, p.18 Guilds and Installations, pp.21–22 Fleets): Fleet tokens(Corvettes·Sentries·Destroyers·Carriers·Dreadnoughts 각 32)과 Fleet Power cubes, Voidborn Fleets와 Voidborn Fleet Power cubes, Guild tokens, 42 Installation tokens(Shipyard·Sector Defense·Starbase), Corruption markers(인구 주사위 아래에 놓음), Population dice."
+     },
+     {
+       "id": "essentials.storage-guidance",
+diff --git a/gamepacks/restoration-profiles/source/concordia.json b/gamepacks/restoration-profiles/source/concordia.json
+index 7ca3aca..f35d5d6 100644
+--- a/gamepacks/restoration-profiles/source/concordia.json
++++ b/gamepacks/restoration-profiles/source/concordia.json
+@@ -28,7 +28,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/0"
+                 }
+               ]
+@@ -39,7 +39,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/0"
+                 }
+               ]
+@@ -50,7 +50,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/0"
+                 }
+               ]
+@@ -61,7 +61,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/0"
+                 }
+               ]
+@@ -72,7 +72,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/0"
+                 }
+               ]
+@@ -83,7 +83,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/components"
+                 }
+               ]
+@@ -94,7 +94,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/rules"
+                 }
+               ]
+@@ -105,7 +105,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/0"
+                 }
+               ]
+@@ -164,7 +164,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/1"
+                 }
+               ]
+@@ -175,7 +175,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/1"
+                 }
+               ]
+@@ -186,7 +186,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/1"
+                 }
+               ]
+@@ -197,7 +197,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/1"
+                 }
+               ]
+@@ -208,7 +208,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/1"
+                 }
+               ]
+@@ -219,7 +219,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/components"
+                 }
+               ]
+@@ -230,7 +230,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/rules"
+                 }
+               ]
+@@ -241,7 +241,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/1"
+                 }
+               ]
+@@ -302,7 +302,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/2"
+                 }
+               ]
+@@ -313,7 +313,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/2"
+                 }
+               ]
+@@ -324,7 +324,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/2"
+                 }
+               ]
+@@ -335,7 +335,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/2"
+                 }
+               ]
+@@ -346,7 +346,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/2"
+                 }
+               ]
+@@ -357,7 +357,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/components"
+                 }
+               ]
+@@ -368,7 +368,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/rules"
+                 }
+               ]
+@@ -379,7 +379,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/2"
+                 }
+               ]
+@@ -436,7 +436,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/3"
+                 }
+               ]
+@@ -447,7 +447,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/3"
+                 }
+               ]
+@@ -458,7 +458,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/3"
+                 }
+               ]
+@@ -469,7 +469,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/3"
+                 }
+               ]
+@@ -480,7 +480,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/3"
+                 }
+               ]
+@@ -491,7 +491,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/components"
+                 }
+               ]
+@@ -502,7 +502,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/rules"
+                 }
+               ]
+@@ -513,7 +513,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/3"
+                 }
+               ]
+@@ -566,7 +566,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/4"
+                 }
+               ]
+@@ -577,7 +577,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/4"
+                 }
+               ]
+@@ -588,7 +588,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/4"
+                 }
+               ]
+@@ -599,7 +599,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/4"
+                 }
+               ]
+@@ -610,7 +610,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/4"
+                 }
+               ]
+@@ -621,7 +621,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/components"
+                 }
+               ]
+@@ -632,7 +632,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/rules"
+                 }
+               ]
+@@ -643,7 +643,7 @@
+                 {
+                   "kind": "spec",
+                   "id": "docs/research/game-specs-120/games/concordia.json",
+-                  "sha256": "f7717930ce6bc2bd118fc81145fab738748ced35de1b1be058efb38fe84e5178",
++                  "sha256": "74cf9e17030de0c7a732334c0a71ed537d145c07e7e82828df7322afcaf58807",
+                   "pointer": "/layout/areas/4"
+                 }
+               ]

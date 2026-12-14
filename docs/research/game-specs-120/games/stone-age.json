@@ -37,7 +37,7 @@
     },
     {
       "id": "goods",
-      "name": "음식·자원·도구",
+      "name": "음식·자원",
       "kind": "token",
       "quantity": null,
       "quantity_scope": "unknown",
@@ -48,7 +48,7 @@
         "owner",
         "quantity"
       ],
-      "description": "목재/벽돌/돌/금·음식·도구 타일.",
+      "description": "목재/벽돌/돌/금과 음식 토큰. 도구는 별도 구성물(tools)로 분리했다.",
       "source_refs": [
         "stone-age.primary"
       ],
@@ -56,7 +56,7 @@
     },
     {
       "id": "cards",
-      "name": "건물·문명 카드",
+      "name": "문명 카드",
       "kind": "card",
       "quantity": null,
       "quantity_scope": "unknown",
@@ -67,7 +67,7 @@
         "owner",
         "quantity"
       ],
-      "description": "공용 시장과 개인 획득, 공개/가린 면.",
+      "description": "공용 진열 4칸과 개인 획득, 공개/가린 면. 건물은 별도 구성물(buildings)로 분리했다.",
       "source_refs": [
         "stone-age.primary"
       ],
@@ -91,6 +91,63 @@
         "stone-age.primary"
       ],
       "confidence": "reported"
+    },
+    {
+      "id": "markers",
+      "name": "점수·농업 표식",
+      "kind": "token",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다.",
+      "source_refs": [
+        "stone-age.essentials.rules"
+      ],
+      "confidence": "verified"
+    },
+    {
+      "id": "tools",
+      "name": "도구 타일",
+      "kind": "tile",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "도구 타일 18개(1/2 면과 3/4 면). 개인판의 도구 칸에 놓고, 그 라운드에 쓰면 90도 돌려 둔다. 값과 돌려 놓았는지를 기록한다.",
+      "source_refs": [
+        "stone-age.essentials.rules"
+      ],
+      "confidence": "verified"
+    },
+    {
+      "id": "buildings",
+      "name": "건물 타일",
+      "kind": "tile",
+      "quantity": null,
+      "quantity_scope": "unknown",
+      "variants": [],
+      "properties": [
+        "identity",
+        "face",
+        "owner",
+        "quantity"
+      ],
+      "description": "건물 타일 28개. 7장씩 쌓은 더미를 인원수만큼 놓고 맨 위 한 장을 펼친다. 얻은 건물은 개인판에 놓는다. 더미마다 남은 장수와 펼친 타일을 기록한다.",
+      "source_refs": [
+        "stone-age.essentials.rules"
+      ],
+      "confidence": "verified"
     }
   ],
   "layout": {
@@ -109,7 +166,10 @@
         "component_ids": [
           "workers",
           "goods",
-          "cards"
+          "cards",
+          "markers",
+          "tools",
+          "dice"
         ],
         "anchor_contract": "자원/사냥/농업/도구/증원/구매 자리와 할당 인물 수.",
         "description": "공용 행동판의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -130,7 +190,9 @@
         "component_ids": [
           "workers",
           "goods",
-          "cards"
+          "cards",
+          "tools",
+          "buildings"
         ],
         "anchor_contract": "대기 부족원·자원·음식·도구와 획득 건물.",
         "description": "개인 마을의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -149,7 +211,8 @@
           "zone"
         ],
         "component_ids": [
-          "cards"
+          "cards",
+          "buildings"
         ],
         "anchor_contract": "더미별 공개 위 카드와 가격 위치.",
         "description": "건물·문명 시장의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -199,7 +262,10 @@
       "component_ids": [
         "workers",
         "goods",
-        "cards"
+        "cards",
+        "markers",
+        "tools",
+        "dice"
       ],
       "area_ids": [
         "actions"
@@ -224,7 +290,9 @@
       "component_ids": [
         "workers",
         "goods",
-        "cards"
+        "cards",
+        "tools",
+        "buildings"
       ],
       "area_ids": [
         "player"
@@ -247,7 +315,8 @@
       ],
       "description": "더미별 공개 위 카드와 가격 위치. 각 실물 인스턴스의 종류/소유자/앞뒷면/회전/부착 대상/수량/사진 영역을 독립 보존한다.",
       "component_ids": [
-        "cards"
+        "cards",
+        "buildings"
       ],
       "area_ids": [
         "market"
@@ -572,7 +641,10 @@
         "component_ids": [
           "workers",
           "goods",
-          "cards"
+          "cards",
+          "markers",
+          "tools",
+          "dice"
         ],
         "field_ids": [
           "actions.scene"
@@ -601,7 +673,9 @@
         "component_ids": [
           "workers",
           "goods",
-          "cards"
+          "cards",
+          "tools",
+          "buildings"
         ],
         "field_ids": [
           "player.scene"
@@ -629,7 +703,8 @@
         "id": "market.edit",
         "scope": "public",
         "component_ids": [
-          "cards"
+          "cards",
+          "buildings"
         ],
         "field_ids": [
           "market.scene"
@@ -752,7 +827,7 @@
       "kind": "official-rules",
       "access": "opened",
       "checked_at": "2026-10-22",
-      "note": "PDF p.4 Game overview/rounds; p.5 Tools; 적용판본: 공식 현재 기본판 English PDF; 웹 본문으로 열람; 확인범위: 라운드마다 시작 표식을 왼쪽으로 넘기며 배치/회수 해결/먹이 단계가 구별된다. 도구는 사용 뒤90도 돌려 라운드당 사용 상태를 표시한다. 원문/열람 한계는 docs/game-essentials/evidence.json#stone-age"
+      "note": "PDF p.4 Game overview/rounds; p.5 Tools; 적용판본: 공식 현재 기본판 English PDF; 웹 본문으로 열람; 확인범위: 라운드마다 시작 표식을 왼쪽으로 넘기며 배치/회수 해결/먹이 단계가 구별된다. 도구는 사용 뒤90도 돌려 라운드당 사용 상태를 표시한다. 원문/열람 한계는 docs/game-essentials/evidence.json#stone-age 2026-12-11 추가 확인(본문 사본: docs/release-step1/cloud/sources/stone-age-rules.txt, p.1~2 구성물·준비, 도구·건물 절): 8 markers in two sizes(작은 표식은 농업 트랙 0칸, 큰 표식은 점수 트랙 0칸), 18 Tool tiles(1/2·3/4, 쓰면 90도 돌림), 28 Building tiles(7장 더미, 인원수만큼), 36 Civilization cards(4장 공개), 7 dice, 1 First player token."
     },
     {
       "id": "essentials.storage-guidance",

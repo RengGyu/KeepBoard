@@ -15,7 +15,7 @@
     "confidence": "reported"
   },
   "source_spec": "docs/research/game-specs-120/games/stone-age.json",
-  "source_sha256": "0aca148f0847528f0e476999f0460cdbb0eba5980a5bcdee55099845d701be02",
+  "source_sha256": "89ed95fd7e766010d8f8721f67ee1841aaeff9c88b6ad7d7d596d502cfec6dbe",
   "art_scope": "representative-original-presets; never an exhaustive printed inventory",
   "components": [
     {
@@ -65,10 +65,10 @@
     },
     {
       "component_id": "goods",
-      "name": "음식·자원·도구",
+      "name": "음식·자원",
       "kind": "token",
       "source_confidence": "reported",
-      "source_description": "목재/벽돌/돌/금·음식·도구 타일.",
+      "source_description": "목재/벽돌/돌/금과 음식 토큰. 도구는 별도 구성물(tools)로 분리했다.",
       "status": "common-reuse",
       "variants": [
         {
@@ -166,10 +166,10 @@
     },
     {
       "component_id": "cards",
-      "name": "건물·문명 카드",
+      "name": "문명 카드",
       "kind": "card",
       "source_confidence": "reported",
-      "source_description": "공용 시장과 개인 획득, 공개/가린 면.",
+      "source_description": "공용 진열 4칸과 개인 획득, 공개/가린 면. 건물은 별도 구성물(buildings)로 분리했다.",
       "status": "common-reuse",
       "variants": [
         {
@@ -304,6 +304,117 @@
       "owner_color_supported": true,
       "gap": null,
       "preset_inventory_limit": "Representative type silhouettes only; subtype identity/count and commercial printed face inventory not established."
+    },
+    {
+      "component_id": "markers",
+      "status": "common-reuse",
+      "variants": [
+        {
+          "name": "전용 그림 없음 · 실물 기준",
+          "layers": [
+            {
+              "asset_id": "common.unknown"
+            }
+          ],
+          "unresolved": true
+        }
+      ],
+      "variant_count_is_quantity": false,
+      "quantity_display": {
+        "source": "runtime observed quantity only",
+        "null": "?",
+        "zero": "0",
+        "art_stack_layers": "material depth only"
+      },
+      "rotation": {
+        "center": [
+          60,
+          60
+        ],
+        "allowed": "runtime direction; reflects only when scene/spec permits"
+      },
+      "color_role": "unknown",
+      "owner_color_supported": false,
+      "gap": "새로 분리한 구성물의 전용 그림은 미확인입니다. 실물과 원본을 기준으로 기록하세요.",
+      "name": "점수·농업 표식",
+      "kind": "token",
+      "source_confidence": "verified",
+      "source_description": "플레이어마다 표식 2개. 큰 표식은 점수 트랙, 작은 표식은 농업 트랙(0~10)에 놓는다. 트랙 종류와 놓인 칸을 기록한다.",
+      "source_quantity": null
+    },
+    {
+      "component_id": "tools",
+      "status": "common-reuse",
+      "variants": [
+        {
+          "name": "전용 그림 없음 · 실물 기준",
+          "layers": [
+            {
+              "asset_id": "common.unknown"
+            }
+          ],
+          "unresolved": true
+        }
+      ],
+      "variant_count_is_quantity": false,
+      "quantity_display": {
+        "source": "runtime observed quantity only",
+        "null": "?",
+        "zero": "0",
+        "art_stack_layers": "material depth only"
+      },
+      "rotation": {
+        "center": [
+          60,
+          60
+        ],
+        "allowed": "runtime direction; reflects only when scene/spec permits"
+      },
+      "color_role": "unknown",
+      "owner_color_supported": false,
+      "gap": "새로 분리한 구성물의 전용 그림은 미확인입니다. 실물과 원본을 기준으로 기록하세요.",
+      "name": "도구 타일",
+      "kind": "tile",
+      "source_confidence": "verified",
+      "source_description": "도구 타일 18개(1/2 면과 3/4 면). 개인판의 도구 칸에 놓고, 그 라운드에 쓰면 90도 돌려 둔다. 값과 돌려 놓았는지를 기록한다.",
+      "source_quantity": null
+    },
+    {
+      "component_id": "buildings",
+      "status": "common-reuse",
+      "variants": [
+        {
+          "name": "전용 그림 없음 · 실물 기준",
+          "layers": [
+            {
+              "asset_id": "common.unknown"
+            }
+          ],
+          "unresolved": true
+        }
+      ],
+      "variant_count_is_quantity": false,
+      "quantity_display": {
+        "source": "runtime observed quantity only",
+        "null": "?",
+        "zero": "0",
+        "art_stack_layers": "material depth only"
+      },
+      "rotation": {
+        "center": [
+          60,
+          60
+        ],
+        "allowed": "runtime direction; reflects only when scene/spec permits"
+      },
+      "color_role": "unknown",
+      "owner_color_supported": false,
+      "gap": "새로 분리한 구성물의 전용 그림은 미확인입니다. 실물과 원본을 기준으로 기록하세요.",
+      "name": "건물 타일",
+      "kind": "tile",
+      "source_confidence": "verified",
+      "source_description": "건물 타일 28개. 7장씩 쌓은 더미를 인원수만큼 놓고 맨 위 한 장을 펼친다. 얻은 건물은 개인판에 놓는다. 더미마다 남은 장수와 펼친 타일을 기록한다.",
+      "source_quantity": null
     }
   ],
   "areas": [
@@ -321,7 +432,10 @@
       "component_ids": [
         "workers",
         "goods",
-        "cards"
+        "cards",
+        "markers",
+        "tools",
+        "dice"
       ],
       "anchor_contract": "자원/사냥/농업/도구/증원/구매 자리와 할당 인물 수.",
       "description": "공용 행동판의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -347,7 +461,9 @@
       "component_ids": [
         "workers",
         "goods",
-        "cards"
+        "cards",
+        "tools",
+        "buildings"
       ],
       "anchor_contract": "대기 부족원·자원·음식·도구와 획득 건물.",
       "description": "개인 마을의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",
@@ -371,7 +487,8 @@
         "zone"
       ],
       "component_ids": [
-        "cards"
+        "cards",
+        "buildings"
       ],
       "anchor_contract": "더미별 공개 위 카드와 가격 위치.",
       "description": "건물·문명 시장의 관측 배치를 보관한다. 미확인 위치·방향·수량은 null이며 빈자리와 구별한다.",

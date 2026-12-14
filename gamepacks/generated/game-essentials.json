@@ -29118,6 +29118,24 @@
           "kind": "token",
           "name": "자원·파워",
           "variants": []
+        },
+        {
+          "id": "markers",
+          "kind": "token",
+          "name": "플레이어 토큰",
+          "variants": []
+        },
+        {
+          "id": "scoring",
+          "kind": "tile",
+          "name": "라운드·최종 점수 타일",
+          "variants": []
+        },
+        {
+          "id": "actions",
+          "kind": "token",
+          "name": "행동 토큰",
+          "variants": []
         }
       ],
       "fieldBindings": [
@@ -29144,7 +29162,8 @@
           "componentIds": [
             "structures",
             "tech",
-            "resources"
+            "resources",
+            "actions"
           ],
           "editor": "component-catalog",
           "key": "faction.scene",
@@ -29159,7 +29178,10 @@
             "research"
           ],
           "componentIds": [
-            "tech"
+            "tech",
+            "markers",
+            "scoring",
+            "actions"
           ],
           "editor": "component-catalog",
           "key": "research.scene",
@@ -29316,7 +29338,7 @@
         "editionName": "기본판",
         "gameId": "gaia-project",
         "schemaVersion": "1.0",
-        "sha256": "ef1f77b1041ce91252800aa4ad9514b075bb596784ec3652f8d0d1e2155908cd"
+        "sha256": "de76bc3ba6aff6ec7f032d3009c63bc321950a564cbba991e5072a901eb2314f"
       },
       "support": {
         "illustration": "catalog",
@@ -29333,6 +29355,12 @@
         "url": "https://capstone-games.com/wp-content/uploads/2020/09/Gaia-Project-Rules-CG.0609sm2.pdf"
       },
       {
+        "id": "spec.gaia-project.cloud-rules",
+        "section": "p.2 Components(1 Research Board, 1 Scoring Board, 10 Round Scoring Tiles, 6 Final Scoring Tiles, 20 Action Tokens); 준비: 플레이어 토큰 6개를 연구 분야 여섯 곳의 0단계에, 일곱째를 승점 트랙 10칸에 놓음; 점수판에 라운드 점수 타일 6장·최종 점수 타일 2장; 쓴 파워·Q.I.C.·특수 행동 칸에 행동 토큰. 본문 사본: docs/release-step1/cloud/sources/gaia-project-rules.txt. 전체 규칙 확인으로 확대하지 않음.",
+        "title": "Gaia Project Capstone base — English Rules",
+        "url": "https://capstone-games.com/cdn/shop/files/Gaia-Project-Rules-CG.0609sm2_1.pdf"
+      },
+      {
         "id": "spec.essentials.storage-guidance",
         "section": "docs/game-essentials/README.md 및 decisions.json. 기존 장면을 실물로 보존하기 위한 묶음ID·소유/역할·위아래·봉인·보관위치·미확인값 유지 제안. 게임 기작/공개성의 근거로 사용하지 않는다.",
         "title": "KeepBoard 저장·보존 데이터 보완 정책 — 앱 권고, 공식 규칙 아님",
@@ -29347,7 +29375,7 @@
       "명세 기반 수동 기록·실물 보존 지원이며 120게임의 자동 인식·전체 규칙 판정을 뜻하지 않습니다."
     ],
     "title": "가이아 프로젝트",
-    "version": "1.0.0-essentials-2.ef1f77b1041c"
+    "version": "1.0.0-essentials-2.de76bc3ba6af"
   },
   {
     "derivedRules": [],
@@ -61097,19 +61125,37 @@
         {
           "id": "goods",
           "kind": "token",
-          "name": "음식·자원·도구",
+          "name": "음식·자원",
           "variants": []
         },
         {
           "id": "cards",
           "kind": "card",
-          "name": "건물·문명 카드",
+          "name": "문명 카드",
           "variants": []
         },
         {
           "id": "dice",
           "kind": "die",
           "name": "행동 주사위",
+          "variants": []
+        },
+        {
+          "id": "markers",
+          "kind": "token",
+          "name": "점수·농업 표식",
+          "variants": []
+        },
+        {
+          "id": "tools",
+          "kind": "tile",
+          "name": "도구 타일",
+          "variants": []
+        },
+        {
+          "id": "buildings",
+          "kind": "tile",
+          "name": "건물 타일",
           "variants": []
         }
       ],
@@ -61121,7 +61167,10 @@
           "componentIds": [
             "workers",
             "goods",
-            "cards"
+            "cards",
+            "markers",
+            "tools",
+            "dice"
           ],
           "editor": "component-catalog",
           "key": "actions.scene",
@@ -61138,7 +61187,9 @@
           "componentIds": [
             "workers",
             "goods",
-            "cards"
+            "cards",
+            "tools",
+            "buildings"
           ],
           "editor": "component-catalog",
           "key": "player.scene",
@@ -61153,7 +61204,8 @@
             "market"
           ],
           "componentIds": [
-            "cards"
+            "cards",
+            "buildings"
           ],
           "editor": "component-catalog",
           "key": "market.scene",
@@ -61358,7 +61410,7 @@
         "editionName": "기본판",
         "gameId": "stone-age",
         "schemaVersion": "1.0",
-        "sha256": "0aca148f0847528f0e476999f0460cdbb0eba5980a5bcdee55099845d701be02"
+        "sha256": "89ed95fd7e766010d8f8721f67ee1841aaeff9c88b6ad7d7d596d502cfec6dbe"
       },
       "support": {
         "illustration": "catalog",
@@ -61376,7 +61428,7 @@
       },
       {
         "id": "spec.stone-age.essentials.rules",
-        "section": "PDF p.4 Game overview/rounds; p.5 Tools; 적용판본: 공식 현재 기본판 English PDF; 웹 본문으로 열람; 확인범위: 라운드마다 시작 표식을 왼쪽으로 넘기며 배치/회수 해결/먹이 단계가 구별된다. 도구는 사용 뒤90도 돌려 라운드당 사용 상태를 표시한다. 원문/열람 한계는 docs/game-essentials/evidence.json#stone-age",
+        "section": "PDF p.4 Game overview/rounds; p.5 Tools; 적용판본: 공식 현재 기본판 English PDF; 웹 본문으로 열람; 확인범위: 라운드마다 시작 표식을 왼쪽으로 넘기며 배치/회수 해결/먹이 단계가 구별된다. 도구는 사용 뒤90도 돌려 라운드당 사용 상태를 표시한다. 원문/열람 한계는 docs/game-essentials/evidence.json#stone-age 2026-12-11 추가 확인(본문 사본: docs/release-step1/cloud/sources/stone-age-rules.txt, p.1~2 구성물·준비, 도구·건물 절): 8 markers in two sizes(작은 표식은 농업 트랙 0칸, 큰 표식은 점수 트랙 0칸), 18 Tool tiles(1/2·3/4, 쓰면 90도 돌림), 28 Building tiles(7장 더미, 인원수만큼), 36 Civilization cards(4장 공개), 7 dice, 1 First player token.",
         "title": "Stone Age English Rulebook — publisher-linked 2023/06 file",
         "url": "https://www.hans-im-glueck.de/wp-content/uploads/2023/06/stone_age_rules.pdf"
       },
@@ -61395,7 +61447,7 @@
       "명세 기반 수동 기록·실물 보존 지원이며 120게임의 자동 인식·전체 규칙 판정을 뜻하지 않습니다."
     ],
     "title": "스톤 에이지",
-    "version": "1.0.0-essentials-2.0aca148f0847"
+    "version": "1.0.0-essentials-2.89ed95fd7e76"
   },
   {
     "derivedRules": [],
@@ -62210,7 +62262,7 @@
         {
           "id": "tiles",
           "kind": "tile",
-          "name": "도시·호의·보너스",
+          "name": "도시·호의 타일",
           "variants": [
             {
               "id": "도시 타일",
@@ -62219,12 +62271,32 @@
             {
               "id": "호의 타일",
               "name": "호의 타일"
-            },
-            {
-              "id": "보너스 두루마리",
-              "name": "보너스 두루마리"
             }
           ]
+        },
+        {
+          "id": "markers",
+          "kind": "token",
+          "name": "플레이어 표식",
+          "variants": []
+        },
+        {
+          "id": "bonus",
+          "kind": "card",
+          "name": "보너스 카드",
+          "variants": []
+        },
+        {
+          "id": "scoring",
+          "kind": "tile",
+          "name": "점수 타일·게임 종료 토큰",
+          "variants": []
+        },
+        {
+          "id": "actions",
+          "kind": "token",
+          "name": "행동 토큰",
+          "variants": []
         }
       ],
       "fieldBindings": [
@@ -62234,7 +62306,10 @@
           ],
           "componentIds": [
             "terrain",
-            "buildings"
+            "buildings",
+            "markers",
+            "scoring",
+            "actions"
           ],
           "editor": "component-catalog",
           "key": "map.scene",
@@ -62251,7 +62326,10 @@
           "componentIds": [
             "buildings",
             "resources",
-            "tiles"
+            "tiles",
+            "markers",
+            "bonus",
+            "actions"
           ],
           "editor": "component-catalog",
           "key": "faction.scene",
@@ -62267,7 +62345,9 @@
           ],
           "componentIds": [
             "resources",
-            "tiles"
+            "tiles",
+            "markers",
+            "bonus"
           ],
           "editor": "component-catalog",
           "key": "cults.scene",
@@ -62446,7 +62526,7 @@
         "editionName": "기본판",
         "gameId": "terra-mystica",
         "schemaVersion": "1.0",
-        "sha256": "82ad4dda1a1a773b10b2c2180b4bad503bda87720c813a5e64ac12252ebf962d"
+        "sha256": "a9bf8c758b8c55e60fbe386bb584ce399c4e0dd7566ca43b6bda6239a7abda2e"
       },
       "support": {
         "illustration": "catalog",
@@ -62464,7 +62544,7 @@
       },
       {
         "id": "spec.terra-mystica.art-confirmation.terra-mystica-rules",
-        "section": "p.3 Components; pp.6–7 Setup; pp.12–15 Special Actions/Town/Passing — 도시 타일, 타원 호의 타일, 두루마리 모양 보너스 카드는 다른 구성물이다. 도시/호의 획득과 보너스 카드 교체·사용 행동 표식을 구별한다. 원 초안의 획득/사용 면은 모든 타일의 공통 양면 규칙이 아니다. 전체 규칙/인쇄 변종 확인으로 확대하지 않음.",
+        "section": "p.3 Components; pp.6–7 Setup; pp.12–15 Special Actions/Town/Passing — 도시 타일, 타원 호의 타일, 두루마리 모양 보너스 카드는 다른 구성물이다. 도시/호의 획득과 보너스 카드 교체·사용 행동 표식을 구별한다. 원 초안의 획득/사용 면은 모든 타일의 공통 양면 규칙이 아니다. 전체 규칙/인쇄 변종 확인으로 확대하지 않음. 2026-12-10 추가 확인(저장소 보관 본문 p.3 Components, pp.4–5 준비): 색마다 Markers 7개(교환 트랙·항해 트랙·승점 트랙 20칸·종교 트랙 4개의 0칸), 17 Action tokens(파워·특수 행동용), 8 Scoring tiles 중 6장을 라운드 칸에 놓고 Game end token으로 6라운드 타일 절반을 덮음, 9 Bonus cards(두루마리 모양, 남은 카드에 동전 1개씩).",
         "title": "Terra Mystica Capstone base — English Rules",
         "url": "https://capstone-games.com/cdn/shop/files/EN_terra_mystica_rules-3rd_CG_web.pdf?v=15200505769140123159"
       },
@@ -62489,7 +62569,7 @@
       "명세 기반 수동 기록·실물 보존 지원이며 120게임의 자동 인식·전체 규칙 판정을 뜻하지 않습니다."
     ],
     "title": "테라 미스티카",
-    "version": "1.0.0-essentials-2.82ad4dda1a1a"
+    "version": "1.0.0-essentials-2.a9bf8c758b8c"
   },
   {
     "derivedRules": [],
@@ -65238,6 +65318,24 @@
           "kind": "token",
           "name": "상품·교역품",
           "variants": []
+        },
+        {
+          "id": "score",
+          "kind": "token",
+          "name": "승점 표식",
+          "variants": []
+        },
+        {
+          "id": "speaker",
+          "kind": "token",
+          "name": "의장 토큰",
+          "variants": []
+        },
+        {
+          "id": "custodians",
+          "kind": "token",
+          "name": "관리인 토큰",
+          "variants": []
         }
       ],
       "fieldBindings": [
@@ -65248,7 +65346,8 @@
           "componentIds": [
             "systems",
             "units",
-            "command"
+            "command",
+            "custodians"
           ],
           "editor": "component-catalog",
           "key": "galaxy.scene",
@@ -65265,7 +65364,8 @@
           "componentIds": [
             "command",
             "cards",
-            "trade"
+            "trade",
+            "speaker"
           ],
           "editor": "component-catalog",
           "key": "faction.scene",
@@ -65280,7 +65380,8 @@
             "agenda"
           ],
           "componentIds": [
-            "cards"
+            "cards",
+            "score"
           ],
           "editor": "component-catalog",
           "key": "agenda.scene",
@@ -65496,7 +65597,7 @@
         "editionName": "4판 기본판",
         "gameId": "twilight-imperium-4",
         "schemaVersion": "1.0",
-        "sha256": "4f113cb5b291037b6f37e5ba774fcf2fdcd1fa3fdc4eb380ba4023ca7e5a6d01"
+        "sha256": "4a0f8c9e1af957fa8263cd20bd50c6f6dec251057ab7ddd8b67a97567702d586"
       },
       "support": {
         "illustration": "catalog",
@@ -65514,7 +65615,7 @@
       },
       {
         "id": "spec.twilight-imperium-4.essentials.rules",
-        "section": "PDF p.7 Setup 13; p.11 Status Phase; p.7 shuffled decks; 적용판본: 4판 기본판; 2020 filename, 2026 업로드경로는 개정 아님; 확인범위: 단계 I/II 목표는 뒷면 두 줄의 슬롯에서 차례로 공개하며 행동/의제 덱은 독립 더미다. 원문/열람 한계는 docs/game-essentials/evidence.json#twilight-imperium-4",
+        "section": "PDF p.7 Setup 13; p.11 Status Phase; p.7 shuffled decks; 적용판본: 4판 기본판; 2020 filename, 2026 업로드경로는 개정 아님; 확인범위: 단계 I/II 목표는 뒷면 두 줄의 슬롯에서 차례로 공개하며 행동/의제 덱은 독립 더미다. 원문/열람 한계는 docs/game-essentials/evidence.json#twilight-imperium-4 2026-12-10 추가 확인(저장소 보관 본문): 구성물 목록의 1 Speaker Token·1 Victory Point Track·1 Custodians Token·17 Faction Sheets·6 Command Sheets; Setup \"Prepare Objectives\"에서 각자 지배 토큰 1개를 승점 트랙 0칸에 놓음; \"Scoring Objectives\"에서 득점 시 트랙의 토큰을 전진.",
         "title": "Twilight Imperium Fourth Edition Learn to Play 2020 filename",
         "url": "https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/08/ti-k0289_learn_to_play_2020_web.pdf"
       },
@@ -65533,7 +65634,7 @@
       "명세 기반 수동 기록·실물 보존 지원이며 120게임의 자동 인식·전체 규칙 판정을 뜻하지 않습니다."
     ],
     "title": "트와일라잇 임페리움 4판",
-    "version": "1.0.0-essentials-2.4f113cb5b291"
+    "version": "1.0.0-essentials-2.4a0f8c9e1af9"
   },
   {
     "derivedRules": [],
