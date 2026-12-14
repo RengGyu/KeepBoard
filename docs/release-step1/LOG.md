@@ -263,3 +263,15 @@
 - origin에 푸시했고 Vercel 미리보기 빌드는 성공했다(`dpl_82SkxWoVD3NkLbFRhk5CtLdCEaKQ`). **그러나 미리보기는 실행되지 않는다.** `/api/recognition/readers`가 500이고 실행 기록은 `Private storage namespace is required`다. Vercel 환경 변수 가운데 미리보기에 있는 것은 `BLOB_READ_WRITE_TOKEN`뿐이고 `KEEPBOARD_BLOB_PREFIX` 등은 운영에만 있다.
 - **Vercel에는 `ANTHROPIC_API_KEY`가 없다(운영·미리보기 모두).** 이대로 운영에 올리면 Claude 판독기를 쓸 수 없고 화면 기본값이 Terra high로 남는다. 운영 배포는 하지 않았다(11월 9일 `d7269fc` 그대로).
 - 유료 판독 0회. 새 구성물의 실제 판독, 실제 iPhone 확인은 하지 않았다.
+
+## 15. 간단 화면: 읽은 부품 고치기와 개인 패 기록 (2026-12-14, 사용자 결정)
+- **부품 고치기**: 간단 화면의 부품 칸을 누르면 값(색 등)을 바꾸거나, 하나 빼거나, 하나 더할 수 있다. 칸 목록 아래 **＋ 부품 추가**로 판독에 없던 부품도 더한다(사진 위 자리는 없다). 고를 수 있는 값은 촬영 정의의 값 목록에서 온다(`src/simpleFixes.ts`, `PartFixer`·`PartAdder`).
+- **개인 패**: 플레이어마다 손에 든 것(카탄 자원·개발 카드, 루미큐브 받침대 타일 등)을 종류·값별 개수로 적는다. 적을 수 있는 것은 촬영 정의의 개인 영역에서 온다. 평소에는 장수만 보이고, 누르면 그 사람 것만 펼쳐진다(`src/simpleHands.ts`, `HandsSection`).
+- 저장: 고친 것은 보드 메모 `simple-board.fixes`, 개인 패는 `simple-board.hands`에 JSON 글로 따로 적는다. **판독 영수증은 바꾸지 않는다.** 간단 화면은 읽을 때 고친 것을 덮어 보여 준다. 누르면 바로 저장한다.
+- 개인 패는 **비밀번호로 잠그지 않는다.** 접어 둘 뿐이다(화면에 "다른 사람이 보지 않을 때 적어 주세요"라고만 알린다).
+- 새 시험 `tests/simple-board-fixes.test.ts` 8개.
+
+### 확인 (유료 판독 0회)
+- 전체 `npm test`: 2,197개 중 통과 2,196, 실패 0, 건너뜀 1. `npm run build`: 통과.
+- 브라우저 확인은 가짜 자료 미리보기 화면(`tools/simple-board-preview`, 아이폰 크기 375×812)에서 했다: 빨간 길을 파란 길로 바꿈(×4), 1번 플레이어 패에 광석 카드 2장 더함. 화면: [part-fixer.jpg](ui-v2/fixes/part-fixer.jpg), [hand-record.jpg](ui-v2/fixes/hand-record.jpg).
+- 실제 앱 서버·실제 iPhone·실제 판독 보드로는 확인하지 않았다.

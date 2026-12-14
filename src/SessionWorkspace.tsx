@@ -39,6 +39,8 @@ import {PhysicalPreservation} from './PreservationControls';
 import {photoReadingNotices,photoMapUnreadPhotos,photoMapPendingPhotos,analysisJobResultsLoaded} from './photoReadingNotice';
 import {commonReadFailure,READ_FAILURE_TEXT} from '../shared/readFailure';
 import {simpleRead,boardReadStarted} from './simpleBoard';
+import {readFixes,fixesUpdate} from './simpleFixes';
+import {readHands,handsUpdate} from './simpleHands';
 import {SimpleBoardContent} from './SimpleBoardSections';
 import {tallyUpdate,turnField,turnUpdate} from './simpleBoardParts';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
@@ -608,7 +610,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     const started=boardReadStarted(nowPhotos,waiting)||tableReading||session.assertions.some(a=>!a.ownerId&&(a.observationReceipts?.length??0)>0);
     const unread=tableReading?[]:photoMapUnreadPhotos({assertions:session.assertions,evidence:nowPhotos,attemptedEvidenceIds:visibleJob&&!activeAnalysisJob(visibleJob)?attempted:[],failedEvidenceIds});
     const failure=unread.length>0&&visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.failureReason??commonReadFailure(visibleJob.scanBundle?.units):undefined;
-    const read=simpleRead(view.pack,session.assertions),idle=!locked&&!cameraRun&&!autoSave&&editable;
+    const fixes=readFixes(session),read=simpleRead(view.pack,session.assertions,undefined,fixes),idle=!locked&&!cameraRun&&!autoSave&&editable;
     const closeMenu=(event:{currentTarget:HTMLElement})=>(event.currentTarget.closest('details') as HTMLDetailsElement|null)?.removeAttribute('open');
     // 보드 자리의 상태: 저장 전(빈 보드), 읽는 중, 못 읽음, 읽었지만 부품 없음.
     const boardState=tableReading?<p className="table-save-status" role="status">{readingDone!==undefined&&readingTotal?`읽는 중 ${readingDone}/${readingTotal}`:'읽는 중'}</p>
@@ -624,7 +626,9 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       </header>
       {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
       <SimpleBoardContent view={view} photos={started?boardPhotos:[]} read={read} boardState={boardState} disabled={locked} onPhoto={found=>setPhoto({evidence:found})}
-        onTurn={id=>{const field=turnField(view.pack);if(field)fire(mutate(()=>api.update(session.id,turnUpdate(session,field,id))));}} onStep={tallyStep}/>
+        onTurn={id=>{const field=turnField(view.pack);if(field)fire(mutate(()=>api.update(session.id,turnUpdate(session,field,id))));}} onStep={tallyStep}
+        definition={definition??photoDefinitionFor(view.pack)} fixes={started&&editable?fixes:undefined} onFix={next=>fire(mutate(()=>api.update(session.id,fixesUpdate(next))))}
+        hands={editable?readHands(session):undefined} onHands={next=>fire(mutate(()=>api.update(session.id,handsUpdate(next))))}/>
       {!started&&<section className="simple-save sb-section" aria-label="사진과 저장">
         {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>fire(mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
         {waiting.length>0?<div className="simple-actions"><button type="button" className="button secondary simple-add" disabled={!idle||waiting.length>=SCAN_LIMIT} onClick={()=>upload.current?.click()}><Camera size={20} aria-hidden="true"/>사진 추가</button><button type="button" className="button primary simple-save-button" disabled={!idle} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>
@@ -633,7 +637,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       {gallery?.phase==='failed'&&<p className="sb-alert" role="alert">보내지 못한 사진이 있어요. <button type="button" className="button text small-button" onClick={()=>fire(retryGallery(gallery))}>다시 보내기</button></p>}
       <footer className="sb-footnote">
         {!started&&<p className="simple-note">판 전체가 보이게 찍어 주세요. 가까이서 찍을수록 잘 읽어요.{waiting.length>0?` 저장하면 사진 ${waiting.length}장을 읽어요. 저장은 이 보드에서 한 번만 할 수 있어요.`:''}</p>}
-        {session.players.length>0&&<p>플레이어 정보는 칸을 누른 뒤 −/＋로 바꿔요. 부품 칸을 누르면 보드에서 자리를 보여 줘요.</p>}
+        {session.players.length>0&&<p>플레이어 정보는 칸을 누른 뒤 −/＋로 바꿔요.</p>}{started&&read.items.length>0&&<p>부품 칸을 누르면 보드에서 자리를 보여 주고, 틀린 값·개수를 바로 고칠 수 있어요.</p>}
       </footer>
       {editingPlayers&&<PlayersDialog game={view.pack.id} players={session.players} onClose={()=>setEditingPlayers(false)} onSave={players=>mutate(()=>api.update(session.id,{players}),'플레이어 이름과 색을 바꿨어요')}/>}
       <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event=>{const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;await addGalleryFiles(files.slice(0,Math.max(0,SCAN_LIMIT-waiting.length)));}}/>
