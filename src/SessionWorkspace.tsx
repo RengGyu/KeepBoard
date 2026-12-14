@@ -635,7 +635,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         hands={editable&&!seatRoom?readHands(session):undefined} onHands={next=>fire(mutate(()=>api.update(session.id,handsUpdate(next))))}
         handsSlot={seatRoom&&view.roomAccess?(()=>{const def=definition??photoDefinitionFor(view.pack),kinds=handKinds(def),me=view.roomAccess.playerId;
          return <RoomHandsSection players={session.players} notes={session.notes} me={me} role={view.roomAccess.role} privacy={session.room?.handPrivacy} kinds={kinds} kindLabel={id=>read.kindLabel(id)} disabled={locked}
-          onSave={(playerId,entries)=>fire(mutate(()=>api.saveHand(session.id,playerId,entries)))}
+          onSave={(playerId,entries,proxy)=>fire(mutate(()=>api.saveHand(session.id,playerId,entries,proxy)))}
           photo={{open:()=>fire(changeOwner(me)),read:handFromRead(simpleRead(view.pack,session.assertions,me),kinds)}}/>;})():undefined}/>
       {!started&&<section className="simple-save sb-section" aria-label="사진과 저장">
         {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>fire(mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}

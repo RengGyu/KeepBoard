@@ -88,3 +88,19 @@ test('stage 3: a board without a room keeps the one-note hand record and has no 
  const c=f.client();await c.init();const {p,ids}=await board(c);assert.equal((await c.call(p+'/hands/'+ids[1],'PUT',{entries:HAND})).status,409);
  const r=await c.call(p,'PATCH',handsUpdate({[ids[1]]:HAND}));assert.equal(r.status,200);assert(r.body.session.notes[HAND_NOTE_KEY].includes('knight'));
 }finally{await f.close();}});
+
+test('stage 4: "대신 찍기" — only the host records for another player, the entry is attributed, and it works with nobody else joined',async()=>{const f=await fixture();try{
+ const h=f.client();await h.init();const {id,p,ids}=await board(h);const code=(await h.call(p+'/invite','POST',{handPrivacy:'secret',hostPlayerId:ids[0]})).body.code;
+ const proxy=await h.call(p+'/hands/'+ids[1],'PUT',{entries:HAND,proxy:true});assert.equal(proxy.status,200,'one phone: the host records for player 2 with nobody joined');
+ assert.deepEqual((handIn(proxy.body,ids[1]) as any).entries,HAND,'the host sees what the host entered');
+ const raw=parseRoomHand((await f.store.getSession(id))!.notes[roomHandKey(ids[1])]) as any;assert.equal(raw.by,ids[0],'stored as entered by the host');
+ assert.equal((await h.call(p+'/hands/'+ids[2],'PUT',{entries:HAND,proxy:'yes'})).status,403,'the tick must be explicit');
+ const a=f.client(),c=f.client();await a.init();await c.init();
+ assert.equal((await a.call('/api/rooms/join','POST',{invite:code,playerId:ids[1]})).status,200);assert.equal((await c.call('/api/rooms/join','POST',{invite:code,playerId:ids[2]})).status,200);
+ const mine=handIn((await a.call(p)).body,ids[1]) as any;assert.deepEqual(mine.entries,HAND);assert.equal(mine.by,ids[0],'the owner sees that the host entered it');
+ assert.deepEqual(handIn((await c.call(p)).body,ids[1]),{hidden:true,count:3},'others still get the count only');
+ assert.equal((await a.call(p+'/hands/'+ids[2],'PUT',{entries:HAND,proxy:true})).status,403,'a member cannot record for someone else');
+ assert.equal((await a.call(p+'/hands/'+ids[1],'PUT',{entries:[HAND[0]]})).status,200,'the owner takes the hand back by writing it');
+ assert.deepEqual(handIn((await h.call(p)).body,ids[1]),{hidden:true,count:2},'then the host sees the count only');
+ assert.equal((await h.call(p+'/hands/'+ids[1],'PUT',{entries:[],proxy:true})).status,409,'the host cannot overwrite a hand its owner wrote');
+}finally{await f.close();}});

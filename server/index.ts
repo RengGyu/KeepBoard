@@ -48,7 +48,7 @@ import { Store } from './store.ts';
 import { PrivatePins, PinError } from './privatePin.ts';
 import { privateField, redactSession, redactView } from '../shared/privacy.ts';
 import * as rooms from './rooms.ts';
-import {handEntries,roomHandKey,writeRoomHand} from '../shared/roomHands.ts';
+import {handEntries,parseRoomHand,roomHandKey,writeRoomHand} from '../shared/roomHands.ts';
 import {fieldScope,roomScopeKey,latestSnapshot} from '../shared/rooms.ts';
 import {effectiveRecognitionPack,recognitionCapability,canRecognizePhotos} from '../shared/recognition.ts';
 import {genericCandidateValue,appendGenericObservation} from './ai/generic.ts';
@@ -354,7 +354,9 @@ export async function createApp({ store = new Store(), ui = false, runtimePacks,
   // 초대 방의 개인 패(2026-12-14): 그 사람 패를 통째로 바꾼다. 적은 사람과 때는 서버가 정한다. 누가 무엇을 받는지는 rooms.roomInput이 가린다.
   app.put('/api/sessions/:id/hands/:playerId',async(req,res)=>{res.json(await change(req,req.params.id,session=>{
     if(!session.room)throw new HttpError('초대 방에서만 쓰는 기록이에요.',409);const entries=handEntries(req.body?.entries);if(!entries)throw new HttpError('패 내용을 확인해 주세요.',400);
-    session.notes[roomHandKey(req.params.playerId)]=writeRoomHand({entries,by:rooms.actor(req,session).playerId,at:new Date().toISOString()});
+    const by=rooms.actor(req,session).playerId,old=parseRoomHand(session.notes[roomHandKey(req.params.playerId)]);
+    if(by!==req.params.playerId&&old&&!('hidden' in old)&&old.by===req.params.playerId)throw new rooms.RoomError('본인이 적은 패는 대신 적을 수 없어요.',409);
+    session.notes[roomHandKey(req.params.playerId)]=writeRoomHand({entries,by,at:new Date().toISOString()});
   }));});
   app.patch('/api/rooms/:id/me',async(req,res)=>{roomOrigin(req);res.json(await change(req,req.params.id,(s,pack)=>{const a=rooms.actor(req,s),index=s.players.findIndex(p=>p.id===a.playerId),p=s.players[index];Object.assign(p,rooms.profile(req.body,index+1));bindPlayers(pack,s.players);bindRuntimePlayers(pack,s.players);}));});
   // 방 보드인지만 보는 자리라 기록을 고치지 않는다. 응답용 풀기로 읽어 큰 보드를 통째로 복사하지 않는다.

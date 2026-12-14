@@ -59,3 +59,14 @@ test('stage 3: what was read from my own hand photo becomes hand lines (hand kin
  const read={items,info:(r:any)=>({componentId:r.x.c,values:r.x.v,quantity:r.x.q})} as any;
  assert.deepEqual(handFromRead(read,kinds),[{componentId:'resource-card',values:{variant:'ore'},count:3},{componentId:'resource-card',values:{},count:1}]);
 });
+
+test('stage 4: the host taps a player and sees a "대신 찍기" check; ticked, it says plainly that the host then sees the hand',async()=>{
+ const notes={'simple-board.hand:p3':hiddenNote(2)};
+ const tap=await roomHands({notes,me:'p1',role:'host',privacy:'secret',initialOpen:'p2'});
+ assert.match(tap,/대신 찍기/);assert.match(tap,/type="checkbox"/);assert.doesNotMatch(tap,/＋ 패에 더하기/,'nothing to write until ticked');
+ const ticked=await roomHands({notes,me:'p1',role:'host',privacy:'secret',initialOpen:'p2',initialProxy:true});
+ assert.match(ticked,/＋ 패에 더하기/);assert.match(ticked,/방장이 대신 적으면 방장도 이 패를 봐요/);
+ const owned=await roomHands({notes,me:'p1',role:'host',privacy:'secret',initialOpen:'p3'});assert.doesNotMatch(owned,/type="checkbox"/,'a hand its owner wrote cannot be taken over');assert.match(owned,/본인이 적은 패예요/);
+ const member=await roomHands({notes:{},me:'p2',role:'member',privacy:'secret',initialOpen:'p1'});assert.doesNotMatch(member,/대신 찍기/,'members have no such check');
+ const byHost=await roomHands({notes:{'simple-board.hand:p2':note([{componentId:'resource-card',values:{variant:'ore'},count:1}],'p1')},me:'p2',role:'member',privacy:'secret',initialOpen:'p2'});assert.match(byHost,/방장이 대신 적었어요/);
+});

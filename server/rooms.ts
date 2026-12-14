@@ -28,8 +28,8 @@ export function target(body:any){if(body.scope==='public'&&!body.ownerId)return 
 export function refsAllowed(value:unknown,ids:Set<string>){if(!value||typeof value!=='object')return;for(const [key,v]of Object.entries(value)){if(key==='evidenceId'&&v!==null&&typeof v==='string'&&!ids.has(v)||key==='evidenceIds'&&Array.isArray(v)&&v.some(id=>typeof id!=='string'||!ids.has(id)))throw new RoomError('이 영역에서 사용할 수 없는 사진 근거입니다.');refsAllowed(v,ids);}}
 export function authorizeRoom(req:Request,s:Session,pack:GamePack){const a=actor(req,s),body=req.body??{},keys=new Set<string>();const add=(key:string)=>{writeScope(a,s,key);keys.add(key);};
  const seatRoom=record(s)?.seats==='pick';
- // 초대 방의 패 기록(2026-12-14): 본인 패만 적는다. 리비전 대신 통째로 바꾼다.
- if(req.path.includes('/hands/')){if(!seatRoom)throw new RoomError('이 방에서는 패를 적을 수 없어요.',409);const owner=req.params.playerId;if(!s.players.some(p=>p.id===owner))throw new RoomError('플레이어를 찾을 수 없어요.',404);if(owner!==a.playerId)throw new RoomError('내 패만 적을 수 있어요.');keys.add(owner);return keys;}
+ // 초대 방의 패 기록(2026-12-14): 본인 패만 적는다. 방장은 "대신 찍기"(proxy:true)로 다른 사람 패를 적을 수 있다(적은 사람으로 남는다). 리비전 대신 통째로 바꾼다.
+ if(req.path.includes('/hands/')){if(!seatRoom)throw new RoomError('이 방에서는 패를 적을 수 없어요.',409);const owner=String(req.params.playerId);if(!s.players.some(p=>p.id===owner))throw new RoomError('플레이어를 찾을 수 없어요.',404);if(owner!==a.playerId&&!(a.role==='host'&&body.proxy===true))throw new RoomError(a.role==='host'?'다른 사람 패는 "대신 찍기"를 체크한 뒤 적어 주세요.':'내 패만 적을 수 있어요.');keys.add(owner);return keys;}
  // 초대 방에서 간단 화면 메모(simple-board.*)는 공용 범위(방장)다. 패 칸은 패 경로로만 쓴다.
  const noteScope=(key:string)=>{if(seatRoom&&(roomHandOwner(key)!==undefined||key===ONE_PHONE_HAND_KEY))throw new RoomError('패는 패 기록으로 적어 주세요.');return seatRoom&&key.startsWith('simple-board.')?'public':key;};
  const field=(key:string,owner?:string,value?:unknown)=>{const scope=fieldScope(pack,key,owner);add(scope);refsAllowed(value,new Set(s.evidence.filter(e=>scope==='public'?!e.ownerId&&e.scope==='public':!e.ownerId&&e.scope==='public'||e.ownerId===scope).map(e=>e.id)));};
