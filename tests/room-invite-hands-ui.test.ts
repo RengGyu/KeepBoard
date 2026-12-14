@@ -29,3 +29,8 @@ test('stage 1: who may invite: a saved board without a room, or the host of its 
  assert.equal(inviteAllowed({session:{...base,room:{handPrivacy:'secret'}},roomAccess:{role:'member'}} as any),false);
  assert.equal(inviteAllowed({session:{...base,room:{}},roomAccess:{role:'host'}} as any),false,'an older room keeps its old invite button');
 });
+test('stage 2: the join screen lists the seats and a taken seat cannot be pressed',async()=>{
+ const {SeatPicker}=await import('../src/RoomInviteSection');
+ const out=html(React.createElement(SeatPicker,{seats:[{id:'p1',name:'하나',color:'#cf6656',taken:true},{id:'p2',name:'둘',color:'#5c83a8',taken:false}],busy:false,onPick(){}}));
+ assert.match(out,/내 자리를 골라 주세요/);const buttons=out.match(/<button[^>]*>/g)!;assert.equal(buttons.length,2);assert.match(buttons[0],/disabled/);assert.doesNotMatch(buttons[1],/disabled/);assert.match(out,/하나[^<]*<\/span><span[^>]*>다른 사람이 골랐어요/);
+});

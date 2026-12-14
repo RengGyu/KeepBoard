@@ -30,3 +30,23 @@ test('stage 1: after save the board gets an invite that stores the hand privacy 
  assert.equal(seen.session.notes[HAND_NOTE_KEY],undefined,'the one-phone hand note moves to per-player notes');
  assert.equal((await x.call(p)).status,403,'the board is now a room');
 }finally{await f.close();}});
+
+/** 저장한 보드에 초대를 만들고 방장 기기와 초대 코드를 돌려준다. */
+async function invited(f:any,handPrivacy:'secret'|'open'){const h=f.client();await h.init();const b=await board(h);const made=(await h.call(b.p+'/invite','POST',{handPrivacy,hostPlayerId:b.ids[0]})).body;return {...b,h,code:made.code as string,token:made.token as string};}
+
+test('stage 2: opening the invite joins the room and the user picks a free seat; a taken seat cannot be taken again',async()=>{const f=await fixture();try{
+ const {p,ids,h,code,token}=await invited(f,'secret');const a=f.client(),b=f.client();await a.init();await b.init();
+ const preview=(await a.call('/api/rooms/preview','POST',{invite:token})).body;
+ assert.deepEqual(preview.seats.map((s:any)=>[s.id,s.name,s.taken]),[[ids[0],'하나',true],[ids[1],'둘',false],[ids[2],'셋',false]]);assert.equal(preview.remaining,2);assert.equal(preview.handPrivacy,'secret');
+ assert.equal((await a.call('/api/rooms/join','POST',{invite:code,name:'새',color:'#00ff00'})).status,400,'a seat room needs a seat, not a new player');
+ assert.equal((await a.call('/api/rooms/join','POST',{invite:code,playerId:ids[0]})).status,409,'the host seat is taken');
+ assert.equal((await a.call('/api/rooms/join','POST',{invite:code,playerId:'nobody'})).status,400);
+ const both=await Promise.all([a,b].map(c=>c.call('/api/rooms/join','POST',{invite:token,playerId:ids[1]})));assert.deepEqual(both.map(r=>r.status).sort(),[200,409],'two people race for one seat: one wins');
+ const winner=both[0].status===200?a:b,loser=winner===a?b:a,won=both[0].status===200?both[0]:both[1];
+ assert.equal(won.body.roomAccess.role,'member');assert.equal(won.body.roomAccess.playerId,ids[1]);assert.equal(won.body.session.players.length,3,'no new player is made');
+ assert.equal((await winner.call('/api/rooms/join','POST',{invite:code,playerId:ids[2]})).body.roomAccess.playerId,ids[1],'joining again keeps the first seat');
+ assert.equal((await loser.call('/api/rooms/join','POST',{invite:code,playerId:ids[2]})).status,200);
+ assert.equal((await f.client().call('/api/rooms/preview','POST',{invite:code})).body.remaining,0);
+ assert.equal((await winner.call(p)).status,200);assert.equal((await h.call(p)).body.roomAccess.role,'host');
+ assert.equal((await winner.call(p+'/invite','POST',{})).status,403,'only the host shows the invite');
+}finally{await f.close();}});
