@@ -13,11 +13,12 @@ export interface CountCheck {
  relation:'exactly'|'atMost'|'atLeast';read:number;expected:number;
  /** atLeast일 때 견준 종류들. */sumOf?:readonly string[];
 }
-interface Rule {id:string;kind:string;exactly?:number|Record<string,number>;atMost?:number;perColour?:boolean;by?:string;atLeastSumOf?:string[]}
+interface Rule {id:string;kind:string;exactly?:number|Record<string,number>;atMost?:number;atLeast?:number;perColour?:boolean;perPlayer?:boolean;by?:string;atLeastSumOf?:string[]}
 const packs=(RULES as {packs:Record<string,Rule[]>}).packs;
 export const hasCountRules=(packId:string)=>!!packs[packId]?.length;
 
-export function countChecks(packId:string,parts:readonly CountPart[]):CountCheck[]{
+/** playerColours: 이 판의 플레이어 색(colourName). 주면 플레이어마다 세는 규칙(perPlayer)도 본다. */
+export function countChecks(packId:string,parts:readonly CountPart[],playerColours:readonly string[]=[]):CountCheck[]{
  const rules=packs[packId]??[],out:CountCheck[]=[];
  const of=(kind:string)=>parts.filter(p=>p.componentId===kind),sum=(xs:readonly CountPart[])=>xs.reduce((n,p)=>n+Math.max(0,p.count),0);
  const colourOf=(p:CountPart)=>typeof p.values.observedColor==='string'?colourName(p.values.observedColor):null;
@@ -33,6 +34,12 @@ export function countChecks(packId:string,parts:readonly CountPart[]):CountCheck
     const read=tally.get(v)??0,want=expected[v]??0;
     if(read>want||(read<want&&full))out.push({...base(rule),property:rule.by,value:v,relation:'exactly',read,expected:want});
    }
+   continue;
+  }
+  if(rule.perPlayer){
+   // 한 플레이어의 말이 통째로 안 읽힌 경우(28회차: 흰 말 0개). 건물이 하나라도 읽힌 판(놓기 뒤)에서만 본다.
+   const kinds=rule.atLeastSumOf??[rule.kind],counts=kinds.map(byColour),any=kinds.some(k=>sum(of(k))>0);
+   if(any)for(const c of new Set(playerColours)){const read=counts.reduce((n,m)=>n+(m.get(c)??0),0);if(read<(rule.atLeast??1))out.push({...base(rule),colour:c,relation:'atLeast',read,expected:rule.atLeast??1,sumOf:kinds});}
    continue;
   }
   if(rule.atLeastSumOf){

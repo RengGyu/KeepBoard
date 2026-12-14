@@ -37,3 +37,11 @@ test('pieces of unknown colour are not counted against any player, and another g
 test('more pieces than the box holds are raised',()=>{
  assert.deepEqual(ids(countChecks('catan-base',[...board(),...pieces('blue',6,16)])),['settlement-most blue 6 5','road-most blue 16 15']);
 });
+
+test('a player colour with no buildings is raised once the board is past setup, and never before it',()=>{
+ const players=['red','white','blue'];
+ const checks=countChecks('catan-base',[...board(),...pieces('red',2,2),...pieces('blue',2,2)],players);
+ assert.deepEqual(ids(checks),['buildings-per-player white 0 2']);
+ assert.equal(checkText(checks[0],id=>({settlement:'마을',city:'도시'} as any)[id]??id),'흰색 마을·도시 0개 · 이 색 플레이어의 말을 못 읽었을 수 있어요');
+ assert.deepEqual(countChecks('catan-base',board(),players),[],'an empty board before setup raises nothing');
+});

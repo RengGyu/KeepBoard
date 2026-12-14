@@ -218,7 +218,7 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
 }){
  const {session,pack}=view,game=pack.runtime?.source.gameId??pack.id,art=useArtMapping(game),[picked,setPicked]=useState<string|null>(null);
  const tiles=partTiles(read.items,read.info,read.labelFor,read.kindLabel),highlight=tiles.find(t=>t.key===picked)?.refs;
- const checks=simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition);
+ const checks=simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition,session.players.flatMap(p=>{const c=colourFamily(p.color);return c?[c]:[];}));
  const withItems=photos.filter(p=>read.items.some(i=>i.evidenceId===p.id)),shown=withItems.length?withItems:photos;
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
  return <>

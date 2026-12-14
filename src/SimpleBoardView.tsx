@@ -1,10 +1,13 @@
-import {useEffect,useRef,useState,type PointerEvent} from 'react';
+import {useEffect,useMemo,useRef,useState,type PointerEvent} from 'react';
 import type {Evidence} from '../shared/types';
 import {pinLayer,type PinItem} from '../shared/pinLayer';
 import type {PhotoMapPieceInfo} from '../shared/photoMapProjection';
-import type {ArtMapping} from './artResolver';
+import {artGameId,type ArtMapping} from './artResolver';
 import {GameComponentArt} from './GameComponentArt';
 import {artNumberFor,artColorFor,artVariantFor} from './simpleBoardParts';
+import {standardCatanBoard} from '../shared/standardBoard';
+import {StandardBoardView} from './StandardBoardView';
+import {CATAN_TOPOLOGY} from '../shared/scene';
 
 type Ref=Pick<PinItem,'assertionId'|'pieceId'>;
 /** 확대 범위: 1배(화면 폭에 맞춤) ~ 4배. */
@@ -14,10 +17,13 @@ export const ZOOM_STEPS=[1,1.5,2,3,4] as const;
 export function stepZoom(z:number,dir:1|-1){return dir>0?ZOOM_STEPS.find(s=>s>z+0.01)??BOARD_ZOOM.max:[...ZOOM_STEPS].reverse().find(s=>s<z-0.01)??BOARD_ZOOM.min;}
 export const clampZoom=(z:number)=>Math.min(BOARD_ZOOM.max,Math.max(BOARD_ZOOM.min,Math.round(z*100)/100));
 /** 그림 위 한 부품의 크기(판 폭에 대한 비율): 읽은 상자의 짧은 변. 너무 작거나 크지 않게 4~30%. */
+/** 정형 판 칸의 가로세로 비(표준 판 둘레에 바다 여백 1.5칸씩). */
+const BOARD_RATIO=(CATAN_TOPOLOGY.bounds.maxX-CATAN_TOPOLOGY.bounds.minX+3)/(CATAN_TOPOLOGY.bounds.maxY-CATAN_TOPOLOGY.bounds.minY+3);
 export function pieceSize(box:{width:number;height:number},ratio:number){return Math.min(0.3,Math.max(0.04,Math.min(box.width,box.height/Math.max(ratio,0.01))));}
 
 /**
  * 간단 화면 2차의 보드 칸. 판 그림(게임팩 부품 그림을 읽은 자리에 놓은 것)과 원사진을 오간다.
+ * 28회차: 카탄은 지형이 표준 판에 맞으면 정형 판(표준 19칸에 옮겨 그린 것)을 먼저 보여 준다(shared/standardBoard.ts).
  * 확대하지 않으면 화면 폭에 맞고 안쪽 스크롤이 없다. 확대했을 때만 이 칸 안에서 끌어 움직인다(사용자 요청: 드래그는 범위를 알아야 하는 곳만).
  * −/＋와 배율은 보드 밑에 있다. 사진이 여러 장이면 보드 밑에서 넘긴다.
  */
@@ -26,10 +32,14 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  /** 부품 목록에서 고른 칸의 조각들: 판 위에 테두리로 표시한다. */highlight?:readonly Ref[];onPhoto:(photo:Evidence)=>void;
 }){
  const layer=pinLayer(items,photos.map(p=>p.id)),drawable=artState!=='failed'&&layer.photos.some(p=>p.pins.length>0);
- const [mode,setMode]=useState<'art'|'photo'>(drawable?'art':'photo'),[page,setPage]=useState(0),[zoom,setZoom]=useState<number>(BOARD_ZOOM.min);
- const view=drawable?mode:'photo',index=Math.min(page,Math.max(0,photos.length-1)),photo=photos[index],pins=layer.photos.find(p=>p.evidenceId===photo?.id)?.pins??[];
+ const [mode,setMode]=useState<'board'|'art'|'photo'>('board'),[page,setPage]=useState(0),[zoom,setZoom]=useState<number>(BOARD_ZOOM.min);
+ const index=Math.min(page,Math.max(0,photos.length-1)),photo=photos[index],pins=layer.photos.find(p=>p.evidenceId===photo?.id)?.pins??[];
+ const key=(r:Ref)=>r.assertionId+'\u0000'+r.pieceId;
+ // 정형 판: 카탄이고 사진 크기를 알 때만. 못 맞추면 null이고 판 그림(사진 위치)을 쓴다.
+ const board=useMemo(()=>{if(artGameId(game)!=='catan'||artState==='failed'||!photo?.width||!photo?.height||!pins.length)return null;
+  return standardCatanBoard(pins.map(p=>{const v=info(p);return {ref:key(p),componentId:v.componentId??'',box:p.box,values:v.values};}),{width:photo.width,height:photo.height});},[game,artState,photo?.id,photo?.width,photo?.height,items,info]);
+ const view=mode==='board'?(board?'board':drawable?'art':'photo'):mode==='art'&&!drawable?'photo':mode;
  const viewport=useRef<HTMLDivElement>(null),anchor=useRef<{x:number;y:number}|null>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),pinch=useRef<{dist:number;zoom:number}|null>(null);
- useEffect(()=>{if(!drawable&&mode==='art')setMode('photo');},[drawable,mode]);
  // 확대·축소는 보이는 가운데를 기준으로 한다.
  function zoomTo(next:number){const el=viewport.current;if(el&&el.scrollWidth>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};setZoom(clampZoom(next));}
  useEffect(()=>{const el=viewport.current,a=anchor.current;if(!el||!a)return;anchor.current=null;el.scrollLeft=a.x*el.scrollWidth-el.clientWidth/2;el.scrollTop=a.y*el.scrollHeight-el.clientHeight/2;},[zoom]);
@@ -37,16 +47,17 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  function move(e:PointerEvent<HTMLDivElement>){if(!pointers.current.has(e.pointerId))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pinch.current;if(p&&pointers.current.size===2){const [a,b]=[...pointers.current.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(p.dist>0)setZoom(clampZoom(p.zoom*d/p.dist));}}
  function up(e:PointerEvent<HTMLDivElement>){pointers.current.delete(e.pointerId);if(pointers.current.size<2)pinch.current=null;}
  if(!photo)return null;
- const ratio=photo.width&&photo.height?photo.width/photo.height:4/3,pct=(v:number)=>+(v*100).toFixed(3)+'%';
+ const photoRatio=photo.width&&photo.height?photo.width/photo.height:4/3,ratio=view==='board'?BOARD_RATIO:photoRatio,pct=(v:number)=>+(v*100).toFixed(3)+'%';
  const marked=new Set((highlight??[]).map(r=>r.assertionId+'\u0000'+r.pieceId)),isMarked=(p:Ref)=>marked.has(p.assertionId+'\u0000'+p.pieceId);
  // 큰 것(판·타일)을 먼저 깔고 작은 것(말·토큰)을 위에 올린다.
- const ordered=[...pins].sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height);
+ const unplaced=board?.unplaced.length??0,ordered=[...pins].sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height);
  return <section className="sb-section sb-board" aria-label="보드">
   <div ref={viewport} className={'sb-viewport'+(zoom>BOARD_ZOOM.min?' is-zoomed':'')} style={{aspectRatio:`${ratio} / 1`}} data-board-viewport="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
    <div className="sb-surface" style={{width:zoom*100+'%',aspectRatio:`${ratio} / 1`}} data-view={view}>
-    {view==='photo'?<img src={photo.url} alt={`사진 ${index+1}`} loading="lazy" draggable={false}/>
+    {view==='board'&&board?<StandardBoardView board={board} items={pins} info={info} game={game} mapping={mapping} highlight={highlight}/>
+     :view==='photo'?<img src={photo.url} alt={`사진 ${index+1}`} loading="lazy" draggable={false}/>
      :<div className="sb-art" role="img" aria-label={`판 그림 · 사진 ${index+1}에서 읽은 ${pins.length}개`}>
-      {ordered.map(p=>{const v=info(p),variant=mapping?artVariantFor(mapping,v.componentId,v.values):undefined,s=pieceSize(p.box,ratio);
+      {ordered.map(p=>{const v=info(p),variant=mapping?artVariantFor(mapping,v.componentId,v.values):undefined,s=pieceSize(p.box,photoRatio);
        return <span key={p.assertionId+p.pieceId} className={'sb-piece'+(isMarked(p)?' is-marked':'')+(variant?'':' is-plain')} style={{left:pct(p.x),top:pct(p.y),width:pct(s)}} aria-hidden="true">
         {variant&&v.componentId?<GameComponentArt game={game} mapping={mapping} componentId={v.componentId} kind={v.componentId} variant={variant} color={artColorFor(v.values)} number={artNumberFor(v.values)} size={120} label=""/>:null}
        </span>;})}
@@ -57,8 +68,9 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
   </div>
   <div className="sb-board-tools">
    {drawable?<div className="sb-switch" role="radiogroup" aria-label="보기">
-    <button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>setMode('art')}>그림</button>
-    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>setMode('photo')}>사진</button>
+    {board&&<button type="button" role="radio" aria-checked={view==='board'} className={view==='board'?'is-on':''} onClick={()=>{setMode('board');setZoom(BOARD_ZOOM.min);}}>판</button>}
+    <button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>{setMode('art');setZoom(BOARD_ZOOM.min);}}>그림</button>
+    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>{setMode('photo');setZoom(BOARD_ZOOM.min);}}>사진</button>
    </div>:<button type="button" className="sb-tool sb-original" onClick={()=>onPhoto(photo)}>원사진</button>}
    <div className="sb-zoom" role="group" aria-label="확대">
     <button type="button" className="sb-tool" aria-label="축소" disabled={zoom<=BOARD_ZOOM.min} onClick={()=>zoomTo(stepZoom(zoom,-1))}>−</button>
@@ -71,6 +83,7 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
    <span className="sb-page">사진 {index+1}/{photos.length}</span>
    <button type="button" className="sb-tool" aria-label="다음 사진" disabled={index>=photos.length-1} onClick={()=>{setPage(index+1);setZoom(BOARD_ZOOM.min);}}>›</button>
   </div>}
+  {view==='board'&&unplaced>0&&<p className="sb-caption">판 자리를 찾지 못한 부품 {unplaced}개는 그림·사진에서 볼 수 있어요.</p>}
   {artState==='failed'&&<p className="sb-caption">부품 그림을 불러오지 못해 사진으로 보여 드려요.</p>}
  </section>;
 }

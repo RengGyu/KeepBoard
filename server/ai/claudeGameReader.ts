@@ -20,8 +20,9 @@ import READING_HINTS from '../../gamepacks/reading-hints.json';
  * request contract, landmark sentences and decoder stay identical; only the provider envelope differs.
  * No automatic model substitution: a refusal or failure keeps the original and existing records.
  */
-export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'xhigh',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',listWire:'by-kind-single-v3',valueWire:'plain-text-v1',readingHints:'reading-hints-v1'};
-/** 28회차: 팩의 구분법·인쇄된 것 문장(gamepacks/reading-hints.json)을 요청 끝에 붙인다. 없으면(그 전 판독기) 붙이지 않는다. */
+export const CLAUDE_IDENTITY:ClaudeReaderIdentity={kind:'claude-game-observation-v1',model:'claude-sonnet-5-5',api:'messages',effort:'xhigh',maxOutputTokens:64000,adapterVersion:TERRA_HIGH_IDENTITY.adapterVersion,automaticRetries:0,timeoutMs:285000,boxWire:'pixel-xyxy-v2',listWire:'by-kind-single-v3',valueWire:'plain-text-v1'};
+/** 28회차 3단계: 팩의 구분법·인쇄된 것 문장(gamepacks/reading-hints.json)을 붙인 판독기. 사진 5장에서 통과 4/5 → 1/5(흰 말을 통째로 놓침)라 기본으로 두지 않는다(docs/goal-twenty-eighth/LOG.md). */
+export const CLAUDE_IDENTITY_HINTS:ClaudeReaderIdentity={...CLAUDE_IDENTITY,readingHints:'reading-hints-v1'};
 /** 21회차 뒤 사용자 결정(2026-12-09): 기본 판독기는 낱개 우선 양식 v2(셀 수 없는 더미 1개, 울타리 한 변 1개), effort xhigh, 한 번 읽기(합치지 않음).
  * 22회차 간략 검증(docs/goal-twenty-second/LOG.md)을 통과해 양식은 v2에 펼친 카드 문장을 더한 single-v3이다.
  * 같은 날 결정으로 따옴표 없는 색·종류 값도 받는다(valueWire, 요청은 그대로, 해석만. docs/goal-twenty-first/LOG.md).

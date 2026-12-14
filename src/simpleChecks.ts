@@ -17,6 +17,7 @@ const colourText=(c:string|null)=>c?colourLabel(c)??c:'';
 
 export function checkText(c:CountCheck,kindLabel:(id:string)=>string,definition?:PhotoDefinition):string{
  const kind=kindLabel(c.componentId),who=c.colour?colourText(c.colour)+' ':'';
+ if(c.relation==='atLeast'&&c.ruleId==='buildings-per-player')return `${who}${(c.sumOf??[]).map(kindLabel).join('·')} ${c.read}개 · 이 색 플레이어의 말을 못 읽었을 수 있어요`;
  if(c.relation==='atLeast')return `${who}${kind} ${c.read}개 · ${(c.sumOf??[]).map(kindLabel).join('·')} ${c.expected}개보다 적어요`;
  const name=c.property&&c.value!==null?(()=>{const l=optionLabel(definition,c.componentId,c.property!,c.value!);return /^\d+$/.test(l)?`${kind} ${l}`:l;})():who+kind;
  return c.relation==='atMost'?`${name} ${c.read}개 · 상자에는 ${c.expected}개까지`:`${name} ${c.read}개 · 상자에는 ${c.expected}개`;
@@ -27,6 +28,6 @@ function tileFor(c:CountCheck,tiles:readonly PartTile[]){
  return tiles.find(t=>t.componentId===c.componentId&&(!c.colour||(typeof t.values.observedColor==='string'&&colourName(t.values.observedColor)===c.colour))&&(!c.property||String(t.values[c.property])===c.value));
 }
 
-export function simpleChecks(packId:string,tiles:readonly PartTile[],kindLabel:(id:string)=>string,definition?:PhotoDefinition):SimpleCheck[]{
- return countChecks(packId,tiles.map(t=>({componentId:t.componentId,count:t.count,values:t.values}))).map(check=>({check,text:checkText(check,kindLabel,definition),tileKey:tileFor(check,tiles)?.key}));
+export function simpleChecks(packId:string,tiles:readonly PartTile[],kindLabel:(id:string)=>string,definition?:PhotoDefinition,playerColours:readonly string[]=[]):SimpleCheck[]{
+ return countChecks(packId,tiles.map(t=>({componentId:t.componentId,count:t.count,values:t.values})),playerColours).map(check=>({check,text:checkText(check,kindLabel,definition),tileKey:tileFor(check,tiles)?.key}));
 }
