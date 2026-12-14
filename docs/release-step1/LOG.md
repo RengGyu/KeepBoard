@@ -252,3 +252,14 @@
 - 전체 `npm test`: 2,162개 중 통과 2,093, 실패 68, 건너뜀 1. 실패 68개는 고치기 전 기준과 같은 목록이다(새 저장소에 없는 `docs/` 시험 자료). `npm run build`: 통과.
 - 보고서: [cloud/board-response-speed.md](cloud/board-response-speed.md)
 
+
+## 14. 팩 4종·공식 용어 병합과 미리보기 배포 (2026-12-14, 사용자 지시)
+- `cloud/packs-major`(TI4·가이아 프로젝트·테라 미스티카·스톤 에이지 개정)와 `cloud/value-labels-official-terms`(낱말 4개)를 `release1/photo-first`에 병합했다(`5aaf22f`, `89adeaf`). 충돌은 `PROJECT_CONTEXT.md`(양쪽 절 모두 남김)와 `cloud/baseline-failing-tests.txt`(팩 쪽 것 남김)뿐이다.
+- 병합 직후 전체 `npm test`: 2,189개 중 통과 2,183, 실패 5, 건너뜀 1. 실패 5개는 모두 개정 전 팩 버전에 고정된 시험이었다.
+  - `tests/gemini-box-reader.test.ts` 4개: 25·26회차 요청 해시와 생김새 문장이 개정 전 TI4 팩 기준이다. 보관된 예전 TI4 팩(`1.0.0-essentials-2.4f113cb5b291`)으로 요청을 만들게 했다(해시 그대로 일치).
+  - `tests/linear-scene-contract.test.ts` 1개: 모든 팩 버전을 11월 14일 기록과 견주던 줄을, 12월 11일에 개정한 4종은 예전 버전이 보관 팩에 그대로 있으면 통과하게 바꿨다.
+- 고친 뒤(`8bc1c17`) 전체 `npm test`: 2,189개 중 통과 2,188, 실패 0, 건너뜀 1. `npm run build`: 통과.
+- 남긴 것: `gamepacks/kind-looks.json`에 TI4 새 종류 3개(승점 표식·의장 토큰·관리인 토큰)의 생김새 문장이 없다. 시험용 Gemini 판독기에 생김새 문장을 켜면 지금 TI4 팩을 거절한다. 기본 Claude 판독기와는 무관하다.
+- origin에 푸시했고 Vercel 미리보기 빌드는 성공했다(`dpl_82SkxWoVD3NkLbFRhk5CtLdCEaKQ`). **그러나 미리보기는 실행되지 않는다.** `/api/recognition/readers`가 500이고 실행 기록은 `Private storage namespace is required`다. Vercel 환경 변수 가운데 미리보기에 있는 것은 `BLOB_READ_WRITE_TOKEN`뿐이고 `KEEPBOARD_BLOB_PREFIX` 등은 운영에만 있다.
+- **Vercel에는 `ANTHROPIC_API_KEY`가 없다(운영·미리보기 모두).** 이대로 운영에 올리면 Claude 판독기를 쓸 수 없고 화면 기본값이 Terra high로 남는다. 운영 배포는 하지 않았다(11월 9일 `d7269fc` 그대로).
+- 유료 판독 0회. 새 구성물의 실제 판독, 실제 iPhone 확인은 하지 않았다.
