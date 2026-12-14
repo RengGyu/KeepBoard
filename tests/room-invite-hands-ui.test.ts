@@ -34,3 +34,28 @@ test('stage 2: the join screen lists the seats and a taken seat cannot be presse
  const out=html(React.createElement(SeatPicker,{seats:[{id:'p1',name:'하나',color:'#cf6656',taken:true},{id:'p2',name:'둘',color:'#5c83a8',taken:false}],busy:false,onPick(){}}));
  assert.match(out,/내 자리를 골라 주세요/);const buttons=out.match(/<button[^>]*>/g)!;assert.equal(buttons.length,2);assert.match(buttons[0],/disabled/);assert.doesNotMatch(buttons[1],/disabled/);assert.match(out,/하나[^<]*<\/span><span[^>]*>다른 사람이 골랐어요/);
 });
+
+const kinds=[{componentId:'resource-card',properties:[{id:'variant',label:'자원',options:[{value:'ore',label:'광석'},{value:'wool',label:'양모'}]}]}];
+const three=[...players,{id:'p3',name:'셋',color:'#d5a44d'}];
+const note=(entries:any[],by:string)=>JSON.stringify({entries,by,at:'2026-12-14T00:00:00Z'});
+const hiddenNote=(count:number)=>JSON.stringify({hidden:true,count});
+const roomHands=async(props:any)=>{const {RoomHandsSection}=await import('../src/RoomHands');return html(React.createElement(RoomHandsSection,{players:three,kinds,kindLabel:(id:string)=>id==='resource-card'?'자원 카드':id,disabled:false,onSave(){},...props}));};
+
+test('stage 3: in a secret room my own hand opens for writing; others show the card count and "비밀" only',async()=>{
+ const notes={'simple-board.hand:p2':note([{componentId:'resource-card',values:{variant:'ore'},count:2}],'p2'),'simple-board.hand:p1':hiddenNote(4)};
+ const mine=await roomHands({notes,me:'p2',role:'member',privacy:'secret',initialOpen:'p2'});
+ assert.match(mine,/＋ 패에 더하기/);assert.match(mine,/광석/);assert.match(mine,/4장/);assert.match(mine,/비밀/);assert.match(mine,/패는 본인만 봐요/);
+ const other=await roomHands({notes,me:'p2',role:'member',privacy:'secret',initialOpen:'p1'});
+ assert.doesNotMatch(other,/＋ 패에 더하기/,'nothing to open for a secret hand');assert.doesNotMatch(other,/광석/);
+});
+test('stage 3: in an open room another player\'s hand can be read but not written',async()=>{
+ const notes={'simple-board.hand:p1':note([{componentId:'resource-card',values:{variant:'wool'},count:3}],'p1')};
+ const out=await roomHands({notes,me:'p2',role:'member',privacy:'open',initialOpen:'p1'});
+ assert.match(out,/양모/);assert.match(out,/×3/);assert.doesNotMatch(out,/＋ 패에 더하기/);assert.doesNotMatch(out,/하나 더/);
+});
+test('stage 3: what was read from my own hand photo becomes hand lines (hand kinds and known values only)',async()=>{
+ const {handFromRead}=await import('../src/RoomHands');
+ const items=[{id:1,c:'resource-card',v:{variant:'ore',observedColor:'grey'},q:2},{id:2,c:'resource-card',v:{variant:'ore'},q:1},{id:3,c:'resource-card',v:{variant:'gold'},q:1},{id:4,c:'road',v:{},q:1}].map(x=>({assertionId:'a',pieceId:String(x.id),evidenceId:'e',box:null,x}));
+ const read={items,info:(r:any)=>({componentId:r.x.c,values:r.x.v,quantity:r.x.q})} as any;
+ assert.deepEqual(handFromRead(read,kinds),[{componentId:'resource-card',values:{variant:'ore'},count:3},{componentId:'resource-card',values:{},count:1}]);
+});

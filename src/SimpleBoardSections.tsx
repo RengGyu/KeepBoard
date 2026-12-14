@@ -159,34 +159,43 @@ export function handEntryLabel(kind:HandKind|undefined,kindName:string,values:Re
  * 적을 수 있는 것은 촬영 정의의 개인 영역에서 온다(카탄 자원·개발 카드, 루미큐브 받침대 타일). 누르면 바로 저장한다.
  */
 export function HandsSection({players,kinds,hands,kindLabel,disabled,onHands}:{players:readonly Player[];kinds:readonly HandKind[];hands:Hands;kindLabel:(id:string)=>string;disabled:boolean;onHands:(next:Hands)=>void}){
- const [open,setOpen]=useState<string|null>(null),[kindId,setKindId]=useState(''),[draft,setDraft]=useState<Record<string,string>>({});
+ const [open,setOpen]=useState<string|null>(null);
  if(!players.length||!kinds.length)return null;
- const kind=kinds.find(k=>k.componentId===(kindId||kinds[0].componentId))!,player=players.find(p=>p.id===open);
- const chosen=Object.fromEntries(kind.properties.map(p=>{const o=p.options.find(x=>String(x.value)===(draft[p.id]??''));return [p.id,o?.value];}).filter(([,v])=>v!==undefined)) as Record<string,HandValue>;
- const ready=kind.properties.every(p=>chosen[p.id]!==undefined);
+ const player=players.find(p=>p.id===open);
  return <section className="sb-section sb-hands" aria-label="개인 패">
   <h2>개인 패</h2>
   <ul className="sb-hand-list">{players.map((p,i)=><li key={p.id}><button type="button" className={'sb-hand-who'+(open===p.id?' is-picked':'')} aria-expanded={open===p.id} onClick={()=>setOpen(open===p.id?null:p.id)}>
    <Pawn color={p.color} text={String(i+1)} size={24}/><span className="sb-tally-name">{p.name||i+1+'번'}</span><span className="sb-hand-total">{handTotal(hands,p.id)}장</span></button></li>)}</ul>
-  {player&&<div className="sb-fixer" role="group" aria-label={`${player.name} 개인 패`}>
-   <p className="sb-fixer-title"><b>{player.name}</b>의 패 · 다른 사람이 보지 않을 때 적어 주세요</p>
-   {(hands[player.id]??[]).length?<ul className="sb-hand-entries">{hands[player.id].map((e,i)=>{const k=kinds.find(x=>x.componentId===e.componentId),label=handEntryLabel(k,kindLabel(e.componentId),e.values);
+  {player&&<HandPanel player={player} kinds={kinds} entries={hands[player.id]??[]} kindLabel={kindLabel} disabled={disabled} onEntries={next=>onHands({...hands,[player.id]:next})} onClose={()=>setOpen(null)}/>}
+ </section>;
+}
+/** 한 사람의 패 적기(줄마다 −/＋, 종류·값을 골라 더하기). 간단 화면의 개인 패와 초대 방의 패(src/RoomHands.tsx)가 함께 쓴다. */
+export function HandPanel({player,kinds,entries,kindLabel,disabled,onEntries,onClose,title,children}:{player:Player;kinds:readonly HandKind[];entries:readonly import('./simpleHands').HandEntry[];kindLabel:(id:string)=>string;disabled:boolean;onEntries:(next:import('./simpleHands').HandEntry[])=>void;onClose:()=>void;
+ /** 제목 줄을 바꾼다(없으면 "누구의 패 · 다른 사람이 보지 않을 때 적어 주세요"). */title?:import('react').ReactNode;/** 제목 아래에 붙는 것(대신 찍기 안내 등). */children?:import('react').ReactNode}){
+ const [kindId,setKindId]=useState(''),[draft,setDraft]=useState<Record<string,string>>({});
+ const kind=kinds.find(k=>k.componentId===(kindId||kinds[0]?.componentId));if(!kind)return null;
+ const chosen=Object.fromEntries(kind.properties.map(p=>{const o=p.options.find(x=>String(x.value)===(draft[p.id]??''));return [p.id,o?.value];}).filter(([,v])=>v!==undefined)) as Record<string,HandValue>;
+ const ready=kind.properties.every(p=>chosen[p.id]!==undefined),step=(componentId:string,values:Record<string,HandValue>,by:1|-1)=>onEntries(stepHand({[player.id]:[...entries]},player.id,componentId,values,by)[player.id]??[]);
+ return <div className="sb-fixer" role="group" aria-label={`${player.name} 개인 패`}>
+   <p className="sb-fixer-title">{title??<><b>{player.name}</b>의 패 · 다른 사람이 보지 않을 때 적어 주세요</>}</p>
+   {children}
+   {entries.length?<ul className="sb-hand-entries">{entries.map((e,i)=>{const k=kinds.find(x=>x.componentId===e.componentId),label=handEntryLabel(k,kindLabel(e.componentId),e.values);
     return <li key={i} className="sb-stepper"><span className="sb-stepper-label">{label}</span>
-     <button type="button" className="sb-step" aria-label={`${label} 하나 빼기`} disabled={disabled} onClick={()=>onHands(stepHand(hands,player.id,e.componentId,e.values,-1))}>−</button>
+     <button type="button" className="sb-step" aria-label={`${label} 하나 빼기`} disabled={disabled} onClick={()=>step(e.componentId,e.values,-1)}>−</button>
      <output className="sb-step-value">{e.count}</output>
-     <button type="button" className="sb-step" aria-label={`${label} 하나 더`} disabled={disabled} onClick={()=>onHands(stepHand(hands,player.id,e.componentId,e.values,1))}>＋</button></li>;})}</ul>:<p className="sb-muted">아직 적은 패가 없어요</p>}
+     <button type="button" className="sb-step" aria-label={`${label} 하나 더`} disabled={disabled} onClick={()=>step(e.componentId,e.values,1)}>＋</button></li>;})}</ul>:<p className="sb-muted">아직 적은 패가 없어요</p>}
    {kinds.length>1&&<label className="sb-fixer-field"><span>종류</span><select value={kind.componentId} onChange={e=>{setKindId(e.target.value);setDraft({});}}>{kinds.map(k=><option key={k.componentId} value={k.componentId}>{kindLabel(k.componentId)}</option>)}</select></label>}
    {kind.properties.map(p=><label key={p.id} className="sb-fixer-field"><span>{p.label}</span><select value={draft[p.id]??''} onChange={e=>setDraft({...draft,[p.id]:e.target.value})}><option value="">고르기</option>{p.options.map(o=><option key={String(o.value)} value={String(o.value)}>{optionLabel(o)}</option>)}</select></label>)}
-   <div className="button-row"><button type="button" className="button secondary" onClick={()=>setOpen(null)}>접기</button><button type="button" className="button primary" disabled={disabled||!ready} onClick={()=>onHands(stepHand(hands,player.id,kind.componentId,chosen,1))}>＋ 패에 더하기</button></div>
-  </div>}
- </section>;
+   <div className="button-row"><button type="button" className="button secondary" onClick={onClose}>접기</button><button type="button" className="button primary" disabled={disabled||!ready} onClick={()=>step(kind.componentId,chosen,1)}>＋ 패에 더하기</button></div>
+  </div>;
 }
 
 /**
  * 간단 화면 본문: 보드 → 차례 → 플레이어 정보 → 부품. 각 구역은 화면 폭 전체를 쓰는 최상위 구역이다(서로 겹쳐 담지 않는다).
  * 보드가 아직 없을 때(저장 전·읽는 중·못 읽음)는 보드 자리에 그 상태를 보여 준다.
  */
-export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,onStep,onPhoto,definition,fixes,onFix,hands,onHands}:{
+export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,onStep,onPhoto,definition,fixes,onFix,hands,onHands,handsSlot}:{
+ /** 개인 패 자리에 대신 놓을 것(초대 방의 패, src/RoomHands.tsx). */handsSlot?:import('react').ReactNode;
  view:SessionView;photos:readonly import('../shared/types').Evidence[];read:import('./simpleBoard').SimpleRead;
  /** 보드 자리에 대신 보여 줄 상태(저장 전 안내, 읽는 중, 못 읽음). 보드가 있으면 보드 아래에 붙는다. */boardState?:import('react').ReactNode;
  disabled:boolean;onTurn:(id:string|null)=>void;onStep:(item:TallyItem,playerId:string,step:number)=>void;onPhoto:(photo:import('../shared/types').Evidence)=>void;
@@ -202,6 +211,7 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
   {boardState&&<div className={'sb-section sb-board-state'+(shown.length?'':' is-empty')}>{boardState}</div>}
   {turn&&session.players.length>0&&<TurnRow players={session.players} current={current} disabled={disabled} onChange={onTurn}/>}
   <PlayerTally view={view} disabled={disabled} onStep={onStep}/>
+  {handsSlot}
   {hands&&onHands&&<HandsSection players={session.players} kinds={handKinds(definition)} hands={hands} kindLabel={id=>read.kindLabel(id)} disabled={disabled} onHands={onHands}/>}
   <PartsGrid tiles={tiles} game={game} mapping={art.mapping} state={art.state} picked={picked??undefined} onPick={setPicked}
    fixer={fixes&&onFix&&read.items.length+tiles.length>0?(t,name)=>{const keys=t.refs.map(read.keyFor).filter(Boolean);return <PartFixer key={t.key} tile={t} keys={keys} name={name} definition={definition} players={session.players} fixes={fixes} disabled={disabled} onFix={next=>{onFix(next);}}/>;}:undefined}

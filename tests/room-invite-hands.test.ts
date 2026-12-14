@@ -50,3 +50,41 @@ test('stage 2: opening the invite joins the room and the user picks a free seat;
  assert.equal((await winner.call(p)).status,200);assert.equal((await h.call(p)).body.roomAccess.role,'host');
  assert.equal((await winner.call(p+'/invite','POST',{})).status,403,'only the host shows the invite');
 }finally{await f.close();}});
+
+const {parseRoomHand,roomHandKey}=await import('../shared/roomHands');
+const HAND=[{componentId:'resource-card',values:{variant:'ore'},count:2},{componentId:'development-card',values:{variant:'knight'},count:1}];
+/** 보드 응답에서 그 사람 패 칸(메모)을 읽는다. */
+const handIn=(body:any,player:string)=>parseRoomHand(body.session.notes[roomHandKey(player)]);
+async function seated(f:any,handPrivacy:'secret'|'open',before?:(h:any,b:any)=>Promise<void>){const h=f.client();await h.init();const b=await board(h,false);if(before)await before(h,b);
+ assert.equal((await h.call(b.p+'/commit','POST',{allowIncomplete:true,recordingMode:'simple'})).status,200);
+ const code=(await h.call(b.p+'/invite','POST',{handPrivacy,hostPlayerId:b.ids[0]})).body.code;const a=f.client(),c=f.client();await a.init();await c.init();
+ assert.equal((await a.call('/api/rooms/join','POST',{invite:code,playerId:b.ids[1]})).status,200);assert.equal((await c.call('/api/rooms/join','POST',{invite:code,playerId:b.ids[2]})).status,200);
+ return {...b,h,a,c};}
+
+test('stage 3: with "secret" a member\'s hand reaches only that member; the host and others get the card count only',async()=>{const f=await fixture();try{
+ const {id,p,ids,h,a,c}=await seated(f,'secret',async(h,b)=>{assert.equal((await h.call(b.p,'PATCH',handsUpdate({[b.ids[1]]:[{componentId:'resource-card',values:{variant:'wool'},count:5}]}))).status,200);});
+ const own=await a.call(p+'/hands/'+ids[1],'PUT',{entries:HAND});assert.equal(own.status,200);
+ assert.deepEqual(handIn(own.body,ids[1]),{entries:HAND,by:ids[1],at:(handIn(own.body,ids[1]) as any).at},'the member sees what they wrote');
+ const raw=parseRoomHand((await f.store.getSession(id))!.notes[roomHandKey(ids[1])]) as any;assert.equal(raw.by,ids[1],'the server records who wrote it');
+ for(const viewer of [h,c]){const body=(await viewer.call(p)).body;assert.deepEqual(handIn(body,ids[1]),{hidden:true,count:3},'count only');
+  const text=JSON.stringify({notes:body.session.notes,snapshots:body.session.snapshots.map((s:any)=>s.notes)});assert(!/knight|"ore"/.test(text),'no value of the member\'s hand anywhere in notes, saved copies included');
+  if(viewer===c)assert(!/wool/.test(text),'what the host wrote on one phone before the room stays away from members too');}
+ assert.equal((await c.call(p+'/hands/'+ids[1],'PUT',{entries:[]})).status,403,'another member cannot write it');
+ assert.equal((await h.call(p+'/hands/'+ids[1],'PUT',{entries:[]})).status,403,'the host cannot write it without "대신 찍기"');
+ assert.equal((await a.call(p,'PATCH',{notes:{[roomHandKey(ids[1])]:JSON.stringify({entries:[],by:ids[0],at:''})},expectedRevisions:{[ids[1]]:1}})).status,403,'the hand note is written only through the hand route');
+ assert.equal((await a.call(p+'/hands/'+ids[1],'PUT',{entries:[{componentId:'x',values:{},count:-1}]})).status,400);
+ assert.equal((await h.call(p,'PATCH',{notes:{'simple-board.tally':JSON.stringify({[ids[0]]:{vp:3}})},expectedRevisions:{public:0}})).status,200,'the host still keeps the table: tallies are public');
+ assert.equal((await a.call(p,'PATCH',{notes:{'simple-board.tally':'{}'},expectedRevisions:{public:1}})).status,403,'a member does not');
+ const list=JSON.stringify((await c.call('/api/sessions')).body);assert(!/knight/.test(list));
+}finally{await f.close();}});
+
+test('stage 3: with "open" everyone at the table sees each hand',async()=>{const f=await fixture();try{
+ const {p,ids,h,a,c}=await seated(f,'open');assert.equal((await a.call(p+'/hands/'+ids[1],'PUT',{entries:HAND})).status,200);
+ for(const viewer of [h,a,c])assert.deepEqual((handIn((await viewer.call(p)).body,ids[1]) as any).entries,HAND);
+ assert.equal((await c.call(p+'/hands/'+ids[1],'PUT',{entries:[]})).status,403,'open to read, still only the owner writes');
+}finally{await f.close();}});
+
+test('stage 3: a board without a room keeps the one-note hand record and has no hand route',async()=>{const f=await fixture();try{
+ const c=f.client();await c.init();const {p,ids}=await board(c);assert.equal((await c.call(p+'/hands/'+ids[1],'PUT',{entries:HAND})).status,409);
+ const r=await c.call(p,'PATCH',handsUpdate({[ids[1]]:HAND}));assert.equal(r.status,200);assert(r.body.session.notes[HAND_NOTE_KEY].includes('knight'));
+}finally{await f.close();}});

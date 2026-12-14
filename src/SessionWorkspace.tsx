@@ -40,9 +40,10 @@ import {photoReadingNotices,photoMapUnreadPhotos,photoMapPendingPhotos,analysisJ
 import {commonReadFailure,READ_FAILURE_TEXT} from '../shared/readFailure';
 import {simpleRead,boardReadStarted} from './simpleBoard';
 import {readFixes,fixesUpdate} from './simpleFixes';
-import {readHands,handsUpdate} from './simpleHands';
+import {readHands,handsUpdate,handKinds} from './simpleHands';
 import {SimpleBoardContent} from './SimpleBoardSections';
 import {InviteSection,inviteAllowed} from './RoomInviteSection';
+import {RoomHandsSection,handFromRead} from './RoomHands';
 import {tallyUpdate,turnField,turnUpdate} from './simpleBoardParts';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
@@ -628,10 +629,14 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" disabled={locked} onClick={event=>{closeMenu(event);fire(flush().then(()=>setEditingPlayers(true)));}}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard&&<button className="button text small-button cw-new-board" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details></div>
       </header>
       {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
-      <SimpleBoardContent view={view} photos={started?boardPhotos:[]} read={read} boardState={boardState} disabled={locked} onPhoto={found=>setPhoto({evidence:found})}
+      <SimpleBoardContent view={view} photos={started?boardPhotos:[]} read={read} boardState={boardState} disabled={locked||!editable} onPhoto={found=>setPhoto({evidence:found})}
         onTurn={id=>{const field=turnField(view.pack);if(field)fire(mutate(()=>api.update(session.id,turnUpdate(session,field,id))));}} onStep={tallyStep}
         definition={definition??photoDefinitionFor(view.pack)} fixes={started&&editable?fixes:undefined} onFix={next=>fire(mutate(()=>api.update(session.id,fixesUpdate(next))))}
-        hands={editable?readHands(session):undefined} onHands={next=>fire(mutate(()=>api.update(session.id,handsUpdate(next))))}/>
+        hands={editable&&!seatRoom?readHands(session):undefined} onHands={next=>fire(mutate(()=>api.update(session.id,handsUpdate(next))))}
+        handsSlot={seatRoom&&view.roomAccess?(()=>{const def=definition??photoDefinitionFor(view.pack),kinds=handKinds(def),me=view.roomAccess.playerId;
+         return <RoomHandsSection players={session.players} notes={session.notes} me={me} role={view.roomAccess.role} privacy={session.room?.handPrivacy} kinds={kinds} kindLabel={id=>read.kindLabel(id)} disabled={locked}
+          onSave={(playerId,entries)=>fire(mutate(()=>api.saveHand(session.id,playerId,entries)))}
+          photo={{open:()=>fire(changeOwner(me)),read:handFromRead(simpleRead(view.pack,session.assertions,me),kinds)}}/>;})():undefined}/>
       {!started&&<section className="simple-save sb-section" aria-label="사진과 저장">
         {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>fire(mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
         {waiting.length>0?<div className="simple-actions"><button type="button" className="button secondary simple-add" disabled={!idle||waiting.length>=SCAN_LIMIT} onClick={()=>upload.current?.click()}><Camera size={20} aria-hidden="true"/>사진 추가</button><button type="button" className="button primary simple-save-button" disabled={!idle} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>
