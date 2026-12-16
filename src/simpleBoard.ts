@@ -21,7 +21,9 @@ export function partLabel(kind:string,parts:readonly string[],colours:readonly s
  return bare?`${kind} · ${label}`:label;
 }
 export interface SimpleRead {/** 조각마다 고친 것을 적는 키(판독 관측이면 사진·관측·상자, 사람이 더한 것이면 fix:id). */keyFor:(ref:{assertionId:string;pieceId:string})=>string;items:PinItem[];info:(ref:{assertionId:string;pieceId:string})=>PhotoMapPieceInfo;labelFor:(ref:{assertionId:string;pieceId:string})=>string;kindLabel:(componentId:string|null)=>string;boxFor:(ref:{assertionId:string;pieceId:string})=>PinItem|undefined}
-export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId?:string,fixes:SimpleFixes=EMPTY_FIXES):SimpleRead{
+/** 촬영 단계 하나만 보기(이어서 저장, 2026-12-16): epoch 단계의 판독과 그 단계에 더한 부품만 낸다. 단계 표시가 없는 더한 부품은 current 단계 것이다. */
+export interface ReadStep {epoch:string;current:string}
+export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId?:string,fixes:SimpleFixes=EMPTY_FIXES,step?:ReadStep):SimpleRead{
  const gameId=pack.runtime?.source.gameId??pack.id,items:PinItem[]=[],infos=new Map<string,PhotoMapPieceInfo>(),labels=new Map<string,string>(),keys=new Map<string,string>(),seen=new Set<string>(),removed=new Set(fixes.removed);
  const kindLabel=(id:string|null)=>pack.runtime?.components.find(c=>c.id===id)?.name??'종류 미확인';
  /** 한 부품의 값과 이름. 판독 관측이든 사람이 더한 것이든 같은 규칙으로 이름을 짓는다. */
@@ -45,6 +47,8 @@ export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId
  for(const a of assertions){
   if(a.status!=='accepted'||(a.ownerId??null)!==(ownerId??null))continue;
   for(const r of a.observationReceipts??[]){
+   // 단계 표시가 없는 예전 영수증은 어느 단계에서나 보인다(예전 보드는 단계가 하나뿐이다).
+   if(step&&typeof r?.request?.scope?.captureEpoch==='string'&&r.request.scope.captureEpoch!==step.epoch)continue;
    const evidenceId=r?.request?.images?.[0]?.evidenceId;if(typeof evidenceId!=='string')continue;
    for(const o of r.result?.observations??[]){
     const key=evidenceId+'\u0000'+o.ref+'\u0000'+JSON.stringify(o.bbox??null);if(seen.has(key))continue;seen.add(key);
@@ -56,9 +60,18 @@ export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId
   }
  }
  // 사람이 더한 부품: 사진 위 자리가 없어 판 그림에는 놓이지 않고 부품 목록에만 나온다.
- for(const added of fixes.added)put({assertionId:'simple-fix',pieceId:ADDED_PREFIX+added.id,evidenceId:'',box:null},ADDED_PREFIX+added.id,added.componentId,added.count,added.values);
+ for(const added of fixes.added)if(!step||(added.epoch??step.current)===step.epoch)put({assertionId:'simple-fix',pieceId:ADDED_PREFIX+added.id,evidenceId:'',box:null},ADDED_PREFIX+added.id,added.componentId,added.count,added.values);
  const k=(ref:{assertionId:string;pieceId:string})=>ref.assertionId+'\u0000'+ref.pieceId;
  return {items,kindLabel,keyFor:ref=>keys.get(k(ref))??'',info:ref=>infos.get(k(ref))??{componentId:null,quantity:null,values:{}},labelFor:ref=>labels.get(k(ref))??'?',boxFor:ref=>items.find(i=>i.assertionId===ref.assertionId&&i.pieceId===ref.pieceId)};
 }
-/** 이 보드에서 판독을 한 번이라도 시작했는가: 읽었거나 읽기를 시도한 사진이 있으면 그렇다. 간단 화면은 그 뒤로 사진 추가와 저장을 막는다(한 보드 = 한 번 저장). */
+/** 이 촬영 단계에서 판독을 시작했는가: 읽었거나 읽기를 시도한 사진이 있으면 그렇다. 간단 화면은 그 단계의 사진 추가·저장을 닫고, "이어서 저장"으로 새 단계를 연다(2026-12-16). */
 export function boardReadStarted(photos:readonly Evidence[],pending:readonly Evidence[]):boolean{const waiting=new Set(pending.map(p=>p.id));return photos.some(p=>p.kind==='photo'&&!p.sourceEvidenceId&&!waiting.has(p.id));}
+/** 이 단계(epoch)에 공용 판독 영수증이 있는가. */
+export function epochHasRead(assertions:readonly Assertion[],epoch:string):boolean{return assertions.some(a=>!a.ownerId&&(a.observationReceipts??[]).some(r=>r?.request?.scope?.captureEpoch===epoch));}
+/** 가장 최근에 읽은 촬영 단계: 판독 영수증에 실린 사진 중 가장 늦게 찍은 사진의 단계. 없으면 null. */
+export function lastReadEpoch(photos:readonly Evidence[],assertions:readonly Assertion[]):string|null{
+ const read=new Set<string>();
+ for(const a of assertions)if(!a.ownerId&&a.status==='accepted')for(const r of a.observationReceipts??[])for(const i of r?.request?.images??[])if(typeof i?.evidenceId==='string')read.add(i.evidenceId);
+ const last=photos.filter(p=>read.has(p.id)).sort((x,y)=>x.capturedAt.localeCompare(y.capturedAt)).at(-1);
+ return last?.captureEpoch??null;
+}

@@ -157,7 +157,7 @@ test('the simple screen is the same for a photo-map game and a native-board game
   assert(!seen[0].includes('전체 기록 화면'));
  }finally{api.analysisJobs=old.jobs;api.recognitionReaders=old.readers;}
 });
-test('the simple screen saves once: photos wait with a remove button, "저장" starts one save and one reading, and after a reading the board takes no more photos',async()=>{
+test('the simple screen saves a step: photos wait with a remove button, "저장" starts one save and one reading, and after a reading the step takes no more photos until "이어서 저장"',async()=>{
  const old={jobs:api.analysisJobs,readers:api.recognitionReaders,commit:api.commit,start:api.startAnalysisJob,progress:api.scanProgress,remove:api.removeEvidence};
  const current=view();await loadPhotoDefinitions(current.pack);const commits:any[]=[],starts:any[]=[],removed:string[]=[];
  for(const id of ['a','b'])current.session.evidence.push({id,kind:'photo',scope:'public',captureEpoch:'epoch',url:'/'+id+'.jpg',label:id,capturedAt:'now'});
@@ -170,14 +170,14 @@ test('the simple screen saves once: photos wait with a remove button, "저장" s
  try{
   await tick();ui.render();await tick(6);ui.render();
   assert.equal(nodes(ui.tree).filter(n=>String(n.props?.className).includes('simple-photo-remove')).length,2,'each waiting photo can be removed');
-  assert.match(text(byClass(ui.tree,'simple-note')),/사진 2장을 읽어요\. 저장은 이 보드에서 한 번만/);
+  assert.match(text(byClass(ui.tree,'simple-note')),/사진 2장을 읽어요\.$/);
   nodes(ui.tree).find(n=>String(n.props?.className).includes('simple-photo-remove')).props.onClick();await tick();assert.deepEqual(removed,['a']);
   byClass(ui.tree,'simple-save-button').props.onClick();await tick(8);ui.render();await tick(6);ui.render();
   assert.equal(commits.length,1,'one save');assert.equal(starts.length,1,'one reading job');assert.deepEqual([...starts[0].evidenceIds].sort(),['a','b']);
   assert.equal(byClass(ui.tree,'simple-add'),undefined,'no more photos after the save');assert.equal(byClass(ui.tree,'simple-save-button'),undefined,'no second save');
  }finally{ui.dispose();Object.assign(api,{analysisJobs:old.jobs,recognitionReaders:old.readers,commit:old.commit,startAnalysisJob:old.start,scanProgress:old.progress,removeEvidence:old.remove});}
 });
-test('a board that was already read opens with its board, turn, player items and parts and no way to add or save again; no "저장을 마친" line and no full record screen',async()=>{
+test('a board that was already read opens with its board, turn, player items and parts; adding photos waits for "이어서 저장"; no "저장을 마친" line and no full record screen',async()=>{
  const old={jobs:api.analysisJobs,readers:api.recognitionReaders};api.analysisJobs=async()=>({jobs:[]});api.recognitionReaders=async()=>({readers:[{kind:'claude-game-observation-v1',available:true}]} as any);
  const current=view();current.session.evidence.push({id:'a',kind:'photo',scope:'public',captureEpoch:'epoch',url:'/a.jpg',label:'a',capturedAt:'now',width:1000,height:500});
  const observation=(ref:string,x:number,unitType:string)=>({ref,componentId:'units',bbox:{x,y:0.1,width:0.1,height:0.1},quantity:1,properties:{observedColor:{state:'observed',value:'blue metallic'},unitType:{state:'observed',value:unitType}}});
@@ -188,6 +188,7 @@ test('a board that was already read opens with its board, turn, player items and
  try{
   await tick();ui.render();
   assert.equal(byClass(ui.tree,'simple-add'),undefined);assert.equal(byClass(ui.tree,'simple-save-button'),undefined);
+  assert.equal(text(byClass(ui.tree,'simple-continue')),'이어서 저장','the board can continue with a new step');
   assert(!nodes(ui.tree).some(n=>/저장을 마친 보드|다시 저장하려면/.test(text(n))),'no "saved board" line');
   const content=nodes(ui.tree).find(n=>typeof n.type==='function'&&n.type.name==='SimpleBoardContent');assert(content,'board, turn, player items and parts');
   const read=content.props.read;assert.equal(read.items.length,3,'three objects, not nine');assert.equal(read.kindLabel('units'),'함선·지상군·시설');
