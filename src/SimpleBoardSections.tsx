@@ -313,7 +313,7 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
  const pieceLabel=(ref:{assertionId:string;pieceId:string})=>`${read.labelFor(ref)}, 조각 ${order.get(ref.assertionId+'\u0000'+ref.pieceId)??''}`;
  function onPiece(ref:{assertionId:string;pieceId:string}){
   if(paint&&fixes&&onFix){const v=read.info(ref);
-   if(v.componentId!==paint.componentId){setPaintNote(`${read.kindLabel(v.componentId)}은(는) 칠하지 않았어요`);return;}
+   if(v.componentId!==paint.componentId){setPaintNote(`칠하는 종류가 아니에요: ${read.kindLabel(v.componentId)}`);return;}
    setPaintNote('');setPiece(ref);onFix(setPieceValue(fixes,read.keyFor(ref),paint.property,paint.value));return;}
   setPickedTile(null);setPiece(shownPiece&&same(shownPiece,ref)?null:ref);
  }
@@ -323,8 +323,8 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
  return <>
   {shown.length>0?<SimpleBoardView key={session.id} photos={shown} items={read.items} info={read.info} game={game} mapping={art.mapping} artState={art.state} highlight={highlight} onPhoto={onPhoto}
-   onPiece={editing?onPiece:undefined} selected={shownPiece} pieceLabel={pieceLabel} disabled={disabled} doubtful={predictions?ref=>isLowConfidence(predictions.get(read.keyFor(ref))):undefined}/>:null}
-  {editing&&paint&&<PaintBar paint={paint} definition={definition} kindLabel={id=>read.kindLabel(id)} note={paintNote} disabled={disabled} onPaint={startPaint} onStop={()=>{setPaint(null);setPaintNote('');}}/>}
+   onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)} selected={shownPiece} pieceLabel={pieceLabel} disabled={disabled} doubtful={predictions?ref=>isLowConfidence(predictions.get(read.keyFor(ref))):undefined}/>:null}
+  {editing&&paint&&<PaintBar paint={paint} definition={definition} kindLabel={id=>read.kindLabel(id)} note={paintNote} disabled={disabled} onPaint={startPaint} onStop={()=>{setPaint(null);setPaintNote('');setPiece(null);}}/>}
   {editing&&!paint&&shownPiece&&(()=>{const v=read.info(shownPiece),key=read.keyFor(shownPiece);
    return <PieceFixer key={key} pieceKey={key} name={read.labelFor(shownPiece)} componentId={v.componentId} readKind={read.readKindFor?.(shownPiece)??v.componentId} values={v.values} definition={definition} players={session.players} kinds={publicKinds} kindLabel={id=>read.kindLabel(id)}
     fixes={fixes!} prediction={predictions?.get(key)} disabled={disabled} onFix={next=>onFix!(next)} onPaint={startPaint} onClose={()=>setPiece(null)}/>;})()}

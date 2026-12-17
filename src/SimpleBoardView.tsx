@@ -16,6 +16,21 @@ export const BOARD_ZOOM={min:1,max:4} as const;
 export const ZOOM_STEPS=[1,1.5,2,3,4] as const;
 export function stepZoom(z:number,dir:1|-1){return dir>0?ZOOM_STEPS.find(s=>s>z+0.01)??BOARD_ZOOM.max:[...ZOOM_STEPS].reverse().find(s=>s<z-0.01)??BOARD_ZOOM.min;}
 export const clampZoom=(z:number)=>Math.min(BOARD_ZOOM.max,Math.max(BOARD_ZOOM.min,Math.round(z*100)/100));
+/**
+ * 고치는 중 자동 확대(첫 버전, 사용자가 써 보고 방식을 정한다). enabled=false면 꺼진다.
+ * 좁은 화면(narrowBelow px 미만)에서 조각 칠하기·조각 고치기가 시작되면, 눌리는 조각 중 작은 쪽(하위 25%) 너비가 targetPx 이상이 되는 가장 작은 배율 단계로 확대하고
+ * 끝나면 원래 배율로 돌아간다. 그 사이 사용자가 배율을 바꿨으면 그대로 둔다.
+ */
+export const AUTO_ZOOM={enabled:true,narrowBelow:768,targetPx:44} as const;
+/** 1배 기준 조각 너비(px) 목록 → 목표 너비를 넘는 가장 작은 배율 단계(없으면 최대). 조각이 없으면 1(확대 안 함). */
+export function autoZoomFor(widthsAt1x:readonly number[],targetPx:number=AUTO_ZOOM.targetPx){
+ // 큰 타일이 많아도 작은 말이 눌려야 하므로 중앙값이 아니라 하위 25%를 기준으로 한다.
+ const w=widthsAt1x.filter(x=>x>0).sort((a,b)=>a-b);if(!w.length)return BOARD_ZOOM.min;
+ const small=w[Math.floor((w.length-1)*0.25)];
+ return ZOOM_STEPS.find(s=>small*s>=targetPx-0.01)??BOARD_ZOOM.max;
+}
+/** 고치기가 끝났을 때 돌아갈 배율: 자동 확대한 그대로일 때만 원래 배율, 사용자가 바꿨으면 null(그대로 둔다). */
+export function autoZoomRestore(auto:{saved:number;zoom:number}|null,current:number){return auto&&Math.abs(current-auto.zoom)<0.005?auto.saved:null;}
 /** 그림 위 한 부품의 크기(판 폭에 대한 비율): 읽은 상자의 짧은 변. 너무 작거나 크지 않게 4~30%. */
 /** 정형 판 칸의 가로세로 비(표준 판 둘레에 바다 여백 1.5칸씩). */
 const BOARD_RATIO=(CATAN_TOPOLOGY.bounds.maxX-CATAN_TOPOLOGY.bounds.minX+3)/(CATAN_TOPOLOGY.bounds.maxY-CATAN_TOPOLOGY.bounds.minY+3);
@@ -27,11 +42,12 @@ export function pieceSize(box:{width:number;height:number},ratio:number){return 
  * 확대하지 않으면 화면 폭에 맞고 안쪽 스크롤이 없다. 확대했을 때만 이 칸 안에서 끌어 움직인다(사용자 요청: 드래그는 범위를 알아야 하는 곳만).
  * −/＋와 배율은 보드 밑에 있다. 사진이 여러 장이면 보드 밑에서 넘긴다.
  */
-export function SimpleBoardView({photos,items,info,game,mapping,artState,highlight,onPhoto,selected,onPiece,pieceLabel,doubtful,disabled}:{
+export function SimpleBoardView({photos,items,info,game,mapping,artState,highlight,onPhoto,selected,onPiece,pieceLabel,doubtful,disabled,fixing}:{
  photos:readonly Evidence[];items:readonly PinItem[];info:(ref:Ref)=>PhotoMapPieceInfo;game:string;mapping?:ArtMapping;artState:'loading'|'ready'|'failed';
  /** 부품 목록에서 고른 칸의 조각들: 판 위에 테두리로 표시한다. */highlight?:readonly Ref[];onPhoto:(photo:Evidence)=>void;
  /** 옵션 1(2026-12-17): 판 위 조각을 하나씩 누른다. 있으면 그림·사진 보기의 조각이 단추가 된다(정형 판 보기는 그대로). */
  onPiece?:(ref:Ref)=>void;/** 고른 조각 하나. */selected?:Ref|null;/** 단추 이름(화면 읽기). */pieceLabel?:(ref:Ref)=>string;/** 확신이 낮은 조각(예측이 있을 때만). */doubtful?:(ref:Ref)=>boolean;disabled?:boolean;
+ /** 조각을 고치는 중(칠하기·조각 고치기). true가 되면 좁은 화면에서 자동 확대하고 false가 되면 되돌린다(AUTO_ZOOM). */fixing?:boolean;
 }){
  const layer=pinLayer(items,photos.map(p=>p.id)),drawable=artState!=='failed'&&layer.photos.some(p=>p.pins.length>0);
  const [mode,setMode]=useState<'board'|'art'|'photo'>('board'),[page,setPage]=useState(0),[zoom,setZoom]=useState<number>(BOARD_ZOOM.min);
@@ -45,6 +61,17 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  // 확대·축소는 보이는 가운데를 기준으로 한다.
  function zoomTo(next:number){const el=viewport.current;if(el&&el.scrollWidth>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};setZoom(clampZoom(next));}
  useEffect(()=>{const el=viewport.current,a=anchor.current;if(!el||!a)return;anchor.current=null;el.scrollLeft=a.x*el.scrollWidth-el.clientWidth/2;el.scrollTop=a.y*el.scrollHeight-el.clientHeight/2;},[zoom]);
+ // 고치는 중 자동 확대: 시작할 때 한 번 확대(고른 조각이 있으면 거기가 가운데), 끝나면 사용자가 배율을 안 건드렸을 때만 되돌린다.
+ const autoRef=useRef<{saved:number;zoom:number}|null>(null);
+ useEffect(()=>{
+  if(fixing){const el=viewport.current;if(!AUTO_ZOOM.enabled||autoRef.current||!el||typeof window==='undefined'||window.innerWidth>=AUTO_ZOOM.narrowBelow)return;
+   const widths=[...el.querySelectorAll('.sb-piece.is-tappable,.sb-box.is-tappable')].map(n=>n.getBoundingClientRect().width/zoom),next=autoZoomFor(widths);
+   if(next<=zoom)return;
+   const at=selected&&pins.find(p=>p.assertionId===selected.assertionId&&p.pieceId===selected.pieceId);
+   if(at)anchor.current=view==='photo'?{x:at.box.x+at.box.width/2,y:at.box.y+at.box.height/2}:{x:at.x,y:at.y};else if(el.scrollWidth>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};
+   autoRef.current={saved:zoom,zoom:next};setZoom(next);return;}
+  const back=autoZoomRestore(autoRef.current,zoom);autoRef.current=null;if(back!==null)zoomTo(back);
+ },[fixing]);
  function down(e:PointerEvent<HTMLDivElement>){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom};}}
  function move(e:PointerEvent<HTMLDivElement>){if(!pointers.current.has(e.pointerId))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pinch.current;if(p&&pointers.current.size===2){const [a,b]=[...pointers.current.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(p.dist>0)setZoom(clampZoom(p.zoom*d/p.dist));}}
  function up(e:PointerEvent<HTMLDivElement>){pointers.current.delete(e.pointerId);if(pointers.current.size<2)pinch.current=null;}

@@ -39,7 +39,8 @@ import {PhysicalPreservation} from './PreservationControls';
 import {photoReadingNotices,photoMapUnreadPhotos,photoMapPendingPhotos,analysisJobResultsLoaded} from './photoReadingNotice';
 import {commonReadFailure,READ_FAILURE_TEXT} from '../shared/readFailure';
 import {simpleRead,boardReadStarted,epochHasRead,lastReadEpoch} from './simpleBoard';
-import {readFixes,fixesUpdate,stampAdded} from './simpleFixes';
+import {readFixes,fixesUpdate,stampAdded,FIX_NOTE_KEY,type SimpleFixes} from './simpleFixes';
+import {createFixSaveQueue,type FixSaveQueue} from './fixSaveQueue';
 import {readHands,handsUpdate,handKinds} from './simpleHands';
 import {SimpleBoardContent} from './SimpleBoardSections';
 import {InviteSection,inviteAllowed} from './RoomInviteSection';
@@ -249,8 +250,23 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const visibleIntentId=visibleJob?.saveIntentId??snapshot?.saveIntentId;
   const visibleIntent=session.saveIntents?.find(i=>i.id===visibleIntentId&&i.scopeKey===(ownerId??'public')&&i.captureEpoch===session.captureEpoch)??restoredReadingIntent(session,ownerId??'public');
   const {workspace,waitForSavedReading}=useSavedReadingReveal(visibleIntent,session.assertions,{screenKey:`${session.id}:${ownerId??'public'}:${session.stage==='restore'?'restore':'record'}:${session.captureEpoch}`,scopeKey:ownerId??'public',enabled:generic&&drawing&&!privateLocked});
-  const locked = busy || working || uploading || !!gallery&&gallery.phase!=='failed';
-  async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
+  // 간단 화면 고치기(2026-12-17): 화면은 바로 바꾸고 저장은 뒤에서 하나씩 한다(마지막 상태만 이어서). 판을 잠그지 않는다.
+  // 저장 묶음이 끝나면 마지막 응답을 앱에 넘긴다(fixSync 동안의 busy는 판을 잠그지 않는다). 실패하면 서버가 받은 값으로 되돌린다.
+  const [localFixes,setLocalFixes]=useState<SimpleFixes|null>(null),[fixSync,setFixSync]=useState(false);
+  const fixEnv=useRef({mutate,onToast});fixEnv.current={mutate,onToast};
+  const fixQueue=useRef<FixSaveQueue<SimpleFixes>|null>(null);
+  fixQueue.current??=createFixSaveQueue<SimpleFixes,SessionView>({confirmed:readFixes(session),save:next=>api.update(session.id,fixesUpdate(next)),
+    onChange:local=>{if(alive.current)setLocalFixes(local);},
+    onSettled:async({saved,failed})=>{
+      if(failed&&alive.current)fixEnv.current.onToast('고친 내용을 저장하지 못했어요. 다시 해 주세요.');
+      if(!saved||!alive.current)return;
+      setFixSync(true);try{await fixEnv.current.mutate(async()=>saved);}catch{/* 앱이 오류를 보인다 */}finally{if(alive.current)setFixSync(false);}
+    }});
+  const fixNote=session.notes?.[FIX_NOTE_KEY];
+  useEffect(()=>{const queue=fixQueue.current!;if(!queue.busy())queue.reset(readFixes(session));},[fixNote]);
+  const flushFixes=()=>fixQueue.current!.flush();
+  const locked = busy&&!fixSync || working || uploading || !!gallery&&gallery.phase!=='failed';
+  async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await flushFixes(); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(()=>flush(PHOTO_INPUT_SAVE_OPTIONS)); return () => onReadyToLeave?.(null); });
   async function changeOwner(id?: string) { setWorking(true); try { await flush(PHOTO_INPUT_SAVE_OPTIONS);await setOwnerId(id); } finally { setWorking(false); } }
   function sameSaveScope(){
@@ -275,7 +291,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     }finally{saveInFlight.current=false;setWorking(false);}
   }
   /** 이어서 저장(사용자 결정 2026-12-16): 같은 보드에서 새 촬영 단계를 연다. 지난 단계의 판독·사진·저장본은 그대로 남는다. 지금 단계에 더한 부품에는 단계를 적어 새 목록에 섞이지 않게 한다. */
-  async function continueBoard() { setWorking(true); try { await flush(); const f=readFixes(session); if(f.added.some(a=>!a.epoch)) await mutate(()=>api.update(session.id,fixesUpdate(stampAdded(f,session.captureEpoch)))); await mutate(() => api.nextTurn(session.id), '이어서 찍을 수 있어요'); } finally { setWorking(false); } }
+  async function continueBoard() { setWorking(true); try { await flush(); const f=fixQueue.current!.confirmed(); if(f.added.some(a=>!a.epoch)) await mutate(()=>api.update(session.id,fixesUpdate(stampAdded(f,session.captureEpoch)))); await mutate(() => api.nextTurn(session.id), '이어서 찍을 수 있어요'); } finally { setWorking(false); } }
   async function startTurn(playerId: string) { setWorking(true); try { await flush(); await mutate(() => api.nextTurn(session.id, playerId), '새 차례를 시작했어요'); } finally { setWorking(false); } }
   const regionReadInFlight=useRef(false);
   const mayRereadRegion=drawing&&!readonlyPublic&&!privateLocked&&!locked&&hostedMode&&hostedAvailable&&!(visibleJob&&activeAnalysisJob(visibleJob));
@@ -618,7 +634,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
     const prevEpoch=started?null:lastReadEpoch(session.evidence,session.assertions),shownEpoch=started?session.captureEpoch:prevEpoch;
     const unread=tableReading?[]:photoMapUnreadPhotos({assertions:session.assertions,evidence:nowPhotos,attemptedEvidenceIds:visibleJob&&!activeAnalysisJob(visibleJob)?attempted:[],failedEvidenceIds});
     const failure=unread.length>0&&visibleJob&&!activeAnalysisJob(visibleJob)?visibleJob.failureReason??commonReadFailure(visibleJob.scanBundle?.units):undefined;
-    const fixes=readFixes(session),read=simpleRead(view.pack,session.assertions,undefined,fixes,shownEpoch?{epoch:shownEpoch,current:session.captureEpoch}:undefined),idle=!locked&&!cameraRun&&!autoSave&&editable;
+    const fixes=localFixes??readFixes(session),read=simpleRead(view.pack,session.assertions,undefined,fixes,shownEpoch?{epoch:shownEpoch,current:session.captureEpoch}:undefined),idle=!locked&&!cameraRun&&!autoSave&&editable;
     const closeMenu=(event:{currentTarget:HTMLElement})=>(event.currentTarget.closest('details') as HTMLDetailsElement|null)?.removeAttribute('open');
     // 보드 자리의 상태: 저장 전(빈 보드), 읽는 중, 못 읽음, 읽었지만 부품 없음.
     const boardState=tableReading?<p className="table-save-status" role="status">{readingDone!==undefined&&readingTotal?`읽는 중 ${readingDone}/${readingTotal}`:'읽는 중'}</p>
@@ -627,22 +643,24 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         <div className="button-row"><button type="button" className="button primary table-save-reread" disabled={!idle||!hostedAvailable} onClick={()=>fire(rereadUnreadPhotos(unread.map(p=>p.id)))}>다시 읽기</button></div></div>
       :!started&&!prevEpoch?<p className="sb-board-empty">{waiting.length?`사진 ${waiting.length}장 · 아직 읽지 않았어요`:'아직 보드가 없어요'}</p>
       :read.items.length===0?<p className="sb-board-empty">읽은 부품이 없어요</p>:undefined;
-    const tallyStep=(item:import('./simpleBoardParts').TallyItem,playerId:string,step:number)=>fire(mutate(()=>api.update(session.id,tallyUpdate(session,item,playerId,step))));
+    // 다른 저장은 고친 내용 저장이 끝난 뒤에 보낸다(응답 순서가 섞여 화면이 뒤로 가지 않게).
+    const afterFixes=(task:()=>Promise<unknown>)=>fire(flushFixes().then(task));
+    const tallyStep=(item:import('./simpleBoardParts').TallyItem,playerId:string,step:number)=>afterFixes(()=>mutate(()=>api.update(session.id,tallyUpdate(session,item,playerId,step))));
     return <div ref={workspace} className="correction-workspace simple-board is-public">
       <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p><span className="cw-saved">{savedLabel}</span></p></div>
         <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" disabled={locked} onClick={event=>{closeMenu(event);fire(flush().then(()=>setEditingPlayers(true)));}}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard&&<button className="button text small-button cw-new-board" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details></div>
       </header>
       {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
       <SimpleBoardContent view={view} photos={shownEpoch?boardPhotos.filter(e=>e.captureEpoch===shownEpoch):[]} read={read} boardState={boardState} disabled={locked||!editable} onPhoto={found=>setPhoto({evidence:found})}
-        onTurn={id=>{const field=turnField(view.pack);if(field)fire(mutate(()=>api.update(session.id,turnUpdate(session,field,id))));}} onStep={tallyStep}
-        definition={definition??photoDefinitionFor(view.pack)} fixes={started&&editable?fixes:undefined} onFix={next=>fire(mutate(()=>api.update(session.id,fixesUpdate(next))))}
-        hands={editable&&!seatRoom?readHands(session):undefined} onHands={next=>fire(mutate(()=>api.update(session.id,handsUpdate(next))))}
+        onTurn={id=>{const field=turnField(view.pack);if(field)afterFixes(()=>mutate(()=>api.update(session.id,turnUpdate(session,field,id))));}} onStep={tallyStep}
+        definition={definition??photoDefinitionFor(view.pack)} fixes={started&&editable?fixes:undefined} onFix={next=>fixQueue.current!.edit(next)}
+        hands={editable&&!seatRoom?readHands(session):undefined} onHands={next=>afterFixes(()=>mutate(()=>api.update(session.id,handsUpdate(next))))}
         handsSlot={seatRoom&&view.roomAccess?(()=>{const def=definition??photoDefinitionFor(view.pack),kinds=handKinds(def),me=view.roomAccess.playerId;
          return <RoomHandsSection players={session.players} notes={session.notes} me={me} role={view.roomAccess.role} privacy={session.room?.handPrivacy} kinds={kinds} kindLabel={id=>read.kindLabel(id)} disabled={locked}
-          onSave={(playerId,entries,proxy)=>fire(mutate(()=>api.saveHand(session.id,playerId,entries,proxy)))}
+          onSave={(playerId,entries,proxy)=>afterFixes(()=>mutate(()=>api.saveHand(session.id,playerId,entries,proxy)))}
           photo={{open:()=>fire(changeOwner(me)),read:handFromRead(simpleRead(view.pack,session.assertions,me),kinds)}}/>;})():undefined}/>
       {!started&&!session.room&&<section className="simple-save sb-section" aria-label="사진과 저장">
-        {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>fire(mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
+        {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>afterFixes(()=>mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
         {waiting.length>0?<div className="simple-actions"><button type="button" className="button secondary simple-add" disabled={!idle||waiting.length>=SCAN_LIMIT} onClick={()=>upload.current?.click()}><Camera size={20} aria-hidden="true"/>사진 추가</button><button type="button" className="button primary simple-save-button" disabled={!idle} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>
           :<button type="button" className="button primary simple-add" disabled={!idle} onClick={()=>upload.current?.click()}><Camera size={22} aria-hidden="true"/>사진 추가</button>}
       </section>}
@@ -652,7 +670,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       </section>}
       {gallery?.phase==='failed'&&<p className="sb-alert" role="alert">보내지 못한 사진이 있어요. <button type="button" className="button text small-button" onClick={()=>fire(retryGallery(gallery))}>다시 보내기</button></p>}
       <InviteSection saved={inviteAllowed(view)} canInvite={!locked} hasRoom={!!session.room} players={session.players}
-        onCreate={async(handPrivacy,hostPlayerId)=>{if(!session.room)await api.roomDevice();const invite=await api.invite(session.id,handPrivacy&&hostPlayerId?{handPrivacy,hostPlayerId}:{});if(!session.room)await mutate(()=>api.session(session.id),'초대를 만들었어요');return invite;}}/>
+        onCreate={async(handPrivacy,hostPlayerId)=>{await flushFixes();if(!session.room)await api.roomDevice();const invite=await api.invite(session.id,handPrivacy&&hostPlayerId?{handPrivacy,hostPlayerId}:{});if(!session.room)await mutate(()=>api.session(session.id),'초대를 만들었어요');return invite;}}/>
       <footer className="sb-footnote">
         {!started&&!session.room&&<p className="simple-note">{prevEpoch?'지금 보이는 것은 지난 저장이에요. 이어서 찍어 저장하면 새로 읽어요. ':''}판 전체가 보이게 찍어 주세요. 가까이서 찍을수록 잘 읽어요.{waiting.length>0?` 저장하면 사진 ${waiting.length}장을 읽어요.${prevEpoch?' 지난 저장은 그대로 남아요.':''}`:''}</p>}
         {session.players.length>0&&<p>플레이어 정보는 칸을 누른 뒤 −/＋로 바꿔요.</p>}{started&&read.items.length>0&&<p>부품 칸을 누르면 보드에서 자리를 보여 주고, 틀린 값·개수를 바로 고칠 수 있어요. 보드의 조각을 눌러 하나씩 고칠 수도 있어요.</p>}
@@ -660,7 +678,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
       {editingPlayers&&<PlayersDialog game={view.pack.id} players={session.players} onClose={()=>setEditingPlayers(false)} onSave={players=>mutate(()=>api.update(session.id,{players}),'플레이어 이름과 색을 바꿨어요')}/>}
       <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event=>{const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;await addGalleryFiles(files.slice(0,Math.max(0,SCAN_LIMIT-waiting.length)));}}/>
       {photo&&<PhotoDialog evidence={photo.evidence} region={photo.region} onClose={()=>setPhoto(null)}/>}
-      {(busy||working||uploading)&&<div className="mutation-indicator" role="status"><Busy label={uploading?'사진을 보내고 있어요':tableReading?'사진을 읽고 있어요':'저장하고 있어요'}/></div>}
+      {(busy&&!fixSync||working||uploading)&&<div className="mutation-indicator" role="status"><Busy label={uploading?'사진을 보내고 있어요':tableReading?'사진을 읽고 있어요':'저장하고 있어요'}/></div>}
     </div>;
   }
   return <div ref={workspace} className={`correction-workspace${view.pack.id === 'rummikub' ? ' rummikub-session' : generic ? ' board-record-session' : ''}${ownerId ? ' is-private' : ' is-public'}`}>
