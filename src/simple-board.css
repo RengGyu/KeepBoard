@@ -17,7 +17,7 @@
 .sb-piece{position:absolute;display:block;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .sb-piece svg{display:block;width:100%;height:100%}
 .sb-piece.is-plain::before{content:'';position:absolute;inset:30%;border-radius:50%;background:#9ca3af}
-.sb-piece.is-marked{outline:2px solid var(--sb-ink);outline-offset:1px;border-radius:4px;z-index:2}
+.sb-piece.is-marked{outline:2px solid var(--sb-ink);outline-offset:1px;border-radius:4px}
 .sb-box{position:absolute;z-index:1;border:2px solid #fff;outline:1px solid var(--sb-ink);border-radius:3px;pointer-events:none;box-sizing:border-box}
 .sb-art-state{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:13px;color:var(--sb-muted)}
 .sb-board-tools,.sb-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -112,13 +112,14 @@ button.sb-check.is-picked{border-color:var(--sb-ink);background:var(--sb-fill)}
 .sb-piece.is-tappable{padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sb-piece.is-tappable::after{content:'';position:absolute;inset:-5px}
 .sb-piece.is-tappable:disabled{cursor:default}
-.sb-piece.is-selected{outline:3px solid #2563eb;outline-offset:2px;border-radius:50%;z-index:3}
 .sb-piece.is-doubtful{outline:2px dashed var(--sb-ink-2);outline-offset:2px;border-radius:50%}
 .sb-piece.is-tappable:focus-visible,.sb-box.is-tappable:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 .sb-box.is-tappable{pointer-events:auto;border:0;outline:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sb-box.is-tappable.is-marked{border:2px solid #fff;outline:1px solid var(--sb-ink)}
-.sb-box.is-tappable.is-selected{border:2px solid #fff;outline:3px solid #2563eb;z-index:3}
 .sb-box.is-tappable.is-doubtful{outline:2px dashed #fff}
+/* 고른 조각 표시(2026-12-17): 조각을 위로 올리지 않고(z-index를 바꾸지 않음) 맨 위에 누를 수 없는 테두리만 따로 그린다. 판 위 쌓는 순서는 DOM 순서(층 → 읽은 순서) 하나다. */
+.sb-select-ring{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;border:2px solid #fff;outline:3px solid #2563eb;border-radius:3px}
+.sb-select-ring.is-round{aspect-ratio:1;transform:translate(-50%,-50%);border:0;outline-offset:2px;border-radius:50%}
 .sb-piece-fixer{margin:0}
 .sb-piece-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sb-piece-actions>.button{min-height:44px}

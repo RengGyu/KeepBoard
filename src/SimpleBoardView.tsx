@@ -42,12 +42,13 @@ export function pieceSize(box:{width:number;height:number},ratio:number){return 
  * 확대하지 않으면 화면 폭에 맞고 안쪽 스크롤이 없다. 확대했을 때만 이 칸 안에서 끌어 움직인다(사용자 요청: 드래그는 범위를 알아야 하는 곳만).
  * −/＋와 배율은 보드 밑에 있다. 사진이 여러 장이면 보드 밑에서 넘긴다.
  */
-export function SimpleBoardView({photos,items,info,game,mapping,artState,highlight,onPhoto,selected,onPiece,pieceLabel,doubtful,disabled,fixing}:{
+export function SimpleBoardView({photos,items,info,game,mapping,artState,highlight,onPhoto,selected,onPiece,pieceLabel,doubtful,disabled,fixing,layerOf}:{
  photos:readonly Evidence[];items:readonly PinItem[];info:(ref:Ref)=>PhotoMapPieceInfo;game:string;mapping?:ArtMapping;artState:'loading'|'ready'|'failed';
  /** 부품 목록에서 고른 칸의 조각들: 판 위에 테두리로 표시한다. */highlight?:readonly Ref[];onPhoto:(photo:Evidence)=>void;
  /** 옵션 1(2026-12-17): 판 위 조각을 하나씩 누른다. 있으면 그림·사진 보기의 조각이 단추가 된다(정형 판 보기는 그대로). */
  onPiece?:(ref:Ref)=>void;/** 고른 조각 하나. */selected?:Ref|null;/** 단추 이름(화면 읽기). */pieceLabel?:(ref:Ref)=>string;/** 확신이 낮은 조각(예측이 있을 때만). */doubtful?:(ref:Ref)=>boolean;disabled?:boolean;
  /** 조각을 고치는 중(칠하기·조각 고치기). true가 되면 좁은 화면에서 자동 확대하고 false가 되면 되돌린다(AUTO_ZOOM). */fixing?:boolean;
+ /** 종류의 판 위 층(작을수록 밑, simpleKinds.boardLayer). 없으면 큰 상자부터 깐다. */layerOf?:(componentId:string|null)=>number;
 }){
  const layer=pinLayer(items,photos.map(p=>p.id)),drawable=artState!=='failed'&&layer.photos.some(p=>p.pins.length>0);
  const [mode,setMode]=useState<'board'|'art'|'photo'>('board'),[page,setPage]=useState(0),[zoom,setZoom]=useState<number>(BOARD_ZOOM.min);
@@ -81,8 +82,10 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  const isSelected=(p:Ref)=>!!selected&&selected.assertionId===p.assertionId&&selected.pieceId===p.pieceId;
  const pieceClass=(p:Ref,base:string)=>base+(isMarked(p)?' is-marked':'')+(isSelected(p)?' is-selected':'')+(doubtful?.(p)?' is-doubtful':'');
  const pieceButton=(p:Ref)=>({type:'button' as const,disabled,'aria-pressed':isSelected(p),'aria-label':pieceLabel?.(p)??'부품',onClick:()=>onPiece!({assertionId:p.assertionId,pieceId:p.pieceId})});
- // 큰 것(판·타일)을 먼저 깔고 작은 것(말·토큰)을 위에 올린다.
- const unplaced=board?.unplaced.length??0,ordered=[...pins].sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height);
+ // 쌓는 순서는 DOM 순서 하나로 정한다: 층(타일 → 토큰 → 말), 같은 층은 읽은 순서(안정 정렬). 층을 모르면 큰 상자부터.
+ // 고른 조각은 위로 올리지 않는다(사용자 지적 2026-12-17: 고른 타일이 그 위 함선을 덮었다). 고른 표시는 맨 위의 누를 수 없는 테두리(sb-select-ring)가 따로 그린다.
+ const unplaced=board?.unplaced.length??0,ordered=layerOf?pins.map(p=>({p,l:layerOf(info(p).componentId)})).sort((a,b)=>a.l-b.l).map(x=>x.p):[...pins].sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height);
+ const picked=onPiece?ordered.find(isSelected):undefined;
  return <section className="sb-section sb-board" aria-label="보드">
   <div ref={viewport} className={'sb-viewport'+(zoom>BOARD_ZOOM.min?' is-zoomed':'')} style={{aspectRatio:`${ratio} / 1`}} data-board-viewport="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
    <div className="sb-surface" style={{width:zoom*100+'%',aspectRatio:`${ratio} / 1`}} data-view={view}>
@@ -93,10 +96,12 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
        const art=variant&&v.componentId?<GameComponentArt game={game} mapping={mapping} componentId={v.componentId} kind={v.componentId} variant={variant} color={artColorFor(v.values)} number={artNumberFor(v.values)} size={120} label=""/>:null,style={left:pct(p.x),top:pct(p.y),width:pct(s)};
        return onPiece?<button key={p.assertionId+p.pieceId} className={pieceClass(p,'sb-piece is-tappable')+(variant?'':' is-plain')} style={style} {...pieceButton(p)}>{art}</button>
         :<span key={p.assertionId+p.pieceId} className={pieceClass(p,'sb-piece')+(variant?'':' is-plain')} style={style} aria-hidden="true">{art}</span>;})}
+      {picked&&<span className="sb-select-ring is-round" aria-hidden="true" style={{left:pct(picked.x),top:pct(picked.y),width:pct(pieceSize(picked.box,photoRatio))}}/>}
       {artState==='loading'&&<p className="sb-art-state" role="status">그림을 불러오고 있어요</p>}
      </div>}
     {view==='photo'&&(onPiece?ordered.map(p=><button key={p.assertionId+p.pieceId} className={pieceClass(p,'sb-box is-tappable')} style={{left:pct(p.box.x),top:pct(p.box.y),width:pct(p.box.width),height:pct(p.box.height)}} {...pieceButton(p)}/>)
      :ordered.filter(isMarked).map(p=><span key={p.assertionId+p.pieceId} className="sb-box" aria-hidden="true" style={{left:pct(p.box.x),top:pct(p.box.y),width:pct(p.box.width),height:pct(p.box.height)}}/>))}
+    {view==='photo'&&picked&&<span className="sb-select-ring" aria-hidden="true" style={{left:pct(picked.box.x),top:pct(picked.box.y),width:pct(picked.box.width),height:pct(picked.box.height)}}/>}
    </div>
   </div>
   <div className="sb-board-tools">

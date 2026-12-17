@@ -17,6 +17,7 @@ import {valueLabel} from '../shared/valueLabels';
 import {isLowConfidence,suggestedValues,type PiecePredictions} from './piecePredictions';
 import {handKinds,handTotal,stepHand,type Hands,type HandKind,type HandValue} from './simpleHands';
 import {simpleChecks,type SimpleCheck} from './simpleChecks';
+import {boardLayer,compatibleKinds,kindCategory} from './simpleKinds';
 import './simple-board.css';
 /**
  * 간단 화면 2차의 보드 아래 구역들: 차례(말 모양), 플레이어 정보(작은 칸 격자), 부품(그림 + 이름 + 개수).
@@ -211,6 +212,7 @@ export function PaintBar({paint,definition,kindLabel,note,disabled,onPaint,onSto
 }
 /**
  * 판에서 고른 조각 하나 고치기(옵션 1): 하위 종류·색·종류(componentId)를 바꾸고, 빼고, 칠하기를 켠다. 누르면 바로 저장한다.
+ * kinds는 이 조각이 될 수 있는 종류만 받는다(부르는 곳이 simpleKinds.compatibleKinds로 거른다). 지금 종류 하나뿐이면 종류 칸이 없다.
  * 예측(piecePredictions)이 있으면 대안을 "추천" 단추로 먼저 보인다(지금은 넘겨주는 곳이 없다).
  */
 export function PieceFixer({pieceKey,name,componentId,readKind,values,definition,players,kinds,kindLabel,fixes,prediction,disabled,onFix,onPaint,onClose}:{
@@ -323,10 +325,12 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
  return <>
   {shown.length>0?<SimpleBoardView key={session.id} photos={shown} items={read.items} info={read.info} game={game} mapping={art.mapping} artState={art.state} highlight={highlight} onPhoto={onPhoto}
-   onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)} selected={shownPiece} pieceLabel={pieceLabel} disabled={disabled} doubtful={predictions?ref=>isLowConfidence(predictions.get(read.keyFor(ref))):undefined}/>:null}
+   layerOf={id=>boardLayer(kindCategory(pack,id))} onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)} selected={shownPiece} pieceLabel={pieceLabel} disabled={disabled} doubtful={predictions?ref=>isLowConfidence(predictions.get(read.keyFor(ref))):undefined}/>:null}
   {editing&&paint&&<PaintBar paint={paint} definition={definition} kindLabel={id=>read.kindLabel(id)} note={paintNote} disabled={disabled} onPaint={startPaint} onStop={()=>{setPaint(null);setPaintNote('');setPiece(null);}}/>}
-  {editing&&!paint&&shownPiece&&(()=>{const v=read.info(shownPiece),key=read.keyFor(shownPiece);
-   return <PieceFixer key={key} pieceKey={key} name={read.labelFor(shownPiece)} componentId={v.componentId} readKind={read.readKindFor?.(shownPiece)??v.componentId} values={v.values} definition={definition} players={session.players} kinds={publicKinds} kindLabel={id=>read.kindLabel(id)}
+  {editing&&!paint&&shownPiece&&(()=>{const v=read.info(shownPiece),key=read.keyFor(shownPiece),readKind=read.readKindFor?read.readKindFor(shownPiece):v.componentId;
+   // 종류는 읽은 종류와 같은 물리 분류·같은 영역 안에서만 바꾼다(simpleKinds.compatibleKinds). 읽은 종류를 모르면 공용 종류 전부.
+   const kinds=compatibleKinds({pack,definition,readKind,candidates:publicKinds});
+   return <PieceFixer key={key} pieceKey={key} name={read.labelFor(shownPiece)} componentId={v.componentId} readKind={readKind??v.componentId} values={v.values} definition={definition} players={session.players} kinds={kinds} kindLabel={id=>read.kindLabel(id)}
     fixes={fixes!} prediction={predictions?.get(key)} disabled={disabled} onFix={next=>onFix!(next)} onPaint={startPaint} onClose={()=>setPiece(null)}/>;})()}
   {boardState&&<div className={'sb-section sb-board-state'+(shown.length?'':' is-empty')}>{boardState}</div>}
   <CheckList checks={checks} picked={picked??undefined} onPick={setPicked}/>
