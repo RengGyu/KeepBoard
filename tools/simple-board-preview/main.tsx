@@ -1,11 +1,11 @@
-// 간단 화면 미리보기(합성 자료, 서버 없음). 스크린샷 전용: ?game=catan|ti4&state=before|after
+// 간단 화면 미리보기(합성 자료, 서버 없음). 스크린샷 전용: ?game=catan|ti4|ti4lumped&state=before|after
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import '../../src/styles.css';import '../../src/lobby-theme.css';import '../../src/ui-polish.css';import '../../src/app-shell.css';
 import WorkspaceEntry from '../../src/WorkspaceEntry';
 import {api} from '../../src/api';
 import fixtures from './fixtures.json';
-const q=new URLSearchParams(location.search),game=(q.get('game')??'catan') as 'catan'|'ti4',state=(q.get('state')??'after') as 'before'|'after';
+const q=new URLSearchParams(location.search),game=(q.get('game')??'catan') as 'catan'|'ti4'|'ti4lumped',state=(q.get('state')??'after') as 'before'|'after';
 let current:any=structuredClone((fixtures as any)[game][state]);
 const a:any=api;
 a.analysisJobs=async()=>({jobs:[]});a.recognitionReaders=async()=>({readers:[{kind:'claude-game-observation-v1',available:true}]});

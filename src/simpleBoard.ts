@@ -5,6 +5,7 @@ import {componentDefinition} from '../shared/readouts/registry';
 import {valueLabel,colourLabel} from '../shared/valueLabels';
 import {readoutColor} from './pieceReadoutArt';
 import {ADDED_PREFIX,EMPTY_FIXES,type SimpleFixes} from './simpleFixes';
+import {subtypeLabel} from './subtypeOptions';
 /**
  * 간단 화면(출시 준비 1단계, 사용자 결정 2026-12-10): 모든 게임이 같은 화면을 쓴다. 사진과, 그 사진에서 읽은 것의 목록만 보인다.
  * 읽은 것은 판독 영수증의 관측에서 그대로 가져온다(게임별 그림·칸·복원 구조를 거치지 않는다). 그래서 어느 게임이든 같은 방식으로 나온다.
@@ -20,11 +21,11 @@ export function partLabel(kind:string,parts:readonly string[],colours:readonly s
  const label=shown.join(' · '),bare=shown.every(p=>/^\d+$/.test(p)||p==='뒷면'||colours.includes(p));
  return bare?`${kind} · ${label}`:label;
 }
-export interface SimpleRead {/** 조각마다 고친 것을 적는 키(판독 관측이면 사진·관측·상자, 사람이 더한 것이면 fix:id). */keyFor:(ref:{assertionId:string;pieceId:string})=>string;items:PinItem[];info:(ref:{assertionId:string;pieceId:string})=>PhotoMapPieceInfo;labelFor:(ref:{assertionId:string;pieceId:string})=>string;kindLabel:(componentId:string|null)=>string;boxFor:(ref:{assertionId:string;pieceId:string})=>PinItem|undefined}
+export interface SimpleRead {/** 조각마다 고친 것을 적는 키(판독 관측이면 사진·관측·상자, 사람이 더한 것이면 fix:id). */keyFor:(ref:{assertionId:string;pieceId:string})=>string;items:PinItem[];info:(ref:{assertionId:string;pieceId:string})=>PhotoMapPieceInfo;labelFor:(ref:{assertionId:string;pieceId:string})=>string;kindLabel:(componentId:string|null)=>string;boxFor:(ref:{assertionId:string;pieceId:string})=>PinItem|undefined;/** 옵션 1: 판독이 적은 종류(사람이 바꾸기 전). 사람이 더한 부품은 지금 종류. */readKindFor?:(ref:{assertionId:string;pieceId:string})=>string|null}
 /** 촬영 단계 하나만 보기(이어서 저장, 2026-12-16): epoch 단계의 판독과 그 단계에 더한 부품만 낸다. 단계 표시가 없는 더한 부품은 current 단계 것이다. */
 export interface ReadStep {epoch:string;current:string}
 export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId?:string,fixes:SimpleFixes=EMPTY_FIXES,step?:ReadStep):SimpleRead{
- const gameId=pack.runtime?.source.gameId??pack.id,items:PinItem[]=[],infos=new Map<string,PhotoMapPieceInfo>(),labels=new Map<string,string>(),keys=new Map<string,string>(),seen=new Set<string>(),removed=new Set(fixes.removed);
+ const gameId=pack.runtime?.source.gameId??pack.id,items:PinItem[]=[],infos=new Map<string,PhotoMapPieceInfo>(),labels=new Map<string,string>(),keys=new Map<string,string>(),readKinds=new Map<string,string|null>(),seen=new Set<string>(),removed=new Set(fixes.removed);
  const kindLabel=(id:string|null)=>pack.runtime?.components.find(c=>c.id===id)?.name??'종류 미확인';
  /** 한 부품의 값과 이름. 판독 관측이든 사람이 더한 것이든 같은 규칙으로 이름을 짓는다. */
  const named=(componentId:string|null,props:Record<string,unknown>)=>{
@@ -36,13 +37,13 @@ export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId
    if(id==='face'){if(value==='back')parts.push('뒷면');continue;}
    if(typeof value==='boolean'||Array.isArray(value)||typeof value==='object')continue;
    const colour=/(?:colou?r|suit)/i.test(id)||/색/.test(field?.label??''),option=field?.options?.find(x=>x.value===value);
-   (id==='observedColor'&&!field?colours:parts).push(option?.label??(colour?readoutColor(value)?.label??colourLabel(value):undefined)??(typeof value==='string'?valueLabel(gameId,componentId,id,value):undefined)??String(value));
+   (id==='observedColor'&&!field?colours:parts).push(option?.label??(colour?readoutColor(value)?.label??colourLabel(value):undefined)??subtypeLabel(gameId,componentId,id,value)??(typeof value==='string'?valueLabel(gameId,componentId,id,value):undefined)??String(value));
   }
   return {values,label:partLabel(kindLabel(componentId),[...new Set(parts)],[...new Set(colours)])};
  };
- const put=(item:PinItem,key:string,componentId:string|null,quantity:number|null,props:Record<string,unknown>)=>{
+ const put=(item:PinItem,key:string,componentId:string|null,quantity:number|null,props:Record<string,unknown>,readKind:string|null=componentId)=>{
   const ref=item.assertionId+'\u0000'+item.pieceId,{values,label}=named(componentId,props);
-  items.push(item);infos.set(ref,{componentId,quantity,values});labels.set(ref,label);keys.set(ref,key);
+  readKinds.set(ref,readKind);items.push(item);infos.set(ref,{componentId,quantity,values});labels.set(ref,label);keys.set(ref,key);
  };
  for(const a of assertions){
   if(a.status!=='accepted'||(a.ownerId??null)!==(ownerId??null))continue;
@@ -55,14 +56,17 @@ export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId
     if(removed.has(key))continue;
     const props:Record<string,unknown>={};
     for(const [id,property] of Object.entries(o.properties??{}))if(property.state==='observed')props[id]=property.value;
-    put({assertionId:a.id,pieceId:evidenceId+':'+o.ref+':'+seen.size,evidenceId,box:o.bbox??null},key,o.componentId??null,o.quantity??null,{...props,...fixes.values[key]});
+    // 옵션 1: 사람이 바꾼 종류·나눈 개수. 종류를 바꿨으면 새 종류에 없는 속성은 보이지 않는다(겉보기 색은 남긴다).
+    const kind=fixes.kinds?.[key]??o.componentId??null,merged={...props,...fixes.values[key]},fields=kind!==(o.componentId??null)?componentDefinition(pack,kind)?.fields:undefined;
+    const shown=fields?Object.fromEntries(Object.entries(merged).filter(([id])=>id==='observedColor'||fields.some(f=>f.id===id))):merged;
+    put({assertionId:a.id,pieceId:evidenceId+':'+o.ref+':'+seen.size,evidenceId,box:o.bbox??null},key,kind,fixes.counts?.[key]??o.quantity??null,shown,o.componentId??null);
    }
   }
  }
  // 사람이 더한 부품: 사진 위 자리가 없어 판 그림에는 놓이지 않고 부품 목록에만 나온다.
  for(const added of fixes.added)if(!step||(added.epoch??step.current)===step.epoch)put({assertionId:'simple-fix',pieceId:ADDED_PREFIX+added.id,evidenceId:'',box:null},ADDED_PREFIX+added.id,added.componentId,added.count,added.values);
  const k=(ref:{assertionId:string;pieceId:string})=>ref.assertionId+'\u0000'+ref.pieceId;
- return {items,kindLabel,keyFor:ref=>keys.get(k(ref))??'',info:ref=>infos.get(k(ref))??{componentId:null,quantity:null,values:{}},labelFor:ref=>labels.get(k(ref))??'?',boxFor:ref=>items.find(i=>i.assertionId===ref.assertionId&&i.pieceId===ref.pieceId)};
+ return {items,kindLabel,keyFor:ref=>keys.get(k(ref))??'',info:ref=>infos.get(k(ref))??{componentId:null,quantity:null,values:{}},labelFor:ref=>labels.get(k(ref))??'?',boxFor:ref=>items.find(i=>i.assertionId===ref.assertionId&&i.pieceId===ref.pieceId),readKindFor:ref=>readKinds.get(k(ref))??null};
 }
 /** 이 촬영 단계에서 판독을 시작했는가: 읽었거나 읽기를 시도한 사진이 있으면 그렇다. 간단 화면은 그 단계의 사진 추가·저장을 닫고, "이어서 저장"으로 새 단계를 연다(2026-12-16). */
 export function boardReadStarted(photos:readonly Evidence[],pending:readonly Evidence[]):boolean{const waiting=new Set(pending.map(p=>p.id));return photos.some(p=>p.kind==='photo'&&!p.sourceEvidenceId&&!waiting.has(p.id));}

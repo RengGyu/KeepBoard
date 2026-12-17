@@ -11,7 +11,12 @@ export const FIX_NOTE_KEY='simple-board.fixes';
 export type FixValue=string|number;
 /** epoch: 이 부품을 더한 촬영 단계. 비어 있으면 지금 단계 것이다. 다음 단계로 이어 갈 때 지난 단계 값으로 채운다(stampAdded). */
 export interface AddedPart {id:string;componentId:string;values:Record<string,FixValue>;count:number;epoch?:string}
-export interface SimpleFixes {removed:string[];values:Record<string,Record<string,FixValue>>;added:AddedPart[]}
+/**
+ * 옵션 1(사용자 결정 2026-12-17)에서 더한 두 칸은 빠져도 된다(예전 메모는 그대로 읽힌다).
+ * - kinds: 조각마다 바꾼 종류(판독 관측 키 → componentId). 없으면 읽은 종류다. 사람이 더한 부품은 그 부품의 componentId를 바로 바꾼다.
+ * - counts: 묶음 줄(q≥2)을 나눌 때 남는 개수(판독 관측 키 → 개수). 떼어 낸 몫은 added에 들어간다.
+ */
+export interface SimpleFixes {removed:string[];values:Record<string,Record<string,FixValue>>;added:AddedPart[];kinds?:Record<string,string>;counts?:Record<string,number>}
 export const EMPTY_FIXES:SimpleFixes={removed:[],values:{},added:[]};
 /** 사람이 더한 부품의 조각 키 머리말. 판독 관측의 키와 겹치지 않는다. */
 export const ADDED_PREFIX='fix:';
@@ -28,7 +33,15 @@ export function readFixes(session:Pick<Session,'notes'>):SimpleFixes{
   removed:Array.isArray(r.removed)?r.removed.filter((k):k is string=>typeof k==='string'):[],
   values:r.values&&typeof r.values==='object'&&!Array.isArray(r.values)?Object.fromEntries(Object.entries(r.values).map(([k,v])=>[k,valueMap(v)])):{},
   added:Array.isArray(r.added)?r.added.flatMap((a:any)=>a&&typeof a.id==='string'&&typeof a.componentId==='string'&&Number.isInteger(a.count)&&a.count>0?[{id:a.id,componentId:a.componentId,values:valueMap(a.values),count:a.count,...(typeof a.epoch==='string'?{epoch:a.epoch}:{})}]:[]):[],
+  ...optional('kinds',r.kinds,(v):v is string=>typeof v==='string'&&v.length>0&&v.length<=100),
+  ...optional('counts',r.counts,(v):v is number=>Number.isInteger(v)&&(v as number)>0),
  };
+}
+/** 빠져도 되는 칸: 있으면 맞는 값만 남기고, 남은 것이 없으면 칸 자체를 두지 않는다(예전 모양과 같게). */
+function optional<K extends string,T>(name:K,raw:unknown,ok:(v:unknown)=>v is T):Partial<Record<K,Record<string,T>>>{
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+ const kept=Object.fromEntries(Object.entries(raw).filter(([k,v])=>k.length<=400&&ok(v)));
+ return Object.keys(kept).length?{[name]:kept} as Partial<Record<K,Record<string,T>>>:{};
 }
 /** 저장 본문(api.update에 그대로 넘긴다). */
 export function fixesUpdate(fixes:SimpleFixes){return {notes:{[FIX_NOTE_KEY]:JSON.stringify(fixes)}};}
@@ -56,6 +69,38 @@ export function setValue(fixes:SimpleFixes,keys:readonly string[],property:strin
  for(const k of keys)if(!addedId(k))values[k]={...values[k],[property]:value};
  return {...fixes,values,added:fixes.added.map(a=>ids.has(a.id)?{...a,values:{...a.values,[property]:value}}:a)};
 }
-export const hasFixes=(f:SimpleFixes)=>f.removed.length>0||Object.keys(f.values).length>0||f.added.length>0;
+export const hasFixes=(f:SimpleFixes)=>f.removed.length>0||Object.keys(f.values).length>0||f.added.length>0||Object.keys(f.kinds??{}).length>0||Object.keys(f.counts??{}).length>0;
+/** 조각 하나(키 하나)의 속성 하나를 바꾼다. 판 위에서 고른 조각, 칠하기에 쓴다. '' 는 "모름"(값 없음)이다. */
+export const setPieceValue=(fixes:SimpleFixes,key:string,property:string,value:FixValue)=>setValue(fixes,[key],property,value);
+/**
+ * 조각 하나의 종류를 바꾼다(옵션 1). 판독 관측이면 kinds에 적고, 사람이 더한 부품이면 그 부품의 종류를 바꾼다.
+ * original과 같은 종류로 되돌리면 적은 것을 지운다. 값은 그대로 두고, 화면은 새 종류에 없는 속성을 보이지 않는다(simpleRead).
+ */
+export function setKind(fixes:SimpleFixes,key:string,componentId:string,original?:string|null):SimpleFixes{
+ const id=addedId(key);
+ if(id)return {...fixes,added:fixes.added.map(a=>a.id===id?{...a,componentId}:a)};
+ const {[key]:_old,...rest}=fixes.kinds??{},kinds=componentId===original?rest:{...rest,[key]:componentId};
+ const {kinds:_k,...base}=fixes;return Object.keys(kinds).length?{...base,kinds}:base;
+}
+/** 나눌 수 있는 조각 하나: 키와 지금 개수(묶음 줄이면 2 이상). */
+export interface SplitPart {key:string;count:number}
+/**
+ * 칸 나누기(옵션 1): 한 칸에서 take개를 떼어 속성 하나를 다른 값으로 한다. 칸의 뒤쪽 조각부터 뗀다(removeOne과 같은 쪽).
+ * 조각 하나를 통째로 뗄 수 있으면 그 조각의 값만 바꾸고(자리는 그대로), 묶음 줄을 쪼개야 하면 그 줄의 개수를 줄이고
+ * 떼어 낸 몫을 같은 종류·값의 더한 부품으로 만든다(사진 위 자리는 없다). take가 칸의 개수 이상이면 아무것도 하지 않는다(그때는 칸 전체 바꾸기).
+ */
+export function splitOff(fixes:SimpleFixes,parts:readonly SplitPart[],take:number,componentId:string,values:Record<string,unknown>,property:string,value:FixValue,newId:()=>string):SimpleFixes{
+ const total=parts.reduce((n,p)=>n+p.count,0);if(!Number.isInteger(take)||take<1||take>=total)return fixes;
+ let next=fixes,left=take;
+ for(const part of [...parts].reverse()){
+  if(left<=0)break;
+  if(part.count<=left){next=setValue(next,[part.key],property,value);left-=part.count;continue;}
+  // 묶음 줄 쪼개기: 남는 개수를 적고, 떼어 낸 몫은 더한 부품으로.
+  const keep=part.count-left,id=addedId(part.key);
+  next=id?{...next,added:next.added.map(a=>a.id===id?{...a,count:keep}:a)}:{...next,counts:{...next.counts,[part.key]:keep}};
+  next={...next,added:[...next.added,{id:newId(),componentId,values:{...plain(values),[property]:value},count:left}]};left=0;
+ }
+ return next;
+}
 /** 다음 단계로 이어 갈 때(사용자 결정 2026-12-16): 지금 단계에 더한 부품에 그 단계를 적어, 새 단계 목록에 섞이지 않게 한다. */
 export function stampAdded(fixes:SimpleFixes,epoch:string):SimpleFixes{return {...fixes,added:fixes.added.map(a=>a.epoch?a:{...a,epoch})};}

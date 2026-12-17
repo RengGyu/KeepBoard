@@ -655,7 +655,7 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         onCreate={async(handPrivacy,hostPlayerId)=>{if(!session.room)await api.roomDevice();const invite=await api.invite(session.id,handPrivacy&&hostPlayerId?{handPrivacy,hostPlayerId}:{});if(!session.room)await mutate(()=>api.session(session.id),'초대를 만들었어요');return invite;}}/>
       <footer className="sb-footnote">
         {!started&&!session.room&&<p className="simple-note">{prevEpoch?'지금 보이는 것은 지난 저장이에요. 이어서 찍어 저장하면 새로 읽어요. ':''}판 전체가 보이게 찍어 주세요. 가까이서 찍을수록 잘 읽어요.{waiting.length>0?` 저장하면 사진 ${waiting.length}장을 읽어요.${prevEpoch?' 지난 저장은 그대로 남아요.':''}`:''}</p>}
-        {session.players.length>0&&<p>플레이어 정보는 칸을 누른 뒤 −/＋로 바꿔요.</p>}{started&&read.items.length>0&&<p>부품 칸을 누르면 보드에서 자리를 보여 주고, 틀린 값·개수를 바로 고칠 수 있어요.</p>}
+        {session.players.length>0&&<p>플레이어 정보는 칸을 누른 뒤 −/＋로 바꿔요.</p>}{started&&read.items.length>0&&<p>부품 칸을 누르면 보드에서 자리를 보여 주고, 틀린 값·개수를 바로 고칠 수 있어요. 보드의 조각을 눌러 하나씩 고칠 수도 있어요.</p>}
       </footer>
       {editingPlayers&&<PlayersDialog game={view.pack.id} players={session.players} onClose={()=>setEditingPlayers(false)} onSave={players=>mutate(()=>api.update(session.id,{players}),'플레이어 이름과 색을 바꿨어요')}/>}
       <input hidden ref={upload} type="file" accept="image/*" multiple onChange={async event=>{const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;await addGalleryFiles(files.slice(0,Math.max(0,SCAN_LIMIT-waiting.length)));}}/>

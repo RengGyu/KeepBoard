@@ -107,3 +107,27 @@ button.sb-check.is-picked{border-color:var(--sb-ink);background:var(--sb-fill)}
 .sb-standard-hex{fill:none;stroke:#f3e7c4;stroke-width:6}
 .sb-standard-hex.is-empty{fill:#efe6cf;stroke:#9ca3af;stroke-width:4;stroke-dasharray:14 10}
 .sb-standard-mark{fill:none;stroke:#111827;stroke-width:8}
+
+/* 옵션 1(2026-12-17): 판 위 조각 하나씩 누르기, 조각 고치기, 칠하기, 나누기. */
+.sb-piece.is-tappable{padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sb-piece.is-tappable::after{content:'';position:absolute;inset:-5px}
+.sb-piece.is-tappable:disabled{cursor:default}
+.sb-piece.is-selected{outline:3px solid #2563eb;outline-offset:2px;border-radius:50%;z-index:3}
+.sb-piece.is-doubtful{outline:2px dashed var(--sb-ink-2);outline-offset:2px;border-radius:50%}
+.sb-piece.is-tappable:focus-visible,.sb-box.is-tappable:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.sb-box.is-tappable{pointer-events:auto;border:0;outline:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sb-box.is-tappable.is-marked{border:2px solid #fff;outline:1px solid var(--sb-ink)}
+.sb-box.is-tappable.is-selected{border:2px solid #fff;outline:3px solid #2563eb;z-index:3}
+.sb-box.is-tappable.is-doubtful{outline:2px dashed #fff}
+.sb-piece-fixer{margin:0}
+.sb-piece-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sb-piece-actions>.button{min-height:44px}
+.sb-paint{gap:8px;padding:10px;border:2px solid #2563eb;border-radius:12px;background:#fff}
+.sb-paint-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sb-paint-head>.button{min-height:44px}
+.sb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sb-chip{min-height:44px;padding:0 12px;border:1px solid var(--sb-line);border-radius:22px;background:#fff;color:var(--sb-ink);font-size:15px;word-break:keep-all}
+.sb-chip.is-on{border-color:#2563eb;background:#2563eb;color:#fff;font-weight:600}
+.sb-split{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--sb-line)}
+.sb-split-go{align-self:flex-end;min-height:44px}
+.sb-paint-start{align-self:flex-start;min-height:44px}

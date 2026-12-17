@@ -26,7 +26,7 @@ function catan(){
  return {url:svgURL(W,H,body),W,H,observations:o};
 }
 // ── TI4: 은하 19칸, 시스템 이름, 함선·지휘 토큰, 둘째 사진은 개인 구역 ──
-function ti4(){
+function ti4(lumped=false){
  const W=1200,H=1100,r=110,dx=r*1.5,dy=r*Math.sqrt(3),cols=[3,4,5,4,3],names=['Quann','Lodor','Arnor','Abyz','Bereg','Wellon','Vefut II','Mecatol Rex','Mehar Xull','Saudor','Centauri','Tequ\'ran','Rigel I','Lazar','Dal Bootha','Thibah','Arinam','Jord','Lirta IV'];
  let body=`<rect width="${W}" height="${H}" fill="#0b1020"/>`;const o:any[]=[];let k=0;const centers:[number,number][]=[];
  cols.forEach((n,ci)=>{for(let i=0;i<n;i++){const cx=W/2+(ci-2)*dx,cy=H/2+(i-(n-1)/2)*dy;centers.push([cx,cy]);
@@ -34,6 +34,8 @@ function ti4(){
   o.push(obs('s'+k,'systems',[cx-r,cy-dy/2,2*r,dy],W,H,{printedName:names[k]}));k++;}});
  const ship=(x:number,y:number,c:string)=>`<path d="M${x-22} ${y+10} L${x} ${y-16} L${x+22} ${y+10} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
  const units:[number,string,string,number][]=[[2,'red','carrier',-1],[2,'red','fighter',1],[5,'blue','dreadnought',0],[7,'blue','cruiser',-1],[9,'red','destroyer',1],[11,'yellow','carrier',0],[11,'yellow','infantry',1],[14,'blue','space dock',0],[16,'yellow','war sun',-1]];
+ // 옵션 1 미리보기(2026-12-17): 같은 색 함선이 모양만 다른데 판독이 "ship"으로 뭉뚱그린 경우(합성).
+ if(lumped)units.splice(0,units.length,...([[2,-1],[2,0],[2,1],[5,-1],[5,0],[5,1],[7,-1],[7,1],[9,0],[11,-1],[11,1],[14,0]] as [number,number][]).map(([h,d],i):[number,string,string,number]=>[h,i%3===2?'blue':'red',i===4||i===10?'ground force':'ship',d]));
  const fill:Record<string,string>={red:'#d9534f',blue:'#3d7bd9',yellow:'#e8c53a'};
  units.forEach(([h,c,t,dxu],i)=>{const [cx,cy]=centers[h],x=cx+dxu*42,y=cy+60;body+=ship(x,y,fill[c]);o.push(obs('u'+i,'units',[x-24,y-18,48,32],W,H,{observedColor:c,unitType:t}));});
  [[5,'blue'],[11,'yellow'],[2,'red']].forEach(([h,c],i)=>{const [cx,cy]=centers[h as number],x=cx+50,y=cy-50;body+=`<path d="M${x} ${y-20} L${x+20} ${y+14} L${x-20} ${y+14} Z" fill="${fill[c as string]}" stroke="#111" stroke-width="2"/>`;o.push(obs('c'+i,'command',[x-22,y-22,44,40],W,H,{observedColor:c as string,pool:'tactic'}));});
@@ -59,5 +61,6 @@ const vp=(o:Record<string,number>)=>({'simple-board.tally':JSON.stringify(Object
 const out={
  catan:views('catan-base',[catan()],['board.layout'],{answers:[['player.development.knightsPlayed','p1',2],['player.development.knightsPlayed','p2',0],['player.road.longestContinuousSegments','p1',5],['player.road.longestContinuousSegments','p3',3]],notes:vp({p1:5,p2:3,p3:4})}),
  ti4:views('twilight-imperium-4',ti4(),['galaxy.scene'],{answers:[],notes:vp({p1:3,p2:4})}),
+ ti4lumped:views('twilight-imperium-4',ti4(true),['galaxy.scene'],{answers:[],notes:vp({p1:3,p2:4})}),
 };
 writeFileSync(new URL('./fixtures.json',import.meta.url),JSON.stringify(out));console.log('fixtures.json',JSON.stringify(out).length);
