@@ -32,7 +32,8 @@ test('tokens stay tokens that share an area; unknown read kinds keep every publi
  assert.deepEqual(ti4Kinds('command'),['command','custodians'],'the score token lives only on the agenda, not with command tokens');
  assert.deepEqual(ti4Kinds(null),publicComponentIds(ti4Def));
  const cat=(k:string|null)=>compatibleKinds({pack:catan,definition:catanDef,readKind:k,candidates:publicComponentIds(catanDef)});
- assert.deepEqual(cat('settlement'),['road','settlement','city','robber']);assert.deepEqual(cat('terrain'),['terrain']);assert.deepEqual(cat('number-token'),['number-token','token']);
+ // 카탄 말은 게임팩 자리(placement.slots)로 한 번 더 나뉜다(tests/simple-board-kind-rules.test.ts).
+ assert.deepEqual(cat('settlement'),['settlement','city']);assert.deepEqual(cat('terrain'),['terrain']);assert.deepEqual(cat('number-token'),['number-token']);
  assert.deepEqual(cat('unknown'),publicComponentIds(catanDef));
 });
 test('board layers: tiles under tokens under units, and selecting does not change the stacking order',()=>{

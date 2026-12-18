@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {artGameId} from './artResolver';
 import {loadArtMapping} from './artLoader';
 import type {Player,SessionView} from '../shared/types';
@@ -11,13 +11,16 @@ import type {PhotoDefinition} from '../shared/lightweightRecognition';
 import {colourName} from '../shared/colourWords';
 import {colourLabel} from '../shared/valueLabels';
 import {readoutColor} from './pieceReadoutArt';
-import {addOne,removeOne,setValue,setPieceValue,setKind,splitOff,type SimpleFixes,type FixValue} from './simpleFixes';
+import {addOne,removeOne,setValue,setPieceValue,setKind,setPlace,splitOff,pickedUnknown,type SimpleFixes,type FixValue} from './simpleFixes';
+import {moveSlotOf,parsePlace,placeText} from './boardPlaces';
+import {linkedTargets,linkedValues,linkedSuffix} from './linkedValues';
 import {subtypeOptions,matchSubtype} from './subtypeOptions';
 import {valueLabel} from '../shared/valueLabels';
 import {isLowConfidence,suggestedValues,type PiecePredictions} from './piecePredictions';
 import {handKinds,handTotal,stepHand,type Hands,type HandKind,type HandValue} from './simpleHands';
 import {simpleChecks,type SimpleCheck} from './simpleChecks';
-import {boardLayer,compatibleKinds,kindCategory} from './simpleKinds';
+import {boardLayer,byGroup,compatibleKinds,kindCategory,subtypeChoices} from './simpleKinds';
+import {simpleRead} from './simpleBoard';
 import './simple-board.css';
 /**
  * 간단 화면 2차의 보드 아래 구역들: 차례(말 모양), 플레이어 정보(작은 칸 격자), 부품(그림 + 이름 + 개수).
@@ -101,13 +104,18 @@ export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder}:{
 /**
  * 확인 필요(28회차): 읽은 부품 수가 게임팩 개수 규칙과 어긋난 곳. 값은 바꾸지 않고 알리기만 한다.
  * 줄을 누르면 그 부품 칸을 골라 판에 표시하고 아래 부품 목록에서 고칠 수 있게 한다.
+ * 경고함(2026-12-18): 처음에는 "확인 필요 N" 단추 하나만 보이고, 누르면 목록이 펼쳐지며 다시 누르면 접힌다.
  */
-export function CheckList({checks,picked,onPick}:{checks:readonly SimpleCheck[];picked?:string;onPick:(key:string|null)=>void}){
+export function CheckList({checks,picked,onPick,defaultOpen=false}:{checks:readonly SimpleCheck[];picked?:string;onPick:(key:string|null)=>void;/** 시험용: 펼친 채로 시작. */defaultOpen?:boolean}){
+ const [open,setOpen]=useState(defaultOpen);
  if(!checks.length)return null;
  return <section className="sb-section sb-checks" aria-label="확인 필요">
-  <h2>확인 필요 <span className="sb-count">{checks.length}</span></h2>
-  <p className="sb-caption">게임 규칙과 개수가 맞지 않아요. 판이 실제로 그렇다면 그대로 두세요.</p>
-  <ul className="sb-check-list">{checks.map((c,i)=><li key={i}>{c.tileKey?<button type="button" className={'sb-check'+(picked===c.tileKey?' is-picked':'')} aria-pressed={picked===c.tileKey} onClick={()=>onPick(picked===c.tileKey?null:c.tileKey!)}>{c.text}</button>:<span className="sb-check">{c.text}</span>}</li>)}</ul>
+  <button type="button" className={'sb-checks-toggle'+(open?' is-open':'')} aria-expanded={open} aria-controls={open?'sb-checks-panel':undefined} onClick={()=>setOpen(!open)}>
+   <span className="sb-checks-title">확인 필요</span><span className="sb-checks-badge">{checks.length}</span><span className="sb-checks-chevron" aria-hidden="true"/></button>
+  {open&&<div id="sb-checks-panel" className="sb-checks-panel">
+   <p className="sb-caption">게임 규칙과 개수가 맞지 않아요. 판이 실제로 그렇다면 그대로 두세요.</p>
+   <ul className="sb-check-list">{checks.map((c,i)=><li key={i}>{c.tileKey?<button type="button" className={'sb-check'+(picked===c.tileKey?' is-picked':'')} aria-pressed={picked===c.tileKey} onClick={()=>onPick(picked===c.tileKey?null:c.tileKey!)}>{c.text}</button>:<span className="sb-check">{c.text}</span>}</li>)}</ul>
+  </div>}
  </section>;
 }
 
@@ -120,14 +128,21 @@ export function publicComponentIds(definition:PhotoDefinition|undefined){return 
  * 한 종류에서 사람이 고를 수 있는 속성: 촬영 정의의 값 목록이 있는 것(보이는 면 제외).
  * 옵션 1(2026-12-17): 글 속성이라도 하위 종류 닫힌 목록(gamepacks/policies/subtype-options.json)이 있으면 그 목록을 쓴다. 이때 closed=true이고 화면은 "모름"을 늘 둔다.
  */
-export interface ChoosableProperty {id:string;label:string;options:{value:string|number;label?:string}[];closed?:boolean}
+export interface ChoosableProperty {id:string;label:string;options:{value:string|number;label?:string;group?:string}[];closed?:boolean}
 export function choosableProperties(definition:PhotoDefinition|undefined,componentId:string|null):ChoosableProperty[]{
  const c=definition?.components.find(x=>x.id===componentId);
  return (c?.properties??[]).flatMap((p):ChoosableProperty[]=>{
   if((p as any).type==='enum'&&p.id!=='face'&&Array.isArray((p as any).options))return [{id:p.id,label:p.label,options:(p as any).options as {value:string|number;label?:string}[]}];
   const sub=p.type==='text'?subtypeOptions(definition?.gameId,componentId,p.id):undefined;
-  return sub?[{id:p.id,label:p.label,options:sub.map(o=>({...o})),closed:true}]:[];
+  return sub?[{id:p.id,label:p.label,options:byGroup(sub.map(o=>({...o}))),closed:true}]:[];
  });
+}
+/**
+ * 규격대로 고치기(2026-12-17): 닫힌 목록에 묶음(group)이 있으면 읽은 하위 종류의 묶음 안 값만 남긴다(simpleKinds.subtypeChoices).
+ * reads는 조각들의 읽은 값(사람이 고치기 전), now는 지금 값(묶음 밖이어도 고르기 칸에 남긴다).
+ */
+export function narrowProperty(p:ChoosableProperty,reads:readonly unknown[],now?:unknown):ChoosableProperty{
+ return p.closed?{...p,options:subtypeChoices(p.options,reads.map(r=>chosenValue(p,r)),chosenValue(p,now))}:p;
 }
 /** 고르기 칸의 지금 값: 닫힌 목록이면 읽은 글에 맞는 목록 값(맞는 것이 없으면 ''=모름), 아니면 값 그대로. */
 export function chosenValue(p:ChoosableProperty,now:unknown):string{
@@ -163,14 +178,28 @@ export function playerColourChoice(players:readonly Player[],values:Record<strin
 }
 let fixSeq=0;const newFixId=()=>Date.now().toString(36)+'-'+(fixSeq++).toString(36);
 
+/**
+ * 고치기 칸에 보일 속성(2026-12-18): 다른 속성이 정하는 속성(카탄 항구 교환 비율)은 빼고, 정하는 속성의 이름에 덧붙인다("일반 항구 3:1").
+ * 묶음 제한은 읽은 값 기준이지만, 사람이 "모름"을 골랐으면(lifted) 제한을 푼다(사용자 승인 2026-12-18: 전투기를 보병으로 잘못 읽은 것도 모름을 거쳐 고친다).
+ */
+function fixerProps(definition:PhotoDefinition|undefined,componentId:string|null,narrow:(p:ChoosableProperty)=>ChoosableProperty,lifted:(id:string)=>boolean):ChoosableProperty[]{
+ const gameId=definition?.gameId,hidden=linkedTargets(gameId,componentId);
+ return choosableProperties(definition,componentId).filter(p=>!hidden.has(p.id)).map(p=>{const q=lifted(p.id)?p:narrow(p);
+  return {...q,options:q.options.map(o=>{const s=linkedSuffix(gameId,componentId,p.id,o.value);return s?{...o,label:`${optionLabel(o)} ${s}`}:o;})};});
+}
+/** 한 속성을 고르면 따라 바뀌는 값까지 함께 적는다(linkedValues). */
+export function withLinked(fixes:SimpleFixes,keys:readonly string[],gameId:string|undefined,componentId:string|null,property:string,value:FixValue):SimpleFixes{
+ let next=setValue(fixes,keys,property,value);for(const [t,v] of Object.entries(linkedValues(gameId,componentId,property,value)))next=setValue(next,keys,t,v);return next;
+}
 /** 고른 부품 칸 고치기: 값 바꾸기(촬영 정의의 값 목록), 색 바꾸기(플레이어 색), 하나 빼기, 하나 더. 누르면 바로 저장한다. */
-export function PartFixer({tile,keys,definition,players,fixes,disabled,onFix,name,parts,onPaint}:{tile:PartTile;keys:readonly string[];definition?:PhotoDefinition;players:readonly Player[];fixes:SimpleFixes;disabled:boolean;onFix:(next:SimpleFixes)=>void;name:string;
+export function PartFixer({tile,keys,definition,players,fixes,disabled,onFix,name,parts,onPaint,reads}:{tile:PartTile;keys:readonly string[];definition?:PhotoDefinition;players:readonly Player[];fixes:SimpleFixes;disabled:boolean;onFix:(next:SimpleFixes)=>void;name:string;
+ /** 규격대로 고치기: 칸 조각들의 읽은 값(사람이 고치기 전). 없으면 칸의 지금 값이 기준이다. */reads?:readonly Record<string,unknown>[];
  /** 옵션 1: 나누기에 쓰는 조각별 키·개수(칸의 조각 순서). 없으면 나누기 줄이 없다. */parts?:readonly {key:string;count:number}[];
  /** 옵션 1: 이 칸의 값으로 칠하기를 켠다. */onPaint?:(paint:Paint)=>void}){
- const props=choosableProperties(definition,tile.componentId),colour=playerColourChoice(players,tile.values);
+ const props=fixerProps(definition,tile.componentId,p=>narrowProperty(p,(reads?.length?reads:[tile.values]).map(r=>r[p.id]),tile.values[p.id]),id=>pickedUnknown(fixes,keys,id)),colour=playerColourChoice(players,tile.values);
  return <div className="sb-fixer" role="group" aria-label={`${name} 고치기`}>
   <p className="sb-fixer-title"><b>{name}</b> ×{tile.count}</p>
-  {props.map(p=><PropertySelect key={p.id} p={p} now={tile.values[p.id]} gameId={definition?.gameId} componentId={tile.componentId} disabled={disabled} onPick={v=>onFix(setValue(fixes,keys,p.id,v))}/>)}
+  {props.map(p=><PropertySelect key={p.id} p={p} now={tile.values[p.id]} gameId={definition?.gameId} componentId={tile.componentId} disabled={disabled} onPick={v=>onFix(withLinked(fixes,keys,definition?.gameId,tile.componentId,p.id,v))}/>)}
   {colour&&<label className="sb-fixer-field"><span>색</span><select disabled={disabled} value={colour.now} onChange={e=>onFix(setValue(fixes,keys,'observedColor',e.target.value))}>{colour.choices.map(c=><option key={c} value={c}>{readoutColor(c)?.label??colourLabel(c)??c}</option>)}</select></label>}
   <div className="sb-stepper" role="group" aria-label={`${name} 개수`}>
    <span className="sb-stepper-label">개수</span>
@@ -184,6 +213,11 @@ export function PartFixer({tile,keys,definition,players,fixes,disabled,onFix,nam
 }
 /** 칠하기(옵션 1): 한 종류의 한 속성을 한 값으로 정해 두고, 판에서 누르는 조각마다 그 값을 적는다. */
 export interface Paint {componentId:string;property:string;value:FixValue}
+/** 칠하는 값이 이 조각에 맞는가(종류가 같은지는 부르는 곳이 먼저 본다): 묶음이 있으면 조각의 읽은 하위 종류와 같은 묶음(예: 순양함은 함선으로 읽힌 조각에만). "모름"과 읽은 값을 모르는 조각은 늘 맞다. */
+export function paintFits(definition:PhotoDefinition|undefined,paint:Paint,readValues:Record<string,unknown>){
+ const p=choosableProperties(definition,paint.componentId).find(x=>x.id===paint.property);
+ return !p||paint.value===''||narrowProperty(p,[readValues[paint.property]]).options.some(o=>o.value===paint.value);
+}
 /** 칸 나누기 줄: n개를 다른 값으로 떼어 낸다(simpleFixes.splitOff). 어느 조각이 떼어졌는지는 판에 표시되고, 자리가 중요하면 칠하기로 고친다. */
 function SplitRow({tile,parts,prop,gameId,fixes,disabled,onFix}:{tile:PartTile;parts:readonly {key:string;count:number}[];prop:ChoosableProperty;gameId?:string;fixes:SimpleFixes;disabled:boolean;onFix:(next:SimpleFixes)=>void}){
  const now=chosenValue(prop,tile.values[prop.id]),others=prop.options.filter(o=>String(o.value)!==now);
@@ -212,23 +246,33 @@ export function PaintBar({paint,definition,kindLabel,note,disabled,onPaint,onSto
 }
 /**
  * 판에서 고른 조각 하나 고치기(옵션 1): 하위 종류·색·종류(componentId)를 바꾸고, 빼고, 칠하기를 켠다. 누르면 바로 저장한다.
- * kinds는 이 조각이 될 수 있는 종류만 받는다(부르는 곳이 simpleKinds.compatibleKinds로 거른다). 지금 종류 하나뿐이면 종류 칸이 없다.
+ * kinds는 이 조각이 될 수 있는 종류만 받는다(부르는 곳이 simpleKinds.compatibleKinds로 거른다). anyKinds(공용 종류 전부)가 더 많으면 종류 칸에 "모름 · 다른 종류 보기"가 있고,
+ * 고르면 제한을 풀어 전부 보인다(사용자 승인 2026-12-18). 하위 종류도 "모름"을 골라 두면 묶음 제한이 풀린다(fixerProps).
+ * onMove가 있으면 판 위 자리를 옮긴다(2026-12-18, 정형 판에서 도둑=육각, 도로=변, 마을·도시=꼭짓점). moved면 읽은 자리로 되돌리기가 있다.
  * 예측(piecePredictions)이 있으면 대안을 "추천" 단추로 먼저 보인다(지금은 넘겨주는 곳이 없다).
  */
-export function PieceFixer({pieceKey,name,componentId,readKind,values,definition,players,kinds,kindLabel,fixes,prediction,disabled,onFix,onPaint,onClose}:{
- pieceKey:string;name:string;componentId:string|null;readKind:string|null;values:Record<string,unknown>;definition?:PhotoDefinition;players:readonly Player[];kinds:readonly string[];kindLabel:(id:string)=>string;fixes:SimpleFixes;
- prediction?:import('./piecePredictions').PiecePrediction;disabled:boolean;onFix:(next:SimpleFixes)=>void;onPaint?:(paint:Paint)=>void;onClose:()=>void}){
- const props=choosableProperties(definition,componentId),colour=playerColourChoice(players,values),closed=props.find(p=>p.closed);
- const kindChoices=[...new Set([...(componentId?[componentId]:[]),...kinds])];
+const ALL_KINDS='*all*';
+export function PieceFixer({pieceKey,name,componentId,readKind,values,readValues,definition,players,kinds,anyKinds,kindLabel,fixes,prediction,disabled,onFix,onPaint,onClose,onMove,moved,onResetPlace}:{
+ pieceKey:string;name:string;componentId:string|null;readKind:string|null;values:Record<string,unknown>;/** 규격대로 고치기: 사람이 고치기 전의 읽은 값. 없으면 지금 값이 기준이다. */readValues?:Record<string,unknown>;definition?:PhotoDefinition;players:readonly Player[];kinds:readonly string[];
+ /** "모름"으로 제한을 풀었을 때 고를 수 있는 종류 전부. 없으면 "모름" 줄이 없다. */anyKinds?:readonly string[];kindLabel:(id:string)=>string;fixes:SimpleFixes;
+ prediction?:import('./piecePredictions').PiecePrediction;disabled:boolean;onFix:(next:SimpleFixes)=>void;onPaint?:(paint:Paint)=>void;onClose:()=>void;
+ /** 판 위 자리 옮기기를 시작한다(정형 판 보기로 바뀐다). */onMove?:()=>void;/** 사람이 자리를 옮겼다. */moved?:boolean;onResetPlace?:()=>void}){
+ const gameId=definition?.gameId,[allKinds,setAllKinds]=useState(false);
+ const props=fixerProps(definition,componentId,p=>narrowProperty(p,[(readValues??values)[p.id]],values[p.id]),id=>pickedUnknown(fixes,[pieceKey],id)),colour=playerColourChoice(players,values),closed=props.find(p=>p.closed);
+ const narrow=[...new Set([...(componentId?[componentId]:[]),...kinds])],wide=[...new Set([...narrow,...(anyKinds??[])])],kindChoices=allKinds?wide:narrow,canLift=!allKinds&&wide.length>narrow.length;
  const hints=closed?suggestedValues(prediction,closed.id,closed.options.map(o=>o.value)).filter(v=>String(v.value)!==chosenValue(closed,values[closed.id])):[];
+ const pick=(id:string,v:FixValue)=>onFix(withLinked(fixes,[pieceKey],gameId,componentId,id,v));
  return <div className="sb-section sb-fixer sb-piece-fixer" role="group" aria-label={`${name} 조각 고치기`}>
   <p className="sb-fixer-title"><b>{name}</b> · 고른 조각 1개</p>
   {closed&&hints.length>0&&<div className="sb-chips" role="group" aria-label="추천">{hints.map(h=>{const o=closed.options.find(x=>x.value===h.value)!;
-   return <button type="button" key={String(h.value)} className="sb-chip" disabled={disabled} onClick={()=>onFix(setPieceValue(fixes,pieceKey,closed.id,h.value))}>{optionLabel(o)} {Math.round(h.p*100)}%</button>;})}</div>}
-  {props.map(p=><PropertySelect key={p.id} p={p} now={values[p.id]} gameId={definition?.gameId} componentId={componentId} disabled={disabled} onPick={v=>onFix(setPieceValue(fixes,pieceKey,p.id,v))}/>)}
+   return <button type="button" key={String(h.value)} className="sb-chip" disabled={disabled} onClick={()=>pick(closed.id,h.value)}>{optionLabel(o)} {Math.round(h.p*100)}%</button>;})}</div>}
+  {props.map(p=><PropertySelect key={p.id} p={p} now={values[p.id]} gameId={gameId} componentId={componentId} disabled={disabled} onPick={v=>pick(p.id,v)}/>)}
   {colour&&<label className="sb-fixer-field"><span>색</span><select disabled={disabled} value={colour.now} onChange={e=>onFix(setPieceValue(fixes,pieceKey,'observedColor',e.target.value))}>{colour.choices.map(c=><option key={c} value={c}>{readoutColor(c)?.label??colourLabel(c)??c}</option>)}</select></label>}
-  {kindChoices.length>1&&<label className="sb-fixer-field"><span>종류</span><select disabled={disabled} value={componentId??''} onChange={e=>e.target.value&&onFix(setKind(fixes,pieceKey,e.target.value,readKind))}>{componentId===null&&<option value="">종류 미확인</option>}{kindChoices.map(id=><option key={id} value={id}>{kindLabel(id)}</option>)}</select></label>}
+  {(kindChoices.length>1||canLift)&&<label className="sb-fixer-field"><span>종류</span><select disabled={disabled} value={componentId??''} onChange={e=>{const v=e.target.value;if(v===ALL_KINDS){setAllKinds(true);return;}if(v)onFix(setKind(fixes,pieceKey,v,readKind));}}>
+   {componentId===null&&<option value="">종류 미확인</option>}{kindChoices.map(id=><option key={id} value={id}>{kindLabel(id)}</option>)}{canLift&&<option value={ALL_KINDS}>모름 · 다른 종류 보기</option>}</select></label>}
   <div className="button-row sb-piece-actions">
+   {onMove&&<button type="button" className="button secondary" disabled={disabled} onClick={onMove}>판에서 자리 옮기기</button>}
+   {onMove&&moved&&onResetPlace&&<button type="button" className="button text small-button" disabled={disabled} onClick={onResetPlace}>읽은 자리로</button>}
    <button type="button" className="button secondary" disabled={disabled} onClick={()=>{onFix({...fixes,removed:[...fixes.removed,pieceKey]});onClose();}}>이 조각 빼기</button>
    {onPaint&&componentId&&closed&&<button type="button" className="button secondary" disabled={disabled} onClick={()=>onPaint({componentId,property:closed.id,value:chosenValue(closed,values[closed.id])||String(closed.options[0].value)})}>칠하기</button>}
    <button type="button" className="button text small-button" onClick={onClose}>닫기</button>
@@ -267,15 +311,28 @@ export function HandsSection({players,kinds,hands,kindLabel,disabled,onHands}:{p
   <h2>개인 패</h2>
   <ul className="sb-hand-list">{players.map((p,i)=><li key={p.id}><button type="button" className={'sb-hand-who'+(open===p.id?' is-picked':'')} aria-expanded={open===p.id} onClick={()=>setOpen(open===p.id?null:p.id)}>
    <Pawn color={p.color} text={String(i+1)} size={24}/><span className="sb-tally-name">{p.name||i+1+'번'}</span><span className="sb-hand-total">{handTotal(hands,p.id)}장</span></button></li>)}</ul>
-  {player&&<HandPanel player={player} kinds={kinds} entries={hands[player.id]??[]} kindLabel={kindLabel} disabled={disabled} onEntries={next=>onHands({...hands,[player.id]:next})} onClose={()=>setOpen(null)}/>}
+  {player&&<HandPanel key={player.id} player={player} kinds={kinds} entries={hands[player.id]??[]} kindLabel={kindLabel} disabled={disabled} onEntries={next=>onHands({...hands,[player.id]:next})} onClose={()=>setOpen(null)}/>}
  </section>;
 }
+/**
+ * 개인 패에서 고른 값(draft)은 어느 종류에서 골랐는지를 함께 들고 있다(2026-12-18). 종류를 바꾸면 이전 종류의 값은 쓰이지 않는다.
+ * 자원 카드와 개발 카드는 같은 속성 id(variant)를 쓰므로, 종류 없이 id로만 들고 있으면 한 종류의 값이 다른 종류에 남아 보인다.
+ */
+export interface HandDraft {kind:string;values:Record<string,string>}
+export const EMPTY_DRAFT:HandDraft={kind:'',values:{}};
+/** 지금 종류에서 고른 값(목록에 있는 것만). 다른 종류에서 고른 값은 비어 있는 것으로 본다. */
+export function handChosen(kind:HandKind,draft:HandDraft):Record<string,HandValue>{
+ if(draft.kind!==kind.componentId)return {};
+ return Object.fromEntries(kind.properties.flatMap(p=>{const o=p.options.find(x=>String(x.value)===(draft.values[p.id]??''));return o?[[p.id,o.value] as const]:[];}));
+}
+/** 속성 하나를 고른 새 draft. 종류가 다르면 이전 값은 버린다. */
+export const handPick=(kind:HandKind,draft:HandDraft,property:string,value:string):HandDraft=>({kind:kind.componentId,values:{...(draft.kind===kind.componentId?draft.values:{}),[property]:value}});
 /** 한 사람의 패 적기(줄마다 −/＋, 종류·값을 골라 더하기). 간단 화면의 개인 패와 초대 방의 패(src/RoomHands.tsx)가 함께 쓴다. */
 export function HandPanel({player,kinds,entries,kindLabel,disabled,onEntries,onClose,title,children}:{player:Player;kinds:readonly HandKind[];entries:readonly import('./simpleHands').HandEntry[];kindLabel:(id:string)=>string;disabled:boolean;onEntries:(next:import('./simpleHands').HandEntry[])=>void;onClose:()=>void;
  /** 제목 줄을 바꾼다(없으면 "누구의 패 · 다른 사람이 보지 않을 때 적어 주세요"). */title?:import('react').ReactNode;/** 제목 아래에 붙는 것(대신 찍기 안내 등). */children?:import('react').ReactNode}){
- const [kindId,setKindId]=useState(''),[draft,setDraft]=useState<Record<string,string>>({});
+ const [kindId,setKindId]=useState(''),[draft,setDraft]=useState<HandDraft>(EMPTY_DRAFT);
  const kind=kinds.find(k=>k.componentId===(kindId||kinds[0]?.componentId));if(!kind)return null;
- const chosen=Object.fromEntries(kind.properties.map(p=>{const o=p.options.find(x=>String(x.value)===(draft[p.id]??''));return [p.id,o?.value];}).filter(([,v])=>v!==undefined)) as Record<string,HandValue>;
+ const chosen=handChosen(kind,draft);
  const ready=kind.properties.every(p=>chosen[p.id]!==undefined),step=(componentId:string,values:Record<string,HandValue>,by:1|-1)=>onEntries(stepHand({[player.id]:[...entries]},player.id,componentId,values,by)[player.id]??[]);
  return <div className="sb-fixer" role="group" aria-label={`${player.name} 개인 패`}>
    <p className="sb-fixer-title">{title??<><b>{player.name}</b>의 패 · 다른 사람이 보지 않을 때 적어 주세요</>}</p>
@@ -285,8 +342,10 @@ export function HandPanel({player,kinds,entries,kindLabel,disabled,onEntries,onC
      <button type="button" className="sb-step" aria-label={`${label} 하나 빼기`} disabled={disabled} onClick={()=>step(e.componentId,e.values,-1)}>−</button>
      <output className="sb-step-value">{e.count}</output>
      <button type="button" className="sb-step" aria-label={`${label} 하나 더`} disabled={disabled} onClick={()=>step(e.componentId,e.values,1)}>＋</button></li>;})}</ul>:<p className="sb-muted">아직 적은 패가 없어요</p>}
-   {kinds.length>1&&<label className="sb-fixer-field"><span>종류</span><select value={kind.componentId} onChange={e=>{setKindId(e.target.value);setDraft({});}}>{kinds.map(k=><option key={k.componentId} value={k.componentId}>{kindLabel(k.componentId)}</option>)}</select></label>}
-   {kind.properties.map(p=><label key={p.id} className="sb-fixer-field"><span>{p.label}</span><select value={draft[p.id]??''} onChange={e=>setDraft({...draft,[p.id]:e.target.value})}><option value="">고르기</option>{p.options.map(o=><option key={String(o.value)} value={String(o.value)}>{optionLabel(o)}</option>)}</select></label>)}
+   {kinds.length>1&&<label className="sb-fixer-field"><span>종류</span><select key="kind" value={kind.componentId} onChange={e=>{setKindId(e.target.value);setDraft(EMPTY_DRAFT);}}>{kinds.map(k=><option key={k.componentId} value={k.componentId}>{kindLabel(k.componentId)}</option>)}</select></label>}
+   {kind.properties.map(p=>{const at=kind.componentId+':'+p.id;
+    // 종류가 바뀌면 같은 속성 id라도 새 칸으로 만든다(iOS Safari가 이전 종류의 고른 글자를 그대로 보여 주던 것).
+    return <label key={at} className="sb-fixer-field"><span>{p.label}</span><select key={at} value={String(chosen[p.id]??'')} onChange={e=>setDraft(handPick(kind,draft,p.id,e.target.value))}><option value="">고르기</option>{p.options.map(o=><option key={String(o.value)} value={String(o.value)}>{optionLabel(o)}</option>)}</select></label>;})}
    <div className="button-row"><button type="button" className="button secondary" onClick={onClose}>접기</button><button type="button" className="button primary" disabled={disabled||!ready} onClick={()=>step(kind.componentId,chosen,1)}>＋ 패에 더하기</button></div>
   </div>;
 }
@@ -307,7 +366,12 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
  const {session,pack}=view,game=pack.runtime?.source.gameId??pack.id,art=useArtMapping(game),[picked,setPickedTile]=useState<string|null>(null);
  // 옵션 1: 판에서 고른 조각 하나와 칠하기. 칸을 고르면 조각 고르기는 풀린다(둘 중 하나만).
  const [piece,setPiece]=useState<{assertionId:string;pieceId:string}|null>(null),[paint,setPaint]=useState<Paint|null>(null),[paintNote,setPaintNote]=useState('');
+ // 2026-12-18: 판 위 자리 옮기기(정형 판). moving은 옮기는 조각, 고른 조각이 바뀌거나 닫히면 풀린다.
+ const [moving,setMoving]=useState<{assertionId:string;pieceId:string}|null>(null);
  const setPicked=(key:string|null)=>{setPickedTile(key);if(key)setPiece(null);};
+ // 하위 종류 묶음의 기준(2026-12-17): 사람이 고치기 전의 읽은 값(종류 기준과 같다). 사람이 더한 부품이나 종류를 바꾼 조각은 지금 값이 기준이다.
+ const readInfo=useMemo(()=>{const r=simpleRead(pack,session.assertions??[]);return new Map(r.items.map(i=>[r.keyFor(i),r.info(i)]));},[pack,session.assertions]);
+ const readValuesOf=(key:string,componentId:string|null,now:Record<string,unknown>)=>{const r=readInfo.get(key);return r&&r.componentId===componentId?r.values:now;};
  const tiles=partTiles(read.items,read.info,read.labelFor,read.kindLabel),highlight=tiles.find(t=>t.key===picked)?.refs;
  const editing=!!(fixes&&onFix),same=(a:{assertionId:string;pieceId:string},b:{assertionId:string;pieceId:string})=>a.assertionId===b.assertionId&&a.pieceId===b.pieceId;
  const shownPiece=piece&&read.items.some(i=>same(i,piece))?piece:null,publicKinds=publicComponentIds(definition);
@@ -316,22 +380,28 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
  function onPiece(ref:{assertionId:string;pieceId:string}){
   if(paint&&fixes&&onFix){const v=read.info(ref);
    if(v.componentId!==paint.componentId){setPaintNote(`칠하는 종류가 아니에요: ${read.kindLabel(v.componentId)}`);return;}
+   if(!pickedUnknown(fixes,[read.keyFor(ref)],paint.property)&&!paintFits(definition,paint,readValuesOf(read.keyFor(ref),v.componentId,v.values))){setPaintNote(`칠하는 종류가 아니에요: ${read.labelFor(ref)}`);return;}
    setPaintNote('');setPiece(ref);onFix(setPieceValue(fixes,read.keyFor(ref),paint.property,paint.value));return;}
-  setPickedTile(null);setPiece(shownPiece&&same(shownPiece,ref)?null:ref);
+  setPickedTile(null);setMoving(null);setPiece(shownPiece&&same(shownPiece,ref)?null:ref);
  }
+ const moveSlot=(id:string|null)=>editing?moveSlotOf(pack,id):null,placeOf=(ref:{assertionId:string;pieceId:string})=>parsePlace(fixes?.places?.[read.keyFor(ref)]);
+ const onPlace=(ref:{assertionId:string;pieceId:string},place:import('./boardPlaces').Place)=>{setMoving(null);setPiece(ref);if(fixes&&onFix)onFix(setPlace(fixes,read.keyFor(ref),placeText(place)));};
  const startPaint=(next:Paint)=>{setPaint(next);setPaintNote('');setPickedTile(null);if(typeof document!=='undefined')requestAnimationFrame(()=>document.querySelector('.simple-board .sb-board')?.scrollIntoView({block:'start',behavior:'smooth'}));};
- const checks=simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition,session.players.flatMap(p=>{const c=colourFamily(p.color);return c?[c]:[];}));
+ const checks=simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition,session.players.flatMap(p=>{const c=colourFamily(p.color);return c?[c]:[];}),(componentId,_property,value)=>{const n=partName(art.mapping,{componentId,name:value});return n!==value?n:undefined;});
  const withItems=photos.filter(p=>read.items.some(i=>i.evidenceId===p.id)),shown=withItems.length?withItems:photos;
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
  return <>
   {shown.length>0?<SimpleBoardView key={session.id} photos={shown} items={read.items} info={read.info} game={game} mapping={art.mapping} artState={art.state} highlight={highlight} onPhoto={onPhoto}
-   layerOf={id=>boardLayer(kindCategory(pack,id))} onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)} selected={shownPiece} pieceLabel={pieceLabel} disabled={disabled} doubtful={predictions?ref=>isLowConfidence(predictions.get(read.keyFor(ref))):undefined}/>:null}
+   layerOf={id=>boardLayer(kindCategory(pack,id))} onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)}
+   moveSlot={id=>moveSlotOf(pack,id)} placeOf={placeOf} moving={!paint&&shownPiece&&moving&&same(moving,shownPiece)?moving:null} onPlace={editing&&!paint?onPlace:undefined} onMoveCancel={()=>setMoving(null)} selected={shownPiece} pieceLabel={pieceLabel} disabled={disabled} doubtful={predictions?ref=>isLowConfidence(predictions.get(read.keyFor(ref))):undefined}/>:null}
   {editing&&paint&&<PaintBar paint={paint} definition={definition} kindLabel={id=>read.kindLabel(id)} note={paintNote} disabled={disabled} onPaint={startPaint} onStop={()=>{setPaint(null);setPaintNote('');setPiece(null);}}/>}
   {editing&&!paint&&shownPiece&&(()=>{const v=read.info(shownPiece),key=read.keyFor(shownPiece),readKind=read.readKindFor?read.readKindFor(shownPiece):v.componentId;
    // 종류는 읽은 종류와 같은 물리 분류·같은 영역 안에서만 바꾼다(simpleKinds.compatibleKinds). 읽은 종류를 모르면 공용 종류 전부.
    const kinds=compatibleKinds({pack,definition,readKind,candidates:publicKinds});
-   return <PieceFixer key={key} pieceKey={key} name={read.labelFor(shownPiece)} componentId={v.componentId} readKind={readKind??v.componentId} values={v.values} definition={definition} players={session.players} kinds={kinds} kindLabel={id=>read.kindLabel(id)}
-    fixes={fixes!} prediction={predictions?.get(key)} disabled={disabled} onFix={next=>onFix!(next)} onPaint={startPaint} onClose={()=>setPiece(null)}/>;})()}
+   const movable=!!moveSlot(v.componentId)&&!key.startsWith('fix:'),moved=!!fixes?.places?.[key];
+   return <PieceFixer key={key} pieceKey={key} name={read.labelFor(shownPiece)} componentId={v.componentId} readKind={readKind??v.componentId} values={v.values} readValues={readValuesOf(key,v.componentId,v.values)} definition={definition} players={session.players} kinds={kinds} anyKinds={publicKinds} kindLabel={id=>read.kindLabel(id)}
+    fixes={fixes!} prediction={predictions?.get(key)} disabled={disabled} onFix={next=>onFix!(next)} onPaint={startPaint} onClose={()=>{setPiece(null);setMoving(null);}}
+    onMove={movable?()=>setMoving(shownPiece):undefined} moved={moved} onResetPlace={()=>onFix!(setPlace(fixes!,key,null))}/>;})()}
   {boardState&&<div className={'sb-section sb-board-state'+(shown.length?'':' is-empty')}>{boardState}</div>}
   <CheckList checks={checks} picked={picked??undefined} onPick={setPicked}/>
   {turn&&session.players.length>0&&<TurnRow players={session.players} current={current} disabled={disabled} onChange={onTurn}/>}
@@ -340,7 +410,8 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
   {hands&&onHands&&<HandsSection players={session.players} kinds={handKinds(definition)} hands={hands} kindLabel={id=>read.kindLabel(id)} disabled={disabled} onHands={onHands}/>}
   <PartsGrid tiles={tiles} game={game} mapping={art.mapping} state={art.state} picked={picked??undefined} onPick={setPicked}
    fixer={fixes&&onFix&&read.items.length+tiles.length>0?(t,name)=>{const keys=t.refs.map(read.keyFor).filter(Boolean),parts=t.refs.map(r=>{const q=read.info(r).quantity;return {key:read.keyFor(r),count:q&&q>0?q:1};}).filter(p=>p.key);
-    return <PartFixer key={t.key} tile={t} keys={keys} parts={parts} name={name} definition={definition} players={session.players} fixes={fixes} disabled={disabled} onFix={next=>{onFix(next);}} onPaint={next=>{startPaint(next);setPickedTile(t.key);}}/>;}:undefined}
+    const reads=t.refs.map(r=>{const v=read.info(r);return readValuesOf(read.keyFor(r),v.componentId,v.values);});
+    return <PartFixer key={t.key} tile={t} keys={keys} parts={parts} reads={reads} name={name} definition={definition} players={session.players} fixes={fixes} disabled={disabled} onFix={next=>{onFix(next);}} onPaint={next=>{startPaint(next);setPickedTile(t.key);}}/>;}:undefined}
    adder={fixes&&onFix&&tiles.length>0?<PartAdder definition={definition} players={session.players} areaComponentIds={publicComponentIds(definition)} kindLabel={id=>read.kindLabel(id)} fixes={fixes} disabled={disabled} onFix={next=>{onFix(next);}}/>:undefined}/>
  </>;
 }

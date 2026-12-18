@@ -24,15 +24,15 @@ test('fixes live in one board note; a missing or broken note reads as nothing fi
 });
 test('without fixes the simple read is the same as before; every part has a stable fix key',()=>{
  const read=simpleRead(catan,board as any);
- assert.equal(read.items.length,4);assert.deepEqual(counts(read),{forest:2,'도로 · 빨강':1,'숫자 토큰 · 6':1});
+ assert.equal(read.items.length,4);assert.deepEqual(counts(read),{'숲':2,'도로 · 빨강':1,'숫자 토큰 · 6':1});
  assert.deepEqual(read.items.map(i=>read.keyFor(i)),['t1','t2','r1','n1'].map((r,i)=>'e1\u0000'+r+'\u0000'+JSON.stringify(board[0].observationReceipts[0].result.observations[i].bbox)));
 });
 test('removing, changing and adding change only what the screen shows; the reading itself is untouched',()=>{
  const before=JSON.stringify(board);let f=EMPTY_FIXES,read=simpleRead(catan,board as any,undefined,f);
- const forest=tiles(read).find((t:any)=>t.name==='forest')!,keys=forest.refs.map(read.keyFor);
- f=removeOne(f,keys);read=simpleRead(catan,board as any,undefined,f);assert.equal(counts(read).forest,1,'one forest removed');
- f=setValue(f,tiles(read).find((t:any)=>t.name==='forest')!.refs.map(read.keyFor),'variant','hills');read=simpleRead(catan,board as any,undefined,f);
- assert.equal(counts(read).forest,undefined);assert.equal(counts(read).hills,1,'the other forest is now hills');
+ const forest=tiles(read).find((t:any)=>t.name==='숲')!,keys=forest.refs.map(read.keyFor);
+ f=removeOne(f,keys);read=simpleRead(catan,board as any,undefined,f);assert.equal(counts(read)['숲'],1,'one forest removed');
+ f=setValue(f,tiles(read).find((t:any)=>t.name==='숲')!.refs.map(read.keyFor),'variant','hills');read=simpleRead(catan,board as any,undefined,f);
+ assert.equal(counts(read)['숲'],undefined);assert.equal(counts(read)['언덕'],1,'the other forest is now hills');
  const road=tiles(read).find((t:any)=>t.componentId==='road')!;
  f=addOne(f,'road',road.values,()=>'n1');f=addOne(f,'road',road.values,()=>'n2');read=simpleRead(catan,board as any,undefined,f);
  assert.equal(counts(read)['도로 · 빨강'],3,'two red roads added to the one read');assert.equal(f.added.length,1,'same values: one added entry, count 2');

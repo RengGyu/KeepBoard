@@ -97,6 +97,14 @@
 .sb-hand-entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 
 /* 확인 필요(28회차): 개수 규칙과 어긋난 곳. 경고색 없이 왼쪽 굵은 선 하나로만 구분한다. 누르면 그 부품 칸을 고른다. */
+/* 경고함(2026-12-18): 처음에는 단추 하나(이름 + 개수 배지 + 화살표)만 보이고, 누르면 목록이 펼쳐진다. */
+.sb-checks-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 12px;border:1px solid var(--sb-line);border-left:4px solid var(--sb-ink);border-radius:10px;background:#fff;color:var(--sb-ink);font-size:15px;line-height:20px;font-weight:700;text-align:left;box-sizing:border-box}
+.sb-checks-toggle.is-open{background:var(--sb-fill)}
+.sb-checks-title{flex:0 1 auto;min-width:0}
+.sb-checks-badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--sb-ink);color:#fff;font-size:13px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.sb-checks-chevron{margin-left:auto;width:8px;height:8px;border-right:2px solid var(--sb-muted);border-bottom:2px solid var(--sb-muted);transform:rotate(45deg) translate(-2px,-2px)}
+.sb-checks-toggle.is-open .sb-checks-chevron{transform:rotate(225deg) translate(-2px,-2px)}
+.sb-checks-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sb-check-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .sb-check{display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--sb-line);border-left:4px solid var(--sb-ink);border-radius:10px;background:#fff;color:var(--sb-ink);font-size:14px;line-height:20px;text-align:left;font-variant-numeric:tabular-nums;box-sizing:border-box}
 button.sb-check.is-picked{border-color:var(--sb-ink);background:var(--sb-fill)}

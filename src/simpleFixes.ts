@@ -16,11 +16,13 @@ export interface AddedPart {id:string;componentId:string;values:Record<string,Fi
  * - kinds: 조각마다 바꾼 종류(판독 관측 키 → componentId). 없으면 읽은 종류다. 사람이 더한 부품은 그 부품의 componentId를 바로 바꾼다.
  * - counts: 묶음 줄(q≥2)을 나눌 때 남는 개수(판독 관측 키 → 개수). 떼어 낸 몫은 added에 들어간다.
  */
-export interface SimpleFixes {removed:string[];values:Record<string,Record<string,FixValue>>;added:AddedPart[];kinds?:Record<string,string>;counts?:Record<string,number>}
+export interface SimpleFixes {removed:string[];values:Record<string,Record<string,FixValue>>;added:AddedPart[];kinds?:Record<string,string>;counts?:Record<string,number>;
+ /** 2026-12-18: 판 위 자리를 옮긴 조각(판독 관측 키 → "hex:r3c3"·"edge:r1c1.NE"·"vertex:r2c2.N", src/boardPlaces.ts). 빠져도 된다. 정형 판 보기에 쓴다. */places?:Record<string,string>}
 export const EMPTY_FIXES:SimpleFixes={removed:[],values:{},added:[]};
 /** 사람이 더한 부품의 조각 키 머리말. 판독 관측의 키와 겹치지 않는다. */
 export const ADDED_PREFIX='fix:';
 
+const PLACE=/^(hex|edge|vertex):[A-Za-z0-9.]{1,20}$/;
 const fixValue=(v:unknown):v is FixValue=>typeof v==='string'&&v.length<=200||typeof v==='number'&&Number.isFinite(v);
 const valueMap=(v:unknown):Record<string,FixValue>=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([k,x])=>k.length<=100&&fixValue(x))) as Record<string,FixValue>:{};
 
@@ -35,6 +37,7 @@ export function readFixes(session:Pick<Session,'notes'>):SimpleFixes{
   added:Array.isArray(r.added)?r.added.flatMap((a:any)=>a&&typeof a.id==='string'&&typeof a.componentId==='string'&&Number.isInteger(a.count)&&a.count>0?[{id:a.id,componentId:a.componentId,values:valueMap(a.values),count:a.count,...(typeof a.epoch==='string'?{epoch:a.epoch}:{})}]:[]):[],
   ...optional('kinds',r.kinds,(v):v is string=>typeof v==='string'&&v.length>0&&v.length<=100),
   ...optional('counts',r.counts,(v):v is number=>Number.isInteger(v)&&(v as number)>0),
+  ...optional('places',r.places,(v):v is string=>typeof v==='string'&&PLACE.test(v)),
  };
 }
 /** 빠져도 되는 칸: 있으면 맞는 값만 남기고, 남은 것이 없으면 칸 자체를 두지 않는다(예전 모양과 같게). */
@@ -69,7 +72,7 @@ export function setValue(fixes:SimpleFixes,keys:readonly string[],property:strin
  for(const k of keys)if(!addedId(k))values[k]={...values[k],[property]:value};
  return {...fixes,values,added:fixes.added.map(a=>ids.has(a.id)?{...a,values:{...a.values,[property]:value}}:a)};
 }
-export const hasFixes=(f:SimpleFixes)=>f.removed.length>0||Object.keys(f.values).length>0||f.added.length>0||Object.keys(f.kinds??{}).length>0||Object.keys(f.counts??{}).length>0;
+export const hasFixes=(f:SimpleFixes)=>f.removed.length>0||Object.keys(f.values).length>0||f.added.length>0||Object.keys(f.kinds??{}).length>0||Object.keys(f.counts??{}).length>0||Object.keys(f.places??{}).length>0;
 /** 조각 하나(키 하나)의 속성 하나를 바꾼다. 판 위에서 고른 조각, 칠하기에 쓴다. '' 는 "모름"(값 없음)이다. */
 export const setPieceValue=(fixes:SimpleFixes,key:string,property:string,value:FixValue)=>setValue(fixes,[key],property,value);
 /**
@@ -81,6 +84,15 @@ export function setKind(fixes:SimpleFixes,key:string,componentId:string,original
  if(id)return {...fixes,added:fixes.added.map(a=>a.id===id?{...a,componentId}:a)};
  const {[key]:_old,...rest}=fixes.kinds??{},kinds=componentId===original?rest:{...rest,[key]:componentId};
  const {kinds:_k,...base}=fixes;return Object.keys(kinds).length?{...base,kinds}:base;
+}
+/** 조각 하나의 판 위 자리를 정한다(2026-12-18). null이면 옮긴 것을 지우고 읽은 자리로 돌아간다. 자리 글이 맞는지는 boardPlaces가 본다. */
+export function setPlace(fixes:SimpleFixes,key:string,place:string|null):SimpleFixes{
+ const {[key]:_old,...rest}=fixes.places??{},places=place&&PLACE.test(place)?{...rest,[key]:place}:rest;
+ const {places:_p,...base}=fixes;return Object.keys(places).length?{...base,places}:base;
+}
+/** 사람이 이 조각들의 속성을 "모름"('')으로 골랐는가(2026-12-18 사용자 승인: 모름을 고르면 묶음 제한이 풀린다). 모든 키가 ''여야 한다. */
+export function pickedUnknown(fixes:SimpleFixes,keys:readonly string[],property:string):boolean{
+ return keys.length>0&&keys.every(k=>{const id=addedId(k);return (id?fixes.added.find(a=>a.id===id)?.values:fixes.values[k])?.[property]==='';});
 }
 /** 나눌 수 있는 조각 하나: 키와 지금 개수(묶음 줄이면 2 이상). */
 export interface SplitPart {key:string;count:number}

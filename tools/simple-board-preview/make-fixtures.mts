@@ -15,7 +15,7 @@ function catan(){
  const color:Record<string,string>={forest:'#2f6b3a',pasture:'#9bcf5f',hills:'#c4673d',fields:'#e8c24a',mountains:'#8a8f99',desert:'#e3d2a4'},nums=[10,2,9,12,6,4,10,9,11,0,3,8,8,3,4,5,5,6,11];
  let body=`<rect width="${W}" height="${H}" fill="#4e8fc9"/><rect width="${W}" height="${H}" fill="#2c3e50" opacity=".15"/>`;const o:any[]=[];let k=0;const centers:[number,number][]=[];
  rows.forEach((n,ri)=>{for(let i=0;i<n;i++){const cx=W/2+(i-(n-1)/2)*dx,cy=H/2+(ri-2)*dy,t=terr[k];centers.push([cx,cy]);body+=hex(cx,cy,r,color[t]);
-  o.push(obs('t'+k,'terrain',[cx-dx/2,cy-r,dx,2*r],W,H,{terrainType:t}));
+  o.push(obs('t'+k,'terrain',[cx-dx/2,cy-r,dx,2*r],W,H,{variant:t}));
   if(nums[k]){body+=`<circle cx="${cx}" cy="${cy}" r="30" fill="#f4ead2" stroke="#6b5a3e" stroke-width="3"/><text x="${cx}" y="${cy+11}" font-size="30" font-family="sans-serif" text-anchor="middle" fill="${[6,8].includes(nums[k])?'#b3261e':'#222'}">${nums[k]}</text>`;o.push(obs('n'+k,'number-token',[cx-32,cy-32,64,64],W,H,{number:String(nums[k])}));}
   else{body+=`<rect x="${cx-14}" y="${cy-40}" width="28" height="70" rx="12" fill="#555"/>`;o.push(obs('robber','robber',[cx-16,cy-42,32,74],W,H,{}));}
   k++;}});
