@@ -60,7 +60,7 @@ test('Rummikub tiles can change colour and number from the definition’s lists'
 
 // 개인 패 기록(사용자 결정 2026-12-14): 플레이어마다 손에 든 것을 종류·값별 개수로 적는다. 적을 수 있는 것은 촬영 정의의 개인 영역에서 온다.
 const {handKinds,readHands,handsUpdate,stepHand,handTotal,HAND_NOTE_KEY}=await import('../src/simpleHands');
-const {HandsSection,handEntryLabel}=await import('../src/SimpleBoardSections');
+const {PlayerTable,handEntryLabel}=await import('../src/SimpleBoardSections');
 test('hand kinds come from the private area: Catan resource and development cards, Rummikub rack tiles',async()=>{
  await loadPhotoDefinitions(catan);const kinds=handKinds(photoDefinitionFor(catan));
  assert.deepEqual(kinds.map(k=>[k.componentId,k.properties.map(p=>p.id)]),[['resource-card',['variant']],['development-card',['variant']]]);
@@ -75,10 +75,12 @@ test('a hand is kept per player in one note; steps add, remove and drop empty li
  assert.deepEqual(stepHand(h,'p1','resource-card',{variant:'brick'},-1),h,'removing what is not there changes nothing');
  assert.deepEqual(readHands({notes:handsUpdate(h).notes} as any),h);assert.deepEqual(readHands({notes:{[HAND_NOTE_KEY]:'깨짐'}} as any),{});
 });
-test('the section shows only counts until a player opens it; Rummikub tiles read as colour and number',async()=>{
+test('hands live in the one player table (direction A): a game without a resource total gets a 패 column; nobody written reads "?"',async()=>{
  const rk=pack('rummikub');await loadPhotoDefinitions(rk);const kinds=handKinds(photoDefinitionFor(rk));
  assert.equal(handEntryLabel(kinds[0],'숫자 타일',{color:'red',number:7}),'숫자 타일 · 빨강 · 7');
  await loadPhotoDefinitions(catan);const ck=handKinds(photoDefinitionFor(catan));assert.equal(handEntryLabel(ck[0],'자원 카드',{variant:'ore'}),'광석');
- const hands={p1:[{componentId:'numbers',values:{color:'red',number:7},count:2}]},html=renderToStaticMarkup(React.createElement(HandsSection,{players,kinds,hands,kindLabel:(id:string)=>id,disabled:false,onHands(){}}));
- assert(html.includes('개인 패')&&html.includes('2장')&&html.includes('0장'));assert(!html.includes('빨강 · 7'),'closed: the tiles themselves are not shown');
+ const hands={p1:[{componentId:'numbers',values:{color:'red',number:7},count:2}]},view={pack:rk,session:{id:'s',players,assertions:[],notes:{}}} as any;
+ const html=renderToStaticMarkup(React.createElement(PlayerTable,{view,hands,handKinds:kinds,kindLabel:(id:string)=>id,disabled:false,onStep(){},onHands(){}}));
+ assert.match(html,/<span>패<\/span>/);assert.match(html,/aria-label="하나 패 2장">2<small>장<\/small>/);assert.match(html,/aria-label="둘 패 모름"><span class="sb-unk"[^>]*>\?<\/span>/,'nothing written is "?", not 0장');
+ assert(!html.includes('빨강 · 7'),'closed: the tiles themselves are not shown');
 });

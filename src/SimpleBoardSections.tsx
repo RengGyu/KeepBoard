@@ -1,11 +1,11 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {Fragment,useEffect,useMemo,useRef,useState} from 'react';
 import {artGameId} from './artResolver';
 import {loadArtMapping} from './artLoader';
 import type {Player,SessionView} from '../shared/types';
 import type {ArtMapping} from './artResolver';
 import {observedColorCSS} from '../shared/playerColors';
 import {GameComponentArt} from './GameComponentArt';
-import {turnField,turnPlayer,artNumberFor,artColorFor,artVariantFor,partName,partTiles,partGroups,isUniqueSystemTile,tallyItems,tallyValue,type PartTile,type PartGroup,type TallyItem} from './simpleBoardParts';
+import {turnField,turnPlayer,artNumberFor,artColorFor,artVariantFor,partName,partTiles,partSections,isUniqueSystemTile,tallyItems,tallyValue,type PartTile,type PartCell,type PartSection,type ColourRow,type TallyItem} from './simpleBoardParts';
 import {SimpleBoardView} from './SimpleBoardView';
 import type {PhotoDefinition} from '../shared/lightweightRecognition';
 import {colourName} from '../shared/colourWords';
@@ -49,118 +49,144 @@ export function Pawn({color,text,size=40}:{color?:string;text:string;size?:numbe
  </svg>;
 }
 
-/** 차례: 플레이어 말(자리 순서 숫자) 알약 한 줄. 넘치면 다음 줄로 내려간다(가로 스크롤 없음). 누르면 바로 저장하고, 이미 현재 차례인 사람을 다시 눌러도 비우지 않는다. */
-export function TurnRow({players,current,disabled,onChange}:{players:readonly Player[];current:string;disabled:boolean;onChange:(id:string|null)=>void}){
- const hasCurrent=players.some(p=>p.id===current);
- return <section className="sb-section sb-turn" aria-label="차례">
-  <h2>차례</h2>
-  {!hasCurrent&&<span className="sb-turn-unknown">모름</span>}
-  <div className="sb-pawns" role="radiogroup" aria-label="누구 차례">
-   {players.map((p,i)=><button type="button" key={p.id} role="radio" aria-checked={p.id===current} aria-label={`${i+1}번 ${p.name||''} 차례`} className={'sb-pawn-button'+(p.id===current?' is-current':'')} disabled={disabled} onClick={()=>{if(p.id!==current)onChange(p.id);}}><Pawn color={p.color} text={String(i+1)} size={20}/><span className="sb-pawn-name">{p.name||i+1+'번'}</span></button>)}
-  </div>
- </section>;
+/** 모르는 값: 흐린 "?"(0과 구분된다). 화면 읽기에는 "모름". */
+export const Unknown=()=><span className="sb-unk" aria-label="모름">?</span>;
+/** 표 머리 작은 그림(방향 A): 승점·자원 카드·기사·최장 도로·패. 맞는 것이 없으면 이름만. */
+const GLYPHS:Record<string,import('react').ReactNode>={
+ star:<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="#f2b705" stroke="#b7860b" strokeWidth="1"/>,
+ cards:<><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#4b5563" strokeWidth="1.6" transform="rotate(-10 8 12)"/><rect x="9" y="4" width="11" height="15" rx="2" fill="#f3f4f6" stroke="#4b5563" strokeWidth="1.6"/></>,
+ knight:<><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#f3f4f6" stroke="#4b5563" strokeWidth="1.6"/><path d="M9 8l6 7M15 8l-6 7" stroke="#4b5563" strokeWidth="1.6"/></>,
+ road:<><path d="M8 21L11 3M16 21L13 3" stroke="#4b5563" strokeWidth="1.8" fill="none"/><path d="M12 6v2M12 11v2M12 16v2" stroke="#f2b705" strokeWidth="1.8"/></>,
+ hand:<><rect x="4" y="6" width="9" height="13" rx="1.6" fill="#fff" stroke="#4b5563" strokeWidth="1.6" transform="rotate(-14 8 12)"/><rect x="11" y="5" width="9" height="13" rx="1.6" fill="#fff" stroke="#4b5563" strokeWidth="1.6" transform="rotate(10 15 11)"/></>,
+};
+export function tallyIcon(item:Pick<TallyItem,'key'|'label'|'field'>):string|undefined{
+ const t=`${item.field??item.key} ${item.label}`;
+ return /^vp\b|score|prestige|victory|승점|점수|명성/i.test(t)?'star':/resources?\.total|자원 카드/i.test(t)?'cards':/knight|기사/i.test(t)?'knight':/road|도로/i.test(t)?'road':item.key===HAND_COLUMN?'hand':undefined;
 }
-
+const Glyph=({name}:{name?:string})=>name&&GLYPHS[name]?<svg className="sb-glyph" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">{GLYPHS[name]}</svg>:null;
+const HAND_COLUMN='__hand';
 /**
- * 플레이어별 정보: 플레이어 × 항목의 작은 칸 격자. 칸을 누르면 고르고, 아래 −/＋ 한 번으로 1씩 바꿔 바로 저장한다.
- * 항목은 게임팩의 공개 플레이어 숫자 필드에서 찾고, 점수 항목이 없으면 "승점"을 더한다(simpleBoardParts.tallyItems).
+ * 플레이어 표(방향 A, 사용자 결정 2026-12-19): 차례·플레이어 정보·개인 패를 표 하나로 합친다.
+ * 차례는 행 강조와 "차례" 꼬리표로 보이고 이름을 누르면 바꾼다. 칸을 누르면 아래 −/＋로 1씩 바꿔 바로 저장한다(예전 흐름 그대로).
+ * 자원 카드는 사람마다 값이 하나다: 팩에 자원 카드 총수(player.resources.total)가 있으면 그 칸이 개인 패의 자원 카드 장수와 맞춰지고(handsResourceSync),
+ * 그 칸 아래에서 개인 패를 연다. 자원 카드 총수가 없는 팩(루미큐브 등)만 "패" 칸이 따로 있다. 모르는 값은 흐린 "?"다.
  */
-export function PlayerTally({view,disabled,onStep,hands,turn}:{view:SessionView;disabled:boolean;onStep:(item:TallyItem,playerId:string,step:number)=>void;hands?:Hands;turn?:{current:string;onChange:(id:string|null)=>void}}){
- const {session,pack}=view,items=tallyItems(pack),[picked,setPicked]=useState<{item:string;player:string}|null>(null);
- if(!session.players.length||!items.length)return null;
- if(items.length===1){
-  const only=items[0],hasCurrent=!!turn&&session.players.some(p=>p.id===turn.current);
-  return <section className="sb-section sb-tally sb-player-compact" aria-label={turn?'차례와 플레이어 정보':'플레이어 정보'}>
-   <div className="sb-compact-head">
-    <h2>{turn?`차례 · ${only.label}`:`플레이어 정보 · ${only.label}`}</h2>
-    {turn&&!hasCurrent&&<span className="sb-turn-unknown">차례 모름</span>}
-   </div>
-   <ul className="sb-compact-list" role={turn?'radiogroup':undefined} aria-label={turn?'누구 차례':undefined}>
-    {session.players.map((p,i)=>{
-     const name=p.name||i+1+'번',isCurrent=!!turn&&p.id===turn.current,v=tallyValue(session,only,p.id,hands);
-     return <li key={p.id} className="sb-compact-row">
-      {turn?<button type="button" role="radio" aria-checked={isCurrent} aria-label={`${i+1}번 ${name} 차례`} className={'sb-pawn-button sb-compact-turn'+(isCurrent?' is-current':'')} disabled={disabled} onClick={()=>{if(turn&&p.id!==turn.current)turn.onChange(p.id);}}>
-       <Pawn color={p.color} text={String(i+1)} size={20}/><span className="sb-pawn-name">{name}</span>{isCurrent&&<span className="sb-turn-tag">차례</span>}
-      </button>:<span className="sb-tally-who"><Pawn color={p.color} text={String(i+1)} size={20}/><span className="sb-tally-name">{name}</span></span>}
-      <div className="sb-compact-step" role="group" aria-label={`${name} ${only.label}`}>
-       <button type="button" className="sb-step sb-compact-btn" aria-label={`${name} ${only.label} 1 줄이기`} disabled={disabled||v===0} onClick={()=>onStep(only,p.id,-1)}>−</button>
-       <output className={'sb-compact-val'+(v===null?' is-unknown':'')}>{v===null?'모름':only.label.length<=4?`${only.label} ${v}`:String(v)}</output>
-       <button type="button" className="sb-step sb-compact-btn" aria-label={`${name} ${only.label} 1 늘리기`} disabled={disabled} onClick={()=>onStep(only,p.id,1)}>＋</button>
-      </div>
-     </li>;
-    })}
-   </ul>
-  </section>;
- }
- const item=items.find(i=>i.key===picked?.item),playerIndex=picked?session.players.findIndex(p=>p.id===picked.player):-1,player=playerIndex>=0?session.players[playerIndex]:undefined;
- const playerName=player?(player.name||playerIndex+1+'번'):'';
- const value=item&&player?tallyValue(session,item,player.id,hands):null;
- return <section className="sb-section sb-tally" aria-label="플레이어 정보">
-  <h2>플레이어 정보</h2>
-  <table className="sb-tally-grid" style={{['--sb-cols' as string]:items.length}}>
-   <thead><tr><th scope="col" aria-label="플레이어"/>{items.map(i=><th scope="col" key={i.key}>{i.label}</th>)}</tr></thead>
-   <tbody>{session.players.map((p,row)=><tr key={p.id}><th scope="row"><span className="sb-tally-who"><Pawn color={p.color} text={String(row+1)} size={24}/><span className="sb-tally-name">{p.name||row+1+'번'}</span></span></th>
-    {items.map(i=>{const v=tallyValue(session,i,p.id,hands),on=picked?.item===i.key&&picked.player===p.id;return <td key={i.key}><button type="button" className={'sb-cell'+(on?' is-picked':'')+(v===null?' is-unknown':'')} aria-pressed={on} aria-label={`${p.name||row+1+'번'} ${i.label} ${v??'모름'}`} onClick={()=>setPicked(on?null:{item:i.key,player:p.id})}>{v??'모름'}</button></td>;})}
-   </tr>)}</tbody>
+export function PlayerTable({view,disabled,onStep,hands,handKinds:kinds=[],kindLabel=id=>id,onHands,turn}:{view:SessionView;disabled:boolean;onStep:(item:TallyItem,playerId:string,step:number)=>void;
+ hands?:Hands;handKinds?:readonly HandKind[];kindLabel?:(id:string)=>string;onHands?:(next:Hands)=>void;turn?:{current:string;onChange:(id:string|null)=>void}}){
+ const {session,pack}=view,items=tallyItems(pack),[picked,setPicked]=useState<{item:string;player:string}|null>(null),[handOpen,setHandOpen]=useState<string|null>(null);
+ const handsOn=!!(hands&&onHands&&kinds.length),resourceItem=items.find(i=>i.field==='player.resources.total'),handColumn=handsOn&&!resourceItem;
+ const players=session.players;
+ if(!players.length||!items.length&&!turn&&!handColumn)return null;
+ const columns=[...items.map(i=>({key:i.key,label:i.label,icon:tallyIcon(i)})),...(handColumn?[{key:HAND_COLUMN,label:'패',icon:'hand'}]:[])];
+ const nameOf=(p:Player,i:number)=>p.name||i+1+'번',now=turn?players.findIndex(p=>p.id===turn.current):-1;
+ const item=items.find(i=>i.key===picked?.item),playerIndex=picked?players.findIndex(p=>p.id===picked.player):-1,player=playerIndex>=0?players[playerIndex]:undefined;
+ const value=item&&player?tallyValue(session,item,player.id,hands):null,handPlayer=handsOn?players.find(p=>p.id===handOpen):undefined;
+ const pick=(key:string,id:string)=>{const on=picked?.item===key&&picked.player===id;setPicked(on?null:{item:key,player:id});if(key===HAND_COLUMN)setHandOpen(on?null:id);else if(handOpen&&handOpen!==id)setHandOpen(null);};
+ return <section className="sb-section sb-players" aria-label="플레이어">
+  <h2>플레이어{turn&&<span className="sb-sub"> · 차례 {now>=0?nameOf(players[now],now):<Unknown/>}</span>}</h2>
+  <table className="sb-ptable" style={{['--sb-cols' as string]:columns.length}}>
+   <thead><tr><th scope="col">플레이어</th>{columns.map(c=><th scope="col" key={c.key}><Glyph name={c.icon}/><span>{c.label}</span></th>)}</tr></thead>
+   <tbody role={turn?'radiogroup':undefined} aria-label={turn?'누구 차례':undefined}>{players.map((p,row)=>{const name=nameOf(p,row),isNow=row===now;
+    return <tr key={p.id} className={isNow?'is-now':undefined}>
+     <th scope="row">{turn?<button type="button" role="radio" aria-checked={isNow} aria-label={`${row+1}번 ${name} 차례`} className="sb-who" disabled={disabled} onClick={()=>{if(!isNow)turn.onChange(p.id);}}>
+       <Pawn color={p.color} text={String(row+1)} size={22}/><span className="sb-who-name">{name}</span>{isNow&&<span className="sb-turn-tag">차례</span>}</button>
+      :<span className="sb-who"><Pawn color={p.color} text={String(row+1)} size={22}/><span className="sb-who-name">{name}</span></span>}</th>
+     {columns.map(c=>{const on=picked?.item===c.key&&picked.player===p.id;
+      const v=c.key===HAND_COLUMN?((hands?.[p.id]?.length?handTotal(hands,p.id):null)):tallyValue(session,items.find(i=>i.key===c.key)!,p.id,hands);
+      return <td key={c.key}><button type="button" className={'sb-cell'+(on?' is-picked':'')+(v===null?' is-unknown':'')} aria-pressed={on} aria-label={`${name} ${c.label} ${v??'모름'}${c.key===HAND_COLUMN&&v!==null?'장':''}`} onClick={()=>pick(c.key,p.id)}>
+       {v===null?<Unknown/>:c.key===HAND_COLUMN?<>{v}<small>장</small></>:v}</button></td>;})}
+    </tr>;})}</tbody>
   </table>
-  {item&&player?<div className="sb-stepper" role="group" aria-label={`${playerName} ${item.label}`}>
-   <span className="sb-stepper-label"><Pawn color={player.color} text={String(playerIndex+1)} size={20}/><span className="sb-stepper-text">{playerName} · {item.label}</span></span>
+  {item&&player?<div className="sb-stepper" role="group" aria-label={`${nameOf(player,playerIndex)} ${item.label}`}>
+   <span className="sb-stepper-label"><Pawn color={player.color} text={String(playerIndex+1)} size={20}/><span className="sb-stepper-text">{nameOf(player,playerIndex)} · {item.label}</span></span>
    <button type="button" className="sb-step" aria-label="1 줄이기" disabled={disabled||value===0} onClick={()=>onStep(item,player.id,-1)}>−</button>
-   <output className={'sb-step-value'+(value===null?' is-unknown':'')}>{value??'모름'}</output>
+   <output className={'sb-step-value'+(value===null?' is-unknown':'')}>{value??<Unknown/>}</output>
    <button type="button" className="sb-step" aria-label="1 늘리기" disabled={disabled} onClick={()=>onStep(item,player.id,1)}>＋</button>
   </div>:null}
+  {item&&player&&item===resourceItem&&handsOn&&<button type="button" className="button text small-button sb-hand-open" aria-expanded={handOpen===player.id} onClick={()=>setHandOpen(handOpen===player.id?null:player.id)}>{handOpen===player.id?'개인 패 접기':'개인 패 적기'}</button>}
+  {handPlayer&&hands&&onHands&&<HandPanel key={handPlayer.id} player={handPlayer} kinds={kinds} entries={hands[handPlayer.id]??[]} kindLabel={kindLabel} disabled={disabled} onEntries={next=>onHands({...hands,[handPlayer.id]:next})} onClose={()=>{setHandOpen(null);if(picked?.item===HAND_COLUMN)setPicked(null);}}/>}
+  <p className="sb-caption">{turn?'이름을 누르면 차례, ':''}칸을 누르면 값을 바꿔요. <Unknown/> = 아직 모름</p>
  </section>;
 }
 
-function CollapsiblePartGroup({group,hasPicked,children}:{group:PartGroup;hasPicked:boolean;children:import('react').ReactNode}){
- const [open,setOpen]=useState(hasPicked);
- useEffect(()=>{if(hasPicked)setOpen(true);},[hasPicked]);
- return <details className="sb-part-collapse" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
-  <summary className="sb-part-collapse-toggle"><span>{group.label}</span><span className="sb-count">{group.count}</span><span className="sb-checks-chevron" aria-hidden="true"/></summary>
-  {children}
- </details>;
+/** 규칙 개수 대비 표시: 맞으면 "✓ n/m", 어긋나면 "n/m", 규칙이 없으면 "n개". */
+function CountBadge({count,expected}:{count:number;expected?:number}){
+ if(expected===undefined)return <span className="sb-count">{count}개</span>;
+ return count===expected?<span className="sb-ok" aria-label={`규칙 개수 ${expected}개와 맞음`}>✓ {count}/{expected}</span>:<span className="sb-bad" aria-label={`읽은 ${count}개, 규칙 ${expected}개`}>{count}/{expected}</span>;
 }
-
-/** 부품: 그림 + 이름 + 개수의 작은 칸 격자. 그림 표가 없거나 그 종류가 없으면 이름만. 칸을 누르면 판에서 그 자리를 표시한다. */
-export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder,scrollBlock='nearest',playerColours}:{tiles:readonly PartTile[];game:string;mapping?:ArtMapping;state:'loading'|'ready'|'failed';picked?:string;onPick:(key:string|null)=>void;
- /** 고른 칸 위에 붙는 고치기 칸. */fixer?:(tile:PartTile,name:string)=>import('react').ReactNode;/** 목록 끝의 부품 추가. */adder?:import('react').ReactNode;/** 고치기 칸이 열릴 때 스크롤 위치. */scrollBlock?:'nearest'|'center';/** 플레이어 색 순서(색별 묶음 정렬). */playerColours?:readonly string[]}){
+const WARN=<svg className="sb-warn-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="#d97706"/><path d="M12 10v5M12 17.5v.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></svg>;
+/**
+ * 부품(방향 A, 사용자 결정 2026-12-19): 종류별 묶음. 카탄은 지형 칩, 숫자 토큰 한 판, 색 × 말 표. TI4는 시스템 타일 이름 칩, 색별 유닛, 지휘 토큰 표, 기타.
+ * 묶음마다 게임팩 개수 규칙 대비 "✓ n/m"(규칙이 있을 때만). 칸을 누르면 예전과 같은 고치기 칸이 그 묶음 바로 아래에 열린다.
+ * 경고(개수 규칙)는 해당 색 행에 ⚠로 붙고, 플레이어에 연결되지 않은 색에는 안내가 붙는다.
+ */
+export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder,scrollBlock='nearest',playerColours,packId=game,kindLabel=id=>id??'',checks=[],players=[]}:{tiles:readonly PartTile[];game:string;mapping?:ArtMapping;state:'loading'|'ready'|'failed';picked?:string;onPick:(key:string|null)=>void;
+ /** 고른 칸 아래에 붙는 고치기 칸. */fixer?:(tile:PartTile,name:string)=>import('react').ReactNode;/** 목록 끝의 부품 추가. */adder?:import('react').ReactNode;/** 고치기 칸이 열릴 때 스크롤 위치. */scrollBlock?:'nearest'|'center';/** 플레이어 색 순서(색별 묶음 정렬). */playerColours?:readonly string[];
+ /** 개수 규칙의 게임팩 id. */packId?:string;kindLabel?:(id:string|null)=>string;/** 색 행에 붙일 경고. */checks?:readonly SimpleCheck[];/** 색 → 플레이어 이름. */players?:readonly Player[]}){
  const fixerRef=useRef<HTMLDivElement>(null);
  const pickedTile=picked?tiles.find(x=>x.key===picked):undefined;
  const hasFixer=!!(pickedTile&&fixer);
  useEffect(()=>{if(hasFixer)fixerRef.current?.scrollIntoView?.({block:scrollBlock,behavior:'smooth'});},[picked,hasFixer]);
  if(!tiles.length&&!adder)return null;
- const total=tiles.reduce((n,t)=>n+t.count,0),groups=partGroups(tiles,playerColours);
- const renderTile=(t:PartTile)=>{const variant=mapping?artVariantFor(mapping,t.componentId,t.values):undefined,on=picked===t.key;
-  return <li key={t.key}><button type="button" className={'sb-part'+(on?' is-picked':'')} aria-pressed={on} onClick={()=>onPick(on?null:t.key)}>
-   {variant&&t.componentId?<span className="sb-part-art"><GameComponentArt game={game} mapping={mapping} componentId={t.componentId} kind={t.componentId} variant={variant} color={artColorFor(t.values)} number={artNumberFor(t.values)} size={40} label={partName(mapping,t)}/></span>:state==='loading'&&mapping===undefined?<span className="sb-part-art is-loading" aria-hidden="true"/>:null}
-   <span className="sb-part-name">{partName(mapping,t)}</span>{!isUniqueSystemTile(t)&&<span className="sb-part-count">×{t.count}</span>}
-  </button></li>;};
- const flatOnly=groups.length===1&&groups[0].key==='other'&&!groups[0].collapsible;
+ const total=tiles.reduce((n,t)=>n+t.count,0);
+ const sections=partSections(tiles,{packId,kindLabel,playerColours,valueName:(componentId,value)=>partName(mapping,{componentId,name:value})});
+ const art=(componentId:string|null,values:Record<string,unknown>,size:number,label='')=>{const variant=mapping&&componentId?artVariantFor(mapping,componentId,values):undefined;
+  return variant&&componentId?<GameComponentArt game={game} mapping={mapping} componentId={componentId} kind={componentId} variant={variant} color={artColorFor(values)} number={artNumberFor(values)} size={size} label={label}/>:state==='loading'&&mapping===undefined?<span className="sb-art-wait" aria-hidden="true"/>:null;};
+ const valuesOf=(c:PartCell,componentId:string|null):Record<string,unknown>=>c.tile?.values??(c.value!==undefined&&componentId?{[componentId==='number-token'?'number':'variant']:c.value}:{});
+ const fixerFor=(keys:readonly string[])=>pickedTile&&fixer&&keys.includes(pickedTile.key)?<div ref={fixerRef} className="sb-group-fixer">{fixer(pickedTile,partName(mapping,pickedTile))}</div>:null;
+ const button=(c:PartCell,className:string,body:import('react').ReactNode,label:string)=>c.tile?<button type="button" key={c.key} className={className+(picked===c.tile.key?' is-picked':'')+(c.bad?' is-bad':'')} aria-pressed={picked===c.tile.key} aria-label={label} onClick={()=>onPick(picked===c.tile!.key?null:c.tile!.key)}>{body}</button>
+  :<span key={c.key} className={className+' is-zero'+(c.bad?' is-bad':'')} aria-label={label}>{body}</span>;
+ const colourWarn=new Set<string>(),ownerOf=(name:string)=>players.find(p=>{const f=colourFamily(p.color);return !!f&&(readoutColor(f)?.name??f)===name;});
+ const warnsFor=(name:string)=>{if(colourWarn.has(name))return [];colourWarn.add(name);return checks.filter(c=>c.check.colour&&(readoutColor(c.check.colour)?.name??c.check.colour)===name);};
+ const colourCell=(row:ColourRow,warns:readonly SimpleCheck[])=>{const owner=ownerOf(row.name);
+  return <th scope="row" className="sb-colour"><span className="sb-colour-name"><span className="sb-swatch" style={{background:row.color}} aria-hidden="true"/>{row.label}{warns.length>0&&WARN}</span><small>{owner?owner.name:'주인 없음'}</small></th>;};
+ const notes=(row:ColourRow,warns:readonly SimpleCheck[],span:number)=>{const owner=ownerOf(row.name);if(owner&&!warns.length)return null;
+  return <tr className="sb-row-note"><td colSpan={span}>{!owner&&<p>플레이어에 연결하거나 색을 고쳐 주세요</p>}{warns.map((w,i)=><p key={i} className="is-warn">{WARN}{w.text}</p>)}</td></tr>;};
+ const allKeys=(cells:readonly PartCell[])=>cells.flatMap(c=>c.tile?[c.tile.key]:[]);
+ const keysOf=(sec:PartSection)=>'cells' in sec?allKeys(sec.cells):sec.type==='table'?sec.rows.flatMap(r=>allKeys(Object.values(r.cells))):sec.rows.flatMap(r=>allKeys(r.list));
+ const body=sections.map(sec=>{
+  const head=(badge:import('react').ReactNode)=><h3 className="sb-group-title"><span>{sec.label}</span>{badge}</h3>;
+  let inner:import('react').ReactNode;
+  if(sec.type==='chips'||sec.type==='list')inner=<>{head(<CountBadge count={sec.count} expected={sec.expected}/>)}
+   <div className="sb-chips3">{sec.cells.map(c=>{const name=c.tile?partName(mapping,c.tile):c.name,id=c.tile?.componentId??(sec.type==='chips'?sec.componentId:null);
+    return button(c,'sb-part',<><span className="sb-part-art">{art(id,valuesOf(c,id),40)}</span><span className="sb-part-text"><span className="sb-part-name">{name}</span><span className="sb-part-count">{c.count}</span></span></>,`${name} ${c.count}개${c.expected!==undefined&&c.bad?` · 규칙 ${c.expected}개`:''}`);})}</div></>;
+  else if(sec.type==='tokens')inner=<>{head(<CountBadge count={sec.count} expected={sec.expected}/>)}
+   <div className="sb-tokens">{sec.cells.map(c=>{const n=c.value??(c.tile?artNumberFor(c.tile.values):undefined),name=c.tile?partName(mapping,c.tile):`${sec.label} · ${c.name}`;
+    return button(c,'sb-token',<><span className="sb-token-art">{n!==undefined?art(sec.componentId,valuesOf(c,sec.componentId),44):<span className="sb-unk">?</span>}</span><span className="sb-token-count">{c.count}개</span></>,`${name} ${c.count}개`);})}</div></>;
+  else if(sec.type==='names')inner=<>{head(<CountBadge count={sec.count} expected={sec.expected}/>)}
+   <div className="sb-names">{sec.cells.map(c=>{const name=partName(mapping,c.tile!);return button(c,'sb-name-chip',<>{name}{!isUniqueSystemTile(c.tile!)&&<b>×{c.count}</b>}</>,`${name} ${c.count}개`);})}</div></>;
+  else if(sec.type==='table'){const span=sec.columns.length+1;
+   inner=<>{head(<span className="sb-count">{sec.count}개</span>)}
+    <table className="sb-ctable"><thead><tr><th scope="col">색 · 주인</th>{sec.columns.map(c=><th scope="col" key={c.id}>{c.label}</th>)}</tr></thead>
+     <tbody>{sec.rows.map(row=>{const warns=warnsFor(row.name);return <Fragment key={row.name}><tr>{colourCell(row,warns)}
+      {sec.columns.map(col=>{const c=row.cells[col.id],label=`${row.label} ${col.label} ${c?.count??0}개`,pic=art(col.componentId,c?.tile?.values??{observedColor:row.name},26);
+       return <td key={col.id}>{c?button(c,'sb-ccell',<>{pic}<span>{c.count}</span></>,label):<span className="sb-ccell is-zero" aria-label={label}>{pic}<span>0</span></span>}</td>;})}</tr>
+      {notes(row,warns,span)}</Fragment>;})}</tbody></table></>;}
+  else if(sec.type==='colourChips')inner=<>{head(<span className="sb-count">{sec.count}개</span>)}
+   <table className="sb-ctable is-list"><tbody>{sec.rows.map(row=>{const warns=warnsFor(row.name);return <Fragment key={row.name}><tr>{colourCell(row,warns)}
+    <td><div className="sb-onboard">{row.list.map(c=>button(c,'sb-pc',<>{art(c.tile!.componentId,c.tile!.values,28)}<span>{c.name}</span><b>{c.count}</b></>,`${row.label} ${c.name} ${c.count}개`))}</div></td></tr>
+    {notes(row,warns,2)}</Fragment>;})}</tbody></table></>;
+  return <div key={sec.key} className="sb-group" data-group={sec.key}>{inner}{fixerFor(keysOf(sec))}</div>;
+ });
+ const placed=new Set(sections.flatMap(keysOf));
  return <section className="sb-section sb-parts" aria-label="부품">
-  <h2>부품 <span className="sb-count">{total}</span></h2>
-  {pickedTile&&fixer?<div ref={fixerRef}>{fixer(pickedTile,partName(mapping,pickedTile))}</div>:null}
-  {flatOnly?<ul className="sb-part-grid">{groups[0].tiles.map(renderTile)}</ul>
-   :groups.map(g=>{const grid=<ul className="sb-part-grid">{g.tiles.map(renderTile)}</ul>;
-    if(g.collapsible)return <CollapsiblePartGroup key={g.key} group={g} hasPicked={!!picked&&g.tiles.some(t=>t.key===picked)}>{grid}</CollapsiblePartGroup>;
-    return <div key={g.key} className="sb-part-group">
-     <h3 className="sb-part-group-title">{g.color&&<span className="sb-color-dot" style={{background:g.color}} aria-hidden="true"/>}<span>{g.label}</span><span className="sb-count">{g.count}</span></h3>
-     {grid}
-    </div>;})}
+  <h2>판 구성 <span className="sb-count">{total}개 읽음</span></h2>
+  {pickedTile&&fixer&&!placed.has(pickedTile.key)?<div ref={fixerRef}>{fixer(pickedTile,partName(mapping,pickedTile))}</div>:null}
+  {body}
   {adder}
  </section>;
 }
 
 /**
- * 확인 필요(28회차): 읽은 부품 수가 게임팩 개수 규칙과 어긋난 곳. 값은 바꾸지 않고 알리기만 한다.
- * 줄을 누르면 그 부품 칸을 골라 판에 표시하고 아래 부품 목록에서 고칠 수 있게 한다.
- * 경고함(2026-12-18): 처음에는 "확인 필요 N" 단추 하나만 보이고, 누르면 목록이 펼쳐지며 다시 누르면 접힌다.
+ * 확인(28회차 개수 규칙, 방향 A 2026-12-19): 한 줄 띠. "⚠ 확인 N · 첫 줄 글 · 보기"만 보이고, 누르면 목록이 펼쳐진다. 값은 바꾸지 않고 알리기만 한다.
+ * 줄을 누르면 그 부품 칸을 골라 판에 표시하고 아래 부품 목록에서 고칠 수 있게 한다. 색에 걸린 경고는 부품의 그 색 행에도 ⚠로 붙는다.
  */
 export function CheckList({checks,picked,onPick,defaultOpen=false}:{checks:readonly SimpleCheck[];picked?:string;onPick:(key:string|null)=>void;/** 시험용: 펼친 채로 시작. */defaultOpen?:boolean}){
  const [open,setOpen]=useState(defaultOpen);
  if(!checks.length)return null;
- return <section className="sb-section sb-checks" aria-label="확인 필요">
-  <button type="button" className={'sb-checks-toggle'+(open?' is-open':'')} aria-expanded={open} aria-controls={open?'sb-checks-panel':undefined} onClick={()=>setOpen(!open)}>
-   <span className="sb-checks-title">확인 필요</span><span className="sb-checks-badge">{checks.length}</span><span className="sb-checks-chevron" aria-hidden="true"/></button>
+ return <section className="sb-section sb-checks" aria-label="확인">
+  <button type="button" className={'sb-warnbar'+(open?' is-open':'')} aria-expanded={open} aria-controls={open?'sb-checks-panel':undefined} onClick={()=>setOpen(!open)}>
+   {WARN}<b className="sb-warnbar-n">확인 {checks.length}</b><span className="sb-warnbar-text">{checks[0].text}</span><span className="sb-warnbar-more">{open?'접기':'보기'}</span></button>
   {open&&<div id="sb-checks-panel" className="sb-checks-panel">
    <p className="sb-caption">게임 규칙과 개수가 맞지 않아요. 판이 실제로 그렇다면 그대로 두세요.</p>
    <ul className="sb-check-list">{checks.map((c,i)=><li key={i}>{c.tileKey?<button type="button" className={'sb-check'+(picked===c.tileKey?' is-picked':'')} aria-pressed={picked===c.tileKey} onClick={()=>onPick(picked===c.tileKey?null:c.tileKey!)}>{c.text}</button>:<span className="sb-check">{c.text}</span>}</li>)}</ul>
@@ -396,21 +422,6 @@ export function handEntryLabel(kind:HandKind|undefined,kindName:string,values:Re
  return parts.length?(kind&&kind.properties.length===1&&kind.properties[0].options.some(o=>o.label!==String(o.value))?parts.join(' · '):`${kindName} · ${parts.join(' · ')}`):kindName;
 }
 /**
- * 개인 패(사용자 결정 2026-12-14): 플레이어마다 손에 든 것을 적는다. 평소에는 장수만 보이고, 누르면 그 사람 것만 펼쳐진다.
- * 적을 수 있는 것은 촬영 정의의 개인 영역에서 온다(카탄 자원·개발 카드, 루미큐브 받침대 타일). 누르면 바로 저장한다.
- */
-export function HandsSection({players,kinds,hands,kindLabel,disabled,onHands}:{players:readonly Player[];kinds:readonly HandKind[];hands:Hands;kindLabel:(id:string)=>string;disabled:boolean;onHands:(next:Hands)=>void}){
- const [open,setOpen]=useState<string|null>(null);
- if(!players.length||!kinds.length)return null;
- const player=players.find(p=>p.id===open);
- return <section className="sb-section sb-hands" aria-label="개인 패">
-  <h2>개인 패</h2>
-  <ul className="sb-hand-list">{players.map((p,i)=><li key={p.id}><button type="button" className={'sb-hand-who'+(open===p.id?' is-picked':'')} aria-expanded={open===p.id} onClick={()=>setOpen(open===p.id?null:p.id)}>
-   <Pawn color={p.color} text={String(i+1)} size={24}/><span className="sb-tally-name">{p.name||i+1+'번'}</span><span className="sb-hand-total">{handTotal(hands,p.id)}장</span></button></li>)}</ul>
-  {player&&<HandPanel key={player.id} player={player} kinds={kinds} entries={hands[player.id]??[]} kindLabel={kindLabel} disabled={disabled} onEntries={next=>onHands({...hands,[player.id]:next})} onClose={()=>setOpen(null)}/>}
- </section>;
-}
-/**
  * 개인 패에서 고른 값(draft)은 어느 종류에서 골랐는지를 함께 들고 있다(2026-12-18). 종류를 바꾸면 이전 종류의 값은 쓰이지 않는다.
  * 자원 카드와 개발 카드는 같은 속성 id(variant)를 쓰므로, 종류 없이 id로만 들고 있으면 한 종류의 값이 다른 종류에 남아 보인다.
  */
@@ -447,7 +458,7 @@ export function HandPanel({player,kinds,entries,kindLabel,disabled,onEntries,onC
 }
 
 /**
- * 간단 화면 본문: 보드 → 확인 필요 → 차례 → 플레이어 정보 → 부품. 각 구역은 화면 폭 전체를 쓰는 최상위 구역이다(서로 겹쳐 담지 않는다).
+ * 간단 화면 본문: 보드 → 확인(한 줄 띠) → 플레이어 표(차례·정보·개인 패) → 판 구성(방향 A, 2026-12-19). 각 구역은 화면 폭 전체를 쓰는 최상위 구역이다(서로 겹쳐 담지 않는다).
  * 보드가 아직 없을 때(저장 전·읽는 중·못 읽음)는 보드 자리에 그 상태를 보여 준다.
  */
 export function SimpleBoardContent({view,photos,read,readStarted,boardState,afterBoard,disabled,onTurn,onStep,onPhoto,definition,fixes,onFix,hands,onHands,handsSlot,predictions}:{
@@ -490,7 +501,6 @@ export function SimpleBoardContent({view,photos,read,readStarted,boardState,afte
  const checked=readStarted??(shown.length>0||read.items.length>0);
  const checks=checked?simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition,playerColours,(componentId,_property,value)=>{const n=partName(art.mapping,{componentId,name:value});return n!==value?n:undefined;}):[];
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
- const compactPlayer=tallyItems(pack).length===1&&session.players.length>0;
  return <>
   {shown.length>0?<SimpleBoardView key={session.id} photos={shown} items={read.items} info={read.info} game={game} mapping={art.mapping} artState={art.state} highlight={highlight} onPhoto={onPhoto}
    layerOf={id=>boardLayer(kindCategory(pack,id))} onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)}
@@ -506,11 +516,9 @@ export function SimpleBoardContent({view,photos,read,readStarted,boardState,afte
   {boardState&&<div className={'sb-section sb-board-state'+(shown.length?'':' is-empty')}>{boardState}</div>}
   {afterBoard}
   <CheckList checks={checks} picked={picked??undefined} onPick={key=>setPicked(key,'center')}/>
-  {turn&&session.players.length>0&&!compactPlayer&&<TurnRow players={session.players} current={current} disabled={disabled} onChange={onTurn}/>}
-  <PlayerTally view={view} hands={hands} turn={compactPlayer&&turn?{current,onChange:onTurn}:undefined} disabled={disabled} onStep={onStep}/>
+  <PlayerTable view={view} hands={hands} handKinds={hands&&onHands?handKinds(definition):undefined} kindLabel={id=>read.kindLabel(id)} onHands={onHands} turn={turn?{current,onChange:onTurn}:undefined} disabled={disabled} onStep={onStep}/>
   {handsSlot}
-  {hands&&onHands&&<HandsSection players={session.players} kinds={handKinds(definition)} hands={hands} kindLabel={id=>read.kindLabel(id)} disabled={disabled} onHands={onHands}/>}
-  <PartsGrid tiles={tiles} game={game} mapping={art.mapping} state={art.state} picked={picked??undefined} scrollBlock={pickBlock} playerColours={playerColours} onPick={key=>setPicked(key,'nearest')}
+  <PartsGrid tiles={tiles} game={game} packId={pack.id} kindLabel={id=>read.kindLabel(id)} checks={checks} players={session.players} mapping={art.mapping} state={art.state} picked={picked??undefined} scrollBlock={pickBlock} playerColours={playerColours} onPick={key=>setPicked(key,'nearest')}
    fixer={fixes&&onFix&&read.items.length+tiles.length>0?(t,name)=>{const keys=t.refs.map(read.keyFor).filter(Boolean),parts=t.refs.map(r=>{const q=read.info(r).quantity;return {key:read.keyFor(r),count:q&&q>0?q:1};}).filter(p=>p.key);
     const reads=t.refs.map(r=>{const v=read.info(r);return readValuesOf(read.keyFor(r),v.componentId,v.values);});
     return <PartFixer key={t.key} tile={t} keys={keys} parts={parts} reads={reads} name={name} definition={definition} players={session.players} fixes={fixes} disabled={disabled} onFix={next=>{onFix(next);}} onPaint={next=>{startPaint(next);setPickedTile(t.key);}}/>;}:undefined}

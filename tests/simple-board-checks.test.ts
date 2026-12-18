@@ -46,11 +46,11 @@ test('buildings: a colour with fewer roads than buildings, and a player colour w
  assert.deepEqual(checks.map(c=>c.text),['흰색 도로 1개 · 마을·도시 2개보다 적어요','노랑 마을·도시 0개 · 이 색 플레이어의 말을 못 읽었을 수 있어요']);
 });
 
-test('the warning box starts collapsed as a button with a badge; open shows the full list',()=>{
+test('the warning box is a one-line strip (direction A): count and first line, the list opens on tap',()=>{
  const checks=[{check:{} as any,text:'숲 3개 · 상자에는 4개',tileKey:'k1'},{check:{} as any,text:'노랑 마을·도시 0개'}];
  const closed=renderToStaticMarkup(React.createElement(CheckList,{checks,onPick(){}}));
- assert.match(closed,/<button type="button" class="sb-checks-toggle" aria-expanded="false">/);assert.match(closed,/확인 필요<\/span><span class="sb-checks-badge">2</);
- assert.doesNotMatch(closed,/상자에는|sb-check-list|aria-controls/,'the list is not in the page while collapsed');
+ assert.match(closed,/<button type="button" class="sb-warnbar" aria-expanded="false">/);assert.match(closed,/<b class="sb-warnbar-n">확인 2<\/b><span class="sb-warnbar-text">숲 3개 · 상자에는 4개<\/span>/,'one line: count + first warning');
+ assert.doesNotMatch(closed,/확인 필요|sb-check-list|aria-controls|노랑/,'the list is not in the page while collapsed');
  const open=renderToStaticMarkup(React.createElement(CheckList,{checks,onPick(){},defaultOpen:true,picked:'k1'}));
  assert.match(open,/aria-expanded="true" aria-controls="sb-checks-panel"/);assert.match(open,/id="sb-checks-panel"/);
  assert.match(open,/<button type="button" class="sb-check is-picked" aria-pressed="true">숲 3개 · 상자에는 4개<\/button>/,'a tapped line still picks its tile');assert.match(open,/<span class="sb-check">노랑/);

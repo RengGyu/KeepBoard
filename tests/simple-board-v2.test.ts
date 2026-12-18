@@ -4,7 +4,7 @@ import {register} from 'node:module';import React from 'react';import {renderToS
 register('../docs/board-story/feedback/skip-css.mjs',import.meta.url);(globalThis as any).window??={addEventListener(){},removeEventListener(){}};
 const {catalogPacks,withRestoration}=await import('../gamepacks/catalog');const {effectiveRecognitionPack}=await import('../shared/recognition');
 const {tallyItems,tallyUpdate,tallyValue,partTiles,artVariantFor,artColorFor,artNumberFor,shortTallyLabel,TALLY_NOTE_KEY}=await import('../src/simpleBoardParts');
-const {clampZoom,stepZoom,pieceSize,BOARD_ZOOM,SimpleBoardView}=await import('../src/SimpleBoardView');const {SimpleBoardContent,TurnRow,Pawn,pawnInk,PartsGrid}=await import('../src/SimpleBoardSections');
+const {clampZoom,stepZoom,pieceSize,BOARD_ZOOM,SimpleBoardView}=await import('../src/SimpleBoardView');const {SimpleBoardContent,PlayerTable,Pawn,pawnInk,PartsGrid}=await import('../src/SimpleBoardSections');
 const {simpleRead}=await import('../src/simpleBoard');
 const pack=(id:string)=>effectiveRecognitionPack(withRestoration(structuredClone((catalogPacks as any[]).find(p=>p.id===id))));
 const mapping=(id:string)=>JSON.parse(readFileSync(new URL(`../public/game-art/games/${id}/mapping.json`,import.meta.url),'utf8'));
@@ -72,14 +72,14 @@ function catanView(){
  return {view:{pack:p,session:s,questions:[],briefing:[]} as any,read:simpleRead(p,s.assertions)};
 }
 const labels=(html:string)=>[...html.matchAll(/<section class="sb-section[^"]*" aria-label="([^"]+)"/g)].map(m=>m[1]);
-test('the screen reads top to bottom: board, count checks (round 28), turn, player items, parts; −/＋ sit under the board and no area is a sideways scroller',()=>{
+test('the screen reads top to bottom (direction A): board with overlay tools, one-line check strip, one player table, grouped parts; no view tabs or zoom row',()=>{
  const {view,read}=catanView(),html=renderToStaticMarkup(React.createElement(SimpleBoardContent,{view,photos:view.session.evidence,read,disabled:false,onTurn(){},onStep(){},onPhoto(){}}));
- // 이 합성 판은 지형 일부만 있어 개수 규칙의 확인 필요가 보드 바로 아래에 나온다.
- assert.deepEqual(labels(html),['보드','확인 필요','차례','플레이어 정보','부품']);
- const board=html.slice(html.indexOf('aria-label="보드"'),html.indexOf('aria-label="확인 필요"'));
- assert(board.indexOf('sb-viewport')<board.indexOf('aria-label="축소"'),'zoom buttons under the board');assert.match(board,/aria-label="축소" disabled=""/,'at the minimum, − is off');assert.match(board,/>100%</);
- assert.match(board,/role="radio" aria-checked="true" class="is-on">그림</,'the drawing is shown first');
- assert.match(html,/aria-label="부품"><h2>부품 <span class="sb-count">4<\/span><\/h2>/);assert.match(html,/class="sb-part-name">[^<]+<\/span><span class="sb-part-count">×2</);
+ // 이 합성 판은 지형 일부만 있어 개수 규칙의 확인 띠가 보드 바로 아래에 나온다.
+ assert.deepEqual(labels(html),['보드','확인','플레이어','부품']);
+ const board=html.slice(html.indexOf('aria-label="보드"'),html.indexOf('aria-label="확인"'));
+ assert(board.indexOf('sb-viewport')<board.indexOf('aria-label="축소"'),'zoom buttons overlay the board');assert.match(board,/class="sb-fab sb-fab-br sb-zoom" role="group" aria-label="확대 100%"/);assert.match(board,/aria-label="축소" disabled=""/,'at the minimum, − is off');
+ assert.doesNotMatch(board,/role="radio"|>100%</,'no 판/그림/사진 tabs and no zoom value row');assert.match(board,/data-view="art"/,'the drawing is chosen automatically when the board is not matched');assert.match(board,/aria-pressed="false"[^>]*>원사진</);
+ assert.match(html,/aria-label="부품"><h2>판 구성 <span class="sb-count">4개 읽음<\/span><\/h2>/);assert.match(html,/class="sb-part-name">[^<]+<\/span><span class="sb-part-count">2</);
  assert.doesNotMatch(html,/읽은 것 \d+개/,'no "읽은 것 N개" list');
  const css=readFileSync(new URL('../src/simple-board.css',import.meta.url),'utf8');
  assert.deepEqual([...css.matchAll(/([^{}]+)\{[^}]*overflow(?:-x)?:(?:auto|scroll)/g)].map(m=>m[1].trim()),['.sb-viewport.is-zoomed'],'only the zoomed board scrolls inside');
@@ -90,15 +90,24 @@ test('the board switches between the game-pack drawing and the photo; before any
  const art=renderToStaticMarkup(React.createElement(SimpleBoardView,{photos:photo,items:read.items,info:read.info,game:'catan-base',mapping:mapping('catan'),artState:'ready',onPhoto(){}}));
  assert.equal((art.match(/class="sb-piece/g)??[]).length,4,'every read piece is drawn at its place');assert.doesNotMatch(art,/<img/);
  const failed=renderToStaticMarkup(React.createElement(SimpleBoardView,{photos:photo,items:read.items,info:read.info,game:'catan-base',artState:'failed',onPhoto(){}}));
- assert.match(failed,/<img src="\/g.jpg"/);assert.match(failed,/부품 그림을 불러오지 못해 사진으로 보여 드려요/);assert.match(failed,/>원사진</);
+ assert.match(failed,/<img src="\/g.jpg"/);assert.match(failed,/부품 그림을 불러오지 못해 사진으로 보여 드려요/);assert.match(failed,/class="sb-fab-btn sb-original">원사진</,'no drawing: 원사진 opens the photo');
  const parts=renderToStaticMarkup(React.createElement(PartsGrid,{tiles:partTiles(read.items,read.info,read.labelFor,read.kindLabel),game:'catan-base',mapping:mapping('catan'),state:'ready',onPick(){}}));
- assert.match(parts,/<svg[^>]*>.*class="sb-part-name">숲<\/span><span class="sb-part-count">×2</,'drawing, Korean name and count');
+ assert.match(parts,/<svg[^>]*>.*class="sb-part-name">숲<\/span><span class="sb-part-count">2</,'drawing, Korean name and count');
  assert.equal(renderToStaticMarkup(React.createElement(SimpleBoardView,{photos:[],items:[],info:read.info,game:'x',artState:'ready',onPhoto(){}})),'');
 });
-test('turn shows each player as a pawn in their colour with their seat number; an unknown turn is marked 모름',()=>{
- const html=renderToStaticMarkup(React.createElement(TurnRow,{players,current:'',disabled:false,onChange(){}}));
- assert.deepEqual([...html.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]),['1','2','3']);assert.match(html,/모름/);
- const now=renderToStaticMarkup(React.createElement(TurnRow,{players,current:'p2',disabled:false,onChange(){}}));assert.match(now,/aria-checked="true"[^>]*class="sb-pawn-button is-current"/);assert.match(now,/<span class="sb-pawn-name">둘<\/span>/);assert.doesNotMatch(now,/모름/);
+test('one player table (direction A): turn by row highlight and a 차례 tag, icon headers, unknown values as a faint "?" apart from 0',()=>{
+ const p=pack('catan-base'),items=tallyItems(p),knights=items.find(i=>i.field==='player.development.knightsPlayed')!;
+ const v=(extra:any={})=>({pack:p,session:session({assertions:[{id:'k',field:knights.field,ownerId:'p1',status:'accepted',value:0}],...extra})}) as any;
+ const html=renderToStaticMarkup(React.createElement(PlayerTable,{view:v(),turn:{current:'',onChange(){}},disabled:false,onStep(){}}));
+ assert.deepEqual([...html.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]),['1','2','3']);assert.match(html,/차례 <span class="sb-unk" aria-label="모름">\?<\/span>/,'unknown turn is "?"');
+ assert.match(html,/aria-label="하나 기사 0">0</,'a known 0 is 0');assert.match(html,/aria-label="둘 기사 모름"><span class="sb-unk"/,'unknown is a faint ?');assert.doesNotMatch(html,/>모름</,'no visible 모름 or –');
+ for(const l of ['승점','자원 카드','기사','최장 도로'])assert.match(html,new RegExp(`<svg class="sb-glyph"[^]*?<span>${l}</span>`),l+' has an icon');
+ const now=renderToStaticMarkup(React.createElement(PlayerTable,{view:v(),turn:{current:'p2',onChange(){}},disabled:false,onStep(){}}));
+ assert.match(now,/<tr class="is-now"><th scope="row"><button type="button" role="radio" aria-checked="true"[^>]*><svg[^]*?<span class="sb-who-name">둘<\/span><span class="sb-turn-tag">차례<\/span>/);assert.match(now,/차례 둘/);
+ // 자원 카드는 사람마다 값 하나: 개인 패의 자원 카드 장수가 그 칸이고, "0장"과 "모름"이 나란히 보이지 않는다.
+ const hands={p1:[{componentId:'resource-card',values:{variant:'ore'},count:3}]},kinds=[{componentId:'resource-card',properties:[]}] as any;
+ const withHands=renderToStaticMarkup(React.createElement(PlayerTable,{view:v(),hands,handKinds:kinds,onHands(){},disabled:false,onStep(){}}));
+ assert.match(withHands,/aria-label="하나 자원 카드 3">3</);assert.match(withHands,/aria-label="둘 자원 카드 모름"/);assert.doesNotMatch(withHands,/<span>패<\/span>|장</,'no separate hand column or 0장 when the pack has a resource total');
  assert.equal(pawnInk('#f1eadb'),'#111827');assert.equal(pawnInk('#38445e'),'#ffffff');
  assert.match(renderToStaticMarkup(React.createElement(Pawn,{text:'?'})),/fill="#d1d5db"/,'an unknown pawn is grey');
 });

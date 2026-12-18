@@ -78,7 +78,8 @@ export function pieceSize(box:{width:number;height:number},ratio:number){return 
  * 간단 화면 2차의 보드 칸. 판 그림(게임팩 부품 그림을 읽은 자리에 놓은 것)과 원사진을 오간다.
  * 28회차: 카탄은 지형이 표준 판에 맞으면 정형 판(표준 19칸에 옮겨 그린 것)을 먼저 보여 준다(shared/standardBoard.ts).
  * 확대하지 않으면 화면 폭에 맞고 안쪽 스크롤이 없다. 확대했을 때만 이 칸 안에서 끌어 움직인다(사용자 요청: 드래그는 범위를 알아야 하는 곳만).
- * −/＋와 배율은 보드 밑에 있다. 사진이 여러 장이면 보드 밑에서 넘긴다.
+ * 방향 A(사용자 결정 2026-12-19): 보기 탭(판/그림/사진)과 배율 줄이 없다. 보기는 저절로 고르고(판을 맞추면 판, 못 맞추면 그림, 그림이 없으면 사진),
+ * 판 위 겹침 단추로 원사진 보기(다시 누르면 돌아감), −/＋, 사진이 여러 장이면 ‹ 사진 1/2 ›를 둔다.
  */
 export function SimpleBoardView({photos,items,info,game,mapping,artState,highlight,onPhoto,selected,onPiece,pieceLabel,doubtful,disabled,fixing,layerOf,moveSlot,placeOf,moving,onPlace,onMoveCancel}:{
  photos:readonly Evidence[];items:readonly PinItem[];info:(ref:Ref)=>PhotoMapPieceInfo;game:string;mapping?:ArtMapping;artState:'loading'|'ready'|'failed';
@@ -202,6 +203,7 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
    {ghost&&<circle cx={ghost.x*V[2]+V[0]} cy={ghost.y*V[3]+V[1]} r={30} fill="#2563eb" fillOpacity={.45}/>}
   </svg>;})();
  return <section className="sb-section sb-board" aria-label="보드">
+  <div className="sb-stage">
   <div ref={viewport} className={'sb-viewport'+(zoom>BOARD_ZOOM.min?' is-zoomed':'')} style={{aspectRatio:`${ratio} / 1`}} data-board-viewport="" onPointerDownCapture={()=>{dragged.current=false;}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
    <div ref={surfaceRef} className="sb-surface" style={{width:zoom*100+'%',aspectRatio:`${ratio} / 1`}} data-view={view}>
     {view==='board'&&board?<><StandardBoardView board={board} items={pins} info={info} game={game} mapping={mapping} highlight={highlight}/>{spots.map(boardButton)}{marks}
@@ -221,27 +223,23 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
     {view==='photo'&&picked&&<span className="sb-select-ring" aria-hidden="true" style={{left:pct(picked.box.x),top:pct(picked.box.y),width:pct(picked.box.width),height:pct(picked.box.height)}}/>}
    </div>
   </div>
-  <div className="sb-board-tools">
-   {drawable?<div className="sb-switch" role="radiogroup" aria-label="보기">
-    {board&&<button type="button" role="radio" aria-checked={view==='board'} className={view==='board'?'is-on':''} onClick={()=>switchMode('board')}>판</button>}
-    {showArt&&<button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>switchMode('art')}>그림</button>}
-    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>switchMode('photo')}>사진</button>
-   </div>:<button type="button" className="sb-tool sb-original" onClick={()=>onPhoto(photo)}>원사진</button>}
-   <div className="sb-zoom" role="group" aria-label="확대">
-    <button type="button" className="sb-tool" aria-label="축소" disabled={zoom<=BOARD_ZOOM.min} onClick={()=>zoomTo(stepZoom(zoom,-1))}>−</button>
-    <output className="sb-zoom-value" aria-label="배율">{Math.round(zoom*100)}%</output>
-    <button type="button" className="sb-tool" aria-label="확대" disabled={zoom>=BOARD_ZOOM.max} onClick={()=>zoomTo(stepZoom(zoom,1))}>＋</button>
-   </div>
-  </div>
-  {photos.length>1&&<div className="sb-pager" role="group" aria-label="사진 넘기기">
-   <button type="button" className="sb-tool" aria-label="앞 사진" disabled={index===0} onClick={()=>{setPage(index-1);resetZoom();}}>‹</button>
+  {/* 방향 A(2026-12-19): 보기 탭·배율 줄 대신 판 위 작은 겹침 단추. 보기는 저절로(판 → 그림 → 사진) 고르고, 원사진은 사진 위에서 모든 조각(판 자리를 못 찾은 것 포함)을 누르게 한다. */}
+  <div className="sb-fab sb-fab-tr">{drawable?<button type="button" className="sb-fab-btn" aria-pressed={view==='photo'} disabled={!!moving} onClick={()=>switchMode(view==='photo'?'board':'photo')}>{view==='photo'?(board?'판':'그림'):'원사진'}</button>
+   :<button type="button" className="sb-fab-btn sb-original" onClick={()=>onPhoto(photo)}>원사진</button>}</div>
+  {photos.length>1&&<div className="sb-fab sb-fab-bl sb-pager" role="group" aria-label="사진 넘기기">
+   <button type="button" className="sb-fab-btn" aria-label="앞 사진" disabled={index===0} onClick={()=>{setPage(index-1);resetZoom();}}>‹</button>
    <span className="sb-page">사진 {index+1}/{photos.length}</span>
-   <button type="button" className="sb-tool" aria-label="다음 사진" disabled={index>=photos.length-1} onClick={()=>{setPage(index+1);resetZoom();}}>›</button>
+   <button type="button" className="sb-fab-btn" aria-label="다음 사진" disabled={index>=photos.length-1} onClick={()=>{setPage(index+1);resetZoom();}}>›</button>
   </div>}
+  <div className="sb-fab sb-fab-br sb-zoom" role="group" aria-label={`확대 ${Math.round(zoom*100)}%`}>
+   <button type="button" className="sb-fab-btn" aria-label="축소" disabled={zoom<=BOARD_ZOOM.min} onClick={()=>zoomTo(stepZoom(zoom,-1))}>−</button>
+   <button type="button" className="sb-fab-btn" aria-label="확대" disabled={zoom>=BOARD_ZOOM.max} onClick={()=>zoomTo(stepZoom(zoom,1))}>＋</button>
+  </div>
+  </div>
   {moving&&<div role="status" style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><p className="sb-caption" style={{margin:0,flex:1}}>{!board?'판 보기를 만들지 못해 자리를 옮길 수 없어요.':!movingInfo?'이 조각은 판 위에서 옮길 수 없어요.':moveNote||`${pieceLabel?.(moving)??'조각'}: 옮길 빈 자리(파란 점)를 판에서 누르세요.`}</p>
    {onMoveCancel&&<button type="button" className="button text small-button" onClick={()=>{setMoveNote('');onMoveCancel();}}>취소</button>}</div>}
   {!moving&&moveNote&&<p className="sb-caption" role="status">{moveNote}</p>}
-  {view==='board'&&unplaced>0&&<p className="sb-caption">판 자리를 찾지 못한 부품 {unplaced}개는 그림·사진에서 볼 수 있어요.</p>}
+  {view==='board'&&unplaced>0&&<p className="sb-caption">판 자리를 찾지 못한 부품 {unplaced}개는 원사진에서 누를 수 있어요.</p>}
   {artState==='failed'&&<p className="sb-caption">부품 그림을 불러오지 못해 사진으로 보여 드려요.</p>}
  </section>;
 }

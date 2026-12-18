@@ -5,6 +5,7 @@ import {artVariantLabel,type ArtMapping} from './artResolver';
 import {physicalOnlyField} from '../shared/gameEssentials';
 import {readoutColor} from './pieceReadoutArt';
 import type {Hands} from './simpleHands';
+import COUNT_RULES from '../gamepacks/count-rules.json';
 /**
  * 간단 화면 2차(사용자 요청 2026-12-10): 판 그림·부품 목록·플레이어 정보에 쓰는 계산. 화면 코드와 떼어 두어 시험할 수 있게 한다.
  * 게임 이름을 모른다. 그림은 게임팩 그림 표(public/game-art/games/<id>/mapping.json)에서, 플레이어 항목은 게임팩 필드에서 찾는다.
@@ -25,10 +26,7 @@ export function partTiles(items:readonly Ref[],info:(ref:Ref)=>PhotoMapPieceInfo
  return [...tiles.values()].sort((a,b)=>order.get(a.componentId??'')!-order.get(b.componentId??'')!||b.count-a.count);
 }
 
-/** 부품 목록 묶음(플레이어 말 색별, 숫자 토큰 2..12, 기타, 접히는 정적 판 타일). */
-export interface PartGroup {key:string;label:string;count:number;tiles:PartTile[];color?:string;collapsible?:boolean}
 const TI4_POOL_ORDER:Record<string,number>={tactic:0,fleet:1,strategy:2};
-const STATIC_TILE_KINDS=new Set(['terrain','harbor','systems']);
 const NON_PLAYER_COLOR_KINDS=new Set(['robber','trade','cards']);
 function tileColourInfo(tile:PartTile){
  if(tile.componentId&&NON_PLAYER_COLOR_KINDS.has(tile.componentId))return null;
@@ -47,50 +45,6 @@ function poolRank(values:Record<string,unknown>){
 export function isUniqueSystemTile(tile:Pick<PartTile,'componentId'|'count'>):boolean{
  return tile.componentId==='systems'&&tile.count===1;
 }
-/** 부품 목록을 종류·색별로 묶고 정렬한다: 플레이어 말(색별) → 숫자 토큰(2..12) → 기타 → 정적 판 타일(지형·성계, 기본 접힘). */
-export function partGroups(tiles:readonly PartTile[],playerColours:readonly string[]=[]):PartGroup[]{
- const byColor=new Map<string,{label:string;color:string;tiles:PartTile[]}>();
- const numbers:PartTile[]=[],other:PartTile[]=[],terrains:PartTile[]=[],systems:PartTile[]=[];
- for(const t of tiles){
-  if(t.componentId==='systems'){systems.push(t);continue;}
-  if(t.componentId==='terrain'||t.componentId==='harbor'){terrains.push(t);continue;}
-  if(t.componentId==='number-token'){numbers.push(t);continue;}
-  const c=tileColourInfo(t);
-  if(c&&!STATIC_TILE_KINDS.has(t.componentId??'')){
-   const g=byColor.get(c.name)??{label:c.label,color:c.color,tiles:[]};
-   g.tiles.push(t);byColor.set(c.name,g);continue;
-  }
-  other.push(t);
- }
- const seatOrder=playerColours.map(c=>readoutColor(c)?.name??c.trim().toLowerCase());
- const colorGroups=[...byColor.entries()].sort(([a],[b])=>{
-  const ia=seatOrder.indexOf(a),ib=seatOrder.indexOf(b);
-  if(ia>=0&&ib>=0)return ia-ib;if(ia>=0)return -1;if(ib>=0)return 1;return 0;
- }).map(([name,g])=>{
-  const kindOrder=new Map<string,number>();
-  for(const t of g.tiles)if(!kindOrder.has(t.componentId??''))kindOrder.set(t.componentId??'',kindOrder.size);
-  const sorted=[...g.tiles].sort((a,b)=>{
-   const ka=kindOrder.get(a.componentId??'')!,kb=kindOrder.get(b.componentId??'')!;
-   if(ka!==kb)return ka-kb;
-   if(a.componentId==='command'&&b.componentId==='command')return poolRank(a.values)-poolRank(b.values)||b.count-a.count;
-   return b.count-a.count;
-  });
-  return {key:'color:'+name,label:g.label,color:g.color,count:sorted.reduce((n,t)=>n+t.count,0),tiles:sorted};
- });
- const out:PartGroup[]=[...colorGroups];
- if(numbers.length){
-  const sorted=[...numbers].sort((a,b)=>(artNumberFor(a.values)??999)-(artNumberFor(b.values)??999)||a.name.localeCompare(b.name));
-  out.push({key:'numbers',label:'숫자 토큰',count:sorted.reduce((n,t)=>n+t.count,0),tiles:sorted});
- }
- if(other.length)out.push({key:'other',label:'기타',count:other.reduce((n,t)=>n+t.count,0),tiles:other});
- if(terrains.length){
-  const hasTerrain=terrains.some(t=>t.componentId==='terrain'),hasHarbor=terrains.some(t=>t.componentId==='harbor');
-  out.push({key:'static:terrain',label:hasTerrain&&hasHarbor?'지형 · 항구':hasHarbor?'항구':'지형',count:terrains.reduce((n,t)=>n+t.count,0),tiles:terrains,collapsible:true});
- }
- if(systems.length)out.push({key:'static:systems',label:'성계',count:systems.reduce((n,t)=>n+t.count,0),tiles:systems,collapsible:true});
- return out;
-}
-
 const norm=(v:string)=>v.trim().toLowerCase();
 /**
  * 읽은 값에 맞는 그림 변형을 고른다. 값이 변형 이름과 같거나 낱말 하나가 같으면 그것, 아니면 기본형(또는 첫 대표형).
@@ -188,4 +142,89 @@ export function turnPlayer(session:Session,field:{key:string;stores:'id'|'name'}
 /** 차례 저장 본문. 이름 필드에는 플레이어 이름을 적는다. */
 export function turnUpdate(session:Session,field:{key:string;stores:'id'|'name'},playerId:string|null){
  const p=session.players.find(x=>x.id===playerId);return {answers:[{field:field.key,value:(p?field.stores==='id'?p.id:p.name||p.id:null) as Value}]};
+}
+
+// ── 방향 A(정리형, 사용자 결정 2026-12-19): 부품 목록을 종류별 묶음으로 ──
+/** 한 종류의 규칙 개수: 게임팩 개수 규칙(gamepacks/count-rules.json)의 "상자에 딱 이만큼"(색·플레이어별 규칙 제외). 규칙이 없으면 비어 있다. */
+export interface KindExpectation {total?:number;by?:string;each?:Record<string,number>}
+interface CountRule {kind:string;exactly?:number|Record<string,number>;perColour?:boolean;perPlayer?:boolean;by?:string}
+export function countExpectations(packId:string):Map<string,KindExpectation>{
+ const out=new Map<string,KindExpectation>(),rules=(COUNT_RULES as unknown as {packs:Record<string,CountRule[]>}).packs[packId]??[];
+ for(const r of rules){
+  if(r.perColour||r.perPlayer||r.exactly===undefined)continue;
+  const e=out.get(r.kind)??{};out.set(r.kind,e);
+  if(typeof r.exactly==='number')e.total=r.exactly;
+  else if(r.by){e.by=r.by;e.each=r.exactly;e.total??=Object.values(r.exactly).reduce((n,x)=>n+x,0);}
+ }
+ return out;
+}
+/** 부품 이름에서 색 부분을 뺀 것("빨강 · 수송선" → "수송선"). 색만 있으면 종류 이름. */
+export function withoutColour(name:string,kind:string){const rest=name.split(' · ').filter(p=>!readoutColor(p));return rest.length&&rest.join(' · ')!==kind?rest.join(' · '):kind;}
+/** 묶음 안 한 칸: 읽은 칸(tile)이 있거나, 규칙에는 있는데 0개 읽힌 값(value). */
+export interface PartCell {key:string;name:string;count:number;expected?:number;tile?:PartTile;value?:string;/** 규칙 개수와 어긋남. */bad?:boolean}
+export interface ColourRow {name:string;label:string;color:string;cells:Record<string,PartCell>}
+export type PartSection=
+ |{type:'chips';key:string;label:string;componentId:string;count:number;expected?:number;cells:PartCell[]}
+ |{type:'tokens';key:string;label:string;componentId:string;count:number;expected?:number;cells:PartCell[]}
+ |{type:'names';key:string;label:string;count:number;expected?:number;cells:PartCell[]}
+ |{type:'list';key:string;label:string;count:number;expected?:number;cells:PartCell[]}
+ |{type:'table';key:string;label:string;count:number;columns:{id:string;label:string;componentId:string}[];rows:ColourRow[]}
+ |{type:'colourChips';key:string;label:string;count:number;rows:(ColourRow&{list:PartCell[]})[]};
+const cellOf=(t:PartTile,name=t.name):PartCell=>({key:t.key,name,count:t.count,tile:t});
+const sum=(xs:readonly {count:number}[])=>xs.reduce((n,x)=>n+x.count,0);
+/**
+ * 부품 묶음(방향 A): 지형·항구(그림 칩) → 숫자 토큰(한 판) → 시스템 타일(이름 칩) → 색 × 종류 표 → 색별 칩 → 기타.
+ * 규칙 개수는 countExpectations에서만 가져오고, 규칙에 있는데 0개 읽힌 값도 칸으로 보인다(누를 수는 없다).
+ * 색 × 종류 표: 색마다 한 종류가 한 칸뿐인 종류(카탄 마을·도시·도로)는 한 표에 모은다. 한 색에 여러 칸인 종류는 이름이 4가지 이하면 그 종류의 표(TI4 지휘 토큰 전술·함대·전략), 많으면 색별 칩(TI4 유닛).
+ */
+export function partSections(tiles:readonly PartTile[],opts:{packId:string;kindLabel:(id:string|null)=>string;playerColours?:readonly string[];valueName?:(componentId:string,value:string)=>string}):PartSection[]{
+ const exp=countExpectations(opts.packId),kindLabel=opts.kindLabel,seat=(opts.playerColours??[]).map(c=>readoutColor(c)?.name??c.trim().toLowerCase());
+ const out:PartSection[]=[],used=new Set<PartTile>();
+ const valued=(componentId:string,type:'chips'|'tokens',label:string)=>{
+  const mine=tiles.filter(t=>t.componentId===componentId);if(!mine.length)return;mine.forEach(t=>used.add(t));
+  const e=exp.get(componentId),cells:PartCell[]=[];
+  if(e?.by&&e.each){
+   // 모자란 값은 전체가 다 찼을 때만 어긋남으로 칠한다(shared/countChecks와 같은 규칙: 판 일부만 찍으면 다 모자라 보인다).
+   const full=sum(mine)>=(e.total??0);
+   for(const [v,want] of Object.entries(e.each)){const hit=mine.filter(t=>String(t.values[e.by!])===v),read=sum(hit),bad=read>want||(read<want&&full);
+    if(hit.length)hit.forEach(t=>cells.push({...cellOf(t),expected:want,bad}));
+    else cells.push({key:componentId+'\u0000'+v,name:opts.valueName?.(componentId,v)??v,count:0,expected:want,value:v,bad});}
+   for(const t of mine){const v=t.values[e.by];if(!Object.keys(e.each).includes(String(v)))cells.push({...cellOf(t),bad:v!==undefined&&v!==null&&v!==''});}
+  }else cells.push(...mine.map(t=>cellOf(t)));
+  if(type==='tokens')cells.sort((a,b)=>(Number(a.value??artNumberFor(a.tile?.values??{}))||999)-(Number(b.value??artNumberFor(b.tile?.values??{}))||999));
+  out.push({type,key:'kind:'+componentId,label,componentId,count:sum(mine),expected:e?.total,cells});
+ };
+ valued('terrain','chips',kindLabel('terrain'));valued('harbor','chips',kindLabel('harbor'));valued('number-token','tokens',kindLabel('number-token'));
+ const systems=tiles.filter(t=>t.componentId==='systems');
+ if(systems.length){systems.forEach(t=>used.add(t));out.push({type:'names',key:'kind:systems',label:kindLabel('systems'),count:sum(systems),expected:exp.get('systems')?.total,cells:systems.map(t=>cellOf(t))});}
+ // 색 있는 말.
+ const coloured=new Map<string,{name:string;label:string;color:string}>(),colourOf=new Map<PartTile,string>();
+ for(const t of tiles){if(used.has(t))continue;const c=tileColourInfo(t);if(!c)continue;colourOf.set(t,c.name);coloured.set(c.name,c);}
+ const order=(names:Iterable<string>)=>[...new Set(names)].sort((a,b)=>{const ia=seat.indexOf(a),ib=seat.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
+ const rowFor=(name:string):ColourRow=>{const c=coloured.get(name)??readoutColor(name);return {name,label:c?.label??name,color:c?.color??'#d1d5db',cells:{}};};
+ const kinds=[...new Set([...colourOf.keys()].map(t=>t.componentId!))];
+ const single=kinds.filter(k=>{const seen=new Set<string>();for(const [t,c] of colourOf)if(t.componentId===k){if(seen.has(c))return false;seen.add(c);}return true;});
+ if(single.length){
+  const rows=order([...seat.filter(s=>!!readoutColor(s)),...[...colourOf].filter(([t])=>single.includes(t.componentId!)).map(([,c])=>c)]).map(rowFor);
+  for(const [t,c] of colourOf)if(single.includes(t.componentId!)){used.add(t);rows.find(r=>r.name===c)!.cells[t.componentId!]=cellOf(t);}
+  out.push({type:'table',key:'colours',label:'색별 말',count:rows.reduce((n,r)=>n+sum(Object.values(r.cells)),0),columns:single.map(k=>({id:k,label:kindLabel(k),componentId:k})),rows});
+ }
+ for(const k of kinds.filter(k=>!single.includes(k))){
+  const mine=[...colourOf].filter(([t])=>t.componentId===k),label=kindLabel(k),names=[...new Set(mine.map(([t])=>withoutColour(t.name,label)))];
+  mine.forEach(([t])=>used.add(t));
+  if(names.length<=4){
+   const rank=(n:string)=>Math.min(...mine.filter(([t])=>withoutColour(t.name,label)===n).map(([t])=>poolRank(t.values)));
+   const columns=[...names].sort((a,b)=>rank(a)-rank(b)).map(n=>({id:n,label:n,componentId:k}));
+   const rows=order(mine.map(([,c])=>c)).map(rowFor);
+   for(const [t,c] of mine){const row=rows.find(r=>r.name===c)!,id=withoutColour(t.name,label),had=row.cells[id];row.cells[id]=had?{...had,count:had.count+t.count}:cellOf(t);}
+   out.push({type:'table',key:'kind:'+k,label,count:sum(mine.map(([t])=>t)),columns,rows});
+  }else{
+   const rows=order(mine.map(([,c])=>c)).map(name=>({...rowFor(name),list:mine.filter(([,c])=>c===name).map(([t])=>cellOf(t,withoutColour(t.name,label)))}));
+   out.push({type:'colourChips',key:'kind:'+k,label:`${label} (색별)`,count:sum(mine.map(([t])=>t)),rows});
+  }
+ }
+ const rest=tiles.filter(t=>!used.has(t));
+ if(rest.length){const ids=[...new Set(rest.map(t=>t.componentId))],all=ids.every(id=>id&&exp.get(id)?.total!==undefined);
+  out.push({type:'list',key:'other',label:'기타',count:sum(rest),expected:all?ids.reduce((n,id)=>n+exp.get(id!)!.total!,0):undefined,cells:rest.map(t=>cellOf(t))});}
+ return out;
 }
