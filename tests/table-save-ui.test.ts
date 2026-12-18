@@ -13,7 +13,8 @@ function mount(component:(props:any)=>any,initial:any){
  function render(next=props){props=next;cursor=0;pending=[];const previous=internals.H;internals.H=dispatcher;try{tree=component(props);}finally{internals.H=previous;}for(const effect of pending)effect();return tree;}
  render();return {render,get tree(){return tree;},dispose(){for(const slot of slots)slot?.cleanup?.();}};
 }
-function nodes(tree:any):any[]{if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);return [tree,...nodes(tree.props?.children)];}
+// 간단 화면의 저장 전 사진·저장 구역은 SimpleBoardContent의 afterBoard 자리로 넘겨진다(2026-12-18).
+function nodes(tree:any):any[]{if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);return [tree,...nodes(tree.props?.children),...nodes(tree.props?.afterBoard)];}
 const text=(node:any):string=>typeof node==='string'||typeof node==='number'?String(node):Array.isArray(node)?node.map(text).join(''):node?.props?text(node.props.children):'';
 const find=(tree:any,predicate:(node:any)=>boolean)=>{const node=nodes(tree).find(predicate);assert(node,'actual component control missing');return node;};
 const tick=async(n=3)=>{for(let i=0;i<n;i++)await new Promise(r=>setTimeout(r,0));};

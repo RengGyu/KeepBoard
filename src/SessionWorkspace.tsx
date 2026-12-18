@@ -45,7 +45,7 @@ import {readHands,handsUpdate,handKinds} from './simpleHands';
 import {SimpleBoardContent} from './SimpleBoardSections';
 import {InviteSection,inviteAllowed} from './RoomInviteSection';
 import {RoomHandsSection,handFromRead} from './RoomHands';
-import {tallyUpdate,turnField,turnUpdate} from './simpleBoardParts';
+import {handsResourceSync,tallyUpdate,turnField,turnUpdate} from './simpleBoardParts';
 import {PhotoReadingNotices} from './PhotoReadingNotice.tsx';
 import {type ReadingCorrectionTarget} from './areaReadingGaps';
 import { PlayersDialog } from './Dialogs';
@@ -647,27 +647,32 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
         <div className="button-row"><button type="button" className="button primary table-save-reread" disabled={!idle||!hostedAvailable} onClick={()=>fire(rereadUnreadPhotos(unread.map(p=>p.id)))}>다시 읽기</button></div></div>
       :!started&&!prevEpoch?<p className="sb-board-empty">{waiting.length?`사진 ${waiting.length}장 · 아직 읽지 않았어요`:'아직 보드가 없어요'}</p>
       :read.items.length===0?<p className="sb-board-empty">읽은 부품이 없어요</p>:undefined;
+    const preRead=!started&&!prevEpoch;
+    const hasUnreadOnly=unread.length>0&&read.items.length===0&&!epochHasRead(session.assertions,session.captureEpoch);
+    const readStarted=!!shownEpoch&&!tableReading&&!hasUnreadOnly;
+    const currentHands=editable&&!seatRoom?readHands(session):undefined;
     // 다른 저장은 고친 내용 저장이 끝난 뒤에 보낸다(응답 순서가 섞여 화면이 뒤로 가지 않게).
     const afterFixes=(task:()=>Promise<unknown>)=>fire(flushFixes().then(task));
-    const tallyStep=(item:import('./simpleBoardParts').TallyItem,playerId:string,step:number)=>afterFixes(()=>mutate(()=>api.update(session.id,tallyUpdate(session,item,playerId,step))));
+    const tallyStep=(item:import('./simpleBoardParts').TallyItem,playerId:string,step:number)=>afterFixes(()=>mutate(()=>api.update(session.id,tallyUpdate(session,item,playerId,step,currentHands))));
+    const saveSection=!started&&!session.room?<section className="simple-save sb-section" aria-label="사진과 저장">
+      {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>afterFixes(()=>mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
+      {waiting.length>0?<div className="simple-actions"><button type="button" className="button secondary simple-add" disabled={!idle||waiting.length>=SCAN_LIMIT} onClick={()=>upload.current?.click()}><Camera size={20} aria-hidden="true"/>사진 추가</button><button type="button" className="button primary simple-save-button" disabled={!idle} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>
+        :<button type="button" className="button primary simple-add" disabled={!idle} onClick={()=>upload.current?.click()}><Camera size={22} aria-hidden="true"/>사진 추가</button>}
+    </section>:null;
     return <div ref={workspace} className="correction-workspace simple-board is-public">
       <header className="correction-heading"><button className="icon-button cw-back" aria-label="내 보드로" disabled={locked} onClick={onBack}><ArrowLeft size={22}/></button><div className="cw-title"><div className="cw-title-line"><h1>{session.name}</h1></div><p><span className="cw-saved">{savedLabel}</span></p></div>
         <div className="cw-actions"><details className="cw-more"><summary aria-label="보드 메뉴" title="보드 메뉴"><MoreHorizontal size={20}/></summary><div className="cw-more-menu"><button className="button text small-button" disabled={locked} onClick={event=>{closeMenu(event);fire(flush().then(()=>setEditingPlayers(true)));}}><Users size={18}/><span>플레이어 이름·색</span></button>{onNewBoard&&<button className="button text small-button cw-new-board" disabled={locked} onClick={onNewBoard}><Plus size={17}/>새 보드</button>}</div></details></div>
       </header>
       {saveFeedback > 0 && <BoardEvent key={saveFeedback} kind="save"/>}
-      <SimpleBoardContent view={view} photos={shownEpoch?boardPhotos.filter(e=>e.captureEpoch===shownEpoch):[]} read={read} boardState={boardState} disabled={locked||!editable} onPhoto={found=>setPhoto({evidence:found})}
+      <SimpleBoardContent view={view} photos={shownEpoch?boardPhotos.filter(e=>e.captureEpoch===shownEpoch):[]} read={read} readStarted={readStarted} boardState={boardState} afterBoard={preRead?saveSection:undefined} disabled={locked||!editable} onPhoto={found=>setPhoto({evidence:found})}
         onTurn={id=>{const field=turnField(view.pack);if(field)afterFixes(()=>mutate(()=>api.update(session.id,turnUpdate(session,field,id))));}} onStep={tallyStep}
         definition={definition??photoDefinitionFor(view.pack)} fixes={started&&editable?fixes:undefined} onFix={next=>fixQueue.current!.edit(next)}
-        hands={editable&&!seatRoom?readHands(session):undefined} onHands={next=>afterFixes(()=>mutate(()=>api.update(session.id,handsUpdate(next))))}
+        hands={currentHands} onHands={next=>{const answers=handsResourceSync(view.pack,currentHands??{},next);afterFixes(()=>mutate(()=>api.update(session.id,{...handsUpdate(next),...(answers.length?{answers}:{})})));}}
         handsSlot={seatRoom&&view.roomAccess?(()=>{const def=definition??photoDefinitionFor(view.pack),kinds=handKinds(def),me=view.roomAccess.playerId;
          return <RoomHandsSection players={session.players} notes={session.notes} me={me} role={view.roomAccess.role} privacy={session.room?.handPrivacy} kinds={kinds} kindLabel={id=>read.kindLabel(id)} disabled={locked}
           onSave={(playerId,entries,proxy)=>afterFixes(()=>mutate(()=>api.saveHand(session.id,playerId,entries,proxy)))}
           photo={{open:()=>fire(changeOwner(me)),read:handFromRead(simpleRead(view.pack,session.assertions,me),kinds)}}/>;})():undefined}/>
-      {!started&&!session.room&&<section className="simple-save sb-section" aria-label="사진과 저장">
-        {waiting.length>0&&<ul className="simple-photos" aria-label="저장할 사진">{waiting.map((p,i)=><li key={p.id}><button type="button" className="simple-photo" aria-label={`사진 ${i+1} 크게 보기`} onClick={()=>setPhoto({evidence:p})}><img src={p.thumbnailUrl??p.url} alt="" loading="lazy"/></button><button type="button" className="simple-photo-remove" aria-label={`사진 ${i+1} 지우기`} disabled={!idle} onClick={()=>afterFixes(()=>mutate(()=>api.removeEvidence(session.id,p.id),'사진을 지웠어요'))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
-        {waiting.length>0?<div className="simple-actions"><button type="button" className="button secondary simple-add" disabled={!idle||waiting.length>=SCAN_LIMIT} onClick={()=>upload.current?.click()}><Camera size={20} aria-hidden="true"/>사진 추가</button><button type="button" className="button primary simple-save-button" disabled={!idle} onClick={()=>fire(saveBoard())}><Save size={20} aria-hidden="true"/>저장</button></div>
-          :<button type="button" className="button primary simple-add" disabled={!idle} onClick={()=>upload.current?.click()}><Camera size={22} aria-hidden="true"/>사진 추가</button>}
-      </section>}
+      {!preRead&&saveSection}
       {started&&!tableReading&&!session.room&&editable&&<section className="simple-next sb-section" aria-label="이어서 저장">
         <p className="simple-note">게임을 이어 하다 다시 멈추면 눌러요. 지금 저장은 그대로 남아요.</p>
         <button type="button" className="button secondary simple-continue" disabled={!idle} onClick={()=>fire(continueBoard())}><Camera size={20} aria-hidden="true"/>이어서 저장</button>

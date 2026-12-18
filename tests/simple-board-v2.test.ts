@@ -95,10 +95,10 @@ test('the board switches between the game-pack drawing and the photo; before any
  assert.match(parts,/<svg[^>]*>.*class="sb-part-name">숲<\/span><span class="sb-part-count">×2</,'drawing, Korean name and count');
  assert.equal(renderToStaticMarkup(React.createElement(SimpleBoardView,{photos:[],items:[],info:read.info,game:'x',artState:'ready',onPhoto(){}})),'');
 });
-test('turn shows each player as a pawn in their colour with their seat number; an unknown turn is "?"',()=>{
+test('turn shows each player as a pawn in their colour with their seat number; an unknown turn is marked 모름',()=>{
  const html=renderToStaticMarkup(React.createElement(TurnRow,{players,current:'',disabled:false,onChange(){}}));
- assert.deepEqual([...html.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]),['?','1','2','3']);assert.match(html,/모름/);
- const now=renderToStaticMarkup(React.createElement(TurnRow,{players,current:'p2',disabled:false,onChange(){}}));assert.match(now,/aria-checked="true"[^>]*class="sb-pawn-button is-current"/);assert.match(now,/<span>둘<\/span>/);
+ assert.deepEqual([...html.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]),['1','2','3']);assert.match(html,/모름/);
+ const now=renderToStaticMarkup(React.createElement(TurnRow,{players,current:'p2',disabled:false,onChange(){}}));assert.match(now,/aria-checked="true"[^>]*class="sb-pawn-button is-current"/);assert.match(now,/<span class="sb-pawn-name">둘<\/span>/);assert.doesNotMatch(now,/모름/);
  assert.equal(pawnInk('#f1eadb'),'#111827');assert.equal(pawnInk('#38445e'),'#ffffff');
  assert.match(renderToStaticMarkup(React.createElement(Pawn,{text:'?'})),/fill="#d1d5db"/,'an unknown pawn is grey');
 });

@@ -4,6 +4,7 @@ import type {PhotoMapPieceInfo} from '../shared/photoMapProjection';
 import {artVariantLabel,type ArtMapping} from './artResolver';
 import {physicalOnlyField} from '../shared/gameEssentials';
 import {readoutColor} from './pieceReadoutArt';
+import type {Hands} from './simpleHands';
 /**
  * 간단 화면 2차(사용자 요청 2026-12-10): 판 그림·부품 목록·플레이어 정보에 쓰는 계산. 화면 코드와 떼어 두어 시험할 수 있게 한다.
  * 게임 이름을 모른다. 그림은 게임팩 그림 표(public/game-art/games/<id>/mapping.json)에서, 플레이어 항목은 게임팩 필드에서 찾는다.
@@ -22,6 +23,72 @@ export function partTiles(items:readonly Ref[],info:(ref:Ref)=>PhotoMapPieceInfo
  }
  // 종류는 처음 나온 순서대로, 같은 종류 안에서는 많은 것부터.
  return [...tiles.values()].sort((a,b)=>order.get(a.componentId??'')!-order.get(b.componentId??'')!||b.count-a.count);
+}
+
+/** 부품 목록 묶음(플레이어 말 색별, 숫자 토큰 2..12, 기타, 접히는 정적 판 타일). */
+export interface PartGroup {key:string;label:string;count:number;tiles:PartTile[];color?:string;collapsible?:boolean}
+const TI4_POOL_ORDER:Record<string,number>={tactic:0,fleet:1,strategy:2};
+const STATIC_TILE_KINDS=new Set(['terrain','harbor','systems']);
+const NON_PLAYER_COLOR_KINDS=new Set(['robber','trade','cards']);
+function tileColourInfo(tile:PartTile){
+ if(tile.componentId&&NON_PLAYER_COLOR_KINDS.has(tile.componentId))return null;
+ for(const [id,raw] of Object.entries(tile.values)){
+  if(!/colou?r|owner/i.test(id)||typeof raw!=='string')continue;
+  const found=readoutColor(raw)??readoutColor(raw.trim().split(/\s+/)[0]);
+  if(found)return found;
+ }
+ return null;
+}
+function poolRank(values:Record<string,unknown>){
+ const p=typeof values.pool==='string'?values.pool.trim().toLowerCase():'';
+ return TI4_POOL_ORDER[p]??99;
+}
+/** 고유 시스템 타일(개수 1)은 부품 목록에서 "×1"을 생략한다. */
+export function isUniqueSystemTile(tile:Pick<PartTile,'componentId'|'count'>):boolean{
+ return tile.componentId==='systems'&&tile.count===1;
+}
+/** 부품 목록을 종류·색별로 묶고 정렬한다: 플레이어 말(색별) → 숫자 토큰(2..12) → 기타 → 정적 판 타일(지형·성계, 기본 접힘). */
+export function partGroups(tiles:readonly PartTile[],playerColours:readonly string[]=[]):PartGroup[]{
+ const byColor=new Map<string,{label:string;color:string;tiles:PartTile[]}>();
+ const numbers:PartTile[]=[],other:PartTile[]=[],terrains:PartTile[]=[],systems:PartTile[]=[];
+ for(const t of tiles){
+  if(t.componentId==='systems'){systems.push(t);continue;}
+  if(t.componentId==='terrain'||t.componentId==='harbor'){terrains.push(t);continue;}
+  if(t.componentId==='number-token'){numbers.push(t);continue;}
+  const c=tileColourInfo(t);
+  if(c&&!STATIC_TILE_KINDS.has(t.componentId??'')){
+   const g=byColor.get(c.name)??{label:c.label,color:c.color,tiles:[]};
+   g.tiles.push(t);byColor.set(c.name,g);continue;
+  }
+  other.push(t);
+ }
+ const seatOrder=playerColours.map(c=>readoutColor(c)?.name??c.trim().toLowerCase());
+ const colorGroups=[...byColor.entries()].sort(([a],[b])=>{
+  const ia=seatOrder.indexOf(a),ib=seatOrder.indexOf(b);
+  if(ia>=0&&ib>=0)return ia-ib;if(ia>=0)return -1;if(ib>=0)return 1;return 0;
+ }).map(([name,g])=>{
+  const kindOrder=new Map<string,number>();
+  for(const t of g.tiles)if(!kindOrder.has(t.componentId??''))kindOrder.set(t.componentId??'',kindOrder.size);
+  const sorted=[...g.tiles].sort((a,b)=>{
+   const ka=kindOrder.get(a.componentId??'')!,kb=kindOrder.get(b.componentId??'')!;
+   if(ka!==kb)return ka-kb;
+   if(a.componentId==='command'&&b.componentId==='command')return poolRank(a.values)-poolRank(b.values)||b.count-a.count;
+   return b.count-a.count;
+  });
+  return {key:'color:'+name,label:g.label,color:g.color,count:sorted.reduce((n,t)=>n+t.count,0),tiles:sorted};
+ });
+ const out:PartGroup[]=[...colorGroups];
+ if(numbers.length){
+  const sorted=[...numbers].sort((a,b)=>(artNumberFor(a.values)??999)-(artNumberFor(b.values)??999)||a.name.localeCompare(b.name));
+  out.push({key:'numbers',label:'숫자 토큰',count:sorted.reduce((n,t)=>n+t.count,0),tiles:sorted});
+ }
+ if(other.length)out.push({key:'other',label:'기타',count:other.reduce((n,t)=>n+t.count,0),tiles:other});
+ if(terrains.length){
+  const hasTerrain=terrains.some(t=>t.componentId==='terrain'),hasHarbor=terrains.some(t=>t.componentId==='harbor');
+  out.push({key:'static:terrain',label:hasTerrain&&hasHarbor?'지형 · 항구':hasHarbor?'항구':'지형',count:terrains.reduce((n,t)=>n+t.count,0),tiles:terrains,collapsible:true});
+ }
+ if(systems.length)out.push({key:'static:systems',label:'성계',count:systems.reduce((n,t)=>n+t.count,0),tiles:systems,collapsible:true});
+ return out;
 }
 
 const norm=(v:string)=>v.trim().toLowerCase();
@@ -77,14 +144,33 @@ export function tallyItems(pack:GamePack,limit=4):TallyItem[]{
 export function tallyNotes(session:Pick<Session,'notes'>):Record<string,Record<string,number>>{
  try{const v=JSON.parse(session.notes?.[TALLY_NOTE_KEY]??'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}
 }
-/** 한 칸의 지금 값. 모르면 null. */
-export function tallyValue(session:Session,item:TallyItem,playerId:string):number|null{
- if(item.field){const a=session.assertions.filter(x=>x.field===item.field&&x.ownerId===playerId&&x.status==='accepted').at(-1);return typeof a?.value==='number'&&Number.isFinite(a.value)?a.value:null;}
+/** 개인 패에 적힌 자원 카드 장수(개발 카드 제외). */
+export function resourceHandCount(hands:Hands|undefined,playerId:string):number{
+ return (hands?.[playerId]??[]).filter(e=>e.componentId==='resource-card').reduce((n,e)=>n+e.count,0);
+}
+/** 개인 패의 자원 카드 장수가 바뀌면 플레이어 정보의 자원 카드 총수(player.resources.total)도 함께 맞춘다. */
+export function handsResourceSync(pack:GamePack,prev:Hands,next:Hands):{field:string;ownerId:string;value:Value}[]{
+ if(!pack.fields.some(f=>f.key==='player.resources.total'))return [];
+ const ids=new Set([...Object.keys(prev),...Object.keys(next)]),answers:{field:string;ownerId:string;value:Value}[]=[];
+ for(const id of ids){
+  const before=resourceHandCount(prev,id),after=resourceHandCount(next,id);
+  if(before!==after)answers.push({field:'player.resources.total',ownerId:id,value:after});
+ }
+ return answers;
+}
+/** 한 칸의 지금 값. 모르면 null. 카탄 자원 카드 총수가 비어 있고 개인 패에 자원 카드가 적혀 있으면 그 장수를 보여 준다. */
+export function tallyValue(session:Session,item:TallyItem,playerId:string,hands?:Hands):number|null{
+ if(item.field){
+  const a=session.assertions.filter(x=>x.field===item.field&&x.ownerId===playerId&&x.status==='accepted').at(-1);
+  if(typeof a?.value==='number'&&Number.isFinite(a.value))return a.value;
+  if(item.field==='player.resources.total'&&hands){const n=resourceHandCount(hands,playerId);if(n>0)return n;}
+  return null;
+ }
  const v=tallyNotes(session)[playerId]?.[item.key];return typeof v==='number'&&Number.isFinite(v)?v:null;
 }
 /** 한 칸을 바꾸는 저장 본문(api.update에 그대로 넘긴다). 0 아래로는 내려가지 않는다. 모르는 값에서 −는 0, ＋는 1. */
-export function tallyUpdate(session:Session,item:TallyItem,playerId:string,step:number):{answers?:{field:string;ownerId:string;value:Value}[];notes?:Record<string,string>}{
- const old=tallyValue(session,item,playerId),value=Math.max(0,old===null?(step>0?step:0):old+step);
+export function tallyUpdate(session:Session,item:TallyItem,playerId:string,step:number,hands?:Hands):{answers?:{field:string;ownerId:string;value:Value}[];notes?:Record<string,string>}{
+ const old=tallyValue(session,item,playerId,hands),value=Math.max(0,old===null?(step>0?step:0):old+step);
  if(item.field)return {answers:[{field:item.field,ownerId:playerId,value}]};
  const all=tallyNotes(session);return {notes:{[TALLY_NOTE_KEY]:JSON.stringify({...all,[playerId]:{...all[playerId],[item.key]:value}})}};
 }

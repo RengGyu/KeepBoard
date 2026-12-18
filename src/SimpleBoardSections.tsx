@@ -1,11 +1,11 @@
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {artGameId} from './artResolver';
 import {loadArtMapping} from './artLoader';
 import type {Player,SessionView} from '../shared/types';
 import type {ArtMapping} from './artResolver';
 import {observedColorCSS} from '../shared/playerColors';
 import {GameComponentArt} from './GameComponentArt';
-import {turnField,turnPlayer,artNumberFor,artColorFor,artVariantFor,partName,partTiles,tallyItems,tallyValue,type PartTile,type TallyItem} from './simpleBoardParts';
+import {turnField,turnPlayer,artNumberFor,artColorFor,artVariantFor,partName,partTiles,partGroups,isUniqueSystemTile,tallyItems,tallyValue,type PartTile,type PartGroup,type TallyItem} from './simpleBoardParts';
 import {SimpleBoardView} from './SimpleBoardView';
 import type {PhotoDefinition} from '../shared/lightweightRecognition';
 import {colourName} from '../shared/colourWords';
@@ -49,13 +49,14 @@ export function Pawn({color,text,size=40}:{color?:string;text:string;size?:numbe
  </svg>;
 }
 
-/** 차례: 플레이어 말(자리 순서 숫자)을 한 줄에 둔다. 넘치면 다음 줄로 내려간다(가로 스크롤 없음). 누르면 바로 저장한다. */
+/** 차례: 플레이어 말(자리 순서 숫자) 알약 한 줄. 넘치면 다음 줄로 내려간다(가로 스크롤 없음). 누르면 바로 저장하고, 이미 현재 차례인 사람을 다시 눌러도 비우지 않는다. */
 export function TurnRow({players,current,disabled,onChange}:{players:readonly Player[];current:string;disabled:boolean;onChange:(id:string|null)=>void}){
- const at=players.findIndex(p=>p.id===current),who=at>=0?players[at]:undefined;
+ const hasCurrent=players.some(p=>p.id===current);
  return <section className="sb-section sb-turn" aria-label="차례">
-  <div className="sb-turn-head"><h2>차례</h2><span className="sb-turn-now">{who?<><Pawn color={who.color} text={String(at+1)} size={22}/><span>{who.name||at+1+'번'}</span></>:<><Pawn text="?" size={22}/><span className="sb-muted">모름</span></>}</span></div>
+  <h2>차례</h2>
+  {!hasCurrent&&<span className="sb-turn-unknown">모름</span>}
   <div className="sb-pawns" role="radiogroup" aria-label="누구 차례">
-   {players.map((p,i)=><button type="button" key={p.id} role="radio" aria-checked={p.id===current} aria-label={`${i+1}번 ${p.name||''} 차례`} className={'sb-pawn-button'+(p.id===current?' is-current':'')} disabled={disabled} onClick={()=>onChange(p.id===current?null:p.id)}><Pawn color={p.color} text={String(i+1)}/><span className="sb-pawn-name">{p.name||i+1+'번'}</span></button>)}
+   {players.map((p,i)=><button type="button" key={p.id} role="radio" aria-checked={p.id===current} aria-label={`${i+1}번 ${p.name||''} 차례`} className={'sb-pawn-button'+(p.id===current?' is-current':'')} disabled={disabled} onClick={()=>{if(p.id!==current)onChange(p.id);}}><Pawn color={p.color} text={String(i+1)} size={20}/><span className="sb-pawn-name">{p.name||i+1+'번'}</span></button>)}
   </div>
  </section>;
 }
@@ -64,41 +65,87 @@ export function TurnRow({players,current,disabled,onChange}:{players:readonly Pl
  * 플레이어별 정보: 플레이어 × 항목의 작은 칸 격자. 칸을 누르면 고르고, 아래 −/＋ 한 번으로 1씩 바꿔 바로 저장한다.
  * 항목은 게임팩의 공개 플레이어 숫자 필드에서 찾고, 점수 항목이 없으면 "승점"을 더한다(simpleBoardParts.tallyItems).
  */
-export function PlayerTally({view,disabled,onStep}:{view:SessionView;disabled:boolean;onStep:(item:TallyItem,playerId:string,step:number)=>void}){
+export function PlayerTally({view,disabled,onStep,hands,turn}:{view:SessionView;disabled:boolean;onStep:(item:TallyItem,playerId:string,step:number)=>void;hands?:Hands;turn?:{current:string;onChange:(id:string|null)=>void}}){
  const {session,pack}=view,items=tallyItems(pack),[picked,setPicked]=useState<{item:string;player:string}|null>(null);
  if(!session.players.length||!items.length)return null;
- const item=items.find(i=>i.key===picked?.item),player=session.players.find(p=>p.id===picked?.player);
- const value=item&&player?tallyValue(session,item,player.id):null;
+ if(items.length===1){
+  const only=items[0],hasCurrent=!!turn&&session.players.some(p=>p.id===turn.current);
+  return <section className="sb-section sb-tally sb-player-compact" aria-label={turn?'차례와 플레이어 정보':'플레이어 정보'}>
+   <div className="sb-compact-head">
+    <h2>{turn?`차례 · ${only.label}`:`플레이어 정보 · ${only.label}`}</h2>
+    {turn&&!hasCurrent&&<span className="sb-turn-unknown">차례 모름</span>}
+   </div>
+   <ul className="sb-compact-list" role={turn?'radiogroup':undefined} aria-label={turn?'누구 차례':undefined}>
+    {session.players.map((p,i)=>{
+     const name=p.name||i+1+'번',isCurrent=!!turn&&p.id===turn.current,v=tallyValue(session,only,p.id,hands);
+     return <li key={p.id} className="sb-compact-row">
+      {turn?<button type="button" role="radio" aria-checked={isCurrent} aria-label={`${i+1}번 ${name} 차례`} className={'sb-pawn-button sb-compact-turn'+(isCurrent?' is-current':'')} disabled={disabled} onClick={()=>{if(turn&&p.id!==turn.current)turn.onChange(p.id);}}>
+       <Pawn color={p.color} text={String(i+1)} size={20}/><span className="sb-pawn-name">{name}</span>{isCurrent&&<span className="sb-turn-tag">차례</span>}
+      </button>:<span className="sb-tally-who"><Pawn color={p.color} text={String(i+1)} size={20}/><span className="sb-tally-name">{name}</span></span>}
+      <div className="sb-compact-step" role="group" aria-label={`${name} ${only.label}`}>
+       <button type="button" className="sb-step sb-compact-btn" aria-label={`${name} ${only.label} 1 줄이기`} disabled={disabled||v===0} onClick={()=>onStep(only,p.id,-1)}>−</button>
+       <output className={'sb-compact-val'+(v===null?' is-unknown':'')}>{v===null?'모름':only.label.length<=4?`${only.label} ${v}`:String(v)}</output>
+       <button type="button" className="sb-step sb-compact-btn" aria-label={`${name} ${only.label} 1 늘리기`} disabled={disabled} onClick={()=>onStep(only,p.id,1)}>＋</button>
+      </div>
+     </li>;
+    })}
+   </ul>
+  </section>;
+ }
+ const item=items.find(i=>i.key===picked?.item),playerIndex=picked?session.players.findIndex(p=>p.id===picked.player):-1,player=playerIndex>=0?session.players[playerIndex]:undefined;
+ const playerName=player?(player.name||playerIndex+1+'번'):'';
+ const value=item&&player?tallyValue(session,item,player.id,hands):null;
  return <section className="sb-section sb-tally" aria-label="플레이어 정보">
   <h2>플레이어 정보</h2>
   <table className="sb-tally-grid" style={{['--sb-cols' as string]:items.length}}>
    <thead><tr><th scope="col" aria-label="플레이어"/>{items.map(i=><th scope="col" key={i.key}>{i.label}</th>)}</tr></thead>
    <tbody>{session.players.map((p,row)=><tr key={p.id}><th scope="row"><span className="sb-tally-who"><Pawn color={p.color} text={String(row+1)} size={24}/><span className="sb-tally-name">{p.name||row+1+'번'}</span></span></th>
-    {items.map(i=>{const v=tallyValue(session,i,p.id),on=picked?.item===i.key&&picked.player===p.id;return <td key={i.key}><button type="button" className={'sb-cell'+(on?' is-picked':'')+(v===null?' is-unknown':'')} aria-pressed={on} aria-label={`${p.name||row+1+'번'} ${i.label} ${v??'모름'}`} onClick={()=>setPicked(on?null:{item:i.key,player:p.id})}>{v??'–'}</button></td>;})}
+    {items.map(i=>{const v=tallyValue(session,i,p.id,hands),on=picked?.item===i.key&&picked.player===p.id;return <td key={i.key}><button type="button" className={'sb-cell'+(on?' is-picked':'')+(v===null?' is-unknown':'')} aria-pressed={on} aria-label={`${p.name||row+1+'번'} ${i.label} ${v??'모름'}`} onClick={()=>setPicked(on?null:{item:i.key,player:p.id})}>{v??'모름'}</button></td>;})}
    </tr>)}</tbody>
   </table>
-  {item&&player?<div className="sb-stepper" role="group" aria-label={`${player.name} ${item.label}`}>
-   <span className="sb-stepper-label"><Pawn color={player.color} text={String(session.players.indexOf(player)+1)} size={20}/>{item.label}</span>
+  {item&&player?<div className="sb-stepper" role="group" aria-label={`${playerName} ${item.label}`}>
+   <span className="sb-stepper-label"><Pawn color={player.color} text={String(playerIndex+1)} size={20}/><span className="sb-stepper-text">{playerName} · {item.label}</span></span>
    <button type="button" className="sb-step" aria-label="1 줄이기" disabled={disabled||value===0} onClick={()=>onStep(item,player.id,-1)}>−</button>
-   <output className="sb-step-value">{value??'–'}</output>
+   <output className={'sb-step-value'+(value===null?' is-unknown':'')}>{value??'모름'}</output>
    <button type="button" className="sb-step" aria-label="1 늘리기" disabled={disabled} onClick={()=>onStep(item,player.id,1)}>＋</button>
   </div>:null}
  </section>;
 }
 
+function CollapsiblePartGroup({group,hasPicked,children}:{group:PartGroup;hasPicked:boolean;children:import('react').ReactNode}){
+ const [open,setOpen]=useState(hasPicked);
+ useEffect(()=>{if(hasPicked)setOpen(true);},[hasPicked]);
+ return <details className="sb-part-collapse" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
+  <summary className="sb-part-collapse-toggle"><span>{group.label}</span><span className="sb-count">{group.count}</span><span className="sb-checks-chevron" aria-hidden="true"/></summary>
+  {children}
+ </details>;
+}
+
 /** 부품: 그림 + 이름 + 개수의 작은 칸 격자. 그림 표가 없거나 그 종류가 없으면 이름만. 칸을 누르면 판에서 그 자리를 표시한다. */
-export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder}:{tiles:readonly PartTile[];game:string;mapping?:ArtMapping;state:'loading'|'ready'|'failed';picked?:string;onPick:(key:string|null)=>void;
- /** 고른 칸 아래에 붙는 고치기 칸. */fixer?:(tile:PartTile,name:string)=>import('react').ReactNode;/** 목록 끝의 부품 추가. */adder?:import('react').ReactNode}){
+export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder,scrollBlock='nearest',playerColours}:{tiles:readonly PartTile[];game:string;mapping?:ArtMapping;state:'loading'|'ready'|'failed';picked?:string;onPick:(key:string|null)=>void;
+ /** 고른 칸 위에 붙는 고치기 칸. */fixer?:(tile:PartTile,name:string)=>import('react').ReactNode;/** 목록 끝의 부품 추가. */adder?:import('react').ReactNode;/** 고치기 칸이 열릴 때 스크롤 위치. */scrollBlock?:'nearest'|'center';/** 플레이어 색 순서(색별 묶음 정렬). */playerColours?:readonly string[]}){
+ const fixerRef=useRef<HTMLDivElement>(null);
+ const pickedTile=picked?tiles.find(x=>x.key===picked):undefined;
+ const hasFixer=!!(pickedTile&&fixer);
+ useEffect(()=>{if(hasFixer)fixerRef.current?.scrollIntoView?.({block:scrollBlock,behavior:'smooth'});},[picked,hasFixer]);
  if(!tiles.length&&!adder)return null;
- const total=tiles.reduce((n,t)=>n+t.count,0);
+ const total=tiles.reduce((n,t)=>n+t.count,0),groups=partGroups(tiles,playerColours);
+ const renderTile=(t:PartTile)=>{const variant=mapping?artVariantFor(mapping,t.componentId,t.values):undefined,on=picked===t.key;
+  return <li key={t.key}><button type="button" className={'sb-part'+(on?' is-picked':'')} aria-pressed={on} onClick={()=>onPick(on?null:t.key)}>
+   {variant&&t.componentId?<span className="sb-part-art"><GameComponentArt game={game} mapping={mapping} componentId={t.componentId} kind={t.componentId} variant={variant} color={artColorFor(t.values)} number={artNumberFor(t.values)} size={40} label={partName(mapping,t)}/></span>:state==='loading'&&mapping===undefined?<span className="sb-part-art is-loading" aria-hidden="true"/>:null}
+   <span className="sb-part-name">{partName(mapping,t)}</span>{!isUniqueSystemTile(t)&&<span className="sb-part-count">×{t.count}</span>}
+  </button></li>;};
+ const flatOnly=groups.length===1&&groups[0].key==='other'&&!groups[0].collapsible;
  return <section className="sb-section sb-parts" aria-label="부품">
   <h2>부품 <span className="sb-count">{total}</span></h2>
-  <ul className="sb-part-grid">{tiles.map(t=>{const variant=mapping?artVariantFor(mapping,t.componentId,t.values):undefined,on=picked===t.key;
-   return <li key={t.key}><button type="button" className={'sb-part'+(on?' is-picked':'')} aria-pressed={on} onClick={()=>onPick(on?null:t.key)}>
-    {variant&&t.componentId?<span className="sb-part-art"><GameComponentArt game={game} mapping={mapping} componentId={t.componentId} kind={t.componentId} variant={variant} color={artColorFor(t.values)} number={artNumberFor(t.values)} size={40} label={partName(mapping,t)}/></span>:state==='loading'&&mapping===undefined?<span className="sb-part-art is-loading" aria-hidden="true"/>:null}
-    <span className="sb-part-name">{partName(mapping,t)}</span><span className="sb-part-count">×{t.count}</span>
-   </button></li>;})}</ul>
-  {(()=>{const t=tiles.find(x=>x.key===picked);return t&&fixer?fixer(t,partName(mapping,t)):null;})()}
+  {pickedTile&&fixer?<div ref={fixerRef}>{fixer(pickedTile,partName(mapping,pickedTile))}</div>:null}
+  {flatOnly?<ul className="sb-part-grid">{groups[0].tiles.map(renderTile)}</ul>
+   :groups.map(g=>{const grid=<ul className="sb-part-grid">{g.tiles.map(renderTile)}</ul>;
+    if(g.collapsible)return <CollapsiblePartGroup key={g.key} group={g} hasPicked={!!picked&&g.tiles.some(t=>t.key===picked)}>{grid}</CollapsiblePartGroup>;
+    return <div key={g.key} className="sb-part-group">
+     <h3 className="sb-part-group-title">{g.color&&<span className="sb-color-dot" style={{background:g.color}} aria-hidden="true"/>}<span>{g.label}</span><span className="sb-count">{g.count}</span></h3>
+     {grid}
+    </div>;})}
   {adder}
  </section>;
 }
@@ -168,6 +215,22 @@ function PropertySelect({p,now,gameId,componentId,disabled,onPick}:{p:ChoosableP
    {(p.closed||value==='')&&<option value="">{p.closed?unknownLabel(gameId,componentId,p,now):'모름'}</option>}
    {p.options.map(o=>{const v=String(o.value);return <option key={v} value={v}>{optionLabel(o)}</option>;})}
   </select></label>;
+}
+/** 조각 고치기에서 1탭 칩으로 그릴 최대 선택지 수(이보다 많으면 <select> 유지). */
+export const CHIP_LIMIT=10;
+function PropertyPicker({p,now,gameId,componentId,disabled,onPick}:{p:ChoosableProperty;now:unknown;gameId?:string;componentId:string|null;disabled:boolean;onPick:(value:FixValue)=>void}){
+ const value=chosenValue(p,now);
+ if(p.options.length<=CHIP_LIMIT){
+  const items:{key:string;value:FixValue;label:string;selected:boolean}[]=[
+   ...(p.closed?[{key:'',value:'',label:unknownLabel(gameId,componentId,p,now),selected:value===''}]:[]),
+   ...p.options.map(o=>{const v=String(o.value);return {key:v,value:o.value,label:optionLabel(o),selected:value===v};}),
+  ];
+  return <div className="sb-fixer-chips"><span className="sb-fixer-label">{p.label}</span>
+   <div className="sb-chips" role="radiogroup" aria-label={p.label}>{items.map(item=>
+    <button type="button" key={item.key} role="radio" aria-checked={item.selected} data-value={item.key} className={'sb-chip'+(item.selected?' is-on':'')} disabled={disabled} onClick={()=>{if(!item.selected)onPick(item.value);}}>{item.label}</button>
+   )}</div></div>;
+ }
+ return <PropertySelect p={p} now={now} gameId={gameId} componentId={componentId} disabled={disabled} onPick={onPick}/>;
 }
 const FAMILIES=['red','blue','white','orange','green','yellow','black','purple','brown','gray'];
 /** 색 글(이름 또는 #RRGGBB)을 색 이름 하나로: 이름이면 그대로, 플레이어 색처럼 #RRGGBB면 가장 가까운 이름. */
@@ -284,19 +347,30 @@ export function PieceFixer({pieceKey,name,componentId,readKind,values,readValues
  const narrow=[...new Set([...(componentId?[componentId]:[]),...kinds])],wide=[...new Set([...narrow,...(anyKinds??[])])],kindChoices=allKinds?wide:narrow,canLift=!allKinds&&wide.length>narrow.length;
  const hints=closed?suggestedValues(prediction,closed.id,closed.options.map(o=>o.value)).filter(v=>String(v.value)!==chosenValue(closed,values[closed.id])):[];
  const pick=(id:string,v:FixValue)=>onFix(c=>withLinked(c,[pieceKey],gameId,componentId,id,v));
+ const pickKind=(v:string)=>onFix(c=>setKind(c,pieceKey,v,readKind,{accepts:(k,id,x)=>kindAccepts(definition,k,id,x),shown:values,slotOf}));
+ const kindAsSelect=kindChoices.length>CHIP_LIMIT;
  return <div className="sb-section sb-fixer sb-piece-fixer" role="group" aria-label={`${name} 조각 고치기`}>
   <p className="sb-fixer-title"><b>{name}</b> · 고른 조각 1개</p>
   {closed&&hints.length>0&&<div className="sb-chips" role="group" aria-label="추천">{hints.map(h=>{const o=closed.options.find(x=>x.value===h.value)!;
    return <button type="button" key={String(h.value)} className="sb-chip" disabled={disabled} onClick={()=>pick(closed.id,h.value)}>{optionLabel(o)} {Math.round(h.p*100)}%</button>;})}</div>}
-  {props.map(p=><PropertySelect key={p.id} p={p} now={values[p.id]} gameId={gameId} componentId={componentId} disabled={disabled} onPick={v=>pick(p.id,v)}/>)}
-  {colour&&<label className="sb-fixer-field"><span>색</span><select disabled={disabled} value={colour.now} onChange={e=>{const v=e.target.value;onFix(c=>setPieceValue(c,pieceKey,'observedColor',v));}}>{colour.choices.map(c=><option key={c} value={c}>{readoutColor(c)?.label??colourLabel(c)??c}</option>)}</select></label>}
-  {(kindChoices.length>1||canLift)&&<label className="sb-fixer-field"><span>종류</span><select disabled={disabled} value={componentId??''} onChange={e=>{const v=e.target.value;if(v===ALL_KINDS){setAllKinds(true);return;}if(v)onFix(c=>setKind(c,pieceKey,v,readKind,{accepts:(k,id,x)=>kindAccepts(definition,k,id,x),shown:values,slotOf}));}}>
-   {componentId===null&&<option value="">종류 미확인</option>}{kindChoices.map(id=><option key={id} value={id}>{kindLabel(id)}</option>)}{canLift&&<option value={ALL_KINDS}>모름 · 다른 종류 보기</option>}</select></label>}
+  {props.map(p=><PropertyPicker key={p.id} p={p} now={values[p.id]} gameId={gameId} componentId={componentId} disabled={disabled} onPick={v=>pick(p.id,v)}/>)}
+  {colour&&(colour.choices.length<=CHIP_LIMIT
+   ?<div className="sb-fixer-chips"><span className="sb-fixer-label">색</span>
+    <div className="sb-chips" role="radiogroup" aria-label="색">{colour.choices.map(c=>{const on=colour.now===c;
+     return <button type="button" key={c} role="radio" aria-checked={on} data-value={c} className={'sb-chip'+(on?' is-on':'')} disabled={disabled} onClick={()=>{if(!on)onFix(x=>setPieceValue(x,pieceKey,'observedColor',c));}}>{readoutColor(c)?.label??colourLabel(c)??c}</button>;})}</div></div>
+   :<label className="sb-fixer-field"><span>색</span><select disabled={disabled} value={colour.now} onChange={e=>{const v=e.target.value;onFix(c=>setPieceValue(c,pieceKey,'observedColor',v));}}>{colour.choices.map(c=><option key={c} value={c}>{readoutColor(c)?.label??colourLabel(c)??c}</option>)}</select></label>)}
+  {kindChoices.length>1&&(kindAsSelect
+   ?<label className="sb-fixer-field"><span>종류</span><select disabled={disabled} value={componentId??''} onChange={e=>{const v=e.target.value;if(v===ALL_KINDS){setAllKinds(true);return;}if(v)pickKind(v);}}>
+    {componentId===null&&<option value="">종류 미확인</option>}{kindChoices.map(id=><option key={id} value={id}>{kindLabel(id)}</option>)}{canLift&&<option value={ALL_KINDS}>모름 · 다른 종류 보기</option>}</select></label>
+   :<div className="sb-fixer-chips"><span className="sb-fixer-label">종류</span>
+    <div className="sb-chips" role="radiogroup" aria-label="종류">{kindChoices.map(id=>{const on=componentId===id;
+     return <button type="button" key={id} role="radio" aria-checked={on} data-value={id} className={'sb-chip'+(on?' is-on':'')} disabled={disabled} onClick={()=>{if(!on)pickKind(id);}}>{kindLabel(id)}</button>;})}</div></div>)}
   <div className="button-row sb-piece-actions">
    {onMove&&<button type="button" className="button secondary" disabled={disabled} onClick={onMove}>판에서 자리 옮기기</button>}
    {onMove&&moved&&onResetPlace&&<button type="button" className="button text small-button" disabled={disabled} onClick={onResetPlace}>읽은 자리로</button>}
    <button type="button" className="button secondary" disabled={disabled} onClick={()=>{onFix(c=>({...c,removed:[...c.removed,pieceKey]}));onClose();}}>이 조각 빼기</button>
    {onPaint&&componentId&&closed&&<button type="button" className="button secondary" disabled={disabled} onClick={()=>onPaint({componentId,property:closed.id,value:chosenValue(closed,values[closed.id])||String(closed.options[0].value)})}>칠하기</button>}
+   {canLift&&!kindAsSelect&&<button type="button" className="button text small-button" disabled={disabled} onClick={()=>setAllKinds(true)}>다른 종류</button>}
    <button type="button" className="button text small-button" onClick={onClose}>닫기</button>
   </div>
  </div>;
@@ -376,21 +450,23 @@ export function HandPanel({player,kinds,entries,kindLabel,disabled,onEntries,onC
  * 간단 화면 본문: 보드 → 확인 필요 → 차례 → 플레이어 정보 → 부품. 각 구역은 화면 폭 전체를 쓰는 최상위 구역이다(서로 겹쳐 담지 않는다).
  * 보드가 아직 없을 때(저장 전·읽는 중·못 읽음)는 보드 자리에 그 상태를 보여 준다.
  */
-export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,onStep,onPhoto,definition,fixes,onFix,hands,onHands,handsSlot,predictions}:{
+export function SimpleBoardContent({view,photos,read,readStarted,boardState,afterBoard,disabled,onTurn,onStep,onPhoto,definition,fixes,onFix,hands,onHands,handsSlot,predictions}:{
  /** 옵션 1: 조각별 예측(조각 키 → 확률·대안). 지금은 넘겨주는 곳이 없다(src/piecePredictions.ts). */predictions?:PiecePredictions;
  /** 개인 패 자리에 대신 놓을 것(초대 방의 패, src/RoomHands.tsx). */handsSlot?:import('react').ReactNode;
  view:SessionView;photos:readonly import('../shared/types').Evidence[];read:import('./simpleBoard').SimpleRead;
+ /** 사진 판독을 마친 보드인지(읽기 전이면 개수 검사를 돌리지 않는다. 없으면 표시할 사진·부품 여부로 판단). */readStarted?:boolean;
  /** 보드 자리에 대신 보여 줄 상태(저장 전 안내, 읽는 중, 못 읽음). 보드가 있으면 보드 아래에 붙는다. */boardState?:import('react').ReactNode;
+ /** 보드/안내 바로 아래, 차례·플레이어 정보 위에 놓을 구역(저장 전 사진 추가·저장). */afterBoard?:import('react').ReactNode;
  disabled:boolean;onTurn:(id:string|null)=>void;onStep:(item:TallyItem,playerId:string,step:number)=>void;onPhoto:(photo:import('../shared/types').Evidence)=>void;
  /** 고치기(사용자 결정 2026-12-14). 없으면 부품 칸은 자리만 보여 준다. */definition?:PhotoDefinition;fixes?:SimpleFixes;onFix?:(next:FixUpdate)=>void;
  /** 개인 패 기록(사용자 결정 2026-12-14). 없으면 보이지 않는다. */hands?:Hands;onHands?:(next:Hands)=>void;
 }){
- const {session,pack}=view,game=pack.runtime?.source.gameId??pack.id,art=useArtMapping(game),[picked,setPickedTile]=useState<string|null>(null);
+ const {session,pack}=view,game=pack.runtime?.source.gameId??pack.id,art=useArtMapping(game),[picked,setPickedTile]=useState<string|null>(null),[pickBlock,setPickBlock]=useState<'nearest'|'center'>('nearest');
  // 옵션 1: 판에서 고른 조각 하나와 칠하기. 칸을 고르면 조각 고르기는 풀린다(둘 중 하나만).
  const [piece,setPiece]=useState<{assertionId:string;pieceId:string}|null>(null),[paint,setPaint]=useState<Paint|null>(null),[paintNote,setPaintNote]=useState('');
  // 2026-12-18: 판 위 자리 옮기기(정형 판). moving은 옮기는 조각, 고른 조각이 바뀌거나 닫히면 풀린다.
  const [moving,setMoving]=useState<{assertionId:string;pieceId:string}|null>(null);
- const setPicked=(key:string|null)=>{setPickedTile(key);if(key)setPiece(null);};
+ const setPicked=(key:string|null,block:'nearest'|'center'='nearest')=>{setPickBlock(block);setPickedTile(key);if(key)setPiece(null);};
  // 하위 종류 묶음의 기준(2026-12-17): 사람이 고치기 전의 읽은 값(종류 기준과 같다). 사람이 더한 부품이나 종류를 바꾼 조각은 지금 값이 기준이다.
  const readInfo=useMemo(()=>{const r=simpleRead(pack,session.assertions??[]);return new Map(r.items.map(i=>[r.keyFor(i),r.info(i)]));},[pack,session.assertions]);
  const readValuesOf=(key:string,componentId:string|null,now:Record<string,unknown>)=>{const r=readInfo.get(key);return r&&r.componentId===componentId?r.values:now;};
@@ -409,9 +485,12 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
  const moveSlot=(id:string|null)=>editing?moveSlotOf(pack,id):null,placeOf=(ref:{assertionId:string;pieceId:string})=>parsePlace(fixes?.places?.[read.keyFor(ref)]);
  const onPlace=(ref:{assertionId:string;pieceId:string},place:import('./boardPlaces').Place)=>{setMoving(null);setPiece(ref);if(fixes&&onFix)onFix(c=>setPlace(c,read.keyFor(ref),placeText(place)));};
  const startPaint=(next:Paint)=>{setPaint(next);setPaintNote('');setPickedTile(null);if(typeof document!=='undefined')requestAnimationFrame(()=>document.querySelector('.simple-board .sb-board')?.scrollIntoView({block:'start',behavior:'smooth'}));};
- const checks=simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition,session.players.flatMap(p=>{const c=colourFamily(p.color);return c?[c]:[];}),(componentId,_property,value)=>{const n=partName(art.mapping,{componentId,name:value});return n!==value?n:undefined;});
  const withItems=photos.filter(p=>read.items.some(i=>i.evidenceId===p.id)),shown=withItems.length?withItems:photos;
+ const playerColours=session.players.flatMap(p=>{const c=colourFamily(p.color);return c?[c]:[];});
+ const checked=readStarted??(shown.length>0||read.items.length>0);
+ const checks=checked?simpleChecks(pack.id,tiles,id=>read.kindLabel(id),definition,playerColours,(componentId,_property,value)=>{const n=partName(art.mapping,{componentId,name:value});return n!==value?n:undefined;}):[];
  const turn=turnField(pack),current=turn?turnPlayer(session,turn):'';
+ const compactPlayer=tallyItems(pack).length===1&&session.players.length>0;
  return <>
   {shown.length>0?<SimpleBoardView key={session.id} photos={shown} items={read.items} info={read.info} game={game} mapping={art.mapping} artState={art.state} highlight={highlight} onPhoto={onPhoto}
    layerOf={id=>boardLayer(kindCategory(pack,id))} onPiece={editing?onPiece:undefined} fixing={editing&&(!!paint||!!shownPiece)}
@@ -425,12 +504,13 @@ export function SimpleBoardContent({view,photos,read,boardState,disabled,onTurn,
     fixes={fixes!} prediction={predictions?.get(key)} disabled={disabled} onFix={next=>onFix!(next)} onPaint={startPaint} onClose={()=>{setPiece(null);setMoving(null);}}
     onMove={movable?()=>setMoving(shownPiece):undefined} slotOf={id=>moveSlotOf(pack,id)} moved={moved} onResetPlace={()=>onFix!(c=>setPlace(c,key,null))}/>;})()}
   {boardState&&<div className={'sb-section sb-board-state'+(shown.length?'':' is-empty')}>{boardState}</div>}
-  <CheckList checks={checks} picked={picked??undefined} onPick={setPicked}/>
-  {turn&&session.players.length>0&&<TurnRow players={session.players} current={current} disabled={disabled} onChange={onTurn}/>}
-  <PlayerTally view={view} disabled={disabled} onStep={onStep}/>
+  {afterBoard}
+  <CheckList checks={checks} picked={picked??undefined} onPick={key=>setPicked(key,'center')}/>
+  {turn&&session.players.length>0&&!compactPlayer&&<TurnRow players={session.players} current={current} disabled={disabled} onChange={onTurn}/>}
+  <PlayerTally view={view} hands={hands} turn={compactPlayer&&turn?{current,onChange:onTurn}:undefined} disabled={disabled} onStep={onStep}/>
   {handsSlot}
   {hands&&onHands&&<HandsSection players={session.players} kinds={handKinds(definition)} hands={hands} kindLabel={id=>read.kindLabel(id)} disabled={disabled} onHands={onHands}/>}
-  <PartsGrid tiles={tiles} game={game} mapping={art.mapping} state={art.state} picked={picked??undefined} onPick={setPicked}
+  <PartsGrid tiles={tiles} game={game} mapping={art.mapping} state={art.state} picked={picked??undefined} scrollBlock={pickBlock} playerColours={playerColours} onPick={key=>setPicked(key,'nearest')}
    fixer={fixes&&onFix&&read.items.length+tiles.length>0?(t,name)=>{const keys=t.refs.map(read.keyFor).filter(Boolean),parts=t.refs.map(r=>{const q=read.info(r).quantity;return {key:read.keyFor(r),count:q&&q>0?q:1};}).filter(p=>p.key);
     const reads=t.refs.map(r=>{const v=read.info(r);return readValuesOf(read.keyFor(r),v.componentId,v.values);});
     return <PartFixer key={t.key} tile={t} keys={keys} parts={parts} reads={reads} name={name} definition={definition} players={session.players} fixes={fixes} disabled={disabled} onFix={next=>{onFix(next);}} onPaint={next=>{startPaint(next);setPickedTile(t.key);}}/>;}:undefined}

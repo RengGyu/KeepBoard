@@ -40,7 +40,7 @@ test('a tile of several pieces changes only to values every piece may take',()=>
 });
 test('the piece fixer, its suggestions and the tile split follow the read group, even after a fix or "모름"',()=>{
  const base={pieceKey:'k',name:'빨강 · 전투기',componentId:'units',readKind:'units',definition:ti4Def,players,kinds:['units'],kindLabel:(id:string)=>id,fixes:EMPTY_FIXES,disabled:false,onFix(){},onPaint(){},onClose(){}};
- const options=(html:string)=>[...html.matchAll(/<option value="([^"]*)"/g)].map(m=>m[1]).filter(v=>v!=='');
+ const options=(html:string)=>[...html.matchAll(/(?:<option value|data-value)="([^"]*)"/g)].map(m=>m[1]).filter(v=>v!=='');
  for(const values of [{observedColor:'red',unitType:'fighter'},{observedColor:'red',unitType:'cruiser'},{observedColor:'red'}]){
   const html=renderToStaticMarkup(React.createElement(PieceFixer,{...base,values,readValues:{observedColor:'red',unitType:'fighter'}}));
   assert.deepEqual(options(html).filter(v=>v!=='red'),SHIPS,JSON.stringify(values));assert.doesNotMatch(html,/>보병</);

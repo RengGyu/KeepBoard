@@ -10,6 +10,13 @@ import {artGameId} from './artResolver';
 import {SCENE_VARIANTS,type SceneKind} from '../shared/scene';
 /** 카탄 구성물 값의 공식 우리말 이름(shared/scene.ts 선택지 재사용). */
 export const sceneVariantLabel=(kind:string,value:unknown):string|undefined=>typeof value==='string'?SCENE_VARIANTS[kind as SceneKind]?.find(o=>o.value===value)?.label:undefined;
+const TI4_POOL_LABELS:Record<string,string>={tactic:'전술',fleet:'함대',strategy:'전략'};
+/** TI4 지휘 토큰 풀(tactic/fleet/strategy)의 화면 우리말 이름. */
+export function ti4PoolLabel(gameId:string,componentId:string|null,propertyId:string,value:unknown):string|undefined{
+ if(gameId!=='twilight-imperium-4'||componentId!=='command'||propertyId!=='pool'||typeof value!=='string')return undefined;
+ const key=value.trim().toLowerCase();
+ return TI4_POOL_LABELS[key]??Object.entries(TI4_POOL_LABELS).find(([k])=>new RegExp(`\\b${k}\\b`).test(key))?.[1];
+}
 /**
  * 간단 화면(출시 준비 1단계, 사용자 결정 2026-12-10): 모든 게임이 같은 화면을 쓴다. 사진과, 그 사진에서 읽은 것의 목록만 보인다.
  * 읽은 것은 판독 영수증의 관측에서 그대로 가져온다(게임별 그림·칸·복원 구조를 거치지 않는다). 그래서 어느 게임이든 같은 방식으로 나온다.
@@ -41,7 +48,7 @@ export function simpleRead(pack:GamePack,assertions:readonly Assertion[],ownerId
    if(id==='face'){if(value==='back')parts.push('뒷면');continue;}
    if(typeof value==='boolean'||Array.isArray(value)||typeof value==='object')continue;
    const colour=/(?:colou?r|suit)/i.test(id)||/색/.test(field?.label??''),option=field?.options?.find(x=>x.value===value);
-   (id==='observedColor'&&!field?colours:parts).push(option?.label??(colour?readoutColor(value)?.label??colourLabel(value):undefined)??subtypeLabel(gameId,componentId,id,value)??(typeof value==='string'?valueLabel(gameId,componentId,id,value):undefined)??(artGameId(gameId)==='catan'&&componentId&&id==='variant'?sceneVariantLabel(componentId,value):undefined)??String(value));
+   (id==='observedColor'&&!field?colours:parts).push(option?.label??(colour?readoutColor(value)?.label??colourLabel(value):undefined)??subtypeLabel(gameId,componentId,id,value)??(typeof value==='string'?valueLabel(gameId,componentId,id,value):undefined)??ti4PoolLabel(gameId,componentId,id,value)??(artGameId(gameId)==='catan'&&componentId&&id==='variant'?sceneVariantLabel(componentId,value):undefined)??String(value));
   }
   return {values,label:partLabel(kindLabel(componentId),[...new Set(parts)],[...new Set(colours)])};
  };

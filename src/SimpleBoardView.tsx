@@ -56,6 +56,19 @@ export function autoZoomFor(widthsAt1x:readonly number[],targetPx:number=AUTO_ZO
 }
 /** 고치기가 끝났을 때 돌아갈 배율: 자동 확대한 그대로일 때만 원래 배율, 사용자가 바꿨으면 null(그대로 둔다). */
 export function autoZoomRestore(auto:{saved:number;zoom:number}|null,current:number){return auto&&Math.abs(current-auto.zoom)<0.005?auto.saved:null;}
+/** 그림↔사진 전환은 같은 사진 비율·좌표라 배율과 스크롤 위치를 유지한다. 판 보기와 오갈 때는 초기화한다. */
+export function keepsViewAnchor(from:'board'|'art'|'photo',to:'board'|'art'|'photo'){return from===to||(from==='art'&&to==='photo')||(from==='photo'&&to==='art');}
+/** 현재 보여 줄 보기: 자리 옮기기 중이면 판, 정형 판에 미배치 0개여서 그림 탭이 숨겨지면 그림에서 판으로 돌아간다. */
+export function resolveBoardView(mode:'board'|'art'|'photo',opts:{board:boolean;drawable:boolean;unplaced:number;moving:boolean}):'board'|'art'|'photo'{
+ const {board,drawable,unplaced,moving}=opts;
+ if(moving&&board)return 'board';
+ const showArt=drawable&&(!board||unplaced>0);
+ if(mode==='board')return board?'board':showArt?'art':'photo';
+ if(mode==='art')return showArt?'art':board?'board':'photo';
+ return 'photo';
+}
+/** 옮길 빈 자리 점 반지름(정형 판 SVG 좌표): 육각(도둑) 24, 꼭짓점·변(마을·도시·도로) 16. */
+export const DROP_DOT_RADIUS={hex:24,other:16} as const;
 /** 그림 위 한 부품의 크기(판 폭에 대한 비율): 읽은 상자의 짧은 변. 너무 작거나 크지 않게 4~30%. */
 /** 정형 판 칸의 가로세로 비(표준 판 둘레에 바다 여백 1.5칸씩). */
 const BOARD_RATIO=(CATAN_TOPOLOGY.bounds.maxX-CATAN_TOPOLOGY.bounds.minX+3)/(CATAN_TOPOLOGY.bounds.maxY-CATAN_TOPOLOGY.bounds.minY+3);
@@ -89,13 +102,15 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
   return standardCatanBoard(pins.map(p=>{const v=info(p);return {ref:key(p),componentId:v.componentId??'',box:p.box,values:v.values};}),{width:photo.width,height:photo.height});},[game,artState,photo?.id,photo?.width,photo?.height,items,info]);
  // 사람이 옮긴 자리를 덮는다(값 계산만, 판 맞추기는 다시 하지 않는다).
  const board=fitted&&moveSlot&&placeOf?applyPlaces(fitted,pins.flatMap(p=>{const place=placeOf(p),c=info(p).componentId;return place&&c?[{ref:key(p),componentId:c,place}]:[];}),moveSlot):fitted;
- const view=moving&&board?'board':mode==='board'?(board?'board':drawable?'art':'photo'):mode==='art'&&!drawable?'photo':mode;
+ const unplaced=board?.unplaced.length??0,showArt=drawable&&(!board||unplaced>0);
+ const view=resolveBoardView(mode,{board:!!board,drawable,unplaced,moving:!!moving});
  const surfaceRef=useRef<HTMLDivElement>(null),drag=useRef<{ref:Ref;componentId:string;slot:MoveSlot;x:number;y:number;on:boolean;pointerId:number}|null>(null),dragged=useRef(false);
  const [ghost,setGhost]=useState<{ref:string;x:number;y:number;slot:MoveSlot;target:string|null}|null>(null),[moveNote,setMoveNote]=useState('');
  const viewport=useRef<HTMLDivElement>(null),anchor=useRef<{x:number;y:number}|null>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),pinch=useRef<{dist:number;zoom:number}|null>(null);
- // 확대·축소는 보이는 가운데를 기준으로 한다.
- function zoomTo(next:number){const el=viewport.current;if(el&&el.scrollWidth>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};setZoom(clampZoom(next));}
- useEffect(()=>{const el=viewport.current,a=anchor.current;if(!el||!a)return;anchor.current=null;const c=centerScroll(a,el);el.scrollLeft=c.left;el.scrollTop=c.top;},[zoom]);
+ // 확대·축소와 그림↔사진 전환은 보이는 가운데를 기준으로 한다.
+ const saveAnchor=()=>{const el=viewport.current;if(el&&el.scrollWidth>0&&el.scrollHeight>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};};
+ function zoomTo(next:number){const clamped=clampZoom(next);if(clamped!==zoom)saveAnchor();setZoom(clamped);}
+ useEffect(()=>{const el=viewport.current,a=anchor.current;if(!el||!a)return;anchor.current=null;const c=centerScroll(a,el);el.scrollLeft=c.left;el.scrollTop=c.top;},[zoom,view]);
  // 고른 조각의 가운데(보기 표면 비율). 판 보기는 표준 판 좌표, 그림·사진은 사진 좌표.
  const selectedKey=selected?key(selected):'';
  const anchorOf=(r:Ref|null|undefined)=>{if(!r)return null;const pin=pins.find(p=>p.assertionId===r.assertionId&&p.pieceId===r.pieceId);if(!pin)return null;
@@ -125,8 +140,16 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
    anchor.current=a;moveAuto.current={saved:zoom,zoom:MOVE_ZOOM};setZoom(MOVE_ZOOM);return;}
   const back=autoZoomRestore(moveAuto.current,zoom);moveAuto.current=null;if(back!==null)zoomTo(back);
  },[movingKey]);
- // 보기·사진을 바꾸면 1배로 돌아가고 자동 확대 기록도 지운다(다음에 조각을 누르면 새 보기에서 다시 자동 확대).
- const resetZoom=()=>{autoRef.current=null;moveAuto.current=null;setZoom(BOARD_ZOOM.min);};
+ // 판 보기 전환·사진 넘김에서는 1배로 돌아가고 자동 확대 기록도 지운다(다음에 조각을 누르면 새 보기에서 다시 자동 확대).
+ const resetZoom=()=>{anchor.current=null;autoRef.current=null;moveAuto.current=null;setZoom(BOARD_ZOOM.min);};
+ // 그림↔사진은 같은 비율이라 배율과 스크롤 위치를 유지한다. 판 보기와 오갈 때만 초기화한다.
+ function switchMode(next:'board'|'art'|'photo'){
+  if(next===view){setMode(next);return;}
+  if(keepsViewAnchor(view,next)){saveAnchor();setMode(next);return;}
+  setMode(next);resetZoom();
+ }
+ // 그림 탭이 숨겨졌을 때(카탄 정형 판에 미배치 0개) 그림이 선택돼 있었다면 판으로 돌아간다.
+ useEffect(()=>{if(mode==='art'&&!showArt&&board){setMode('board');resetZoom();}},[mode,showArt,!!board]);
  // 두 번째 손가락이 닿으면(손가락 확대) 끌던 조각을 놓지 않고 그만둔다(2026-12-18).
  const cancelDrag=()=>{if(drag.current){drag.current=null;setGhost(null);}};
  function down(e:PointerEvent<HTMLDivElement>){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.current.size>=2)cancelDrag();if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom};}}
@@ -140,7 +163,7 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  const pieceButton=(p:Ref)=>({type:'button' as const,disabled,'aria-pressed':isSelected(p),'aria-label':pieceLabel?.(p)??'부품',onClick:()=>onPiece!({assertionId:p.assertionId,pieceId:p.pieceId})});
  // 쌓는 순서는 DOM 순서 하나로 정한다: 층(타일 → 토큰 → 말), 같은 층은 읽은 순서(안정 정렬). 층을 모르면 큰 상자부터.
  // 고른 조각은 위로 올리지 않는다(사용자 지적 2026-12-17: 고른 타일이 그 위 함선을 덮었다). 고른 표시는 맨 위의 누를 수 없는 테두리(sb-select-ring)가 따로 그린다.
- const unplaced=board?.unplaced.length??0,ordered=layerOf?pins.map(p=>({p,l:layerOf(info(p).componentId)})).sort((a,b)=>a.l-b.l).map(x=>x.p):[...pins].sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height);
+ const ordered=layerOf?pins.map(p=>({p,l:layerOf(info(p).componentId)})).sort((a,b)=>a.l-b.l).map(x=>x.p):[...pins].sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height);
  const picked=onPiece?ordered.find(isSelected):undefined;
  // 2026-12-18 정형 판 보기의 누르는 단추·옮기기. 단추는 그림(StandardBoardView) 위에 같은 자리로 겹친다(지형 → 항구 → 도로 → 건물 → 숫자 → 도둑 순서로 위).
  const boardPoint=(cx:number,cy:number)=>{const r=surfaceRef.current?.getBoundingClientRect();return r&&r.width>0?fromFraction((cx-r.left)/r.width,(cy-r.top)/r.height):null;};
@@ -164,12 +187,16 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
    onPointerUp={slot?e=>{const d=drag.current;if(!d||!mine(e))return;drag.current=null;if(!d.on)return;dragged.current=true;setGhost(null);place(d.ref,d.slot,targetFor(s.ref,d.componentId,d.slot,e.clientX,e.clientY));}:undefined}
    onPointerCancel={slot?e=>{if(mine(e))cancelDrag();}:undefined}/>;
  };
- // 고른 표시·옮길 자리 표시(누를 수 없는 겹그림, 판 좌표 그대로).
+ // 고른 표시·옮길 자리 표시(누를 수 없는 겹그림, 판 좌표 그대로). 옮길 수 있는 조각을 고르면 바로 흐린 빈 자리 점을 보인다.
  const marks=(()=>{if(!onBoard)return null;const V=STANDARD_VIEW,U=100,sel=selected?board!.placed.find(p=>p.ref===key(selected)):undefined,selAt=sel&&standardSpot(sel);
-  const target=movingInfo??(ghost?{ref:ghost.ref,componentId:info(pinByRef.get(ghost.ref)!).componentId??'',slot:ghost.slot}:null);
-  const free=target?(()=>{const taken=takenFor(board!,target.ref,target.componentId,target.slot);return (target.slot==='hex'?CATAN_TOPOLOGY.hexes:target.slot==='vertex'?CATAN_TOPOLOGY.vertices:CATAN_TOPOLOGY.edges).filter(x=>!taken.has(x.id));})():[];
+  const selSlot=sel&&onPlace?moveSlot?.(sel.componentId)??null:null;
+  const gPin=ghost?pinByRef.get(ghost.ref):undefined;
+  const activeDrag=!!movingInfo||!!(ghost&&gPin);
+  const target=movingInfo??(ghost&&gPin?{ref:ghost.ref,componentId:info(gPin).componentId??'',slot:ghost.slot}:sel&&selSlot?{ref:sel.ref,componentId:sel.componentId,slot:selSlot}:null);
+  const free=target?(()=>{const taken=takenFor(board!,target.ref,target.componentId,target.slot);return (target.slot==='hex'?CATAN_TOPOLOGY.hexes:target.slot==='vertex'?CATAN_TOPOLOGY.vertices:CATAN_TOPOLOGY.edges).filter(x=>!taken.has(x.id)&&(activeDrag||x.id!==sel?.id));})():[];
   return <svg className="sb-standard" viewBox={V.join(' ')} aria-hidden="true" style={{pointerEvents:'none',zIndex:2}}>
-   {free.map(x=>{const on=ghost?.target===x.id,at=standardSpot({slot:target!.slot,id:x.id,componentId:target!.componentId})??x;return <circle key={x.id} cx={at.x*U} cy={at.y*U} r={(target!.slot==='hex'?24:13)*(on?1.6:1)} fill={on?'#2563eb':'#ffffff'} fillOpacity={on?.9:.85} stroke="#2563eb" strokeWidth={4}/>;})}
+   {free.map(x=>{const on=ghost?.target===x.id,at=standardSpot({slot:target!.slot,id:x.id,componentId:target!.componentId})??x,baseR=target!.slot==='hex'?DROP_DOT_RADIUS.hex:DROP_DOT_RADIUS.other;
+    return <circle key={x.id} data-drop-dot="" cx={at.x*U} cy={at.y*U} r={baseR*(on?1.6:1)} fill={on?'#2563eb':'#ffffff'} fillOpacity={on?.9:activeDrag?.65:.35} stroke="#2563eb" strokeOpacity={on?1:activeDrag?.75:.45} strokeWidth={activeDrag?4:3}/>;})}
    {sel&&selAt&&(sel.componentId==='terrain'?<polygon points={[0,1,2,3,4,5].map(i=>{const a=(-90+60*i)*Math.PI/180;return `${selAt.x*U+Math.cos(a)*90},${selAt.y*U+Math.sin(a)*90}`;}).join(' ')} fill="none" stroke="#2563eb" strokeWidth={10}/>
     :<circle cx={selAt.x*U} cy={selAt.y*U} r={(STANDARD_SIZE[sel.componentId]??.5)*U*.6} fill="none" stroke="#2563eb" strokeWidth={8}/>)}
    {ghost&&<circle cx={ghost.x*V[2]+V[0]} cy={ghost.y*V[3]+V[1]} r={30} fill="#2563eb" fillOpacity={.45}/>}
@@ -196,9 +223,9 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
   </div>
   <div className="sb-board-tools">
    {drawable?<div className="sb-switch" role="radiogroup" aria-label="보기">
-    {board&&<button type="button" role="radio" aria-checked={view==='board'} className={view==='board'?'is-on':''} onClick={()=>{setMode('board');resetZoom();}}>판</button>}
-    <button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>{setMode('art');resetZoom();}}>그림</button>
-    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>{setMode('photo');resetZoom();}}>사진</button>
+    {board&&<button type="button" role="radio" aria-checked={view==='board'} className={view==='board'?'is-on':''} onClick={()=>switchMode('board')}>판</button>}
+    {showArt&&<button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>switchMode('art')}>그림</button>}
+    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>switchMode('photo')}>사진</button>
    </div>:<button type="button" className="sb-tool sb-original" onClick={()=>onPhoto(photo)}>원사진</button>}
    <div className="sb-zoom" role="group" aria-label="확대">
     <button type="button" className="sb-tool" aria-label="축소" disabled={zoom<=BOARD_ZOOM.min} onClick={()=>zoomTo(stepZoom(zoom,-1))}>−</button>

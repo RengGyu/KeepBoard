@@ -15,7 +15,8 @@ const pack=(id:string)=>effectiveRecognitionPack(withRestoration(structuredClone
 const catan=pack('catan-base'),ti4=pack('twilight-imperium-4');await loadPhotoDefinitions(catan);await loadPhotoDefinitions(ti4);
 const def=photoDefinitionFor(catan)!,ti4Def=photoDefinitionFor(ti4)!;
 const players=[{id:'p1',name:'하나',color:'#cf6656'}];
-const options=(html:string)=>[...html.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)</g)].map(m=>({value:m[1],label:m[2]}));
+// 선택지는 <select>의 option 또는 1탭 칩(data-value, 10개 이하)으로 그려진다.
+const options=(html:string)=>[...html.matchAll(/(?:<option value|data-value)="([^"]*)"[^>]*>([^<]*)</g)].map(m=>({value:m[1],label:m[2]}));
 const fixer=(props:Record<string,unknown>)=>renderToStaticMarkup(React.createElement(PieceFixer,{pieceKey:'k',name:'조각',readKind:null,definition:def,players,kinds:[],kindLabel:(id:string)=>catan.runtime!.components.find(c=>c.id===id)?.name??id,fixes:EMPTY_FIXES,disabled:false,onFix(){},onClose(){},...props} as any));
 const obs=(ref:string,componentId:string,props:Record<string,unknown>,i=0)=>({ref,componentId,bbox:{x:.05*i,y:.1,width:.04,height:.04},quantity:1,face:'front',properties:Object.fromEntries(Object.entries(props).map(([k,v])=>[k,{state:'observed',value:v}]))});
 const readOf=(observations:any[],fixes=EMPTY_FIXES)=>simpleRead(catan,[{id:'a1',field:'board.scene',status:'accepted',value:null,observationReceipts:[{request:{images:[{evidenceId:'e1'}]},result:{observations}}]}] as any,undefined,fixes);
@@ -73,13 +74,13 @@ test('a road stays a road on an edge; settlements and cities sit on vertices; te
  assert.equal(nearestFree('edge',CATAN_TOPOLOGY.hexes[0],new Set()),null,'the middle of a hex is no edge');
  const city=applyPlaces(board,[{ref:'house',componentId:'city',place:{slot:'vertex',id:CATAN_TOPOLOGY.vertices[3].id}}],slot);assert.equal(city.placed.find(p=>p.ref==='house')!.id,CATAN_TOPOLOGY.vertices[3].id,'a settlement fixed to a city keeps its vertex move');
  const road=fixer({componentId:'road',readKind:'road',values:{observedColor:'red'},kinds:compatibleKinds({pack:catan,definition:def,readKind:'road',candidates:publicComponentIds(def)}),anyKinds:publicComponentIds(def),onMove(){}});
- assert.deepEqual(options(road).filter(o=>!['red'].includes(o.value)).map(o=>o.value),['road','*all*'],'the road kind has one choice besides "모름"');assert.match(road,/판에서 자리 옮기기/);
+ assert.deepEqual(options(road).filter(o=>!['red'].includes(o.value)).map(o=>o.value),[],'the road kind has no other choice');assert.match(road,/>다른 종류</,'"모름 · 다른 종류" is a button');assert.match(road,/판에서 자리 옮기기/);
  const house=fixer({componentId:'settlement',readKind:'settlement',values:{},kinds:['settlement','city'],anyKinds:publicComponentIds(def)});
- assert.deepEqual(options(house).map(o=>o.value),['settlement','city','*all*'],'settlement ↔ city, plus "모름"');assert.doesNotMatch(house,/판에서 자리 옮기기/,'no move button without a board');
+ assert.deepEqual(options(house).map(o=>o.value),['settlement','city'],'settlement ↔ city');assert.match(house,/>다른 종류</,'plus "모름 · 다른 종류"');assert.doesNotMatch(house,/판에서 자리 옮기기/,'no move button without a board');
 });
 test('"모름" lifts the restriction: any kind of the game, and any sub-type (TI4 fighter read as infantry)',()=>{
  const robber=fixer({componentId:'robber',readKind:'robber',values:{},kinds:['robber'],anyKinds:publicComponentIds(def)});
- assert.deepEqual(options(robber).map(o=>o.label),['도둑','모름 · 다른 종류 보기']);
+ assert.deepEqual(options(robber),[],'a single kind is not shown as a choice');assert.match(robber,/>다른 종류</);
  assert.doesNotMatch(fixer({componentId:'robber',readKind:'robber',values:{},kinds:['robber']}),/<select/,'without anyKinds nothing to lift');
  const base={pieceKey:'k',name:'빨강 · 보병',componentId:'units',readKind:'units',definition:ti4Def,players,kinds:['units'],kindLabel:(id:string)=>id,disabled:false,onFix(){},onClose(){},values:{observedColor:'red'},readValues:{observedColor:'red',unitType:'infantry'}};
  const ship=(fixes:any)=>options(renderToStaticMarkup(React.createElement(PieceFixer,{...base,fixes} as any))).map(o=>o.label);
