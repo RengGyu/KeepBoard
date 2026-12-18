@@ -29,7 +29,8 @@ test('a unit changes only inside the group it was read as',()=>{
  assert.deepEqual(choices('infantry'),GROUND,'infantry → mech');assert.deepEqual(choices('red mech'),GROUND);
  assert.deepEqual(choices('PDS'),STRUCTURES,'PDS → space dock');assert.deepEqual(choices('space dock'),STRUCTURES,'space dock → PDS');
  for(const unknown of ['ship','',undefined,null,'small ship'])assert.deepEqual(choices(unknown),unitType.options.map(o=>o.value),`unknown read ${unknown} → all`);
- assert.deepEqual(choices('fighter','infantry'),[...SHIPS,'infantry'],'a value fixed before this rule stays selectable');
+ // 2026-12-18 고침: 읽은 묶음 밖 값을 골랐으면(모름을 거쳐) 그 값의 묶음도 연다(예전: 그 값 하나만 남겨 다시 잠겼다).
+ assert.deepEqual(choices('fighter','infantry'),[...SHIPS,...GROUND],'a value outside the read group opens its own group too');
 });
 test('a tile of several pieces changes only to values every piece may take',()=>{
  const values=unitType.options;

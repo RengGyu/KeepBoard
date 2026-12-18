@@ -90,7 +90,7 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  // 사람이 옮긴 자리를 덮는다(값 계산만, 판 맞추기는 다시 하지 않는다).
  const board=fitted&&moveSlot&&placeOf?applyPlaces(fitted,pins.flatMap(p=>{const place=placeOf(p),c=info(p).componentId;return place&&c?[{ref:key(p),componentId:c,place}]:[];}),moveSlot):fitted;
  const view=moving&&board?'board':mode==='board'?(board?'board':drawable?'art':'photo'):mode==='art'&&!drawable?'photo':mode;
- const surfaceRef=useRef<HTMLDivElement>(null),drag=useRef<{ref:Ref;componentId:string;slot:MoveSlot;x:number;y:number;on:boolean}|null>(null),dragged=useRef(false);
+ const surfaceRef=useRef<HTMLDivElement>(null),drag=useRef<{ref:Ref;componentId:string;slot:MoveSlot;x:number;y:number;on:boolean;pointerId:number}|null>(null),dragged=useRef(false);
  const [ghost,setGhost]=useState<{ref:string;x:number;y:number;slot:MoveSlot;target:string|null}|null>(null),[moveNote,setMoveNote]=useState('');
  const viewport=useRef<HTMLDivElement>(null),anchor=useRef<{x:number;y:number}|null>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),pinch=useRef<{dist:number;zoom:number}|null>(null);
  // 확대·축소는 보이는 가운데를 기준으로 한다.
@@ -127,7 +127,9 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  },[movingKey]);
  // 보기·사진을 바꾸면 1배로 돌아가고 자동 확대 기록도 지운다(다음에 조각을 누르면 새 보기에서 다시 자동 확대).
  const resetZoom=()=>{autoRef.current=null;moveAuto.current=null;setZoom(BOARD_ZOOM.min);};
- function down(e:PointerEvent<HTMLDivElement>){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom};}}
+ // 두 번째 손가락이 닿으면(손가락 확대) 끌던 조각을 놓지 않고 그만둔다(2026-12-18).
+ const cancelDrag=()=>{if(drag.current){drag.current=null;setGhost(null);}};
+ function down(e:PointerEvent<HTMLDivElement>){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.current.size>=2)cancelDrag();if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom};}}
  function move(e:PointerEvent<HTMLDivElement>){if(!pointers.current.has(e.pointerId))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pinch.current;if(p&&pointers.current.size===2){const [a,b]=[...pointers.current.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(p.dist>0)setZoom(clampZoom(p.zoom*d/p.dist));}}
  function up(e:PointerEvent<HTMLDivElement>){pointers.current.delete(e.pointerId);if(pointers.current.size<2)pinch.current=null;}
  if(!photo)return null;
@@ -142,22 +144,25 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  const picked=onPiece?ordered.find(isSelected):undefined;
  // 2026-12-18 정형 판 보기의 누르는 단추·옮기기. 단추는 그림(StandardBoardView) 위에 같은 자리로 겹친다(지형 → 항구 → 도로 → 건물 → 숫자 → 도둑 순서로 위).
  const boardPoint=(cx:number,cy:number)=>{const r=surfaceRef.current?.getBoundingClientRect();return r&&r.width>0?fromFraction((cx-r.left)/r.width,(cy-r.top)/r.height):null;};
- const targetFor=(ref:string,componentId:string,slot:MoveSlot,cx:number,cy:number)=>{const pt=boardPoint(cx,cy);return pt&&board?nearestFree(slot,pt,takenFor(board,ref,componentId,slot)):null;};
+ const targetFor=(ref:string,componentId:string,slot:MoveSlot,cx:number,cy:number)=>{const pt=boardPoint(cx,cy);return pt&&board?nearestFree(slot,pt,takenFor(board,ref,componentId,slot),componentId):null;};
  const place=(r:Ref,slot:MoveSlot,id:string|null)=>{if(!id){setMoveNote('놓을 수 있는 빈 자리가 아니에요. 표시된 자리를 눌러 주세요.');return;}setMoveNote('');onPlace?.(r,{slot,id});};
  const pinByRef=new Map(pins.map(p=>[key(p),p])),onBoard=view==='board'&&!!board&&!!onPiece;
  const movingInfo=onBoard&&moving&&onPlace?(()=>{const c=info(moving).componentId,slot=c?moveSlot?.(c):null;return c&&slot?{ref:key(moving),componentId:c,slot}:null;})():null;
  const spots=onBoard?[...board!.placed].sort((a,b)=>STANDARD_ORDER.indexOf(a.componentId)-STANDARD_ORDER.indexOf(b.componentId)):[];
+ // 2026-12-18 사용자 승인: 끌기는 이미 고른 조각만. 고르지 않은 조각을 쓸어 넘기면 판·화면이 움직이고 조각은 그대로다(touch-action 기본값).
+ // 처음 누르면 고르고(고치기 칸이 열림), 고른 그 조각을 다시 끌면 옮긴다. 주 포인터만 받고, 두 번째 손가락이 닿으면 그만둔다.
  const boardButton=(s:PlacedPiece)=>{
   const pin=pinByRef.get(s.ref),at=standardSpot(s);if(!pin||!at)return null;
-  const c=toFraction(at),size=STANDARD_SIZE[s.componentId]??.5,hex=s.componentId==='terrain',road=s.slot==='edge'&&s.componentId!=='harbor',slot=onPlace?moveSlot?.(s.componentId)??null:null,b=pieceButton(pin);
+  const c=toFraction(at),size=STANDARD_SIZE[s.componentId]??.5,hex=s.componentId==='terrain',road=s.slot==='edge'&&s.componentId!=='harbor',slot=onPlace&&isSelected(pin)?moveSlot?.(s.componentId)??null:null,b=pieceButton(pin);
   const style:CSSProperties={left:pct(c.x),top:pct(c.y),width:pct(widthFraction(hex?1.68:size)),...(hex?{aspectRatio:'auto',height:pct(heightFraction(1.94)),clipPath:'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)'}
    :road?{aspectRatio:'auto',height:pct(heightFraction(.3)),transform:`translate(-50%,-50%) rotate(${at.rotate}deg)`}:{borderRadius:'50%'}),...(slot?{touchAction:'none'}:{})};
-  return <button key={'b'+s.ref} className={pieceClass(pin,'sb-piece is-tappable')} style={style} {...b} onClick={()=>{if(dragged.current){dragged.current=false;return;}b.onClick();}}
-   onPointerDown={slot?e=>{dragged.current=false;if(disabled)return;drag.current={ref:pin,componentId:s.componentId,slot,x:e.clientX,y:e.clientY,on:false};e.currentTarget.setPointerCapture?.(e.pointerId);}:undefined}
-   onPointerMove={slot?e=>{const d=drag.current;if(!d||!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;d.on=true;const pt=boardPoint(e.clientX,e.clientY);if(!pt)return;const f=toFraction(pt);
+  const mine=(e:PointerEvent<HTMLButtonElement>)=>!!drag.current&&drag.current.pointerId===e.pointerId;
+  return <button key={'b'+s.ref} className={pieceClass(pin,'sb-piece is-tappable')} style={style} {...b} data-draggable={slot?'':undefined} onClick={()=>{if(dragged.current){dragged.current=false;return;}b.onClick();}}
+   onPointerDown={slot?e=>{if(disabled||!e.isPrimary)return;drag.current={ref:pin,componentId:s.componentId,slot,x:e.clientX,y:e.clientY,on:false,pointerId:e.pointerId};e.currentTarget.setPointerCapture?.(e.pointerId);}:undefined}
+   onPointerMove={slot?e=>{const d=drag.current;if(!d||!mine(e))return;if(pointers.current.size>1){cancelDrag();return;}if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;d.on=true;const pt=boardPoint(e.clientX,e.clientY);if(!pt)return;const f=toFraction(pt);
     setGhost({ref:s.ref,x:f.x,y:f.y,slot:d.slot,target:targetFor(s.ref,d.componentId,d.slot,e.clientX,e.clientY)});}:undefined}
-   onPointerUp={slot?e=>{const d=drag.current;drag.current=null;if(!d?.on)return;dragged.current=true;setGhost(null);place(d.ref,d.slot,targetFor(s.ref,d.componentId,d.slot,e.clientX,e.clientY));}:undefined}
-   onPointerCancel={slot?()=>{drag.current=null;setGhost(null);}:undefined}/>;
+   onPointerUp={slot?e=>{const d=drag.current;if(!d||!mine(e))return;drag.current=null;if(!d.on)return;dragged.current=true;setGhost(null);place(d.ref,d.slot,targetFor(s.ref,d.componentId,d.slot,e.clientX,e.clientY));}:undefined}
+   onPointerCancel={slot?e=>{if(mine(e))cancelDrag();}:undefined}/>;
  };
  // 고른 표시·옮길 자리 표시(누를 수 없는 겹그림, 판 좌표 그대로).
  const marks=(()=>{if(!onBoard)return null;const V=STANDARD_VIEW,U=100,sel=selected?board!.placed.find(p=>p.ref===key(selected)):undefined,selAt=sel&&standardSpot(sel);
@@ -170,7 +175,7 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
    {ghost&&<circle cx={ghost.x*V[2]+V[0]} cy={ghost.y*V[3]+V[1]} r={30} fill="#2563eb" fillOpacity={.45}/>}
   </svg>;})();
  return <section className="sb-section sb-board" aria-label="보드">
-  <div ref={viewport} className={'sb-viewport'+(zoom>BOARD_ZOOM.min?' is-zoomed':'')} style={{aspectRatio:`${ratio} / 1`}} data-board-viewport="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+  <div ref={viewport} className={'sb-viewport'+(zoom>BOARD_ZOOM.min?' is-zoomed':'')} style={{aspectRatio:`${ratio} / 1`}} data-board-viewport="" onPointerDownCapture={()=>{dragged.current=false;}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
    <div ref={surfaceRef} className="sb-surface" style={{width:zoom*100+'%',aspectRatio:`${ratio} / 1`}} data-view={view}>
     {view==='board'&&board?<><StandardBoardView board={board} items={pins} info={info} game={game} mapping={mapping} highlight={highlight}/>{spots.map(boardButton)}{marks}
      {movingInfo&&<button type="button" aria-label={`${pieceLabel?.(moving!)??'조각'} 옮길 자리`} style={{position:'absolute',inset:0,zIndex:3,margin:0,padding:0,border:0,background:'transparent',cursor:'crosshair',touchAction:'manipulation'}}

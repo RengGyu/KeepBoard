@@ -53,12 +53,16 @@ const addedId=(key:string)=>key.startsWith(ADDED_PREFIX)?key.slice(ADDED_PREFIX.
 const plain=(values:Record<string,unknown>)=>Object.fromEntries(Object.entries(values).filter(([,v])=>fixValue(v))) as Record<string,FixValue>;
 const same=(a:Record<string,FixValue>,b:Record<string,FixValue>)=>{const ka=Object.keys(a).sort(),kb=Object.keys(b).sort();return ka.length===kb.length&&ka.every((k,i)=>k===kb[i]&&a[k]===b[k]);};
 
-/** 한 칸(같은 이름의 부품 묶음)에서 하나를 뺀다. 사람이 더한 것이 있으면 그것부터, 없으면 마지막 판독 부품을 지운다. */
-export function removeOne(fixes:SimpleFixes,keys:readonly string[]):SimpleFixes{
+/**
+ * 한 칸(같은 이름의 부품 묶음)에서 하나를 뺀다. 사람이 더한 것이 있으면 그것부터, 없으면 마지막 판독 부품에서 뺀다.
+ * 2026-12-18 고침: 그 판독 부품이 묶음 줄(개수 2 이상, parts의 count 또는 counts)이면 줄 전체를 지우지 않고 개수만 하나 줄인다.
+ */
+export function removeOne(fixes:SimpleFixes,keys:readonly string[],parts?:readonly SplitPart[]):SimpleFixes{
  const added=[...keys].reverse().map(addedId).find((id):id is string=>!!id);
  if(added)return {...fixes,added:fixes.added.flatMap(a=>a.id!==added?[a]:a.count>1?[{...a,count:a.count-1}]:[])};
- const last=[...keys].reverse().find(k=>!fixes.removed.includes(k));
- return last?{...fixes,removed:[...fixes.removed,last]}:fixes;
+ const last=[...keys].reverse().find(k=>!fixes.removed.includes(k));if(!last)return fixes;
+ const count=fixes.counts?.[last]??parts?.find(p=>p.key===last)?.count??1;
+ return count>=2?{...fixes,counts:{...fixes.counts,[last]:count-1}}:{...fixes,removed:[...fixes.removed,last]};
 }
 /** 한 칸과 같은 부품을 하나 더한다(사진에서 놓친 같은 것). 값이 같은 더한 부품이 있으면 개수만 늘린다. */
 export function addOne(fixes:SimpleFixes,componentId:string,values:Record<string,unknown>,newId:()=>string):SimpleFixes{
@@ -77,13 +81,26 @@ export const hasFixes=(f:SimpleFixes)=>f.removed.length>0||Object.keys(f.values)
 export const setPieceValue=(fixes:SimpleFixes,key:string,property:string,value:FixValue)=>setValue(fixes,[key],property,value);
 /**
  * 조각 하나의 종류를 바꾼다(옵션 1). 판독 관측이면 kinds에 적고, 사람이 더한 부품이면 그 부품의 종류를 바꾼다.
- * original과 같은 종류로 되돌리면 적은 것을 지운다. 값은 그대로 두고, 화면은 새 종류에 없는 속성을 보이지 않는다(simpleRead).
+ * original과 같은 종류로 되돌리면 적은 것을 지운다.
+ * 2026-12-18 고침: 종류가 바뀌면 판 위 자리(places)를 지운다(slotOf가 새 종류도 같은 자리 종류라고 하면 남긴다: 마을↔도시).
+ * accepts를 주면 새 종류가 받지 않는 값(예: 지형 "숲"이 항구로 넘어감)은 ''(모름)로 덮어 보이지 않게 하고, 읽은 종류로 되돌릴 때는 그 덮개와 맞지 않는 값을 지운다.
+ * shown은 조각의 지금 값(판독 값 + 고친 값)이다. 겉보기 색(observedColor)은 늘 남긴다.
  */
-export function setKind(fixes:SimpleFixes,key:string,componentId:string,original?:string|null):SimpleFixes{
- const id=addedId(key);
- if(id)return {...fixes,added:fixes.added.map(a=>a.id===id?{...a,componentId}:a)};
+export interface KindChange {accepts?:(componentId:string,property:string,value:unknown)=>boolean;shown?:Record<string,unknown>;slotOf?:(componentId:string)=>string|null}
+export function setKind(fixes:SimpleFixes,key:string,componentId:string,original?:string|null,change:KindChange={}):SimpleFixes{
+ const id=addedId(key),{accepts,shown,slotOf}=change,bad=(p:string,v:unknown)=>!!accepts&&p!=='observedColor'&&v!==''&&v!==undefined&&v!==null&&!accepts(componentId,p,v);
+ if(id)return {...fixes,added:fixes.added.map(a=>a.id===id?{...a,componentId,values:Object.fromEntries(Object.entries(a.values).filter(([p,v])=>!bad(p,v)))}:a)};
  const {[key]:_old,...rest}=fixes.kinds??{},kinds=componentId===original?rest:{...rest,[key]:componentId};
- const {kinds:_k,...base}=fixes;return Object.keys(kinds).length?{...base,kinds}:base;
+ const {kinds:_k,places:_p,...base}=fixes;let next:SimpleFixes=Object.keys(kinds).length?{...base,kinds}:base;
+ const place=fixes.places?.[key],keepPlace=!!place&&!!slotOf&&place.split(':')[0]===slotOf(componentId);
+ const {[key]:_place,...places}=fixes.places??{},kept=keepPlace?{...places,[key]:place!}:places;if(Object.keys(kept).length)next={...next,places:kept};
+ if(accepts){
+  const own=fixes.values[key]??{},values:Record<string,FixValue>=componentId===original
+   ?Object.fromEntries(Object.entries(own).filter(([p,v])=>v!==''&&!bad(p,v)))
+   :{...own,...Object.fromEntries(Object.entries({...shown,...own}).filter(([p,v])=>bad(p,v)).map(([p])=>[p,'']))};
+  const {[key]:_v,...others}=next.values;next={...next,values:Object.keys(values).length?{...others,[key]:values}:others};
+ }
+ return next;
 }
 /** 조각 하나의 판 위 자리를 정한다(2026-12-18). null이면 옮긴 것을 지우고 읽은 자리로 돌아간다. 자리 글이 맞는지는 boardPlaces가 본다. */
 export function setPlace(fixes:SimpleFixes,key:string,place:string|null):SimpleFixes{
@@ -101,16 +118,17 @@ export interface SplitPart {key:string;count:number}
  * 조각 하나를 통째로 뗄 수 있으면 그 조각의 값만 바꾸고(자리는 그대로), 묶음 줄을 쪼개야 하면 그 줄의 개수를 줄이고
  * 떼어 낸 몫을 같은 종류·값의 더한 부품으로 만든다(사진 위 자리는 없다). take가 칸의 개수 이상이면 아무것도 하지 않는다(그때는 칸 전체 바꾸기).
  */
-export function splitOff(fixes:SimpleFixes,parts:readonly SplitPart[],take:number,componentId:string,values:Record<string,unknown>,property:string,value:FixValue,newId:()=>string):SimpleFixes{
+export function splitOff(fixes:SimpleFixes,parts:readonly SplitPart[],take:number,componentId:string,values:Record<string,unknown>,property:string,value:FixValue,newId:()=>string,
+ /** 함께 바뀌는 값(linkedValues, 예: 카탄 항구 종류 → 교환 비율). 2026-12-18 고침. */linked:Record<string,FixValue>={}):SimpleFixes{
  const total=parts.reduce((n,p)=>n+p.count,0);if(!Number.isInteger(take)||take<1||take>=total)return fixes;
  let next=fixes,left=take;
  for(const part of [...parts].reverse()){
   if(left<=0)break;
-  if(part.count<=left){next=setValue(next,[part.key],property,value);left-=part.count;continue;}
+  if(part.count<=left){next=setValue(next,[part.key],property,value);for(const [t,v] of Object.entries(linked))next=setValue(next,[part.key],t,v);left-=part.count;continue;}
   // 묶음 줄 쪼개기: 남는 개수를 적고, 떼어 낸 몫은 더한 부품으로.
   const keep=part.count-left,id=addedId(part.key);
   next=id?{...next,added:next.added.map(a=>a.id===id?{...a,count:keep}:a)}:{...next,counts:{...next.counts,[part.key]:keep}};
-  next={...next,added:[...next.added,{id:newId(),componentId,values:{...plain(values),[property]:value},count:left}]};left=0;
+  next={...next,added:[...next.added,{id:newId(),componentId,values:{...plain(values),[property]:value,...linked},count:left}]};left=0;
  }
  return next;
 }

@@ -85,3 +85,23 @@ test('flush는 저장이 없으면 바로 끝나고, reset은 저장 중이 아�
  assert.deepEqual(q.confirmed(),outside,'저장 중에는 서버 값으로 덮지 않는다');
  server.calls[0].ok();await q.flush();assert.deepEqual(q.confirmed().values,{x:{variant:'sea'},k1:{variant:'forest'}});
 });
+
+test('flush reports a failed save (false) so "이어서 저장"·뒤로 가기 can stop; a clean save or an idle queue gives true',async()=>{
+ const {q,server}=setup();
+ assert.equal(await q.flush(),true,'nothing to wait for');
+ q.edit(setPieceValue(q.shown(),'k1','variant','forest'));const waiting=q.flush();server.calls[0].fail();
+ assert.equal(await waiting,false,'the save it waited for failed');
+ q.edit(setPieceValue(q.shown(),'k1','variant','hills'));const next=q.flush();server.calls[1].ok();
+ assert.equal(await next,true);
+});
+
+test('edit takes an updater built on the shown value, so two edits before a re-render both land',async()=>{
+ const {q,server}=setup();
+ const stale=q.shown();
+ q.edit(c=>setPieceValue(c,'k1','variant','forest'));
+ q.edit(c=>setPieceValue(c,'k2','variant','hills'));
+ assert.deepEqual(q.shown().values,{k1:{variant:'forest'},k2:{variant:'hills'}});
+ assert.deepEqual(stale,EMPTY_FIXES,'the value a component rendered with is untouched');
+ server.calls[0].ok();await tick();server.calls[1].ok();assert.equal(await q.flush(),true);
+ assert.deepEqual(server.calls.at(-1)!.value.values,{k1:{variant:'forest'},k2:{variant:'hills'}});
+});

@@ -44,11 +44,14 @@ export function placePoint(slot:PlacedPiece['slot'],id:string):Point|null{
  if(slot==='harbor')return harborPoint(id);
  return CATAN_TOPOLOGY.byId[slot].get(id)??null;
 }
-/** 손가락이 닿은 판 좌표에서 가장 가까운 빈 자리(shared/scene snapToSlot과 같은 거리 한도). 없으면 null. */
+/**
+ * 손가락이 닿은 판 좌표에서 가장 가까운 빈 자리(shared/scene snapToSlot과 같은 거리 한도). 없으면 null.
+ * componentId를 주면 그 조각이 그려지는 점(standardSpot)에서 잰다(2026-12-18 고침: 도둑 자리 점은 육각 가운데가 아니라 오른쪽 위에 그려지는데 거리는 가운데에서 재던 것).
+ */
 const LIMIT:Record<MoveSlot,number>={hex:0.95,vertex:0.45,edge:0.45};
-export function nearestFree(slot:MoveSlot,point:Point,taken:ReadonlySet<string>):string|null{
+export function nearestFree(slot:MoveSlot,point:Point,taken:ReadonlySet<string>,componentId?:string):string|null{
  let best:{id:string;d:number}|null=null;
- for(const s of CATAN_TOPOLOGY.byId[slot].values()){if(taken.has(s.id))continue;const d=Math.hypot(s.x-point.x,s.y-point.y);if(d<=LIMIT[slot]&&(!best||d<best.d))best={id:s.id,d};}
+ for(const s of CATAN_TOPOLOGY.byId[slot].values()){if(taken.has(s.id))continue;const at=componentId?standardSpot({slot,id:s.id,componentId})??s:s,d=Math.hypot(at.x-point.x,at.y-point.y);if(d<=LIMIT[slot]&&(!best||d<best.d))best={id:s.id,d};}
  return best?.id??null;
 }
 /** 이 조각을 놓을 수 없는 자리(다른 조각이 이미 있는 자리). 자기 자리는 빼지 않는다(그 자리를 누르면 그대로다). */

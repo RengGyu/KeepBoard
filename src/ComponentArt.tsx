@@ -29,7 +29,7 @@ const names: Record<string, string> = {
 };
 const variants: Record<string, string> = {
   forest: '숲', pasture: '목초지', hills: '언덕', fields: '밭', mountains: '산', desert: '사막',
-  lumber: '목재', wool: '양털', brick: '벽돌', grain: '곡물', ore: '광석', knight: '기사', 'road-building': '도로 건설',
+  lumber: '목재', wool: '양모', brick: '벽돌', grain: '곡물', ore: '광석', knight: '기사', 'road-building': '도로 건설',
   'year-of-plenty': '풍년', monopoly: '독점', 'victory-point': '승점', unknown: '미확인',
 };
 

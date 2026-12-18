@@ -88,6 +88,7 @@ export function rummikubReadoutMessage(state: BatchReadout['state'], candidateCo
   return candidateCount === 0 ? '새 타일이 없어요.' : '';
 }
 type SaveDraft = ((options?:RummikubSaveOptions) => Promise<void>) | null;
+const FIX_SAVE_FAILED='고친 내용을 저장하지 못했어요. 다시 해 주세요.';
 export default function SessionWorkspace({ view, busy, status, mutate, onBack, onNewBoard, ownerId, setOwnerId, onToast, onReadyToLeave, layout='full' }: { /** simple: 모든 게임이 쓰는 간단 화면(앱 기본). full: 예전의 전체 기록 화면. */layout?:'simple'|'full'; view: SessionView; busy: boolean; status: AIStatus | null; mutate: Mutate; onBack: () => void; onNewBoard?: () => void; ownerId?: string; setOwnerId: (id?: string) => Promise<void>; onToast: (message: string) => void; onReadyToLeave?: (save: SaveDraft) => void }) {
   const { session } = view;
   const [fullScreen,setFullScreen]=useState(false);
@@ -217,7 +218,8 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
-    const unload = (event: BeforeUnloadEvent) => { if (galleryRef.current) event.preventDefault(); };
+    // 2026-12-18: 고친 내용을 아직 저장하는 중이어도 떠나기 전에 묻는다.
+    const unload = (event: BeforeUnloadEvent) => { if (galleryRef.current || fixQueue.current?.busy()) { event.preventDefault(); event.returnValue = ''; } };
     window.addEventListener('beforeunload', unload);
     return () => { alive.current = false; galleryRef.current?.uploads.stop(); window.removeEventListener('beforeunload', unload); };
   }, []);
@@ -258,15 +260,17 @@ export default function SessionWorkspace({ view, busy, status, mutate, onBack, o
   fixQueue.current??=createFixSaveQueue<SimpleFixes,SessionView>({confirmed:readFixes(session),save:next=>api.update(session.id,fixesUpdate(next)),
     onChange:local=>{if(alive.current)setLocalFixes(local);},
     onSettled:async({saved,failed})=>{
-      if(failed&&alive.current)fixEnv.current.onToast('고친 내용을 저장하지 못했어요. 다시 해 주세요.');
+      if(failed&&alive.current)fixEnv.current.onToast(FIX_SAVE_FAILED);
       if(!saved||!alive.current)return;
       setFixSync(true);try{await fixEnv.current.mutate(async()=>saved);}catch{/* 앱이 오류를 보인다 */}finally{if(alive.current)setFixSync(false);}
     }});
   const fixNote=session.notes?.[FIX_NOTE_KEY];
   useEffect(()=>{const queue=fixQueue.current!;if(!queue.busy())queue.reset(readFixes(session));},[fixNote]);
   const flushFixes=()=>fixQueue.current!.flush();
+  /** 고친 내용 저장이 실패했으면 멈춘다(2026-12-18: 되돌린 값으로 이어서 저장·뒤로 가기가 진행되던 것). 실패 토스트는 저장 줄이 이미 띄웠다. */
+  async function requireFixesSaved(){if(!await flushFixes())throw new Error(FIX_SAVE_FAILED);}
   const locked = busy&&!fixSync || working || uploading || !!gallery&&gallery.phase!=='failed';
-  async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await flushFixes(); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
+  async function flush(options?:RummikubSaveOptions) { if (cameraRun || galleryRef.current&&galleryRef.current.phase!=='failed') throw new Error('사진 전송을 마치거나 실패한 사진을 제외한 뒤 이동해 주세요.'); await requireFixesSaved(); await editorSave.current?.(options); await essentialsSave.current?.(); await assetSave.current?.(); await contextSave.current?.(); await preservationSave.current?.(); }
   useEffect(() => { onReadyToLeave?.(()=>flush(PHOTO_INPUT_SAVE_OPTIONS)); return () => onReadyToLeave?.(null); });
   async function changeOwner(id?: string) { setWorking(true); try { await flush(PHOTO_INPUT_SAVE_OPTIONS);await setOwnerId(id); } finally { setWorking(false); } }
   function sameSaveScope(){
