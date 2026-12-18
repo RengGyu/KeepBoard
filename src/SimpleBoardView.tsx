@@ -23,7 +23,30 @@ export const clampZoom=(z:number)=>Math.min(BOARD_ZOOM.max,Math.max(BOARD_ZOOM.m
  * 좁은 화면(narrowBelow px 미만)에서 조각 칠하기·조각 고치기가 시작되면, 눌리는 조각 중 작은 쪽(하위 25%) 너비가 targetPx 이상이 되는 가장 작은 배율 단계로 확대하고
  * 끝나면 원래 배율로 돌아간다. 그 사이 사용자가 배율을 바꿨으면 그대로 둔다.
  */
-export const AUTO_ZOOM={enabled:true,narrowBelow:768,targetPx:44} as const;
+export const AUTO_ZOOM={enabled:true,narrowBelow:768,targetPx:44,strength:0.5} as const;
+/**
+ * 자동 확대 세기(사용자 결정 2026-12-18: 지금의 반으로). 1배를 넘는 만큼만 strength배로 줄이고 가까운 위 단계로 올린다.
+ * 4→3, 3→2, 2→1.5, 1.5→1.5, 1→1.
+ */
+export function softenZoom(z:number,strength:number=AUTO_ZOOM.strength){const t=BOARD_ZOOM.min+(z-BOARD_ZOOM.min)*strength;return ZOOM_STEPS.find(s=>s>=t-0.01)??BOARD_ZOOM.max;}
+/** 고치는 중 자동 확대 배율: 조각 너비로 구한 배율(autoZoomFor)을 반으로 줄인 것. */
+export const fixingZoomFor=(widthsAt1x:readonly number[])=>softenZoom(autoZoomFor(widthsAt1x));
+/** 자리 옮기기 배율: 전 2배 → 반으로 줄여 1.5배. */
+export const MOVE_ZOOM=softenZoom(2);
+type Spot={x:number;y:number};
+/**
+ * 누른 조각의 가운데(보기 표면에 대한 0~1 비율). 판 보기는 표준 판 좌표(standardSpot)를 표면 비율로 바꾸고,
+ * 그림·사진 보기는 사진 비율 좌표(상자 가운데) 그대로다. 판 보기에서 자리를 모르면 null.
+ */
+export function pieceAnchor(view:'board'|'art'|'photo',pin:{box:{x:number;y:number;width:number;height:number}},boardSpot:Spot|null|undefined):Spot|null{
+ if(view==='board')return boardSpot?toFraction(boardSpot):null;
+ return {x:pin.box.x+pin.box.width/2,y:pin.box.y+pin.box.height/2};
+}
+/** 비율 좌표 a가 보기 칸 가운데에 오도록 하는 스크롤 위치(가장자리에서는 갈 수 있는 끝까지). */
+export function centerScroll(a:Spot,el:{scrollWidth:number;scrollHeight:number;clientWidth:number;clientHeight:number}){
+ const clamp=(v:number,max:number)=>Math.max(0,Math.min(Math.max(0,max),v));
+ return {left:clamp(a.x*el.scrollWidth-el.clientWidth/2,el.scrollWidth-el.clientWidth),top:clamp(a.y*el.scrollHeight-el.clientHeight/2,el.scrollHeight-el.clientHeight)};
+}
 /** 1배 기준 조각 너비(px) 목록 → 목표 너비를 넘는 가장 작은 배율 단계(없으면 최대). 조각이 없으면 1(확대 안 함). */
 export function autoZoomFor(widthsAt1x:readonly number[],targetPx:number=AUTO_ZOOM.targetPx){
  // 큰 타일이 많아도 작은 말이 눌려야 하므로 중앙값이 아니라 하위 25%를 기준으로 한다.
@@ -72,27 +95,38 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
  const viewport=useRef<HTMLDivElement>(null),anchor=useRef<{x:number;y:number}|null>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),pinch=useRef<{dist:number;zoom:number}|null>(null);
  // 확대·축소는 보이는 가운데를 기준으로 한다.
  function zoomTo(next:number){const el=viewport.current;if(el&&el.scrollWidth>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};setZoom(clampZoom(next));}
- useEffect(()=>{const el=viewport.current,a=anchor.current;if(!el||!a)return;anchor.current=null;el.scrollLeft=a.x*el.scrollWidth-el.clientWidth/2;el.scrollTop=a.y*el.scrollHeight-el.clientHeight/2;},[zoom]);
- // 고치는 중 자동 확대: 시작할 때 한 번 확대(고른 조각이 있으면 거기가 가운데), 끝나면 사용자가 배율을 안 건드렸을 때만 되돌린다.
+ useEffect(()=>{const el=viewport.current,a=anchor.current;if(!el||!a)return;anchor.current=null;const c=centerScroll(a,el);el.scrollLeft=c.left;el.scrollTop=c.top;},[zoom]);
+ // 고른 조각의 가운데(보기 표면 비율). 판 보기는 표준 판 좌표, 그림·사진은 사진 좌표.
+ const selectedKey=selected?key(selected):'';
+ const anchorOf=(r:Ref|null|undefined)=>{if(!r)return null;const pin=pins.find(p=>p.assertionId===r.assertionId&&p.pieceId===r.pieceId);if(!pin)return null;
+  const spot=view==='board'?board?.placed.find(p=>p.ref===key(r)):undefined;return pieceAnchor(view,pin,spot?standardSpot(spot):null);};
+ // 이미 확대한 채로 다른 조각을 누르면 배율은 그대로 두고 그 조각을 가운데로 옮긴다.
+ const centerOn=(a:Spot|null)=>{const el=viewport.current;if(!el||!a||zoom<=BOARD_ZOOM.min)return;const c=centerScroll(a,el);el.scrollLeft=c.left;el.scrollTop=c.top;};
+ // 고치는 중 자동 확대: 시작할 때 한 번 확대하고 누른 조각을 가운데에 둔다(없으면 보이는 가운데). 끝나면 사용자가 배율을 안 건드렸을 때만 되돌린다.
+ // 2026-12-18 수정: 판 보기에서 사진 좌표로 가운데를 잡던 것(엉뚱한 자리 확대)과, 확대된 채 다른 조각을 눌러도 화면이 그대로이던 것.
  const autoRef=useRef<{saved:number;zoom:number}|null>(null);
  useEffect(()=>{
-  if(fixing){const el=viewport.current;if(!AUTO_ZOOM.enabled||autoRef.current||!el||typeof window==='undefined'||window.innerWidth>=AUTO_ZOOM.narrowBelow)return;
-   const widths=[...el.querySelectorAll('.sb-piece.is-tappable,.sb-box.is-tappable')].map(n=>n.getBoundingClientRect().width/zoom),next=autoZoomFor(widths);
-   if(next<=zoom)return;
-   const at=selected&&pins.find(p=>p.assertionId===selected.assertionId&&p.pieceId===selected.pieceId);
-   if(at)anchor.current=view==='photo'?{x:at.box.x+at.box.width/2,y:at.box.y+at.box.height/2}:{x:at.x,y:at.y};else if(el.scrollWidth>0)anchor.current={x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight};
-   autoRef.current={saved:zoom,zoom:next};setZoom(next);return;}
-  const back=autoZoomRestore(autoRef.current,zoom);autoRef.current=null;if(back!==null)zoomTo(back);
- },[fixing]);
- // 2026-12-18 자리 옮기기를 시작하면 판을 화면에 보이고, 좁은 화면에서 꼭짓점·변은 2배로 키운다(점 간격 약 25px → 50px). 끝나면 그 배율 그대로일 때만 되돌린다.
+  if(!fixing){const back=autoZoomRestore(autoRef.current,zoom);autoRef.current=null;if(back!==null)zoomTo(back);return;}
+  const el=viewport.current,a=anchorOf(selected);if(!el)return;
+  if(AUTO_ZOOM.enabled&&!autoRef.current&&typeof window!=='undefined'&&window.innerWidth<AUTO_ZOOM.narrowBelow){
+   // 너비는 회전 전 상자 너비(계산된 CSS 너비): 돌린 도로의 겉테두리 너비(세로 도로는 약 9px)로 재면 배율이 과하게 커진다.
+   const widths=[...el.querySelectorAll<HTMLElement>('.sb-piece.is-tappable,.sb-box.is-tappable')].map(n=>(parseFloat(getComputedStyle(n).width)||n.getBoundingClientRect().width)/zoom),next=fixingZoomFor(widths);
+   if(next>zoom){anchor.current=a??(el.scrollWidth>0?{x:(el.scrollLeft+el.clientWidth/2)/el.scrollWidth,y:(el.scrollTop+el.clientHeight/2)/el.scrollHeight}:null);autoRef.current={saved:zoom,zoom:next};setZoom(next);return;}
+  }
+  centerOn(a);
+ },[fixing,selectedKey]);
+ // 2026-12-18 자리 옮기기를 시작하면 판을 화면에 보이고, 좁은 화면에서 꼭짓점·변은 MOVE_ZOOM(1.5배)으로 키우고 옮길 조각을 가운데에 둔다. 끝나면 그 배율 그대로일 때만 되돌린다.
  const movingKey=moving?key(moving):'',moveAuto=useRef<{saved:number;zoom:number}|null>(null);
  useEffect(()=>{
   if(movingKey){const el=viewport.current;el?.scrollIntoView?.({block:'nearest',behavior:'smooth'});
-   const c=info(moving!).componentId,slot=c?moveSlot?.(c):null,spot=board?.placed.find(p=>p.ref===movingKey),at=spot&&standardSpot(spot);
-   if(!el||moveAuto.current||slot==='hex'||!slot||typeof window==='undefined'||window.innerWidth>=AUTO_ZOOM.narrowBelow||zoom>=2)return;
-   if(at)anchor.current=toFraction(at);moveAuto.current={saved:zoom,zoom:2};setZoom(2);return;}
+   const c=info(moving!).componentId,slot=c?moveSlot?.(c):null,spot=board?.placed.find(p=>p.ref===movingKey),at=spot?standardSpot(spot):null,a=at?toFraction(at):null;
+   if(!el||moveAuto.current||slot==='hex'||!slot||typeof window==='undefined'||window.innerWidth>=AUTO_ZOOM.narrowBelow)return;
+   if(zoom>=MOVE_ZOOM){centerOn(a);return;}
+   anchor.current=a;moveAuto.current={saved:zoom,zoom:MOVE_ZOOM};setZoom(MOVE_ZOOM);return;}
   const back=autoZoomRestore(moveAuto.current,zoom);moveAuto.current=null;if(back!==null)zoomTo(back);
  },[movingKey]);
+ // 보기·사진을 바꾸면 1배로 돌아가고 자동 확대 기록도 지운다(다음에 조각을 누르면 새 보기에서 다시 자동 확대).
+ const resetZoom=()=>{autoRef.current=null;moveAuto.current=null;setZoom(BOARD_ZOOM.min);};
  function down(e:PointerEvent<HTMLDivElement>){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current={dist:Math.hypot(a.x-b.x,a.y-b.y),zoom};}}
  function move(e:PointerEvent<HTMLDivElement>){if(!pointers.current.has(e.pointerId))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pinch.current;if(p&&pointers.current.size===2){const [a,b]=[...pointers.current.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(p.dist>0)setZoom(clampZoom(p.zoom*d/p.dist));}}
  function up(e:PointerEvent<HTMLDivElement>){pointers.current.delete(e.pointerId);if(pointers.current.size<2)pinch.current=null;}
@@ -157,9 +191,9 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
   </div>
   <div className="sb-board-tools">
    {drawable?<div className="sb-switch" role="radiogroup" aria-label="보기">
-    {board&&<button type="button" role="radio" aria-checked={view==='board'} className={view==='board'?'is-on':''} onClick={()=>{setMode('board');setZoom(BOARD_ZOOM.min);}}>판</button>}
-    <button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>{setMode('art');setZoom(BOARD_ZOOM.min);}}>그림</button>
-    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>{setMode('photo');setZoom(BOARD_ZOOM.min);}}>사진</button>
+    {board&&<button type="button" role="radio" aria-checked={view==='board'} className={view==='board'?'is-on':''} onClick={()=>{setMode('board');resetZoom();}}>판</button>}
+    <button type="button" role="radio" aria-checked={view==='art'} className={view==='art'?'is-on':''} onClick={()=>{setMode('art');resetZoom();}}>그림</button>
+    <button type="button" role="radio" aria-checked={view==='photo'} className={view==='photo'?'is-on':''} onClick={()=>{setMode('photo');resetZoom();}}>사진</button>
    </div>:<button type="button" className="sb-tool sb-original" onClick={()=>onPhoto(photo)}>원사진</button>}
    <div className="sb-zoom" role="group" aria-label="확대">
     <button type="button" className="sb-tool" aria-label="축소" disabled={zoom<=BOARD_ZOOM.min} onClick={()=>zoomTo(stepZoom(zoom,-1))}>−</button>
@@ -168,9 +202,9 @@ export function SimpleBoardView({photos,items,info,game,mapping,artState,highlig
    </div>
   </div>
   {photos.length>1&&<div className="sb-pager" role="group" aria-label="사진 넘기기">
-   <button type="button" className="sb-tool" aria-label="앞 사진" disabled={index===0} onClick={()=>{setPage(index-1);setZoom(BOARD_ZOOM.min);}}>‹</button>
+   <button type="button" className="sb-tool" aria-label="앞 사진" disabled={index===0} onClick={()=>{setPage(index-1);resetZoom();}}>‹</button>
    <span className="sb-page">사진 {index+1}/{photos.length}</span>
-   <button type="button" className="sb-tool" aria-label="다음 사진" disabled={index>=photos.length-1} onClick={()=>{setPage(index+1);setZoom(BOARD_ZOOM.min);}}>›</button>
+   <button type="button" className="sb-tool" aria-label="다음 사진" disabled={index>=photos.length-1} onClick={()=>{setPage(index+1);resetZoom();}}>›</button>
   </div>}
   {moving&&<div role="status" style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><p className="sb-caption" style={{margin:0,flex:1}}>{!board?'판 보기를 만들지 못해 자리를 옮길 수 없어요.':!movingInfo?'이 조각은 판 위에서 옮길 수 없어요.':moveNote||`${pieceLabel?.(moving)??'조각'}: 옮길 빈 자리(파란 점)를 판에서 누르세요.`}</p>
    {onMoveCancel&&<button type="button" className="button text small-button" onClick={()=>{setMoveNote('');onMoveCancel();}}>취소</button>}</div>}
