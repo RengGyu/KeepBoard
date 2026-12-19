@@ -153,8 +153,8 @@ export function PartsGrid({tiles,game,mapping,state,picked,onPick,fixer,adder,sc
   else if(sec.type==='tokens')inner=<>{head(<CountBadge count={sec.count} expected={sec.expected}/>)}
    <div className="sb-tokens">{sec.cells.map(c=>{const n=c.value??(c.tile?artNumberFor(c.tile.values):undefined),name=c.tile?partName(mapping,c.tile):`${sec.label} · ${c.name}`;
     return button(c,'sb-token',<><span className="sb-token-art">{n!==undefined?art(sec.componentId,valuesOf(c,sec.componentId),44):<span className="sb-unk">?</span>}</span><span className="sb-token-count">{c.count}개</span></>,`${name} ${c.count}개`);})}</div></>;
-  else if(sec.type==='names')inner=<>{head(<CountBadge count={sec.count} expected={sec.expected}/>)}
-   <div className="sb-names">{sec.cells.map(c=>{const name=partName(mapping,c.tile!);return button(c,'sb-name-chip',<>{name}{!isUniqueSystemTile(c.tile!)&&<b>×{c.count}</b>}</>,`${name} ${c.count}개`);})}</div></>;
+  else if(sec.type==='names')inner=<details className="sb-fold" open={!!picked&&allKeys(sec.cells).includes(picked)||undefined}><summary>{head(<CountBadge count={sec.count} expected={sec.expected}/>)}</summary>
+   <div className="sb-names">{sec.cells.map(c=>{const name=partName(mapping,c.tile!);return button(c,'sb-name-chip',<>{name}{!isUniqueSystemTile(c.tile!)&&<b>×{c.count}</b>}</>,`${name} ${c.count}개`);})}</div></details>;
   else if(sec.type==='table'){const span=sec.columns.length+1;
    inner=<>{head(<span className="sb-count">{sec.count}개</span>)}
     <table className="sb-ctable"><thead><tr><th scope="col">색 · 주인</th>{sec.columns.map(c=><th scope="col" key={c.id}>{c.label}</th>)}</tr></thead>
